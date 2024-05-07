@@ -12,8 +12,8 @@ export default defineNuxtConfig({
   supabase: {
     redirectOptions: {
       login: '/login',
-      callback: '/confirm',
-      exclude: ["/", "/login", "/register"]
+      callback: '/welcome',
+      exclude: ["/", "/login", "/register", "welcome"]
     }
   },
   hub: {
