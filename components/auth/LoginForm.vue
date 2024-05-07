@@ -5,14 +5,10 @@ import type { FormSubmitEvent } from '#ui/types'
 const supabase = useSupabaseClient()
 
 const schema = object({
-  email: string().email('Invalid email').required('Required'),
+  email: string()
+    .email('Invalid email')
+    .required('Required'),
   password: string()
-    .min(8, 'Must be at least 8 characters')
-    .max(32, 'Character limit reached')
-    .matches(/(?=.*[a-z])/, "Must have at least one lowercase letter")
-    .matches(/(?=.*[A-Z])/, "Must be at least one uppercase letter")
-    .matches(/(?=.*\d)/, "Must be at least one number")
-    .matches(/^[^ ]+$/, "Password cannot contain spaces")
     .required('Required')
 })
 

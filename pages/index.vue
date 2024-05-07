@@ -5,7 +5,7 @@ const supabase = useSupabaseClient();
 
 <template>
   <div class="front-page">
-    <AuthLoginForm v-if="!user" />
+    <AuthRegisterForm v-if="!user" />
     <div v-else>
       <h1>Welcome, {{ user.email }}</h1>
       <button @click="supabase.auth.signOut">Logout</button>
