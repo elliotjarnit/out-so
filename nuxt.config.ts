@@ -2,13 +2,20 @@
 export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: [
-      // "@sidebase/nuxt-auth",
     "@formkit/auto-animate",
-    "nuxt-icon", "@nuxt/ui",
+    "nuxt-icon",
+    "@nuxt/ui",
     "nuxt-link-checker",
     "@nuxthub/core",
-    "nuxt-openapi-docs-module"
+    "@nuxtjs/supabase"
   ],
+  supabase: {
+    redirectOptions: {
+      login: '/login',
+      callback: '/confirm',
+      exclude: ["/"]
+    }
+  },
   hub: {
     database: true
   }

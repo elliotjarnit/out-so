@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "sqlite",
-  "id": "893206d7-82aa-4298-8b02-98cc4495d70c",
+  "id": "7881fbc1-92fe-429c-bfb6-9c80dd164126",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "videos": {

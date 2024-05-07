@@ -14,17 +14,18 @@
     "@formkit/auto-animate": "^0.8.2",
     "@nuxt/ui": "^2.15.2",
     "@nuxthub/core": "^0.5.16",
-    "@sidebase/nuxt-auth": "^0.7.2",
     "drizzle-orm": "^0.30.10",
     "nuxt": "^3.11.2",
     "nuxt-icon": "^0.6.10",
     "nuxt-link-checker": "3.0.0-rc.10",
-    "nuxt-openapi-docs-module": "^5.2.3",
     "vue": "^3.4.21",
     "vue-router": "^4.3.0",
-    "wrangler": "^3.53.1"
+    "wrangler": "^3.53.1",
+    "yup": "^1.4.0"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.20.17"
+    "@nuxtjs/supabase": "^1.2.2",
+    "drizzle-kit": "^0.20.17",
+    "sass": "^1.77.0"
   }
 }
