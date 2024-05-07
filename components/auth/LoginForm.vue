@@ -3,6 +3,7 @@ import { object, string, type InferType } from 'yup'
 import type { FormSubmitEvent } from '#ui/types'
 
 const supabase = useSupabaseClient()
+const router = useRouter()
 
 const schema = object({
   email: string()
@@ -30,10 +31,17 @@ async function login () {
     password: state.password ?? ''
   })
 
+  console.log(auth.data)
+
   if (auth.error && auth.error.message == "Invalid login credentials") {
     error.value = "Invalid email or password"
+    return;
   } else {
     error.value = undefined
+  }
+
+  if (auth.data.user) {
+    await router.push('/')
   }
 }
 </script>

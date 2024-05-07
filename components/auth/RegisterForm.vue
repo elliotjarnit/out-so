@@ -37,6 +37,11 @@ const schema = object({
 })
 
 async function register () {
+  if (state.password !== state.confirmPassword) {
+    error.value = "Passwords do not match"
+    return
+  }
+
   const auth = await supabase.auth.signUp({
     email: state.email ?? '',
     password: state.password ?? ''
