@@ -34,7 +34,7 @@ async function login () {
     password: state.password ?? ''
   })
 
-  consola.info("Auth response", auth)
+  console.info("Auth response", auth)
 
   if (auth.error && auth.error.message == "Invalid login credentials") {
     error.value = "Invalid email or password"

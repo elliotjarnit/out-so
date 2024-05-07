@@ -49,7 +49,7 @@ async function register () {
     password: state.password ?? ''
   })
 
-  consola.info("Auth response", auth)
+  console.info("Auth response", auth)
 
   if (auth.data.user && !auth.data.session) {
     emit('email-not-verified', auth.data.user)
