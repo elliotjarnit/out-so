@@ -46,7 +46,10 @@ async function register () {
 
   const auth = await supabase.auth.signUp({
     email: state.email ?? '',
-    password: state.password ?? ''
+    password: state.password ?? '',
+    options: {
+      emailRedirectTo: window.location.origin + '/verify-email'
+    }
   })
 
   console.info("Auth response", auth)
