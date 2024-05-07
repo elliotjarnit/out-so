@@ -1,5 +1,5 @@
 <script setup lang="ts">
-
+const router = useRouter()
 </script>
 
 <template>
@@ -8,7 +8,7 @@
       <h1>Login</h1>
       <p>Don't have an account? <NuxtLink to="/register">Register</NuxtLink></p>
     </div>
-    <AuthLoginForm />
+    <AuthLoginForm @logged-in="router.push('/')" />
   </div>
 </template>
 

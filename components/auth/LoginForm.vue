@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { object, string, type InferType } from 'yup'
 import type { FormSubmitEvent } from '#ui/types'
+import {consola} from "consola";
 
 const supabase = useSupabaseClient()
 const router = useRouter()
+
+const emit = defineEmits(['logged-in'])
 
 const schema = object({
   email: string()
@@ -31,7 +34,7 @@ async function login () {
     password: state.password ?? ''
   })
 
-  console.log(auth.data)
+  consola.info("Auth response", auth)
 
   if (auth.error && auth.error.message == "Invalid login credentials") {
     error.value = "Invalid email or password"
@@ -41,7 +44,7 @@ async function login () {
   }
 
   if (auth.data.user) {
-    await router.push('/')
+    emit('logged-in', auth.data.user)
   }
 }
 </script>
@@ -53,11 +56,11 @@ async function login () {
     </div>
 
     <UFormGroup label="Email" name="email">
-      <UInput v-model="state.email" />
+      <UInput v-model="state.email" autocomplete="email" />
     </UFormGroup>
 
     <UFormGroup label="Password" name="password">
-      <UInput v-model="state.password" type="password" />
+      <UInput v-model="state.password" type="password" autocomplete="current_password" />
     </UFormGroup>
 
     <UButton type="submit">

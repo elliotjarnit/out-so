@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { object, string, type InferType, ref as yupRef } from 'yup'
+import {consola} from "consola";
 
 const supabase = useSupabaseClient()
+const emit = defineEmits(['email-not-verified'])
 
 const error = ref<string | undefined>(undefined)
 
@@ -46,6 +48,12 @@ async function register () {
     email: state.email ?? '',
     password: state.password ?? ''
   })
+
+  consola.info("Auth response", auth)
+
+  if (auth.data.user && !auth.data.session) {
+    emit('email-not-verified', auth.data.user)
+  }
 }
 </script>
 
@@ -56,15 +64,15 @@ async function register () {
     </div>
 
     <UFormGroup label="Email" name="email" required>
-      <UInput v-model="state.email" />
+      <UInput v-model="state.email" autocomplete="email" />
     </UFormGroup>
 
     <UFormGroup label="Password" name="password" required>
-      <UInput v-model="state.password" type="password" />
+      <UInput v-model="state.password" type="password" autocomplete="new-password" />
     </UFormGroup>
 
     <UFormGroup label="Confirm Password" name="confirmPassword" eager-validation required>
-      <UInput v-model="state.confirmPassword" type="password" />
+      <UInput v-model="state.confirmPassword" type="password" autocomplete="new-password" />
     </UFormGroup>
 
     <UButton type="submit">
