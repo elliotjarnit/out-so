@@ -16,7 +16,6 @@
     "@nuxthub/core": "^0.5.16",
     "drizzle-orm": "^0.30.10",
     "nuxt": "^3.11.2",
-    "nuxt-icon": "^0.6.10",
     "nuxt-link-checker": "3.0.0-rc.10",
     "vue": "^3.4.21",
     "vue-router": "^4.3.0",
@@ -24,8 +23,10 @@
     "yup": "^1.4.0"
   },
   "devDependencies": {
+    "@nuxtjs/google-fonts": "^3.2.0",
     "@nuxtjs/supabase": "^1.2.2",
     "drizzle-kit": "^0.20.17",
+    "nuxt-svgo": "^4.0.0",
     "sass": "^1.77.0"
   }
 }

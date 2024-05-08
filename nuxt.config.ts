@@ -3,11 +3,12 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: [
     "@formkit/auto-animate",
-    "nuxt-icon",
     "@nuxt/ui",
     "nuxt-link-checker",
     "@nuxthub/core",
-    "@nuxtjs/supabase"
+    "@nuxtjs/supabase",
+    "@nuxtjs/google-fonts",
+    "nuxt-svgo"
   ],
   supabase: {
     redirectOptions: {
@@ -16,6 +17,15 @@ export default defineNuxtConfig({
       exclude: ["/", "/login", "/register", "welcome"]
     }
   },
+  googleFonts: {
+    families: {
+      Inter: [400, 500, 600, 700]
+    }
+  },
+  colorMode: {
+    preference: 'light',
+    fallback: 'light',
+  },
   hub: {
     database: true
   },
@@ -23,5 +33,8 @@ export default defineNuxtConfig({
     public: {
       baseURL: process.env.BASE_URL || "http://localhost:3000"
     }
+  },
+  svgo: {
+    defaultImport: 'component'
   }
 })
