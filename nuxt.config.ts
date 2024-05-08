@@ -18,5 +18,10 @@ export default defineNuxtConfig({
   },
   hub: {
     database: true
+  },
+  runtimeConfig: {
+    public: {
+      baseURL: process.env.BASE_URL || "http://localhost:3000"
+    }
   }
 })
