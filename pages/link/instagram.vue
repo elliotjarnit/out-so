@@ -11,7 +11,7 @@ const url = "https://www.facebook.com/v19.0/dialog/oauth" +
   "?client_id=419277424232160" +
   "&redirect_uri=" + runtimeConfig.public.baseURL + "/link/done" +
   "&state=" + state +
-  "&scope=instagram_basic,instagram_branded_content_ads_brand,instagram_branded_content_brand,instagram_branded_content_creator,instagram_content_publish,instagram_graph_user_media,instagram_graph_user_profile,instagram_manage_comments,instagram_manage_insights,instagram_manage_messages,instagram_shopping_tag_products"
+  "&scope=instagram_basic,instagram_content_publish,instagram_graph_user_media,instagram_graph_user_profile,instagram_manage_comments"
 
 // Redirect to Instagram
 await navigateTo(url, {
