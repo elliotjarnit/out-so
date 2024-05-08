@@ -1,11 +1,16 @@
 <script setup lang="ts">
 const runtimeConfig = useRuntimeConfig();
 
-const url = "https://api.instagram.com/oauth/authorize" +
+let state = "";
+let possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+for (let i = 0; i < 40; i++)
+  state += possible.charAt(Math.floor(Math.random() * possible.length));
+
+const url = "https://www.facebook.com/v19.0/dialog/oauth?" +
   "?client_id=458806869930198" +
   "&redirect_uri=" + runtimeConfig.public.baseURL + "/link/done" +
-  "&scope=user_profile,user_media" +
-  "&response_type=code";
+  "&state=" + state
 
 // Redirect to Instagram
 await navigateTo(url, {
