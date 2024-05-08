@@ -7,7 +7,7 @@ let possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 for (let i = 0; i < 40; i++)
   state += possible.charAt(Math.floor(Math.random() * possible.length));
 
-const url = "https://www.facebook.com/v19.0/dialog/oauth?" +
+const url = "https://www.facebook.com/v19.0/dialog/oauth" +
   "?client_id=419277424232160" +
   "&redirect_uri=" + runtimeConfig.public.baseURL + "/link/done" +
   "&state=" + state
