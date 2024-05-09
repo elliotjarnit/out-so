@@ -35,6 +35,8 @@ export default defineNuxtConfig({
     }
   },
   svgo: {
-    defaultImport: 'component'
+    defaultImport: 'component',
+    autoImportPath: './assets/icons/',
+    componentPrefix: 'icon',
   },
 })

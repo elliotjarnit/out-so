@@ -1,8 +1,4 @@
 <script setup lang="ts">
-import SmallColorLogo from '~/assets/logo/small-color.svg';
-import LandingPageArrow from '~/assets/landing-page-arrow.svg';
-import SquiggleUnderline from '~/assets/squiggle-underline.svg';
-
 definePageMeta({
   colorMode: 'light',
 })
@@ -39,12 +35,12 @@ async function logout() {
         <span class="slogan-text">
           Get content&nbsp;<span class="gradient-text">out</span>.
         </span>
-        <LandingPageArrow id="arrow" />
+        <IconLandingPageArrow id="arrow" />
         <span class="slogan-text">
           <span id="underlined-text" ref="soText">
             s
-            <SmallColorLogo id="out-logo-small-color" :filled="false" />
-            <SquiggleUnderline id="underline-squiggle" />
+            <IconLogoSmallColor id="out-logo-small-color" :filled="false" />
+            <IconSquiggleUnderline id="underline-squiggle" />
           </span>
            &nbsp;you don't have to&nbsp;
           <div id="triple-overlap-text">
