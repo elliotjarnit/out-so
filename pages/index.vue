@@ -14,12 +14,17 @@ async function logout() {
     <div class="landing">
       <div class="slogan">
         <span class="slogan-text">
-          Get content <span class="gradient-text">out</span>
+          Get content&nbsp;<span class="gradient-text">out</span>
         </span>
         <span class="slogan-text">
           s
           <SmallColorLogo id="out-logo-small-color" :filled="false" />
-          you don't have to worry
+           &nbsp;you don't have to&nbsp;
+          <div id="triple-overlap-text">
+            <span>worry</span>
+            <span>worry</span>
+            <span>worry</span>
+          </div>
         </span>
       </div>
     </div>
@@ -58,7 +63,6 @@ async function logout() {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 6px;
     }
 
     .gradient-text {
@@ -67,12 +71,61 @@ async function logout() {
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      -moz-transition: all .5s;
+      -webkit-transition: all .5s;
+      transition: all .5s;
+
+      &:hover {
+        transform: scale(1.1);
+      }
     }
 
     #out-logo-small-color {
       width: 50px;
       height: 50px;
       margin-top: 10px;
+      transition: transform 0.5s;
+
+      &:hover {
+        transform: rotate(720deg);
+      }
+    }
+
+    #triple-overlap-text {
+      display: grid;
+
+      span {
+        grid-column: 1;
+        grid-row: 1;
+        transition: transform 0.5s;
+      }
+
+      span:nth-child(1) {
+        color: #00F2EA;
+        z-index: 1;
+        transform: translate(-3px, -3px);
+      }
+
+      span:nth-child(2) {
+        color: #000;
+        z-index: 3;
+      }
+
+      span:nth-child(3) {
+        color: #FF0050;
+        z-index: 2;
+        transform: translate(3px, 3px);
+      }
+
+      &:hover {
+        span:nth-child(1) {
+          transform: translate(-6px, -6px);
+        }
+
+        span:nth-child(3) {
+          transform: translate(6px, 6px);
+        }
+      }
     }
   }
 }
