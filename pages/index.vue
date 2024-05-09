@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import SmallColorLogo from '~/assets/logo/small-color.svg';
 
+definePageMeta({
+  colorMode: 'light',
+})
+
 const user = useSupabaseUser();
 const supabase = useSupabaseClient();
 
