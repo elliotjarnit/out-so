@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import SmallColorLogo from '~/assets/logo/small-color.svg';
+import LandingPageArrow from '~/assets/landing-page-arrow.svg';
 
 definePageMeta({
   colorMode: 'light',
 })
+
+const slogan = ref();
+
+const arrowWidth = computed(() => {
+  if (!slogan.value) {
+    return '0px';
+  }
+  return ((slogan?.value?.offsetWidth ?? 0) - 60) + 'px';
+});
 
 const user = useSupabaseUser();
 const supabase = useSupabaseClient();
@@ -16,10 +26,11 @@ async function logout() {
 <template>
   <div class="main">
     <div class="landing">
-      <div class="slogan">
+      <div class="slogan" ref="slogan">
         <span class="slogan-text">
-          Get content&nbsp;<span class="gradient-text">out</span>
+          Get content&nbsp;<span class="gradient-text">out</span>.
         </span>
+        <LandingPageArrow id="arrow" />
         <span class="slogan-text">
           s
           <SmallColorLogo id="out-logo-small-color" :filled="false" />
@@ -82,6 +93,11 @@ async function logout() {
       &:hover {
         transform: scale(1.1);
       }
+    }
+
+    #arrow {
+      position: absolute;
+      width: v-bind(arrowWidth);
     }
 
     #out-logo-small-color {
