@@ -59,6 +59,9 @@ async function logout() {
           Out seamlessly unifies your social media presence across platforms.
         </span>
       </div>
+      <UButton color="black" size="xl">
+        Get Started
+      </UButton>
     </div>
   </div>
 </template>

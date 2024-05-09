@@ -36,5 +36,5 @@ export default defineNuxtConfig({
   },
   svgo: {
     defaultImport: 'component'
-  }
+  },
 })
