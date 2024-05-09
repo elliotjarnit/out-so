@@ -67,7 +67,7 @@ async function logout() {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  height: calc(100vh - 100px);
   gap: 1rem;
   flex-direction: column;
 }
@@ -78,7 +78,7 @@ async function logout() {
   align-items: center;
   gap: 3rem;
   flex-direction: column;
-  height: 100vh;
+  height: calc(100vh - 100px);
   .slogan {
     display: flex;
     justify-content: center;
@@ -99,6 +99,10 @@ async function logout() {
       display: flex;
       justify-content: center;
       align-items: center;
+
+      @media screen and (max-width: 768px) {
+        font-size: 50px;
+      }
     }
 
     .gradient-text {

@@ -23,7 +23,7 @@ const colorMode = useColorMode();
 .page {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0;
   margin: 0 auto;
 }
 
@@ -34,6 +34,7 @@ const colorMode = useColorMode();
   gap: 1rem;
   padding: 1.5rem;
   width: 100%;
+  height: 100px;
 
   img {
     width: 100px;
