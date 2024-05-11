@@ -1,5 +1,9 @@
 <script setup lang="ts">
-const loading = ref(true)
+const user = useSupabaseUser();
+
+const loading = ref(true);
+
+console.log('user', user);
 </script>
 
 <template>
