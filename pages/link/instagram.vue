@@ -10,11 +10,11 @@ for (let i = 0; i < 40; i++)
 const url = "https://www.facebook.com/v19.0/dialog/oauth" +
   "?client_id=419277424232160" +
   "&redirect_uri=" + runtimeConfig.public.baseURL + "/link/done" +
-  "&scope=instagram_graph_user_media" +
+  "&scope=instagram_content_publish instagram_basic instagram_manage_comments instagram_manage_insights" +
   "&state=" + state;
 
 // Redirect to Instagram
-await navigateTo(url, {
+await navigateTo(encodeURIComponent(url), {
   external: true
 });
 
