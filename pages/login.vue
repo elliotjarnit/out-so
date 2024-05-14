@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  colorMode: 'light',
+})
+
 const router = useRouter()
 </script>
 
@@ -17,7 +21,7 @@ const router = useRouter()
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  height: 100%;
   gap: 1rem;
   flex-direction: column;
 

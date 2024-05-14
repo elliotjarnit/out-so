@@ -29,56 +29,43 @@ async function logout() {
 </script>
 
 <template>
-  <div class="main">
-    <div class="landing">
-      <div class="slogan" ref="slogan">
-        <span class="slogan-text">
-          Get content&nbsp;<span class="gradient-text">out</span>.
+  <div class="landing">
+    <div class="slogan" ref="slogan">
+      <span class="slogan-text">
+        Get content&nbsp;<span class="gradient-text">out</span>.
+      </span>
+      <IconLandingPageArrow id="arrow" />
+      <span class="slogan-text">
+        <span id="underlined-text" ref="soText">
+          s
+          <IconLogoSmallColor id="out-logo-small-color" :filled="false" />
+          <IconSquiggleUnderline id="underline-squiggle" />
         </span>
-        <IconLandingPageArrow id="arrow" />
-        <span class="slogan-text">
-          <span id="underlined-text" ref="soText">
-            s
-            <IconLogoSmallColor id="out-logo-small-color" :filled="false" />
-            <IconSquiggleUnderline id="underline-squiggle" />
-          </span>
-           &nbsp;you don't have to&nbsp;
-          <div id="triple-overlap-text">
-            <span>worry</span>
-            <span>worry</span>
-            <span>worry</span>
-          </div>
-        </span>
-      </div>
-      <div class="sub-slogan">
-        <span class="sub-slogan-text">
-          Out seamlessly unifies your social media presence across platforms.
-        </span>
-      </div>
-      <UButton color="black" size="xl">
-        Get Started
-      </UButton>
+         &nbsp;you don't have to&nbsp;
+        <div id="triple-overlap-text">
+          <span>worry</span>
+          <span>worry</span>
+          <span>worry</span>
+        </div>
+      </span>
     </div>
+    <div class="sub-slogan">
+      <span class="sub-slogan-text">
+        Out seamlessly unifies your social media presence across platforms.
+      </span>
+    </div>
+    <AuthGetStartedButton />
   </div>
 </template>
 
 <style scoped lang="scss">
-.main {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: calc(100vh - 100px);
-  gap: 1rem;
-  flex-direction: column;
-}
-
 .landing {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 3rem;
   flex-direction: column;
-  height: calc(100vh - 100px);
+  min-height: calc(100vh - 100px);
   .slogan {
     display: flex;
     justify-content: center;
