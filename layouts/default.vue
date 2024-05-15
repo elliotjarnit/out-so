@@ -4,9 +4,6 @@ const colorMode = useColorMode();
 
 <template>
   <div class="page">
-    <Head>
-      <title>Out</title>
-    </Head>
     <div class="header">
       <div class="nav">
         <NuxtLink to="/">
