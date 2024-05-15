@@ -1,0 +1,94 @@
+<script setup lang="ts">
+const props = defineProps<{
+  icon: string;
+  label: string;
+}>();
+
+const model = defineModel()
+
+function toggle () {
+  model.value = !model.value
+}
+</script>
+
+<template>
+  <div class="select-box" @click="toggle" :class="{selectedbox: model}">
+    <div class="info">
+      <UIcon :name="icon" class="icon" dynamic />
+      <span class="box-label">{{ label }}</span>
+    </div>
+    <div class="selected circle" v-if="model" />
+    <div class="unselected circle" v-else />
+  </div>
+</template>
+
+<style scoped lang="scss">
+.select-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 15px;
+  border: 2px solid #EDEDED;
+  background: #FFF;
+  position: relative;
+  width: 13rem;
+  height: 13rem;
+
+  &:hover {
+    cursor: pointer;
+  }
+
+  .info {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    height: 100%;
+
+    .box-label {
+      color: #000;
+      text-align: center;
+      font-family: Inter,sans-serif;
+      font-size: 1.1rem;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+    }
+
+    .icon {
+      width: 50px;
+      height: 50px;
+    }
+  }
+
+  .circle {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-right: 14px;
+    margin-bottom: 14px;
+  }
+
+  .selected {
+    background-color: #D7D7D7;
+    border: 2px solid #939393;
+  }
+
+  .unselected {
+    background-color: #FFFFFF;
+    border: 2px solid #EDEDED;
+  }
+}
+
+.selectedbox {
+  border: 2px solid #939393;
+}
+</style>

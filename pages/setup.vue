@@ -4,21 +4,222 @@ definePageMeta({
   colorMode: 'light',
 })
 
-const supabase = useSupabaseClient();
-const user = await supabase.auth.getUser();
+const user = useSupabaseUser();
+const router = useRouter();
 
-console.log('user', user.data.user);
+if (user.value?.user_metadata?.setupApp) {
+  router.push('/dashboard');
+}
+
+const stage = ref(1);
+const youtubeSelected = ref(false);
+const instagramSelected = ref(false);
+const tiktokSelected = ref(false);
+
+function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
+  const url = location.origin + `/link/${platform}`;
+  window.open(url, '_blank');
+}
 </script>
 
 <template>
-  <div class="main">
+  <div class="main" v-if="stage === 1">
     <div class="info">
-      <h1>Get Started</h1>
-      <p>Already have an account? <NuxtLink to="/login">Login</NuxtLink></p>
+      <div class="welcome">
+        <span>Welcome to Out.</span>
+        <span>Since this is your first time, let’s get you setup.</span>
+      </div>
+      <div class="instructions">
+        <span>Which platforms do you create content on?</span>
+      </div>
+    </div>
+    <div class="platforms">
+      <SelectBox label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
+      <SelectBox label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
+      <SelectBox label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
+    </div>
+    <div class="actions">
+      <div class="continue-actions">
+        <UButton
+          color="black"
+          size="lg"
+          class="next-button"
+          @click="stage++"
+          :disabled="!youtubeSelected && !instagramSelected && !tiktokSelected"
+        >Next</UButton>
+        <span class="skip">
+          Skip Onboarding
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main" v-else-if="stage === 2">
+    <div class="info">
+      <div class="welcome">
+        <span>Great!</span>
+        <span>In order for Out to work, you’ll need to connect your accounts.</span>
+      </div>
+      <div class="instructions">
+        <span>
+          Is this safe?
+        </span>
+        <UPopover
+          mode="hover"
+          style="display: flex; justify-content: center; align-items: center;"
+        >
+          <UIcon name="material-symbols:info" dynamic style="color: #E4E4E4;" />
+          <template #panel>
+            <div class="p-4">
+              Placeholder
+            </div>
+          </template>
+        </UPopover>
+      </div>
+    </div>
+    <div class="platforms">
+      <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
+        <span>Connect Youtube</span>
+        <Icon name="logos:youtube-icon" class="icon" dynamic />
+      </div>
+      <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
+        <span>Connect Instagram</span>
+        <Icon name="skill-icons:instagram" class="icon" dynamic />
+      </div>
+      <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
+        <span>Connect TikTok</span>
+        <Icon name="logos:tiktok-icon" class="icon" dynamic />
+      </div>
+    </div>
+    <div class="actions">
+      <div class="continue-actions">
+        <UButton
+          color="black"
+          size="lg"
+          class="next-button"
+        >Finish</UButton>
+        <span class="skip">
+          Skip Onboarding
+        </span>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
+.main {
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  height: 100%;
+  gap: 3rem;
+  flex-direction: column;
+  padding: 0 8rem;
 
+  .info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    gap: 2rem;
+
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: start;
+
+      span {
+        color: #000;
+        font-family: Inter;
+        font-size: 1.8rem;
+        font-weight: 600;
+      }
+    }
+
+    .instructions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.3rem;
+
+      span {
+        color: #000;
+        font-family: Inter;
+        font-size: 1.2rem;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
+      }
+    }
+  }
+
+  .platforms {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    width: 100%;
+
+    .platform {
+      width: 13rem;
+      height: 13rem;
+    }
+  }
+
+  .actions {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 2rem;
+    width: 100%;
+
+    .continue-actions {
+      display: flex;
+      justify-content: center;
+      align-items: end;
+      flex-direction: column;
+      gap: 0.7rem;
+
+      .next-button {
+        padding-left: 4rem;
+        padding-right: 4rem;
+      }
+
+      .skip {
+        color: #000;
+        text-align: center;
+        font-family: Inter;
+        font-size: 10px;
+        font-weight: 300;
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.connect-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 3rem;
+  cursor: pointer;
+  border-radius: 15px;
+  border: 2px solid #EDEDED;
+  background: #FFF;
+  gap: 0.5rem;
+
+  span {
+    color: #000;
+    font-family: Inter,sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
 </style>

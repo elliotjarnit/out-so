@@ -31,7 +31,7 @@ const colorMode = useColorMode();
     flex-direction: column;
     padding: 0 1.5rem;
     width: 100%;
-    min-height: calc(100vh - 100px);
+    min-height: calc(100vh - 70px);
     overflow: hidden;
     position: relative;
     height: 1px; // Fix

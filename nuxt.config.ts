@@ -38,5 +38,5 @@ export default defineNuxtConfig({
     defaultImport: 'component',
     autoImportPath: './assets/icons/',
     componentPrefix: 'icon',
-  },
+  }
 })

@@ -48,7 +48,10 @@ async function register () {
     email: state.email ?? '',
     password: state.password ?? '',
     options: {
-      emailRedirectTo: window.location.origin + '/setup'
+      emailRedirectTo: window.location.origin + '/setup',
+      data: {
+        setupAcc: false
+      }
     }
   })
 
