@@ -1,4 +1,9 @@
 <script setup lang="ts">
+definePageMeta({
+  layout: 'simple',
+  colorMode: 'light',
+})
+
 const verifyEmail = ref(false);
 </script>
 
