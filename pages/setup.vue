@@ -23,87 +23,89 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
 </script>
 
 <template>
-  <div class="main" v-if="stage === 1">
-    <div class="info">
-      <div class="welcome">
-        <span>Welcome to Out.</span>
-        <span>Since this is your first time, let’s get you setup.</span>
+  <transition mode="out-in">
+    <div class="main" key=1 v-if="stage === 1">
+      <div class="info">
+        <div class="welcome">
+          <span>Welcome to Out.</span>
+          <span>Since this is your first time, let’s get you setup.</span>
+        </div>
+        <div class="instructions">
+          <span>Which platforms do you create content on?</span>
+        </div>
       </div>
-      <div class="instructions">
-        <span>Which platforms do you create content on?</span>
+      <div class="platforms">
+        <SelectBox label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
+        <SelectBox label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
+        <SelectBox label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
+      </div>
+      <div class="actions">
+        <div class="continue-actions">
+          <UButton
+            color="black"
+            size="lg"
+            class="next-button"
+            @click="stage++"
+            :disabled="!youtubeSelected && !instagramSelected && !tiktokSelected"
+          >Next</UButton>
+          <span class="skip">
+            Skip Onboarding
+          </span>
+        </div>
       </div>
     </div>
-    <div class="platforms">
-      <SelectBox label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
-      <SelectBox label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
-      <SelectBox label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
-    </div>
-    <div class="actions">
-      <div class="continue-actions">
-        <UButton
-          color="black"
-          size="lg"
-          class="next-button"
-          @click="stage++"
-          :disabled="!youtubeSelected && !instagramSelected && !tiktokSelected"
-        >Next</UButton>
-        <span class="skip">
-          Skip Onboarding
-        </span>
-      </div>
-    </div>
-  </div>
 
-  <div class="main" v-else-if="stage === 2">
-    <div class="info">
-      <div class="welcome">
-        <span>Great!</span>
-        <span>In order for Out to work, you’ll need to connect your accounts.</span>
+    <div class="main" key=2 v-else>
+      <div class="info">
+        <div class="welcome">
+          <span>Great!</span>
+          <span>In order for Out to work, you’ll need to connect your accounts.</span>
+        </div>
+        <div class="instructions">
+          <span>
+            Is this safe?
+          </span>
+          <UPopover
+            mode="hover"
+            style="display: flex; justify-content: center; align-items: center;"
+          >
+            <UIcon name="material-symbols:info" dynamic style="color: #E4E4E4;" />
+            <template #panel>
+              <div class="p-4">
+                Placeholder
+              </div>
+            </template>
+          </UPopover>
+        </div>
       </div>
-      <div class="instructions">
-        <span>
-          Is this safe?
-        </span>
-        <UPopover
-          mode="hover"
-          style="display: flex; justify-content: center; align-items: center;"
-        >
-          <UIcon name="material-symbols:info" dynamic style="color: #E4E4E4;" />
-          <template #panel>
-            <div class="p-4">
-              Placeholder
-            </div>
-          </template>
-        </UPopover>
+      <div class="platforms">
+        <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
+          <span>Connect Youtube</span>
+          <Icon name="logos:youtube-icon" class="icon" dynamic />
+        </div>
+        <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
+          <span>Connect Instagram</span>
+          <Icon name="skill-icons:instagram" class="icon" dynamic />
+        </div>
+        <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
+          <span>Connect TikTok</span>
+          <Icon name="logos:tiktok-icon" class="icon" dynamic />
+        </div>
+      </div>
+      <div class="actions">
+        <div class="continue-actions">
+          <UButton
+            color="black"
+            size="lg"
+            class="next-button"
+          >Finish</UButton>
+          <span class="skip">
+            Skip Onboarding
+          </span>
+        </div>
       </div>
     </div>
-    <div class="platforms">
-      <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
-        <span>Connect Youtube</span>
-        <Icon name="logos:youtube-icon" class="icon" dynamic />
-      </div>
-      <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
-        <span>Connect Instagram</span>
-        <Icon name="skill-icons:instagram" class="icon" dynamic />
-      </div>
-      <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
-        <span>Connect TikTok</span>
-        <Icon name="logos:tiktok-icon" class="icon" dynamic />
-      </div>
-    </div>
-    <div class="actions">
-      <div class="continue-actions">
-        <UButton
-          color="black"
-          size="lg"
-          class="next-button"
-        >Finish</UButton>
-        <span class="skip">
-          Skip Onboarding
-        </span>
-      </div>
-    </div>
-  </div>
+  </transition>
 </template>
 
 <style scoped lang="scss">
@@ -160,6 +162,7 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
     align-items: center;
     gap: 2rem;
     width: 100%;
+    min-height: 210px;
 
     .platform {
       width: 13rem;
@@ -221,5 +224,15 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
     height: 20px;
     flex-shrink: 0;
   }
+}
+
+.v-enter-active,
+.v-leave-active {
+  transition: opacity 0.5s ease;
+}
+
+.v-enter-from,
+.v-leave-to {
+  opacity: 0;
 }
 </style>
