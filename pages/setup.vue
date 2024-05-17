@@ -1,7 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
   layout: 'simple',
-  colorMode: 'light',
 })
 
 const user = useSupabaseUser();
@@ -35,19 +34,18 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
         </div>
       </div>
       <div class="platforms">
-        <SelectBox label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
-        <SelectBox label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
-        <SelectBox label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
+        <UISelect label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
+        <UISelect label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
+        <UISelect label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
       </div>
       <div class="actions">
         <div class="continue-actions">
-          <UButton
-            color="black"
-            size="lg"
+          <UIButton
+            color="dark"
             class="next-button"
             @click="stage++"
             :disabled="!youtubeSelected && !instagramSelected && !tiktokSelected"
-          >Next</UButton>
+          >Next</UIButton>
           <span class="skip">
             Skip Onboarding
           </span>
@@ -94,11 +92,12 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
       </div>
       <div class="actions">
         <div class="continue-actions">
-          <UButton
-            color="black"
-            size="lg"
+          <UIButton
+            color="dark"
             class="next-button"
-          >Finish</UButton>
+          >
+            Finish
+          </UIButton>
           <span class="skip">
             Skip Onboarding
           </span>

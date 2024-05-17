@@ -14,7 +14,7 @@ function toggle () {
 <template>
   <div class="select-box" @click="toggle" :class="{selectedbox: model}">
     <div class="info">
-      <UIcon :name="icon" class="icon" dynamic />
+      <Icon :name="icon" class="icon" />
       <span class="box-label">{{ label }}</span>
     </div>
     <div class="selected circle" v-if="model" />

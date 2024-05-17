@@ -1,8 +1,4 @@
 <script setup lang="ts">
-definePageMeta({
-  colorMode: 'light',
-})
-
 const slogan = ref();
 const soText = ref();
 
@@ -54,7 +50,11 @@ async function logout() {
         Out seamlessly unifies your social media presence across platforms.
       </span>
     </div>
-    <AuthGetStartedButton />
+    <UIButton
+      color="dark"
+    >
+      Get Started
+    </UIButton>
   </div>
 </template>
 
@@ -65,7 +65,7 @@ async function logout() {
   align-items: center;
   gap: 3rem;
   flex-direction: column;
-  min-height: calc(100vh - 100px);
+  height: 100%;
   .slogan {
     display: flex;
     justify-content: center;
@@ -93,8 +93,8 @@ async function logout() {
     }
 
     .gradient-text {
-      background: url('~/assets/out-gradient.png') lightgray 50% / cover no-repeat;
-      mix-blend-mode: lighten;
+      background: url('@/assets/out-gradient.png') lightgray 50% / cover no-repeat;
+      //mix-blend-mode: lighten;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;

@@ -1,21 +1,25 @@
 <script setup lang="ts">
-const colorMode = useColorMode();
+
 </script>
 
 <template>
   <div class="page">
     <div class="header">
       <div class="nav">
-        <NuxtLink to="/">
-          <img src="~/assets/logo/full-dark.png" alt="Logo" v-if="colorMode.value === 'light'" />
-          <img src="~/assets/logo/full-light.png" alt="Logo" v-else />
+        <NuxtLink class="home-link" to="/">
+          <img src="~/assets/logo/full-dark.png" alt="Logo" />
         </NuxtLink>
         <NuxtLink class="nav-link"></NuxtLink>
       </div>
       <div class="auth">
         <div class="unauthed">
           <NuxtLink to="/login" class="nav-link">Log in</NuxtLink>
-          <AuthGetStartedButton size="md" />
+          <UIButton
+            color="dark"
+            to="/register"
+          >
+            Get Started
+            </UIButton>
         </div>
       </div>
     </div>
@@ -59,12 +63,22 @@ const colorMode = useColorMode();
     height: 25px;
   }
 
+  .home-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
   .auth {
     .unauthed {
       display: flex;
       gap: 1.3rem;
       justify-content: center;
       align-items: center;
+
+      a {
+        text-decoration: none;
+      }
     }
   }
 }

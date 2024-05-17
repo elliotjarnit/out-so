@@ -3,12 +3,12 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: [
     "@formkit/auto-animate",
-    "@nuxt/ui",
     "nuxt-link-checker",
     "@nuxthub/core",
     "@nuxtjs/supabase",
     "@nuxtjs/google-fonts",
-    "nuxt-svgo"
+    "nuxt-svgo",
+    "nuxt-icon"
   ],
   supabase: {
     redirectOptions: {
@@ -22,10 +22,6 @@ export default defineNuxtConfig({
       Inter: [300, 400, 500, 600, 700]
     }
   },
-  colorMode: {
-    preference: 'system',
-    fallback: 'light',
-  },
   hub: {
     database: true
   },
@@ -38,5 +34,5 @@ export default defineNuxtConfig({
     defaultImport: 'component',
     autoImportPath: './assets/icons/',
     componentPrefix: 'icon',
-  }
+  },
 })

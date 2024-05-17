@@ -1,14 +1,12 @@
 <script setup lang="ts">
-const colorMode = useColorMode();
 </script>
 
 <template>
   <div class="page">
     <div class="header">
       <div class="nav">
-        <NuxtLink to="/">
-          <img src="~/assets/logo/small-dark.png" alt="Logo" v-if="colorMode.value === 'light'" />
-          <img src="~/assets/logo/small-light.png" alt="Logo" v-else />
+        <NuxtLink class="home-link" to="/">
+          <img src="~/assets/logo/small-dark.png" alt="Logo" />
         </NuxtLink>
       </div>
     </div>
@@ -48,6 +46,12 @@ const colorMode = useColorMode();
 
   img {
     height: 35px;
+  }
+
+  .home-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
   }
 }
 
