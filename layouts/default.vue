@@ -16,7 +16,7 @@
           <NuxtLink to="/login" class="nav-link">Log in</NuxtLink>
           <UIButton
             color="dark"
-            to="/register"
+            @click="$router.push('/get-started')"
           >
             Get Started
             </UIButton>

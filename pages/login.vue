@@ -3,17 +3,61 @@ definePageMeta({
   layout: 'auth',
 })
 
-const router = useRouter()
+const email = useState('auth-email');
+const password = ref('');
+const route = useRoute();
+const router = useRouter();
+
+onMounted(() => {
+  // Check for animate query param
+  if (route.query.animate) {
+    // Remove animate query param
+    router.replace({ query: {} });
+
+    document.querySelector('.expanding-view')?.classList.add('not-expanded');
+    setTimeout(() => {
+      document.querySelector('.expanding-view')?.classList.add('expanded');
+    }, 100);
+  }
+});
+
+function login() {
+  // TODO: Login user
+}
 </script>
 
 <template>
-  <div class="main">
-    hi
+  <div class="expand-container">
+    <div class="expanding-view">
+      <UIInput
+        label="Password"
+        v-model="password"
+      />
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-.main {
-  color: red;
+.expand-container {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  overflow: hidden;
+}
+
+.not-expanded {
+  margin-top: -50px !important;
+}
+
+.expanding-view {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  transition: all 0.4s;
+  margin-top: 0.5rem;
+}
+
+.expanding-view.expanded {
+  margin-top: 0.5rem !important;
 }
 </style>
