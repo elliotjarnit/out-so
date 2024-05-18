@@ -1,18 +1,39 @@
 <script setup lang="ts">
 // Shared layout for auth pages which allows smooth transition between login and register fields
 
-const email = useState('auth-email');
+const emailState = useState('auth-email');
 const router = useRouter();
 const route = useRoute();
+const supabase = useSupabaseClient();
 
-function continueAction() {
+async function checkIfEmailExists(email: string) {
+  console.log(email)
+  const { data, error }  = await supabase.from('emails').select('email').eq('email', email);
+  console.log(data, error)
+  if (error) {
+    return false;
+  }
+  return data.length > 0;
+}
+
+async function continueAction() {
   if (route.path === '/get-started') {
-    router.push({
-      path: '/login',
-      query: {
-        animate: 'true'
-      },
-    });
+    if (await checkIfEmailExists(emailState.value as string)) {
+      console.log('User exists')
+      await router.push({
+        path: '/login',
+        query: {
+          animate: 'true'
+        },
+      });
+    } else {
+      await router.push({
+        path: '/register',
+        query: {
+          animate: 'true'
+        },
+      });
+    }
   }
 }
 </script>
@@ -20,7 +41,8 @@ function continueAction() {
 <template>
   <NuxtLayout name="simple">
     <div class="auth">
-      <span class="title">Let's start creating.</span>
+      <span class="title" v-if="$route.path !== '/register'">Let's start creating.</span>
+      <span class="title" v-else>Register your account</span>
       <div class="login-options">
         <UIButton
           color="light"
@@ -33,15 +55,24 @@ function continueAction() {
         <div class="info-form">
           <UIInput
             label="Email"
-            v-model="email"
+            v-model="emailState"
           />
           <slot />
           <UIButton
             color="dark"
             @click="continueAction"
             class="continue-btn"
+            v-if="$route.path !== '/register'"
           >
             Continue
+          </UIButton>
+          <UIButton
+            color="dark"
+            @click="continueAction"
+            class="continue-btn"
+            v-else
+          >
+            Register
           </UIButton>
         </div>
       </div>
@@ -88,9 +119,11 @@ function continueAction() {
   display: flex;
   flex-direction: column;
   width: 100%;
+  transition: all 0.3s;
 
   .continue-btn {
     margin-top: 1rem;
+    transition: all 0.3s;
   }
 }
 </style>

@@ -1,61 +1,68 @@
 <script setup lang="ts">
 definePageMeta({
-  layout: 'simple',
-  colorMode: 'light'
+  layout: 'auth',
 })
 
-const verifyEmail = ref(false);
+const email = useState('auth-email');
+const password = ref('');
+const route = useRoute();
+const router = useRouter();
+
+onMounted(() => {
+  // Check for animate query param
+  if (route.query.animate) {
+    // Remove animate query param
+    router.replace({ query: {} });
+
+    document.querySelector('.expanding-view')?.classList.add('not-expanded');
+    setTimeout(() => {
+      document.querySelector('.expanding-view')?.classList.add('expanded');
+    }, 100);
+  }
+});
+
+function login() {
+  // TODO: Login user
+}
 </script>
 
 <template>
-  <div class="main">
-    <div class="register" v-if="!verifyEmail">
-      <div class="info">
-        <h1>Register</h1>
-        <p>Already have an account? <NuxtLink to="/login">Login</NuxtLink></p>
-      </div>
-      <AuthRegisterForm @email-not-verified="verifyEmail = true" />
-    </div>
-    <div class="verify-email" v-else>
-      <h1>Verify your email</h1>
-      <p>We have sent you an email with a link to verify your email address. Please check your inbox and click the link to verify your email address.</p>
+  <div class="expand-container">
+    <div class="expanding-view">
+      <UIInput
+        label="Password"
+        v-model="password"
+      />
+      <UIInput
+        label="Username"
+        v-model="password"
+      />
     </div>
   </div>
 </template>
 
-<style scoped lang="scss">
-.main {
+<style lang="scss" scoped>
+.expand-container {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  gap: 1rem;
   flex-direction: column;
+  width: 320px;
+  overflow: hidden;
+}
 
-  .register {
-    .info {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      justify-content: center;
-      align-items: center;
+.not-expanded {
+  margin-top: -150px !important;
+}
 
-      h1 {
-        font-size: 2rem;
-      }
+.expanding-view {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  transition: all 0.4s;
+  margin-top: 0.5rem;
+  gap: 0.5rem;
+}
 
-      p {
-        font-size: 1rem;
-      }
-
-      a {
-        color: #3182ce;
-      }
-
-      a:hover {
-        text-decoration: underline;
-      }
-    }
-  }
+.expanding-view.expanded {
+  margin-top: 0.5rem !important;
 }
 </style>

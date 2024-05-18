@@ -11,11 +11,7 @@ export default defineNuxtConfig({
     "nuxt-icon"
   ],
   supabase: {
-    redirectOptions: {
-      login: '/login',
-      callback: '/welcome',
-      exclude: ["/", "/login", "/register", "welcome"]
-    }
+    redirect: false
   },
   googleFonts: {
     families: {
