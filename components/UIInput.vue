@@ -1,14 +1,21 @@
 <script setup lang="ts">
 const props = defineProps<{
-  color?: 'light' | 'dark';
   label: string;
+  color?: 'light' | 'dark';
+  type?: string;
 }>();
 
 const model = defineModel()
 </script>
 
 <template>
-  <input class="input" v-model="model" :class="{light: color == 'light' || !color, dark: color == 'dark'}" :placeholder="label" />
+  <input
+    class="input"
+    :class="{light: color == 'light' || !color, dark: color == 'dark'}"
+    v-model="model"
+    :placeholder="label"
+    :type="type || 'text'"
+  />
 </template>
 
 <style scoped lang="scss">

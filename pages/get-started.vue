@@ -1,10 +1,9 @@
 <script setup lang="ts">
+// Everything displayed on this page is in the auth layout to allow seamless navigation between login/register
+
 definePageMeta({
   layout: 'auth',
 })
-
-const email = useState('auth-email');
-const router = useRouter();
 </script>
 
 <template>

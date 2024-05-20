@@ -4,7 +4,8 @@ definePageMeta({
 })
 
 const email = useState('auth-email');
-const password = ref('');
+const password = useState('auth-password');
+const username = useState('auth-username');
 const route = useRoute();
 const router = useRouter();
 
@@ -32,10 +33,11 @@ function login() {
       <UIInput
         label="Password"
         v-model="password"
+        type="password"
       />
       <UIInput
         label="Username"
-        v-model="password"
+        v-model="username"
       />
     </div>
   </div>

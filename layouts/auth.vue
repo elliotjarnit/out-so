@@ -2,9 +2,16 @@
 // Shared layout for auth pages which allows smooth transition between login and register fields
 
 const emailState = useState('auth-email');
+const passwordState = useState('auth-password');
+const usernameState = useState('auth-username');
 const router = useRouter();
 const route = useRoute();
 const supabase = useSupabaseClient();
+const user = useSupabaseUser();
+
+if (user) {
+  router.push('/dashboard');
+}
 
 async function checkIfEmailExists(email: string) {
   console.log(email)
@@ -17,6 +24,7 @@ async function checkIfEmailExists(email: string) {
 }
 
 async function continueAction() {
+  let error;
   if (route.path === '/get-started') {
     if (await checkIfEmailExists(emailState.value as string)) {
       console.log('User exists')
@@ -34,6 +42,32 @@ async function continueAction() {
         },
       });
     }
+  } else if (route.path === '/login') {
+    const auth = await supabase.auth.signInWithPassword({
+      email: emailState.value as string,
+      password: passwordState.value as string,
+    });
+    error = auth.error;
+
+    if (!error && auth.data.session) {
+      await router.push('/dashboard');
+    }
+  } else if (route.path === '/register') {
+    const auth = await supabase.auth.signUp({
+      email: emailState.value as string,
+      password: passwordState.value as string,
+      options: {
+        data: {
+          username: usernameState.value as string,
+          setupApp: true
+        },
+      },
+    });
+    error = auth.error;
+  }
+
+  if (error) {
+    console.error(error);
   }
 }
 </script>
