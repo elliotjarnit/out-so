@@ -15,10 +15,21 @@ const youtubeSelected = ref(false);
 const instagramSelected = ref(false);
 const tiktokSelected = ref(false);
 
+let popup: Window | null = null;
+
 function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
   const url = location.origin + `/link/${platform}`;
-  window.open(url, '_blank');
+
+  popup = window.open(url, 'popUpWindow', 'width=600,height=600');
+  popup?.focus();
 }
+
+onMounted(() => {
+  window.addEventListener('message', (msg)=> {
+    console.log(msg);
+    popup?.close();
+  });
+});
 </script>
 
 <template>
@@ -30,7 +41,7 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
           <span>Since this is your first time, let’s get you setup.</span>
         </div>
         <div class="instructions">
-          <span>Which platforms do you create content on?</span>
+          <span>Which platforms do you create content on? {{popupClose}}</span>
         </div>
       </div>
       <div class="platforms">
@@ -63,17 +74,7 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
           <span>
             Is this safe?
           </span>
-          <UPopover
-            mode="hover"
-            style="display: flex; justify-content: center; align-items: center;"
-          >
-            <UIcon name="material-symbols:info" dynamic style="color: #E4E4E4;" />
-            <template #panel>
-              <div class="p-4">
-                Placeholder
-              </div>
-            </template>
-          </UPopover>
+          <Icon name="material-symbols:info" style="color: #E4E4E4;" />
         </div>
       </div>
       <div class="platforms">

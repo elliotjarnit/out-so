@@ -1,13 +1,17 @@
 <script setup lang="ts">
-const user = useSupabaseUser();
-
-const loading = ref(true);
-
-console.log('user', user);
+onMounted(() => {
+  console.log(window)
+  if (window.opener) {
+    window.opener.postMessage('account-linked', '*');
+    window.close();
+  }
+});
 </script>
 
 <template>
-  <UProgress v-if="loading" />
+  <div class="main">
+    Account linked!
+  </div>
 </template>
 
 <style scoped lang="scss">
