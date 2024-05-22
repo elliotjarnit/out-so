@@ -8,9 +8,11 @@ const url = "https://accounts.google.com/o/oauth2/v2/auth" +
   "&redirect_uri=https://out.so/link/done" +
   "&scope=" + encodeURIComponent("https://www.googleapis.com/auth/youtube") +
   "&state=youtube-" + csrfState +
-  "&response_type=token";
+  "&response_type=code" +
+  "&access_type=offline" +
+  "&prompt=consent";
 
-// Redirect to Instagram
+// Redirect to the Google OAuth page
 await navigateTo(url, {
   external: true
 });

@@ -16,6 +16,7 @@
     "@iconify-json/logos": "^1.1.42",
     "@nuxthub/core": "^0.5.16",
     "drizzle-orm": "^0.30.10",
+    "googleapis": "^137.1.0",
     "nuxt": "^3.11.2",
     "nuxt-link-checker": "3.0.0-rc.10",
     "vue": "^3.4.21",

@@ -10,3 +10,4 @@ export function useDrizzle() {
 }
 
 export type Video = typeof schema.videos.$inferSelect
+export type Provider = typeof schema.providers.$inferSelect
