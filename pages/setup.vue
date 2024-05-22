@@ -25,9 +25,11 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
 }
 
 onMounted(() => {
-  window.addEventListener('message', (msg)=> {
-    console.log(msg);
-    popup?.close();
+  window.addEventListener('message', (event)=> {
+    const data = event.data;
+    if (data === 'account-linked') {
+      popup?.close();
+    }
   });
 });
 </script>
@@ -41,7 +43,7 @@ onMounted(() => {
           <span>Since this is your first time, let’s get you setup.</span>
         </div>
         <div class="instructions">
-          <span>Which platforms do you create content on? {{popupClose}}</span>
+          <span>Which platforms do you create content on?</span>
         </div>
       </div>
       <div class="platforms">

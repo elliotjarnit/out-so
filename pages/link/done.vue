@@ -3,7 +3,6 @@ onMounted(() => {
   console.log(window)
   if (window.opener) {
     window.opener.postMessage('account-linked', '*');
-    window.close();
   }
 });
 </script>
