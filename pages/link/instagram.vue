@@ -11,7 +11,7 @@ const url = "https://www.facebook.com/v19.0/dialog/oauth" +
   "?client_id=816658637000449" +
   "&redirect_uri=" + runtimeConfig.public.baseURL + "/link/done" +
   "&scope=" + encodeURIComponent("instagram_content_publish instagram_basic instagram_manage_comments instagram_manage_insights") +
-  "&state=" + state;
+  "&state=instagram-" + state;
 
 // Redirect to Instagram
 await navigateTo(url, {
