@@ -62,9 +62,7 @@ export default defineEventHandler(async (event) => {
         "updated": Date.now(),
       })
 
-      const now = new Date();
-      now.setSeconds(now.getSeconds() + tokenData.expires_in);
-      addAccessToken(user.id, tokenData.access_token, now.toISOString());
+      addAccessToken(user.id, tokenData.access_token, tokenData.expires_in);
 
       return data.items[0].snippet;
     default:
