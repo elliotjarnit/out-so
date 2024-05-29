@@ -14,9 +14,7 @@ if (user.value) {
 }
 
 async function checkIfEmailExists(email: string) {
-  console.log(email)
   const { data, error }  = await supabase.from('emails').select('email').eq('email', email);
-  console.log(data, error)
   if (error) {
     return false;
   }
@@ -27,7 +25,6 @@ async function continueAction() {
   let error;
   if (route.path === '/get-started') {
     if (await checkIfEmailExists(emailState.value as string)) {
-      console.log('User exists')
       await router.push({
         path: '/login',
         query: {
@@ -70,6 +67,14 @@ async function continueAction() {
     console.error(error);
   }
 }
+
+
+// Watch email
+watch(emailState, (newEmail) => {
+  if (route.path !== '/get-started') {
+    router.push('/get-started');
+  }
+});
 </script>
 
 <template>
