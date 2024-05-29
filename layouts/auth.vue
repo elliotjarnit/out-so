@@ -9,7 +9,7 @@ const route = useRoute();
 const supabase = useSupabaseClient();
 const user = useSupabaseUser();
 
-if (user) {
+if (user.value) {
   router.push('/dashboard');
 }
 
