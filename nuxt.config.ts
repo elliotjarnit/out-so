@@ -19,7 +19,10 @@ export default defineNuxtConfig({
     }
   },
   hub: {
-    database: true
+    database: true,
+    kv: true,
+    blob: true,
+    cache: true
   },
   runtimeConfig: {
     public: {
@@ -31,4 +34,9 @@ export default defineNuxtConfig({
     autoImportPath: './assets/icons/',
     componentPrefix: 'icon',
   },
+  nitro: {
+    experimental: {
+      openAPI: true
+    }
+  }
 })
