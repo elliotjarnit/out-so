@@ -73,7 +73,18 @@ async function continueAction() {
 watch(emailState, (newEmail) => {
   if (route.path !== '/get-started') {
     router.push('/get-started');
+    passwordState.value = '';
+    usernameState.value = '';
   }
+});
+
+// Enter key press
+onMounted(() => {
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'Enter') {
+      continueAction();
+    }
+  });
 });
 </script>
 
@@ -95,23 +106,15 @@ watch(emailState, (newEmail) => {
           <UIInput
             label="Email"
             v-model="emailState"
+            @keyup.enter="continueAction"
           />
           <slot />
           <UIButton
             color="dark"
             @click="continueAction"
             class="continue-btn"
-            v-if="$route.path !== '/register'"
           >
-            Continue
-          </UIButton>
-          <UIButton
-            color="dark"
-            @click="continueAction"
-            class="continue-btn"
-            v-else
-          >
-            Register
+            {{ $route.path !== '/register' ? 'Continue' : 'Register'}}
           </UIButton>
         </div>
       </div>
