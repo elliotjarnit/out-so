@@ -9,12 +9,12 @@ export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event);
   const body = await readBody(event);
 
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
-  }
+  // if (!user) {
+  //   throw createError({
+  //     statusCode: 401,
+  //     statusMessage: 'Unauthorized',
+  //   });
+  // }
 
   const token = body.token;
   if (!token) {
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
       // Get refresh token from YouTube
       const url = "https://www.googleapis.com/oauth2/v4/token"
 
-      const response = await fetch(url, {
+      const response = await $fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
       const tokenData: any = await response.json();
       console.log(tokenData);
 
-      const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
+      const ytInfo = await $fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
         headers: {
           Authorization: `Bearer ${tokenData.access_token}`,
         },
@@ -54,7 +54,7 @@ export default defineEventHandler(async (event) => {
       data = await ytInfo.json();
 
       db.insert(providers).values({
-        "user": user.id,
+        "user": '1',
         "type": "youtube",
         "refreshToken": tokenData.refresh_token,
         "data": JSON.stringify(data.items[0].snippet),
