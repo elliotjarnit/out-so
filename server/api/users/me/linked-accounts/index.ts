@@ -9,6 +9,8 @@ export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event);
   const body = await readBody(event);
 
+  console.log(1);
+
   // if (!user) {
   //   throw createError({
   //     statusCode: 401,
@@ -24,13 +26,16 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  console.log(2);
+
   let data: any;
   switch (body.provider) {
     case "youtube":
+      console.log(3);
       // Get refresh token from YouTube
       const url = "https://www.googleapis.com/oauth2/v4/token"
 
-      const response = await $fetch(url, {
+      const response = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -43,15 +48,21 @@ export default defineEventHandler(async (event) => {
           redirect_uri: 'https://out.so/link/done',
         }),
       });
+      console.log(4);
+
       const tokenData: any = await response.json();
       console.log(tokenData);
 
-      const ytInfo = await $fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
+      console.log(5);
+
+      const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
         headers: {
           Authorization: `Bearer ${tokenData.access_token}`,
         },
       });
       data = await ytInfo.json();
+
+      console.log(6);
 
       db.insert(providers).values({
         "user": '1',
@@ -62,7 +73,11 @@ export default defineEventHandler(async (event) => {
         "updated": Date.now(),
       })
 
+      console.log(7);
+
       addAccessToken(user.id, tokenData.access_token, tokenData.expires_in);
+
+      console.log(8);
 
       return data.items[0].snippet;
     default:
