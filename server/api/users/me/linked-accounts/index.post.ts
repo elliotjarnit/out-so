@@ -5,19 +5,19 @@ import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
   console.log(0);
-  // const db = useDrizzle();
+  const db = useDrizzle();
 
-  // const user = await serverSupabaseUser(event);
+  const user = await serverSupabaseUser(event);
   const body = await readBody(event);
 
   console.log(1);
 
-  // if (!user) {
-  //   throw createError({
-  //     statusCode: 401,
-  //     statusMessage: 'Unauthorized',
-  //   });
-  // }
+  if (!user) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Unauthorized',
+    });
+  }
 
   const token = body.token;
   if (!token) {
