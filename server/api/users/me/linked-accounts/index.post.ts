@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
   //   });
   // }
 
-  const token = body.token;
+  const token = body?.token;
   if (!token) {
     throw createError({
       statusCode: 400,
@@ -28,10 +28,9 @@ export default defineEventHandler(async (event) => {
   }
 
   console.log(2);
-  return 'h';
 
   let data: any;
-  switch (body.provider) {
+  switch (body?.provider) {
     case "youtube":
       console.log(3);
       // Get refresh token from YouTube

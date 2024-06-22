@@ -22,12 +22,14 @@ onMounted(async () => {
 
   console.log(window)
 
-  if (window.opener) {
-    window.opener.postMessage({
-      type: 'account-linked',
-      provider: body.provider,
-      data: response
-    }, '*');
+  if (response) {
+    if (window.opener) {
+      window.opener.postMessage({
+        type: 'account-linked',
+        provider: body.provider,
+        data: response
+      }, '*');
+    }
   }
 });
 </script>
