@@ -12,12 +12,12 @@ export default defineEventHandler(async (event) => {
 
   console.log(1);
 
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
-  }
+  // if (!user) {
+  //   throw createError({
+  //     statusCode: 401,
+  //     statusMessage: 'Unauthorized',
+  //   });
+  // }
 
   const token = body.token;
   if (!token) {
