@@ -1,7 +1,7 @@
 // Route for linking an external account to the current user's account
 
-import {serverSupabaseUser} from "#supabase/server";
-import {providers} from "~/server/database/schema";
+// import {serverSupabaseUser} from "#supabase/server";
+// import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
   console.log(0);
