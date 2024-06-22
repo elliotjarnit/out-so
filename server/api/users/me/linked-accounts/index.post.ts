@@ -35,21 +35,19 @@ export default defineEventHandler(async (event) => {
     case "youtube":
       console.log(3);
       // Get refresh token from YouTube
-      const url = "https://www.googleapis.com/oauth2/v4/token"
-
-      // const response = await fetch(url, {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/x-www-form-urlencoded",
-      //   },
-      //   body: new URLSearchParams({
-      //     client_id: "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
-      //     client_secret: process.env.YOUTUBE_SECRET ?? '',
-      //     code: token,
-      //     grant_type: "authorization_code",
-      //     redirect_uri: 'https://out.so/link/done',
-      //   }),
-      // });
+      const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
+        // method: "POST",
+        // headers: {
+        //   "Content-Type": "application/x-www-form-urlencoded",
+        // },
+        // body: new URLSearchParams({
+        //   client_id: "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
+        //   client_secret: process.env.YOUTUBE_SECRET ?? '',
+        //   code: token,
+        //   grant_type: "authorization_code",
+        //   redirect_uri: 'https://out.so/link/done',
+        // }),
+      });
       console.log(4);
 
       const tokenData: any = await response.json();
