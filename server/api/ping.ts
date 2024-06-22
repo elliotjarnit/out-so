@@ -1,3 +1,4 @@
 export default defineEventHandler((event) => {
-  return "pong";
+  const fet = fetch("https://httpbin.org/get");
+  return fet;
 });

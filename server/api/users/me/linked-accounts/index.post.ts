@@ -57,11 +57,11 @@ export default defineEventHandler(async (event) => {
 
       console.log(5);
 
-      // const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
-      //   headers: {
-      //     Authorization: `Bearer ${tokenData.access_token}`,
-      //   },
-      // });
+      const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+        },
+      });
       data = await ytInfo.json();
 
       console.log(data);
