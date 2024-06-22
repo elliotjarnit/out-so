@@ -6,7 +6,7 @@ import {providers} from "~/server/database/schema";
 export default defineEventHandler(async (event) => {
   const db = useDrizzle();
 
-  const user = await serverSupabaseUser(event);
+  // const user = await serverSupabaseUser(event);
   const body = await readBody(event);
 
   console.log(1);
