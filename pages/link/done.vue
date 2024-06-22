@@ -1,8 +1,33 @@
 <script setup lang="ts">
-onMounted(() => {
+const route = useRoute();
+
+onMounted(async () => {
+  const body = {}
+
+  if (route.query.state?.startsWith('youtube')) {
+    body.provider = 'youtube';
+    body.token = route.query.code;
+  } else if (route.query.state?.startsWith('instagram')) {
+    body.provider = 'instagram';
+  } else if (route.query.state?.startsWith('tiktok')) {
+    body.provider = 'tiktok';
+  }
+
+  const headers = useRequestHeaders(['cookie'])
+  const response = await $fetch('/api/users/me/linked-accounts', {
+    method: 'POST',
+    body: JSON.stringify(body),
+    headers: headers
+  });
+
   console.log(window)
+
   if (window.opener) {
-    window.opener.postMessage('account-linked', '*');
+    window.opener.postMessage({
+      type: 'account-linked',
+      provider: body.provider,
+      data: response
+    }, '*');
   }
 });
 </script>

@@ -5,6 +5,11 @@ definePageMeta({
 
 const user = useSupabaseUser();
 const router = useRouter();
+const accounts: any = ref({
+  youtube: null,
+  instagram: null,
+  tiktok: null
+});
 
 if (user.value?.user_metadata?.setupApp) {
   router.push('/dashboard');
@@ -26,9 +31,18 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
 
 onMounted(() => {
   window.addEventListener('message', (event)=> {
+    console.log(event)
     const data = event.data;
-    if (data === 'account-linked') {
+    if (data?.type === 'account-linked') {
       popup?.close();
+
+      if (data.provider === 'youtube') {
+        accounts.value.youtube = data.data;
+      } else if (data.provider === 'instagram') {
+        accounts.value.instagram = data.data;
+      } else if (data.provider === 'tiktok') {
+        accounts.value.tiktok = data.data;
+      }
     }
   });
 });
@@ -81,15 +95,18 @@ onMounted(() => {
       </div>
       <div class="platforms">
         <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
-          <span>Connect Youtube</span>
+          <span v-if="!accounts?.youtube">Connect Youtube</span>
+          <span v-else>Linked!</span>
           <Icon name="logos:youtube-icon" class="icon" dynamic />
         </div>
         <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
-          <span>Connect Instagram</span>
+          <span v-if="!accounts?.instagram">Connect Instagram</span>
+          <span v-else>Linked!</span>
           <Icon name="skill-icons:instagram" class="icon" dynamic />
         </div>
         <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
-          <span>Connect TikTok</span>
+          <span v-if="!accounts?.tiktok">Connect TikTok</span>
+          <span v-else>Linked!</span>
           <Icon name="logos:tiktok-icon" class="icon" dynamic />
         </div>
       </div>

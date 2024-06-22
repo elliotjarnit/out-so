@@ -62,7 +62,7 @@ export default defineEventHandler(async (event) => {
       });
       data = await ytInfo.json();
 
-      console.log(6);
+      console.log(data);
 
       db.insert(providers).values({
         "user": '1',
@@ -75,11 +75,14 @@ export default defineEventHandler(async (event) => {
 
       console.log(7);
 
-      addAccessToken(user.id, tokenData.access_token, tokenData.expires_in);
+      addAccessToken('1', tokenData.access_token, tokenData.expires_in);
 
       console.log(8);
 
-      return data.items[0].snippet;
+      return {
+        name: data.items[0].snippet.title,
+        picture: data.items[0].snippet.thumbnails.default.url,
+      };
     default:
       throw createError({
         statusCode: 400,
