@@ -4,6 +4,7 @@ import {serverSupabaseUser} from "#supabase/server";
 import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
+  console.log(0);
   const db = useDrizzle();
 
   // const user = await serverSupabaseUser(event);
