@@ -4,7 +4,7 @@ export const providers = sqliteTable('providers', {
   id: integer('id').primaryKey({autoIncrement: true}),
   user: text('owner').notNull(),
   type: text('type').notNull(),
-  platformId: text('platformId').notNull(),
+  platformId: text('platformId').notNull().unique(),
   refreshToken: text('refreshToken').notNull(),
   data: text('data').notNull(), // JSON string with provider-specific data
   created: integer('created').notNull(),

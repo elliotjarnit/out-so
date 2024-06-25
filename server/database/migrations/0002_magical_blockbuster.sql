@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `providers_platformId_unique` ON `providers` (`platformId`);

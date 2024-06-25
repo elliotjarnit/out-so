@@ -15,6 +15,13 @@
       "when": 1719347232930,
       "tag": "0001_yummy_shiva",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1719347640078,
+      "tag": "0002_magical_blockbuster",
+      "breakpoints": true
     }
   ]
 }

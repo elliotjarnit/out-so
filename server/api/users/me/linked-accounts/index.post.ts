@@ -4,16 +4,16 @@ import {serverSupabaseUser} from "#supabase/server";
 import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
-  // const user = await serverSupabaseUser(event);
+  const user = await serverSupabaseUser(event);
   const body = await readBody(event);
   const host = event.headers.get('host')
 
-  // if (!user) {
-  //   throw createError({
-  //     statusCode: 401,
-  //     statusMessage: 'Unauthorized',
-  //   });
-  // }
+  if (!user) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Unauthorized',
+    });
+  }
 
   if (!body?.token) {
     throw createError({
@@ -60,11 +60,9 @@ export default defineEventHandler(async (event) => {
         picture: ytInfoData.items[0].snippet.thumbnails.default.url,
       }
 
-      return ytInfoData;
-
       // Link account to user
       await useDrizzle().insert(providers).values({
-        "user": '1',
+        "user": user.id,
         "type": "youtube",
         "refreshToken": tokenData.refresh_token,
         "platformId": ytInfoData.items[0].id,
