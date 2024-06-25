@@ -61,7 +61,7 @@ export default defineEventHandler(async (event) => {
       }
 
       // Link account to user
-      await useDrizzle().insert(providers).values({
+      const provider = await useDrizzle().insert(providers).values({
         "user": user.id,
         "type": "youtube",
         "refreshToken": tokenData.refresh_token,
@@ -69,10 +69,10 @@ export default defineEventHandler(async (event) => {
         "data": JSON.stringify(tokenData),
         "created": Date.now(),
         "updated": Date.now(),
-      });
+      }).returning();
 
       // Add token to cache
-      // addAccessToken('1', tokenData.access_token, tokenData.expires_in);
+      addAccessToken(String(provider[0].id), tokenData.access_token, tokenData.expires_in);
 
       return data;
     default:
