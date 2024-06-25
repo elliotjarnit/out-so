@@ -48,35 +48,33 @@ export default defineEventHandler(async (event) => {
       const tokenData: any = await response.json();
 
       // Get YouTube channel info
-      const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
+      const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=id,snippet`, {
         headers: {
           Authorization: `Bearer ${tokenData.access_token}`,
         },
       });
-      const data: any = await ytInfo.json();
+      const ytInfoData: any = await ytInfo.json();
+
+      const data = {
+        name: ytInfoData.items[0].snippet.title,
+        picture: ytInfoData.items[0].snippet.thumbnails.default.url,
+      }
 
       // Link account to user
-      const dbResult = await useDrizzle().insert(providers).values({
+      await useDrizzle().insert(providers).values({
         "user": '1',
         "type": "youtube",
         "refreshToken": tokenData.refresh_token,
-        "data": JSON.stringify(data.items[0].snippet),
+        "platformId": ytInfoData.items[0].id,
+        "data": JSON.stringify(tokenData),
         "created": Date.now(),
         "updated": Date.now(),
-      }).returning();
-      return {
-        tokenData,
-        data,
-        dbResult,
-      };
+      });
 
       // Add token to cache
-      addAccessToken('1', tokenData.access_token, tokenData.expires_in);
+      // addAccessToken('1', tokenData.access_token, tokenData.expires_in);
 
-      return {
-        name: data.items[0].snippet.title,
-        picture: data.items[0].snippet.thumbnails.default.url,
-      };
+      return data;
     default:
       throw createError({
         statusCode: 400,
