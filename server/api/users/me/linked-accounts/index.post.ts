@@ -5,7 +5,7 @@ import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
   const db = useDrizzle();
-  const user = await serverSupabaseUser(event);
+  // const user = await serverSupabaseUser(event);
   const body = await readBody(event);
 
   // if (!user) {
@@ -15,14 +15,14 @@ export default defineEventHandler(async (event) => {
   //   });
   // }
 
-  if (!body.token) {
+  if (!body?.token) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Token is required',
     });
   }
 
-  if (!body.provider) {
+  if (!body?.provider) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Provider is required',
@@ -46,6 +46,7 @@ export default defineEventHandler(async (event) => {
         }),
       });
       const tokenData: any = await response.json();
+      return tokenData;
 
       // Get YouTube channel info
       const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
