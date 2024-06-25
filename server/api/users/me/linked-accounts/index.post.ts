@@ -45,16 +45,17 @@ export default defineEventHandler(async (event) => {
           redirect_uri: 'https://out.so/link/done',
         }),
       });
-
       const tokenData: any = await response.json();
+
+      // Get YouTube channel info
       const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
         headers: {
           Authorization: `Bearer ${tokenData.access_token}`,
         },
       });
-
       const data: any = await ytInfo.json();
 
+      // Link account to user
       db.insert(providers).values({
         "user": '1',
         "type": "youtube",
@@ -64,6 +65,7 @@ export default defineEventHandler(async (event) => {
         "updated": Date.now(),
       })
 
+      // Add token to cache
       addAccessToken('1', tokenData.access_token, tokenData.expires_in);
 
       return {
