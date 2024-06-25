@@ -46,7 +46,6 @@ export default defineEventHandler(async (event) => {
         }),
       });
       const tokenData: any = await response.json();
-      return tokenData;
 
       // Get YouTube channel info
       const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
@@ -55,6 +54,7 @@ export default defineEventHandler(async (event) => {
         },
       });
       const data: any = await ytInfo.json();
+      return data;
 
       // Link account to user
       db.insert(providers).values({
