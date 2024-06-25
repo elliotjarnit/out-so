@@ -55,10 +55,6 @@ export default defineEventHandler(async (event) => {
         },
       });
       const data: any = await ytInfo.json();
-      return {
-        tokenData,
-        data
-      }
 
       // Link account to user
       db.insert(providers).values({
@@ -69,6 +65,10 @@ export default defineEventHandler(async (event) => {
         "created": Date.now(),
         "updated": Date.now(),
       })
+      return {
+        tokenData,
+        data
+      };
 
       // Add token to cache
       addAccessToken('1', tokenData.access_token, tokenData.expires_in);
