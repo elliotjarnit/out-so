@@ -4,7 +4,6 @@ import {serverSupabaseUser} from "#supabase/server";
 import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
-  const db = useDrizzle();
   // const user = await serverSupabaseUser(event);
   const body = await readBody(event);
   const host = event.headers.get('host')
@@ -57,17 +56,18 @@ export default defineEventHandler(async (event) => {
       const data: any = await ytInfo.json();
 
       // Link account to user
-      db.insert(providers).values({
+      const dbResult = await useDrizzle().insert(providers).values({
         "user": '1',
         "type": "youtube",
         "refreshToken": tokenData.refresh_token,
         "data": JSON.stringify(data.items[0].snippet),
         "created": Date.now(),
         "updated": Date.now(),
-      })
+      }).returning();
       return {
         tokenData,
-        data
+        data,
+        dbResult,
       };
 
       // Add token to cache
