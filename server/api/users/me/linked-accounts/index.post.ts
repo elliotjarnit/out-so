@@ -60,6 +60,8 @@ export default defineEventHandler(async (event) => {
         picture: ytInfoData.items[0].snippet.thumbnails.default.url,
       }
 
+      return ytInfoData;
+
       // Link account to user
       await useDrizzle().insert(providers).values({
         "user": '1',
