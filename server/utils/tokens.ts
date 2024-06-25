@@ -1,37 +1,27 @@
-const accessTokens: { id: string, token: string, expires: string }[] = []
-
-function expireTokens() {
-  const now = Date.now()
-  const expiredTokens = accessTokens.filter(token => now >= new Date(token.expires).getTime())
-  expiredTokens.forEach(token => removeAccessToken(token.id))
+async function refreshToken(id: string) {
+  return null;
 }
 
-// Expire tokens every hour
-setInterval(expireTokens, 1000 * 60 * 60)
-
-export function addAccessToken(id: string, token: string, expiresIn: string) {
+export async function addAccessToken(id: string, token: string, expiresIn: number) {
   const now = Date.now()
   // Check if exists
-  const existingToken = accessTokens.find(token => token.id === id)
-  if (existingToken) {
-    existingToken.token = token
-    existingToken.expires = new Date(now + new Date(expiresIn).getTime()).toISOString()
-    return
-  }
-  accessTokens.push({ id, token, expires: new Date(now + new Date(expiresIn).getTime()).toISOString()})
+  await hubKV().set(`pat:${id}`, {
+    token,
+    expires: new Date(now + expiresIn * 1000).toISOString(),
+  })
 }
 
-export function getAccessToken(id: string) {
-  const token = accessTokens.find(token => token.id === id)
-  if (token && Date.now() < new Date(token.expires).getTime()) {
-    return token.token
-  } else if (token) {
-    removeAccessToken(id)
+export async function getAccessToken(id: string) {
+  // Get from KV and check if expired
+  const now = Date.now()
+  let token: any = await hubKV().get(`pat:${id}`)
+
+  if (!token || new Date(token.expires) < new Date(now)) {
+    token = await refreshToken(id)
   }
-  return null
+  return token;
 }
 
-export function removeAccessToken(id: string) {
-  const index = accessTokens.findIndex(token => token.id === id)
-  accessTokens.splice(index, 1)
+export async function removeAccessToken(id: string) {
+  return await hubKV().del(`pat:${id}`)
 }

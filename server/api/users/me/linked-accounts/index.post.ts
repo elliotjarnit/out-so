@@ -72,7 +72,7 @@ export default defineEventHandler(async (event) => {
       }).returning();
 
       // Add token to cache
-      addAccessToken(String(provider[0].id), tokenData.access_token, tokenData.expires_in);
+      await addAccessToken(provider[0].id.toString(), tokenData.access_token, tokenData.expires_in);
 
       return data;
     default:
