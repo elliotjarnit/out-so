@@ -4,13 +4,9 @@ import {serverSupabaseUser} from "#supabase/server";
 import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
-  console.log(0);
   const db = useDrizzle();
-
   const user = await serverSupabaseUser(event);
   const body = await readBody(event);
-
-  console.log(1);
 
   // if (!user) {
   //   throw createError({
@@ -19,50 +15,45 @@ export default defineEventHandler(async (event) => {
   //   });
   // }
 
-  const token = body?.token;
-  if (!token) {
+  if (!body.token) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Token is required',
     });
   }
 
-  console.log(2);
+  if (!body.provider) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Provider is required',
+    });
+  }
 
-  let data: any;
-  switch (body?.provider) {
+  switch (body.provider) {
     case "youtube":
-      return "h";
-      console.log(3);
       // Get refresh token from YouTube
-      // const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/x-www-form-urlencoded",
-      //   },
-      //   body: new URLSearchParams({
-      //     client_id: "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
-      //     client_secret: process.env.YOUTUBE_SECRET ?? '',
-      //     code: token,
-      //     grant_type: "authorization_code",
-      //     redirect_uri: 'https://out.so/link/done',
-      //   }),
-      // });
-      console.log(4);
+      const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          client_id: "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
+          client_secret: process.env.YOUTUBE_SECRET ?? '',
+          code: body.token,
+          grant_type: "authorization_code",
+          redirect_uri: 'https://out.so/link/done',
+        }),
+      });
 
       const tokenData: any = await response.json();
-      console.log(tokenData);
+      const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+        },
+      });
 
-      console.log(5);
-
-      // const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet`, {
-      //   headers: {
-      //     Authorization: `Bearer ${tokenData.access_token}`,
-      //   },
-      // });
-      data = await ytInfo.json();
-
-      console.log(data);
+      const data: any = await ytInfo.json();
 
       db.insert(providers).values({
         "user": '1',
@@ -73,11 +64,7 @@ export default defineEventHandler(async (event) => {
         "updated": Date.now(),
       })
 
-      console.log(7);
-
       addAccessToken('1', tokenData.access_token, tokenData.expires_in);
-
-      console.log(8);
 
       return {
         name: data.items[0].snippet.title,
