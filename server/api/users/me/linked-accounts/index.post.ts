@@ -7,6 +7,7 @@ export default defineEventHandler(async (event) => {
   const db = useDrizzle();
   // const user = await serverSupabaseUser(event);
   const body = await readBody(event);
+  const host = event.headers.get('host')
 
   // if (!user) {
   //   throw createError({
@@ -42,7 +43,7 @@ export default defineEventHandler(async (event) => {
           client_secret: process.env.YOUTUBE_SECRET ?? '',
           code: body.token,
           grant_type: "authorization_code",
-          redirect_uri: 'https://out.so/link/done',
+          redirect_uri: `https://${host}/link/done`,
         }),
       });
       const tokenData: any = await response.json();
