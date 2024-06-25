@@ -2,7 +2,7 @@
 const route = useRoute();
 
 onMounted(async () => {
-  const body = {}
+  const body: any = {}
 
   if (route.query.state?.startsWith('youtube')) {
     body.provider = 'youtube';

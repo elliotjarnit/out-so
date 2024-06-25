@@ -54,7 +54,10 @@ export default defineEventHandler(async (event) => {
         },
       });
       const data: any = await ytInfo.json();
-      return data;
+      return {
+        tokenData,
+        data
+      }
 
       // Link account to user
       db.insert(providers).values({
