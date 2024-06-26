@@ -66,7 +66,7 @@ export default defineEventHandler(async (event) => {
         "type": "youtube",
         "refreshToken": tokenData.refresh_token,
         "platformId": ytInfoData.items[0].id,
-        "data": JSON.stringify(tokenData),
+        "data": JSON.stringify(data),
         "created": Date.now(),
         "updated": Date.now(),
       }).returning();

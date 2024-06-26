@@ -1,0 +1,61 @@
+// Start importing videos from platform
+
+import {serverSupabaseUser} from "#supabase/server";
+
+export default defineEventHandler(async (event) => {
+  const user = await serverSupabaseUser(event);
+  const body = await readBody(event);
+
+  // if (!user) {
+  //   throw createError({
+  //     statusCode: 401,
+  //     statusMessage: 'Unauthorized',
+  //   });
+  // }
+
+  if (!body?.id) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'ID is required',
+    });
+  }
+
+  const providerQuery = await useDrizzle().select().from(tables.providers).where(eq(tables.providers.id, body.id))
+
+  if (providerQuery.length === 0) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Provider not found',
+    });
+  }
+
+  const provider = providerQuery[0]
+
+  // if (provider.user !== user?.id) {
+  //   throw createError({
+  //     statusCode: 403,
+  //     statusMessage: 'Forbidden',
+  //   });
+  // }
+
+  const token = await getAccessToken(provider.id.toString())
+
+  switch (provider.type) {
+    case "youtube":
+      const videoPlaylistRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${provider.platformId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const videoPlaylistData: any = await videoPlaylistRes.json()
+      const playlistId = videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads
+
+      const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const videosData: any = await videosRes.json()
+      return videosData;
+  }
+})
