@@ -31,7 +31,7 @@ export default defineTask({
         updated: Date.now()
       }).returning();
 
-      const blobLocation = `${user}/${videoDB[0].id}`
+      const blobLocation = `${user}/${videoDB[0].id}.mp4`
       await hubBlob().put(blobLocation, video)
 
       await useDrizzle().update(videos).set({
