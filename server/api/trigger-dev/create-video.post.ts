@@ -3,6 +3,8 @@ import {videos} from "~/server/database/schema";
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
 
+  return body;
+
   if (body?.trigger_secret != process.env.TRIGGER_SECRET) {
     throw createError({
       statusCode: 401,

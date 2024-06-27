@@ -1,5 +1,5 @@
 import ytdl from "ytdl-core";
-import { task } from "@trigger.dev/sdk/v3";
+import { task, logger } from "@trigger.dev/sdk/v3";
 import {
   S3Client,
   PutObjectCommand
@@ -30,7 +30,7 @@ export const youtubeImportTask = task({
       const videoInfo = await ytdl.getInfo(id);
       const video: any = ytdl.downloadFromInfo(videoInfo);
 
-      const videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
+      let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
         method: 'POST',
         body: JSON.stringify({
           trigger_secret: process.env.API_SECRET,
@@ -49,6 +49,9 @@ export const youtubeImportTask = task({
           }
         })
       })
+      videoDB = await videoDB.json();
+
+      logger.info("Video created", videoDB);
 
       const blobLocation = `${payload.user}/${videoDB[0].id}.mp4`
 
@@ -59,7 +62,7 @@ export const youtubeImportTask = task({
         ContentType: 'video/mp4',
       }));
 
-      await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
+      let blobUpdate: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
         method: 'POST',
         body: JSON.stringify({
           trigger_secret: process.env.API_SECRET,
@@ -69,6 +72,9 @@ export const youtubeImportTask = task({
           }
         })
       })
+      blobUpdate = await blobUpdate.json();
+
+      logger.info("Blob location updated", blobUpdate);
 
       addedIds.push(videoDB[0].id.toString());
     }
