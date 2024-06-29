@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="page">
+  <div class="main">
     <div class="header">
       <div class="nav">
         <NuxtLink class="home-link" to="/">
@@ -30,23 +30,22 @@
 </template>
 
 <style scoped lang="scss">
-.page {
+.main {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin: 0 auto;
-  max-width: 1440px;
+  width: 100%;
+  height: 100vh;
+}
 
-  .content {
-    display: flex;
-    flex-direction: column;
-    padding: 0 1.5rem;
-    width: 100%;
-    min-height: calc(100vh - 70px);
-    overflow: hidden;
-    position: relative;
-    height: 1px; // Fix
-  }
+.content {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  width: 100%;
+  min-height: calc(100vh - 70px);
+  overflow: hidden;
+  position: relative;
+  height: 1px; // Fix
 }
 
 .header {

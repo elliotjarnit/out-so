@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
       const videoPlaylistData: any = await videoPlaylistRes.json()
       const playlistId = videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads
 
-      const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50`, {
+      const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=id&playlistId=${playlistId}&maxResults=50`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

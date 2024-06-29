@@ -2,15 +2,24 @@
   <Head>
     <title>Out</title>
   </Head>
-  <NuxtLayout>
-    <NuxtPage />
-  </NuxtLayout>
+  <div class="page">
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </div>
 </template>
 
 <script setup lang="ts">
 </script>
 
 <style lang="scss">
+.page {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  width: 100%;
+}
+
 body {
   margin: 0;
   font-family: 'Inter', sans-serif;

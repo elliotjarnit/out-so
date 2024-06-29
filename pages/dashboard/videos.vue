@@ -1,4 +1,9 @@
 <script setup lang="ts">
+definePageMeta({
+  middleware: ['auth'],
+  layout: 'dashboard'
+});
+
 const { data: videos } = await useAuthedFetch('/api/users/me/videos')
 </script>
 
@@ -11,7 +16,7 @@ const { data: videos } = await useAuthedFetch('/api/users/me/videos')
     <div v-else>
       <ul>
         <li v-for="video in videos" :key="video.id">
-          <nuxt-link :to="`/api/blobs/test-video.mp4`">{{ video.title }}</nuxt-link>
+          <NuxtLink >{{ video.title }}</NuxtLink>
         </li>
       </ul>
     </div>

@@ -3,6 +3,7 @@
 
 definePageMeta({
   layout: 'auth',
+  middleware: ['no-auth']
 })
 </script>
 

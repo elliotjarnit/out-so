@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   layout: 'auth',
+  middleware: ['no-auth']
 })
 
 const email = useState('auth-email');
@@ -22,9 +23,6 @@ onMounted(() => {
   }
 });
 
-function login() {
-  // TODO: Login user
-}
 </script>
 
 <template>

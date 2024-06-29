@@ -1,17 +1,12 @@
 <script setup lang="ts">
 // Shared layout for auth pages which allows smooth transition between login and register fields
-
+const navigatedTo = ref(false);
 const emailState = useState('auth-email');
 const passwordState = useState('auth-password');
 const usernameState = useState('auth-username');
 const router = useRouter();
 const route = useRoute();
 const supabase = useSupabaseClient();
-const user = useSupabaseUser();
-
-if (user.value) {
-  router.push('/dashboard');
-}
 
 async function checkIfEmailExists(email: string) {
   const { data, error }  = await supabase.from('emails').select('email').eq('email', email);
@@ -24,6 +19,7 @@ async function checkIfEmailExists(email: string) {
 async function continueAction() {
   let error;
   if (route.path === '/get-started') {
+    navigatedTo.value = true;
     if (await checkIfEmailExists(emailState.value as string)) {
       await router.push({
         path: '/login',
@@ -71,7 +67,7 @@ async function continueAction() {
 
 // Watch email
 watch(emailState, (newEmail) => {
-  if (route.path !== '/get-started') {
+  if (route.path !== '/get-started' && navigatedTo.value) {
     router.push('/get-started');
     passwordState.value = '';
     usernameState.value = '';
