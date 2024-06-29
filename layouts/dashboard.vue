@@ -32,7 +32,9 @@ const route = useRoute();
       </div>
     </div>
   </div>
-  <slot />
+  <div class="content">
+    <slot />
+  </div>
 </template>
 
 <style scoped lang="scss">
@@ -42,6 +44,7 @@ const route = useRoute();
   width: 300px;
   height: 100vh;
   border-right: 2px solid #EDEDED;
+  position: relative;
 }
 
 .sidebar-header {
@@ -131,5 +134,12 @@ const route = useRoute();
   height: 2px;
   background-color: #EDEDED;
   margin: 0.5rem 0;
+}
+
+.content {
+  padding: 2rem;
+  height: 100vh;
+  overflow-y: auto;
+  width: calc(100% - 300px);
 }
 </style>
