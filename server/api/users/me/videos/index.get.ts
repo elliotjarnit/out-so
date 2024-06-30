@@ -10,5 +10,11 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  return useDrizzle().select().from(tables.videos).where(eq(tables.videos.user, user.id));
+  const videos: any = useDrizzle().select().from(tables.videos).where(eq(tables.videos.user, user.id));
+
+  for (let i = 0; i < videos.length; i++) {
+    videos[i].uploadedTo = JSON.parse(videos[i].uploadedTo);
+  }
+
+  return videos;
 });
