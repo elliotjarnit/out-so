@@ -8,7 +8,8 @@ export default defineNuxtConfig({
     "@nuxtjs/supabase",
     "@nuxtjs/google-fonts",
     "nuxt-svgo",
-    "nuxt-icon"
+    "nuxt-icon",
+    '@pinia/nuxt',
   ],
   supabase: {
     redirect: false

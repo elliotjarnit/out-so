@@ -5,6 +5,10 @@ definePageMeta({
 });
 
 const { data: videos } = await useAuthedFetch('/api/users/me/videos')
+
+const devVideos = computed(() => {
+  return Array.from({ length: 100 }, (_, i) => videos.value[0])
+})
 </script>
 
 <template>
@@ -14,7 +18,7 @@ const { data: videos } = await useAuthedFetch('/api/users/me/videos')
       <p>You have no videos yet.</p>
     </div>
     <div class="videos">
-      <div v-for="video in videos" :key="video.id" class="video">
+      <div v-for="video in devVideos" :key="video.id" class="video">
         <span class="title">{{ video.title }}</span>
         <div class="video-info">
 
@@ -35,6 +39,7 @@ const { data: videos } = await useAuthedFetch('/api/users/me/videos')
 
 .videos {
   background-color: #F1F1F1;
+  border: 2px solid #EDEDED;
   padding: 1rem;
   border-radius: 15px;
   display: grid;
@@ -42,6 +47,7 @@ const { data: videos } = await useAuthedFetch('/api/users/me/videos')
   gap: 1rem;
   flex: 1 1 auto;
   margin-bottom: 1rem;
+  overflow-y: auto;
 
   .video {
     background-color: #FFF;
