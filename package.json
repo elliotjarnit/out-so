@@ -17,6 +17,7 @@
     "@formkit/auto-animate": "^0.8.2",
     "@iconify-json/logos": "^1.1.42",
     "@lucia-auth/adapter-drizzle": "^1.0.7",
+    "@noble/hashes": "^1.4.0",
     "@nuxthub/core": "^0.6.17",
     "@pinia/nuxt": "^0.5.1",
     "@trigger.dev/sdk": "3.0.0-beta.44",

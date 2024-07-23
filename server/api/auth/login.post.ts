@@ -1,7 +1,9 @@
-import { verify } from "@node-rs/argon2";
+import { argon2id } from '@noble/hashes/argon2';
+import { bytesToHex } from '@noble/hashes/utils';
 
 export default eventHandler(async (event) => {
   const body = await readBody(event);
+  const runtimeConfig = useRuntimeConfig();
 
   if (body.username && body.email) {
     throw createError({
@@ -80,13 +82,15 @@ export default eventHandler(async (event) => {
     }
   }
 
-  const validPassword = await verify(existingUser?.passwordHash, body?.password, {
-    memoryCost: 19456,
-    timeCost: 2,
-    outputLen: 32,
-    parallelism: 1
+  const salt = existingUser?.passwordHash?.slice(-32);
+  const givenHash = argon2id(body?.password + runtimeConfig.private.pepper, salt, {
+    m: 47104,
+    t: 1,
+    dkLen: 32,
+    p: 1
   });
 
+  const validPassword = bytesToHex(givenHash) + salt === existingUser.passwordHash;
   if (!validPassword) {
     throw createError({
       message: "Incorrect password",

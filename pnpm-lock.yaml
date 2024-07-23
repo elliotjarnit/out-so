@@ -23,6 +23,9 @@ importers:
       '@lucia-auth/adapter-drizzle':
         specifier: ^1.0.7
         version: 1.0.7(lucia@3.2.0)
+      '@noble/hashes':
+        specifier: ^1.4.0
+        version: 1.4.0
       '@nuxthub/core':
         specifier: ^0.6.17
         version: 0.6.17(ioredis@5.4.1)(magicast@0.3.4)(rollup@4.17.2)(vite@5.2.11(@types/node@20.14.9)(sass@1.77.0)(terser@5.31.1))
@@ -1206,6 +1209,10 @@ packages:
   '@netlify/serverless-functions-api@1.14.0':
     resolution: {integrity: sha512-HUNETLNvNiC2J+SB/YuRwJA9+agPrc0azSoWVk8H85GC+YE114hcS5JW+dstpKwVerp2xILE3vNWN7IMXP5Q5Q==}
     engines: {node: ^14.18.0 || >=16.0.0}
+
+  '@noble/hashes@1.4.0':
+    resolution: {integrity: sha512-V1JJ1WTRUqHHrOSh597hURcMqVKVGL/ea3kv0gSnEdsEZ0/+VyPghM1lMNGc00z7CIQorSvbKpuJkxvuHbvdbg==}
+    engines: {node: '>= 16'}
 
   '@node-rs/argon2-android-arm-eabi@1.7.0':
     resolution: {integrity: sha512-udDqkr5P9E+wYX1SZwAVPdyfYvaF4ry9Tm+R9LkfSHbzWH0uhU6zjIwNRp7m+n4gx691rk+lqqDAIP8RLKwbhg==}
@@ -7233,6 +7240,8 @@ snapshots:
     dependencies:
       '@netlify/node-cookies': 0.1.0
       urlpattern-polyfill: 8.0.2
+
+  '@noble/hashes@1.4.0': {}
 
   '@node-rs/argon2-android-arm-eabi@1.7.0':
     optional: true

@@ -1,8 +1,10 @@
-import { hash } from "@node-rs/argon2";
 import { generateIdFromEntropySize } from "lucia";
+import { argon2id } from '@noble/hashes/argon2';
+import { bytesToHex, randomBytes } from '@noble/hashes/utils';
 
 export default eventHandler(async (event) => {
   const body = await readBody(event);
+  const runtimeConfig = useRuntimeConfig();
 
   if (
     typeof body?.username !== "string" ||
@@ -44,11 +46,12 @@ export default eventHandler(async (event) => {
     });
   }
 
-  const passwordHash = await hash(body?.password, {
-    memoryCost: 19456,
-    timeCost: 2,
-    outputLen: 32,
-    parallelism: 1
+  const salt = generateIdFromEntropySize(20);
+  const passwordHash = argon2id(body?.password + runtimeConfig.private.pepper, salt, {
+    m: 47104,
+    t: 1,
+    dkLen: 32,
+    p: 1
   });
   const userId = generateIdFromEntropySize(10);
 
@@ -56,7 +59,7 @@ export default eventHandler(async (event) => {
     id: userId,
     username: body?.username,
     email: body?.email,
-    passwordHash: passwordHash
+    passwordHash: bytesToHex(passwordHash) + salt,
   }).returning({
     id: tables.users.id,
     username: tables.users.username,
