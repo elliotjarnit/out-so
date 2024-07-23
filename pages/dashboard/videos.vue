@@ -1,25 +1,24 @@
 <script setup lang="ts">
 definePageMeta({
-  middleware: ['auth'],
   layout: 'dashboard'
 });
 
-const { data: videos } = await useAuthedFetch('/api/users/me/videos')
+const { data: videos } = await useRequestFetch()('/api/users/me/videos')
 
 const devVideos = computed(() => {
-  return Array.from({ length: 100 }, (_, i) => videos.value[0])
+  return Array.from({ length: 100 }, (_, i) => videos?.value[0])
 })
 </script>
 
 <template>
   <div class="container">
     <h1>All Videos</h1>
-    <div v-if="videos.length === 0">
+    <div v-if="videos?.length === 0">
       <p>You have no videos yet.</p>
     </div>
     <div class="videos">
       <div v-for="video in devVideos" :key="video.id" class="video">
-        <span class="title">{{ video.title }}</span>
+        <span class="title">{{ video?.title }}</span>
         <div class="video-info">
 
         </div>

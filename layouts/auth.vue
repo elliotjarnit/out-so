@@ -6,18 +6,17 @@ const passwordState = useState('auth-password');
 const usernameState = useState('auth-username');
 const router = useRouter();
 const route = useRoute();
-const supabase = useSupabaseClient();
 
 async function checkIfEmailExists(email: string) {
-  const { data, error }  = await supabase.from('emails').select('email').eq('email', email);
-  if (error) {
-    return false;
-  }
-  return data.length > 0;
+  const data = await $fetch('/api/auth/user-exists', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
+
+  return data.exists;
 }
 
 async function continueAction() {
-  let error;
   if (route.path === '/get-started') {
     navigatedTo.value = true;
     if (await checkIfEmailExists(emailState.value as string)) {
@@ -36,31 +35,30 @@ async function continueAction() {
       });
     }
   } else if (route.path === '/login') {
-    const auth = await supabase.auth.signInWithPassword({
-      email: emailState.value as string,
-      password: passwordState.value as string,
+    const auth = await useRequestFetch()('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: emailState.value as string,
+        password: passwordState.value as string,
+      }),
     });
-    error = auth.error;
 
-    if (!error && auth.data.session) {
+    if (auth) {
       await router.push('/dashboard');
     }
   } else if (route.path === '/register') {
-    const auth = await supabase.auth.signUp({
-      email: emailState.value as string,
-      password: passwordState.value as string,
-      options: {
-        data: {
-          username: usernameState.value as string,
-          setupApp: true
-        },
-      },
+    const auth = await useRequestFetch()('/api/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: emailState.value as string,
+        password: passwordState.value as string,
+        username: usernameState.value as string,
+      }),
     });
-    error = auth.error;
-  }
 
-  if (error) {
-    console.error(error);
+    if (auth) {
+      await router.push('/dashboard');
+    }
   }
 }
 

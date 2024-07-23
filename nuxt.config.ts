@@ -5,15 +5,11 @@ export default defineNuxtConfig({
     "@formkit/auto-animate",
     "nuxt-link-checker",
     "@nuxthub/core",
-    "@nuxtjs/supabase",
     "@nuxtjs/google-fonts",
     "nuxt-svgo",
     "nuxt-icon",
     '@pinia/nuxt',
   ],
-  supabase: {
-    redirect: false
-  },
   googleFonts: {
     families: {
       Inter: [300, 400, 500, 600, 700]

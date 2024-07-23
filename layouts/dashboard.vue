@@ -1,5 +1,4 @@
 <script setup lang="ts">
-const user = useSupabaseUser();
 const route = useRoute();
 </script>
 
@@ -16,20 +15,20 @@ const route = useRoute();
       </NuxtLink>
     </div>
     <div class="sidebar-links">
-      <div class="link" :class="{selected: route.path == '/dashboard/videos'}">
+      <NuxtLink class="link" :class="{selected: route.path == '/dashboard/videos'}" to="/dashboard/videos">
         <img src="~/assets/logo/small-light.png" class="icon" v-if="route.path == '/dashboard/videos'" alt="Out Logo"/>
         <img src="~/assets/logo/small-dark.png" class="icon" v-else alt="Out Logo" />
-        <NuxtLink to="/dashboard/videos">All Videos</NuxtLink>
-      </div>
+        All Videos
+      </NuxtLink>
       <div class="separator" />
-      <div class="link" :class="{selected: route.path == '/dashboard/reupload'}">
+      <NuxtLink class="link" :class="{selected: route.path == '/dashboard/reupload'}" to="/dashboard/reupload">
         <Icon name="iconoir:upload" />
-        <NuxtLink to="/dashboard/reupload">Reupload</NuxtLink>
-      </div>
-      <div class="link" :class="{selected: route.path == '/dashboard/tasks'}">
+        Reupload
+      </NuxtLink>
+      <NuxtLink class="link" :class="{selected: route.path == '/dashboard/tasks'}" to="/dashboard/tasks">
         <Icon name="iconoir:hourglass" />
-        <NuxtLink to="/dashboard/tasks">Your Tasks</NuxtLink>
-      </div>
+        Your Tasks
+      </NuxtLink>
     </div>
   </div>
   <div class="content">
@@ -101,6 +100,10 @@ const route = useRoute();
     padding: 1rem;
     transition: all 0.3s;
     cursor: pointer;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: black;
 
     &:hover {
       background-color: #EDEDED;
@@ -109,13 +112,6 @@ const route = useRoute();
     .icon {
       width: 24px;
       height: 24px;
-    }
-
-    a {
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: black;
     }
 
     &.selected {

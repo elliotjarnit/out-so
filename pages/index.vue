@@ -16,11 +16,10 @@ const underlineWidth = computed(() => {
   return ((soText?.value?.offsetWidth ?? 0) - 5) + 'px';
 });
 
-const user = useSupabaseUser();
-const supabase = useSupabaseClient();
-
 async function logout() {
-  await supabase.auth.signOut();
+  await $fetch('/api/auth/logout', {
+    method: 'POST',
+  });
 }
 </script>
 

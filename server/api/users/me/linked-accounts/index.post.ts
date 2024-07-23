@@ -1,10 +1,8 @@
 // Route for linking an external account to the current user's account
-
-import {serverSupabaseUser} from "#supabase/server";
 import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event);
+  const user = event.context.user;
   const body = await readBody(event);
   const host = event.headers.get('host')
 
@@ -62,7 +60,7 @@ export default defineEventHandler(async (event) => {
 
       // Link account to user
       const provider = await useDrizzle().insert(providers).values({
-        "user": user.id,
+        "userId": user.id,
         "type": "youtube",
         "refreshToken": tokenData.refresh_token,
         "platformId": ytInfoData.items[0].id,

@@ -1,9 +1,8 @@
 // Start importing videos from platform
 
-import {serverSupabaseUser} from "#supabase/server";
 
 export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event);
+  const user = event.context.user;
   const body = await readBody(event);
 
   // if (!user) {

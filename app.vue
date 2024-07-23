@@ -1,3 +1,7 @@
+<script setup lang="ts">
+const user = useUser();
+</script>
+
 <template>
   <Head>
     <title>Out</title>
@@ -8,9 +12,6 @@
     </NuxtLayout>
   </div>
 </template>
-
-<script setup lang="ts">
-</script>
 
 <style lang="scss">
 .page {
