@@ -1,5 +1,5 @@
 export default eventHandler(async (event) => {
-  const lucia = useLucia();
+  const lucia = await useLucia();
 
   if (!event.context.session) {
     throw createError({

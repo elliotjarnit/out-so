@@ -4,7 +4,7 @@ import { bytesToHex } from '@noble/hashes/utils';
 export default eventHandler(async (event) => {
   const body = await readBody(event);
   const runtimeConfig = useRuntimeConfig();
-  const lucia = useLucia();
+  const lucia = await useLucia();
 
   if (body.username && body.email) {
     throw createError({
