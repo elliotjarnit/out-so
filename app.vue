@@ -7,6 +7,7 @@ const user = useUser();
     <title>Out</title>
   </Head>
   <div class="page">
+    <NuxtLoadingIndicator />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
