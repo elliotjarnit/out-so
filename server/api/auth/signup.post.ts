@@ -5,6 +5,7 @@ import { bytesToHex, randomBytes } from '@noble/hashes/utils';
 export default eventHandler(async (event) => {
   const body = await readBody(event);
   const runtimeConfig = useRuntimeConfig();
+  const lucia = useLucia();
 
   if (
     typeof body?.username !== "string" ||

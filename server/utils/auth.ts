@@ -1,24 +1,10 @@
 import { Lucia } from "lucia";
 import { DrizzleSQLiteAdapter } from "@lucia-auth/adapter-drizzle";
 
-export let lucia: any;
-
-declare module "lucia" {
-  interface Register {
-    Lucia: typeof lucia;
-    DatabaseUserAttributes: DatabaseUserAttributes;
-  }
-}
-
-interface DatabaseUserAttributes {
-  username: string;
-  email: string;
-}
-
-onHubReady(async () => {
+export function useLucia() {
   const adapter = new DrizzleSQLiteAdapter(useDrizzle(), tables.sessions, tables.users)
 
-  lucia = new Lucia(adapter, {
+  const lucia = new Lucia(adapter, {
     sessionCookie: {
       attributes: {
         secure: !process.dev
@@ -31,4 +17,16 @@ onHubReady(async () => {
       };
     }
   });
-});
+}
+
+declare module "lucia" {
+  interface Register {
+    Lucia: typeof lucia;
+    DatabaseUserAttributes: DatabaseUserAttributes;
+  }
+}
+
+interface DatabaseUserAttributes {
+  username: string;
+  email: string;
+}
