@@ -5,14 +5,11 @@ export default defineNuxtConfig({
     "@formkit/auto-animate",
     "nuxt-link-checker",
     "@nuxthub/core",
-    "@nuxtjs/supabase",
     "@nuxtjs/google-fonts",
     "nuxt-svgo",
-    "nuxt-icon"
+    "nuxt-icon",
+    '@pinia/nuxt',
   ],
-  supabase: {
-    redirect: false
-  },
   googleFonts: {
     families: {
       Inter: [300, 400, 500, 600, 700]
@@ -27,6 +24,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       baseURL: process.env.BASE_URL || "http://localhost:3000"
+    },
+    private: {
+      pepper: process.env.PW_PEPPER
     }
   },
   svgo: {

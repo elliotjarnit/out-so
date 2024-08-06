@@ -1,5 +1,13 @@
 <script setup lang="ts">
+const user = useUser();
 
+async function logout() {
+  await useRequestFetch()('/api/auth/logout', {
+    method: 'POST',
+  });
+
+  window.location.reload();
+}
 </script>
 
 <template>
@@ -12,7 +20,7 @@
         <NuxtLink class="nav-link"></NuxtLink>
       </div>
       <div class="auth">
-        <div class="unauthed">
+        <div class="unauthed" v-if="!user">
           <NuxtLink to="/login" class="nav-link">Log in</NuxtLink>
           <UIButton
             color="dark"
@@ -21,6 +29,15 @@
             Get Started
             </UIButton>
         </div>
+        <div class="authed" v-else>
+          <UIButton
+            color="dark"
+            @click="logout"
+          >
+            Log out
+          </UIButton>
+        </div>
+
       </div>
     </div>
     <div class="content">

@@ -1,16 +1,18 @@
+<script setup lang="ts">
+const user = useUser();
+</script>
+
 <template>
   <Head>
     <title>Out</title>
   </Head>
   <div class="page">
+    <NuxtLoadingIndicator />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
   </div>
 </template>
-
-<script setup lang="ts">
-</script>
 
 <style lang="scss">
 .page {

@@ -3,7 +3,7 @@ definePageMeta({
   layout: 'simple',
 })
 
-const user = useSupabaseUser();
+const user = useUser();
 const router = useRouter();
 const accounts: any = ref({
   youtube: null,
@@ -11,9 +11,9 @@ const accounts: any = ref({
   tiktok: null
 });
 
-if (user.value?.user_metadata?.setupApp) {
-  router.push('/dashboard');
-}
+// if (user.value?.) {
+//   router.push('/dashboard');
+// }
 
 const stage = ref(1);
 const youtubeSelected = ref(false);
