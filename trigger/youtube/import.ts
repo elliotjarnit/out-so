@@ -2,7 +2,6 @@ import ytdl from "ytdl-core";
 import { task, logger } from "@trigger.dev/sdk/v3";
 import {
   S3Client,
-  PutObjectCommand,
 } from "@aws-sdk/client-s3";
 
 import {

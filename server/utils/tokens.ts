@@ -29,7 +29,11 @@ async function refreshToken(id: string) {
   }
 
   await addAccessToken(id, token, expiresIn)
-  return token;
+  return {
+    access_token: token,
+    refresh_token: provider.refreshToken,
+    expires_in: expiresIn,
+  }
 }
 
 export async function addAccessToken(id: string, token: string, expiresIn: number) {
@@ -48,9 +52,23 @@ export async function getAccessToken(id: string) {
   let token = tokenData?.token
 
   if (!token || new Date(tokenData?.expires ?? 0) < new Date(now)) {
-    token = await refreshToken(id)
+    const refreshData = await refreshToken(id)
+    token = refreshData?.access_token
   }
   return token;
+}
+
+export async function getAccessAndRefreshToken(id: string) {
+  const provider = (await useDrizzle().select().from(tables.providers).where(eq(tables.providers.id, Number(id))))[0]
+  if (!provider) {
+    return undefined;
+  }
+
+  const token = await getAccessToken(id)
+  return {
+    access_token: token,
+    refresh_token: provider.refreshToken,
+  }
 }
 
 export async function removeAccessToken(id: string) {
