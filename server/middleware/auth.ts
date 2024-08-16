@@ -9,7 +9,10 @@ export default defineEventHandler(async (event) => {
     const originHeader = getHeader(event, "Origin") ?? null;
     const hostHeader = getHeader(event, "Host") ?? null;
     console.log(originHeader, hostHeader)
-    if (!originHeader || !hostHeader || !verifyRequestOrigin(originHeader, [hostHeader])) {
+
+    const allowed = [hostHeader ?? '', "cloud.trigger.dev"]
+
+    if (!originHeader || !hostHeader || !verifyRequestOrigin(originHeader, allowed)) {
       return event.node.res.writeHead(403).end();
     }
   }
