@@ -5,7 +5,8 @@ import type { Session, User } from "lucia";
 export default defineEventHandler(async (event) => {
   const lucia = await useLucia();
 
-  if (event.method !== "GET" && !process.dev) {
+  if (event.method !== "GET" && !process.dev && !event.node.req.url?.startsWith('/api/_hub/')) {
+    console.log(process.dev)
     const originHeader = getHeader(event, "Origin") ?? null;
     const hostHeader = getHeader(event, "Host") ?? null;
     if (!originHeader || !hostHeader || !verifyRequestOrigin(originHeader, [hostHeader])) {

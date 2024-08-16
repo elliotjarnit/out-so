@@ -29,7 +29,7 @@ export const youtubeImportTask = task({
       auth: oauth2Client,
     });
 
-    const res = await youtube.videos.insert({
+    const res = youtube.videos.insert({
       part: 'snippet,status',
       requestBody: {
         snippet: {
