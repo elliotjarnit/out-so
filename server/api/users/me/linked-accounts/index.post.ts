@@ -1,5 +1,5 @@
 // Route for linking an external account to the current user's account
-import {providers} from "~/server/database/schema";
+import {providers, users} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user;
@@ -51,6 +51,16 @@ export default defineEventHandler(async (event) => {
           Authorization: `Bearer ${tokenData.access_token}`,
         },
       });
+
+      if (!ytInfo.ok) {
+        console.error(await ytInfo.json());
+
+        throw createError({
+          statusCode: 400,
+          statusMessage: 'Invalid token',
+        });
+      }
+
       const ytInfoData: any = await ytInfo.json();
 
       const data = {
@@ -65,12 +75,10 @@ export default defineEventHandler(async (event) => {
         "refreshToken": tokenData.refresh_token,
         "platformId": ytInfoData.items[0].id,
         "data": JSON.stringify(data),
-        "created": Date.now(),
-        "updated": Date.now(),
-      }).returning();
+      }).returning().get();
 
       // Add token to cache
-      await addAccessToken(provider[0].id.toString(), tokenData.access_token, tokenData.expires_in);
+      await addAccessToken(provider.id.toString(), tokenData.access_token, tokenData.expires_in);
 
       return data;
     default:

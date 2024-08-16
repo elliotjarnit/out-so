@@ -14,7 +14,7 @@ onMounted(async () => {
   }
 
   const headers = useRequestHeaders(['cookie'])
-  const response = await $fetch('/api/users/me/linked-accounts', {
+  const response = await useRequestFetch()('/api/users/me/linked-accounts', {
     method: 'POST',
     body: JSON.stringify(body),
     headers: headers
