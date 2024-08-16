@@ -59,6 +59,7 @@ export const youtubeImportTask = task({
 
         if (!videoDB.ok) {
           console.error("URL", process.env.API_BASE_URL + '/trigger-dev/create-video')
+          console.error("Headers", videoDB.headers.raw());
           console.error("Status", videoDB.status);
           console.error("Error", await videoDB.text());
           throw new Error("Failed to create video");
