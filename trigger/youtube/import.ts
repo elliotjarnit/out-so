@@ -1,4 +1,4 @@
-import ytdl from "ytdl-core";
+import ytdl from "@distube/ytdl-core";
 import { task, logger } from "@trigger.dev/sdk/v3";
 import {
   S3Client,
@@ -80,6 +80,11 @@ export const youtubeImportTask = task({
         })
 
         await upload.done();
+
+        logger.info("Blob uploaded", {
+          blobLocation,
+          videoId: videoDB[0].id
+        });
 
         let blobUpdate: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
           method: 'POST',

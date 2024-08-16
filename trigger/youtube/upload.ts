@@ -1,4 +1,4 @@
-import ytdl from "ytdl-core";
+import ytdl from "@distube/ytdl-core";
 import { task, logger } from "@trigger.dev/sdk/v3";
 import {google} from "googleapis";
 
@@ -29,20 +29,20 @@ export const youtubeUploadTask = task({
       auth: oauth2Client,
     });
 
-    const res = youtube.videos.insert({
-      part: 'snippet,status',
-      requestBody: {
-        snippet: {
-          title: 'Test video',
-          description: 'Test video description',
-        },
-        status: {
-          privacyStatus: 'private',
-        },
-      },
-      media: {
-        body: payload.videoBlob,
-      },
-    });
+    // const res = youtube.videos.insert({
+    //   part: 'snippet,status',
+    //   requestBody: {
+    //     snippet: {
+    //       title: 'Test video',
+    //       description: 'Test video description',
+    //     },
+    //     status: {
+    //       privacyStatus: 'private',
+    //     },
+    //   },
+    //   media: {
+    //     body: payload.videoBlob,
+    //   },
+    // });
   },
 });

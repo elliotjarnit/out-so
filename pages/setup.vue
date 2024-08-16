@@ -5,11 +5,7 @@ definePageMeta({
 
 const user = useUser();
 const router = useRouter();
-const accounts: any = ref({
-  youtube: null,
-  instagram: null,
-  tiktok: null
-});
+const accounts = ref<any[]>([]);
 
 // if (user.value?.) {
 //   router.push('/dashboard');
@@ -36,13 +32,10 @@ onMounted(() => {
     if (data?.type === 'account-linked') {
       popup?.close();
 
-      if (data.provider === 'youtube') {
-        accounts.value.youtube = data.data;
-      } else if (data.provider === 'instagram') {
-        accounts.value.instagram = data.data;
-      } else if (data.provider === 'tiktok') {
-        accounts.value.tiktok = data.data;
-      }
+      accounts.value.push({
+        type: data.provider,
+        data: data.data
+      })
     }
   });
 });
@@ -96,21 +89,29 @@ onMounted(() => {
       <div class="platforms">
         <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
           <span v-if="!accounts?.youtube">Connect Youtube</span>
-          <span v-else>Linked!</span>
+          <span v-else>Connect Another</span>
           <Icon name="logos:youtube-icon" class="icon" dynamic />
         </div>
         <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
           <span v-if="!accounts?.instagram">Connect Instagram</span>
-          <span v-else>Linked!</span>
+          <span v-else>Connect Another</span>>
           <Icon name="skill-icons:instagram" class="icon" dynamic />
         </div>
         <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
           <span v-if="!accounts?.tiktok">Connect TikTok</span>
-          <span v-else>Linked!</span>
+          <span v-else>Connect Another</span>
           <Icon name="logos:tiktok-icon" class="icon" dynamic />
         </div>
       </div>
       <div class="actions">
+        <div class="connected-accounts" v-if="accounts.length > 0">
+          <span>Connected Accounts</span>
+          <div class="connected-accounts-list">
+            <div v-for="account in accounts" :key="account.type" class="connected-account">
+              <img :src="account.data.picture" alt="account.data.name" />
+            </div>
+          </div>
+        </div>
         <div class="continue-actions">
           <UIButton
             color="dark"
@@ -191,7 +192,7 @@ onMounted(() => {
 
   .actions {
     display: flex;
-    justify-content: end;
+    justify-content: space-between;
     align-items: center;
     gap: 2rem;
     width: 100%;
@@ -202,6 +203,8 @@ onMounted(() => {
       align-items: end;
       flex-direction: column;
       gap: 0.7rem;
+      align-self: end;
+      margin-left: auto;
 
       .next-button {
         padding-left: 4rem;
@@ -215,6 +218,47 @@ onMounted(() => {
         font-size: 10px;
         font-weight: 300;
         cursor: pointer;
+      }
+    }
+
+    .connected-accounts {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      span {
+        color: #000;
+        font-family: Inter;
+        font-size: 1rem;
+        font-weight: 500;
+      }
+
+      .connected-accounts-list {
+        width: 100%;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin-left: -3px;
+
+        .connected-account {
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          overflow: hidden;
+          border: 3px solid #EDEDED;
+
+          &:not(:first-child) {
+            margin-left: -1rem;
+          }
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+        }
       }
     }
   }

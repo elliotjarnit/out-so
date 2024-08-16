@@ -14,6 +14,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.600.0",
     "@aws-sdk/lib-storage": "^3.600.0",
+    "@distube/ytdl-core": "^4.14.4",
     "@formkit/auto-animate": "^0.8.2",
     "@iconify-json/logos": "^1.1.42",
     "@lucia-auth/adapter-drizzle": "^1.0.7",
@@ -31,7 +32,6 @@
     "vue": "^3.4.21",
     "vue-router": "^4.3.0",
     "wrangler": "^3.53.1",
-    "ytdl-core": "^4.11.5",
     "yup": "^1.4.0"
   },
   "devDependencies": {

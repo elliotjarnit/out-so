@@ -3,7 +3,7 @@ definePageMeta({
   layout: 'dashboard'
 });
 
-const { data: videos } = await useRequestFetch()('/api/users/me/videos')
+const { data: videos } = await useAuthedFetch("/api/users/me/videos");
 
 const devVideos = computed(() => {
   return Array.from({ length: 100 }, (_, i) => videos?.value[0])
