@@ -6,9 +6,9 @@ export default defineEventHandler(async (event) => {
   const lucia = await useLucia();
 
   if (event.method !== "GET" && !process.dev && !event.node.req.url?.startsWith('/api/_hub/')) {
-    console.log(process.dev)
     const originHeader = getHeader(event, "Origin") ?? null;
     const hostHeader = getHeader(event, "Host") ?? null;
+    console.log(originHeader, hostHeader)
     if (!originHeader || !hostHeader || !verifyRequestOrigin(originHeader, [hostHeader])) {
       return event.node.res.writeHead(403).end();
     }

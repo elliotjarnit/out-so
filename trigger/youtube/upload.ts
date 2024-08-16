@@ -2,7 +2,7 @@ import ytdl from "ytdl-core";
 import { task, logger } from "@trigger.dev/sdk/v3";
 import {google} from "googleapis";
 
-export const youtubeImportTask = task({
+export const youtubeUploadTask = task({
   id: "youtube-upload",
   queue: {
     concurrencyLimit: 1,

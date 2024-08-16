@@ -57,6 +57,12 @@ export const youtubeImportTask = task({
           })
         })
 
+        if (!videoDB.ok) {
+          console.error("Status", videoDB.status);
+          console.error("Error", await videoDB.text());
+          throw new Error("Failed to create video");
+        }
+
         videoDB = await videoDB.json();
         logger.info("Video created", videoDB);
 
