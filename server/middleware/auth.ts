@@ -13,7 +13,10 @@ export default defineEventHandler(async (event) => {
     const allowed = [hostHeader ?? '', "cloud.trigger.dev"]
 
     if (!originHeader || !hostHeader || !verifyRequestOrigin(originHeader, allowed)) {
-      return event.node.res.writeHead(403).end();
+      return event.node.res.writeHead(403, {
+        "Content-Type": "text/plain",
+        "Access-Control-Allow-Origin": allowed.join(", "),
+      }).end(originHeader);
     }
   }
 
