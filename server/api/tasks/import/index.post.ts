@@ -49,12 +49,19 @@ export default defineEventHandler(async (event) => {
       const videoPlaylistData: any = await videoPlaylistRes.json()
       const playlistId = videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads
 
-      const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=id&playlistId=${playlistId}&maxResults=50`, {
+      const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
       const videosData: any = await videosRes.json()
-      return videosData;
+
+      return await runTask('youtube-import', {
+        payload: {
+          ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
+          user: user?.id,
+          providerId: provider.id
+        }
+      })
   }
 })

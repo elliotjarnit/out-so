@@ -11,12 +11,10 @@ export default defineEventHandler(async (event) => {
   }
 
   return useDrizzle().insert(videos).values({
-    user: body?.payload?.user,
+    userId: body?.payload?.user,
     title: body?.payload?.title,
     description: body?.payload?.description,
     thumbnail: body?.payload?.thumbnail,
-    uploadedTo: JSON.stringify(body?.payload?.uploadedTo),
-    created: Date.now(),
-    updated: Date.now()
+    uploadedTo: JSON.stringify(body?.payload?.uploadedTo)
   }).returning();
 });

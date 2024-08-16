@@ -12,6 +12,5 @@ export default defineEventHandler(async (event) => {
 
   return useDrizzle().update(videos).set({
     blobLocation: body?.payload?.blobLocation,
-    updated: Date.now()
   }).where(eq(videos.id, body?.payload?.videoId)).returning();
 });
