@@ -7,12 +7,12 @@ export default defineEventHandler(async (event) => {
   const user = event.context.user;
   const body = await readBody(event);
 
-  // if (!user) {
-  //   throw createError({
-  //     statusCode: 401,
-  //     statusMessage: 'Unauthorized',
-  //   });
-  // }
+  if (!user) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Unauthorized',
+    });
+  }
 
   if (!body?.id) {
     throw createError({
@@ -32,12 +32,12 @@ export default defineEventHandler(async (event) => {
 
   const provider = providerQuery[0]
 
-  // if (provider.user !== user?.id) {
-  //   throw createError({
-  //     statusCode: 403,
-  //     statusMessage: 'Forbidden',
-  //   });
-  // }
+  if (provider.userId !== user?.id) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Forbidden',
+    });
+  }
 
   const token = await getAccessToken(provider.id.toString())
 
@@ -58,10 +58,23 @@ export default defineEventHandler(async (event) => {
       });
       const videosData: any = await videosRes.json()
 
+      while (videosData.nextPageToken) {
+        const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const nextPageData: any = await nextPageRes.json()
+        videosData.items.push(...nextPageData.items)
+        videosData.nextPageToken = nextPageData.nextPageToken
+      }
+
       return await youtubeImportTask.trigger({
         ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
         user: user?.id ?? '',
         providerId: provider.id.toString()
+      }, {
+        tags: [`user:${user?.id}`, `provider:${provider.id}`]
       })
   }
 })
