@@ -12,33 +12,33 @@
     "db:generate": "drizzle-kit generate:sqlite"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.600.0",
-    "@aws-sdk/lib-storage": "^3.600.0",
+    "@aws-sdk/client-s3": "^3.633.0",
+    "@aws-sdk/lib-storage": "^3.633.0",
     "@distube/ytdl-core": "^4.14.4",
     "@formkit/auto-animate": "^0.8.2",
-    "@iconify-json/logos": "^1.1.42",
-    "@lucia-auth/adapter-drizzle": "^1.0.7",
+    "@iconify-json/logos": "^1.1.44",
+    "@lucia-auth/adapter-drizzle": "^1.1.0",
     "@noble/hashes": "^1.4.0",
     "@nuxthub/core": "^0.6.17",
-    "@pinia/nuxt": "^0.5.1",
+    "@pinia/nuxt": "^0.5.3",
     "@trigger.dev/sdk": "3.0.0-beta.53",
     "drizzle-orm": "^0.30.10",
     "googleapis": "^137.1.0",
     "lucia": "^3.2.0",
-    "nuxt": "^3.11.2",
+    "nuxt": "^3.12.4",
     "nuxt-link-checker": "3.0.0-rc.10",
-    "pinia": "^2.1.7",
-    "typescript": "^5.5.2",
-    "vue": "^3.4.21",
-    "vue-router": "^4.3.0",
-    "wrangler": "^3.53.1",
+    "pinia": "^2.2.2",
+    "typescript": "^5.5.4",
+    "vue": "^3.4.38",
+    "vue-router": "^4.4.3",
+    "wrangler": "^3.72.0",
     "yup": "^1.4.0"
   },
   "devDependencies": {
     "@nuxtjs/google-fonts": "^3.2.0",
-    "drizzle-kit": "^0.20.17",
+    "drizzle-kit": "^0.20.18",
     "nuxt-icon": "^0.6.10",
-    "nuxt-svgo": "^4.0.0",
-    "sass": "^1.77.0"
+    "nuxt-svgo": "^4.0.3",
+    "sass": "^1.77.8"
   }
 }

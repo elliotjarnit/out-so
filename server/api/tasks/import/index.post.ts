@@ -1,6 +1,8 @@
 // Start importing videos from platform
 
 
+import {youtubeImportTask} from "~/trigger/youtube/import";
+
 export default defineEventHandler(async (event) => {
   const user = event.context.user;
   const body = await readBody(event);
@@ -56,12 +58,10 @@ export default defineEventHandler(async (event) => {
       });
       const videosData: any = await videosRes.json()
 
-      return await runTask('youtube-import', {
-        payload: {
-          ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
-          user: user?.id,
-          providerId: provider.id
-        }
+      return await youtubeImportTask.trigger({
+        ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
+        user: user?.id ?? '',
+        providerId: provider.id.toString()
       })
   }
 })
