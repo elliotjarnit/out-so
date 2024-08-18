@@ -18,13 +18,6 @@ const tiktokSelected = ref(false);
 
 let popup: Window | null = null;
 
-function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
-  const url = location.origin + `/link/${platform}`;
-
-  popup = window.open(url, 'popUpWindow', 'width=600,height=600');
-  popup?.focus();
-}
-
 onMounted(() => {
   window.addEventListener('message', (event)=> {
     console.log(event)
@@ -39,6 +32,17 @@ onMounted(() => {
     }
   });
 });
+
+function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
+  const url = location.origin + `/link/${platform}`;
+
+  popup = window.open(url, 'popUpWindow', 'width=600,height=600');
+  popup?.focus();
+}
+
+function hasAccountType(platform: string) {
+  return accounts.value.some(account => account.type === platform);
+}
 </script>
 
 <template>
@@ -73,7 +77,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div class="main" key=2 v-else>
+    <div class="main" key=2 v-else-if="stage === 2">
       <div class="info">
         <div class="welcome">
           <span>Great!</span>
@@ -116,8 +120,57 @@ onMounted(() => {
           <UIButton
             color="dark"
             class="next-button"
+            @click="stage++"
+            :disabled="accounts.length === 0"
           >
-            Finish
+            Next
+          </UIButton>
+          <span class="skip">
+            Skip Onboarding
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="main" key=3 v-else-if="stage === 3">
+      <div class="info">
+        <div class="welcome">
+          <span>Since it’s your first time!</span>
+        </div>
+        <div class="instructions">
+          <span>
+            Choose the account(s) that you want to import content from.
+          </span>
+        </div>
+      </div>
+      <div class="platforms">
+        <template v-for="platform in ['youtube', 'instagram', 'tiktok']">
+          <div class="platform-column" v-if="hasAccountType(platform)">
+            <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
+              <span v-if="!accounts?.youtube">Connect Youtube</span>
+              <span v-else>Connect Another</span>
+              <Icon name="logos:youtube-icon" class="icon" dynamic />
+            </div>
+          </div>
+        </template>
+      </div>
+      <div class="actions">
+        <div class="connected-accounts" v-if="accounts.length > 0">
+          <span>Connected Accounts</span>
+          <div class="connected-accounts-list">
+            <div v-for="account in accounts" :key="account.type" class="connected-account">
+              <img :src="account.data.picture" alt="account.data.name" />
+            </div>
+          </div>
+        </div>
+        <div class="continue-actions">
+          <UIButton
+            color="dark"
+            class="next-button"
+            @click="stage++"
+            :disabled="accounts.length === 0"
+          >
+            Next
           </UIButton>
           <span class="skip">
             Skip Onboarding
