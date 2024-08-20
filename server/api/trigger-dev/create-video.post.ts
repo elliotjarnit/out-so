@@ -15,6 +15,6 @@ export default defineEventHandler(async (event) => {
     title: body?.payload?.title,
     description: body?.payload?.description,
     thumbnail: body?.payload?.thumbnail,
-    uploadedTo: JSON.stringify(body?.payload?.uploadedTo)
+    uploadedTo: body?.payload?.uploadedTo
   }).returning();
 });

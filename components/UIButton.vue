@@ -3,11 +3,12 @@ const props = defineProps<{
   color?: 'light' | 'dark';
   icon?: string;
   trailing?: boolean;
+  disabled?: boolean;
 }>();
 </script>
 
 <template>
-  <div class="button" :class="{light: color == 'light' || !color, dark: color == 'dark'}">
+  <div class="button" :class="{light: color == 'light' || !color, dark: color == 'dark', disabled: disabled}">
     <Icon v-if="icon && !trailing" :name="icon" class="icon" />
     <slot></slot>
     <Icon v-if="icon && trailing" :name="icon" class="icon" />
@@ -26,6 +27,11 @@ const props = defineProps<{
   gap: 0.5rem;
   cursor: pointer;
   text-align: center;
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
   &.light {
     background-color: #FFF;

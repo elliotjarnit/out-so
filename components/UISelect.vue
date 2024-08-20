@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{
-  icon: string;
-  label: string;
+  icon?: string;
+  label?: string;
+  blank?: boolean;
 }>();
 
 const model = defineModel()
@@ -12,10 +13,11 @@ function toggle () {
 </script>
 
 <template>
-  <div class="select-box" @click="toggle" :class="{selectedbox: model}">
+  <div class="select-box" @click="toggle" :class="{selectedbox: model, notBlank: !blank}">
     <div class="info">
-      <Icon :name="icon" class="icon" />
-      <span class="box-label">{{ label }}</span>
+      <Icon :name="icon" class="icon" v-if="icon" />
+      <span class="box-label" v-if="label">{{ label }}</span>
+      <slot />
     </div>
     <div class="selected circle" v-if="model" />
     <div class="unselected circle" v-else />
@@ -32,8 +34,12 @@ function toggle () {
   border: 2px solid #EDEDED;
   background: #FFF;
   position: relative;
-  width: 13rem;
-  height: 13rem;
+  user-select: none;
+
+  &.notBlank {
+    width: 13rem;
+    height: 13rem;
+  }
 
   &:hover {
     cursor: pointer;

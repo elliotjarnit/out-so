@@ -74,7 +74,7 @@ export default defineEventHandler(async (event) => {
         "type": "youtube",
         "refreshToken": tokenData.refresh_token,
         "platformId": ytInfoData.items[0].id,
-        "data": JSON.stringify(data),
+        "data": data,
       }).returning().get();
 
       // Add token to cache

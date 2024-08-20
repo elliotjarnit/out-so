@@ -5,7 +5,16 @@ definePageMeta({
 
 const user = useUser();
 const router = useRouter();
-const accounts = ref<any[]>([]);
+
+const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
+  transform: (data) => {
+
+    if (data) {
+      return data;
+    }
+    return [];
+  }
+});
 
 // if (user.value?.) {
 //   router.push('/dashboard');
@@ -27,7 +36,8 @@ onMounted(() => {
 
       accounts.value.push({
         type: data.provider,
-        data: data.data
+        data: data.data,
+        import: false
       })
     }
   });
@@ -43,153 +53,180 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
 function hasAccountType(platform: string) {
   return accounts.value.some(account => account.type === platform);
 }
+
+function getAccountsForPlatform(platform: string) {
+  return accounts.value.filter(account => account.type === platform);
+}
+
+function skipOnboarding() {
+  router.push('/dashboard');
+}
+
+const nextDisabled = computed(() => {
+  if (stage.value === 1) {
+    return !(youtubeSelected.value || instagramSelected.value || tiktokSelected.value);
+  } else if (stage.value === 2) {
+    return accounts.value?.length === 0;
+  }
+  return false;
+});
+
+function next() {
+  if (nextDisabled.value) {
+    return;
+  }
+
+  stage.value++;
+}
+
+const importAccounts = computed(() => {
+  return accounts.value?.filter(account => account.import);
+});
+
+function decidePlural(count: number, singular: string, plural: string) {
+  return count === 1 ? singular : plural;
+}
 </script>
 
 <template>
-  <transition mode="out-in">
-    <div class="main" key=1 v-if="stage === 1">
-      <div class="info">
-        <div class="welcome">
-          <span>Welcome to Out.</span>
-          <span>Since this is your first time, let’s get you setup.</span>
+  <div class="setup">
+    <transition mode="out-in">
+      <div class="main" key=1 v-if="stage === 1">
+        <div class="info">
+          <div class="welcome">
+            <span>Welcome to Out.</span>
+            <span>Since this is your first time, let’s get you setup.</span>
+          </div>
+          <div class="instructions">
+            <span>Which platforms do you create content on?</span>
+          </div>
         </div>
-        <div class="instructions">
-          <span>Which platforms do you create content on?</span>
-        </div>
-      </div>
-      <div class="platforms">
-        <UISelect label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
-        <UISelect label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
-        <UISelect label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
-      </div>
-      <div class="actions">
-        <div class="continue-actions">
-          <UIButton
-            color="dark"
-            class="next-button"
-            @click="stage++"
-            :disabled="!youtubeSelected && !instagramSelected && !tiktokSelected"
-          >Next</UIButton>
-          <span class="skip">
-            Skip Onboarding
-          </span>
+        <div class="platforms">
+          <UISelect label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
+          <UISelect label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
+          <UISelect label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
         </div>
       </div>
-    </div>
 
-    <div class="main" key=2 v-else-if="stage === 2">
-      <div class="info">
-        <div class="welcome">
-          <span>Great!</span>
-          <span>In order for Out to work, you’ll need to connect your accounts.</span>
-        </div>
-        <div class="instructions">
-          <span>
-            Is this safe?
-          </span>
-          <Icon name="material-symbols:info" style="color: #E4E4E4;" />
-        </div>
-      </div>
-      <div class="platforms">
-        <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
-          <span v-if="!accounts?.youtube">Connect Youtube</span>
-          <span v-else>Connect Another</span>
-          <Icon name="logos:youtube-icon" class="icon" dynamic />
-        </div>
-        <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
-          <span v-if="!accounts?.instagram">Connect Instagram</span>
-          <span v-else>Connect Another</span>>
-          <Icon name="skill-icons:instagram" class="icon" dynamic />
-        </div>
-        <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
-          <span v-if="!accounts?.tiktok">Connect TikTok</span>
-          <span v-else>Connect Another</span>
-          <Icon name="logos:tiktok-icon" class="icon" dynamic />
-        </div>
-      </div>
-      <div class="actions">
-        <div class="connected-accounts" v-if="accounts.length > 0">
-          <span>Connected Accounts</span>
-          <div class="connected-accounts-list">
-            <div v-for="account in accounts" :key="account.type" class="connected-account">
-              <img :src="account.data.picture" alt="account.data.name" />
-            </div>
+      <div class="main" key=2 v-else-if="stage === 2">
+        <div class="info">
+          <div class="welcome">
+            <span>Great!</span>
+            <span>In order for Out to work, you’ll need to connect your accounts.</span>
+          </div>
+          <div class="instructions">
+            <span>
+              Is this safe?
+            </span>
+            <Icon name="material-symbols:info" style="color: #E4E4E4;" />
           </div>
         </div>
-        <div class="continue-actions">
-          <UIButton
-            color="dark"
-            class="next-button"
-            @click="stage++"
-            :disabled="accounts.length === 0"
-          >
-            Next
-          </UIButton>
-          <span class="skip">
-            Skip Onboarding
-          </span>
+        <div class="platforms">
+          <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
+            <span v-if="!hasAccountType('youtube')">Connect Youtube</span>
+            <span v-else>Connect Another</span>
+            <Icon name="logos:youtube-icon" class="icon" dynamic />
+          </div>
+          <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
+            <span v-if="!hasAccountType('instagram')">Connect Instagram</span>
+            <span v-else>Connect Another</span>>
+            <Icon name="skill-icons:instagram" class="icon" dynamic />
+          </div>
+          <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
+            <span v-if="!hasAccountType('tiktok')">Connect TikTok</span>
+            <span v-else>Connect Another</span>
+            <Icon name="logos:tiktok-icon" class="icon" dynamic />
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="main" key=3 v-else-if="stage === 3">
-      <div class="info">
-        <div class="welcome">
-          <span>Since it’s your first time!</span>
-        </div>
-        <div class="instructions">
-          <span>
-            Choose the account(s) that you want to import content from.
-          </span>
-        </div>
-      </div>
-      <div class="platforms">
-        <template v-for="platform in ['youtube', 'instagram', 'tiktok']">
-          <div class="platform-column" v-if="hasAccountType(platform)">
-            <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
-              <span v-if="!accounts?.youtube">Connect Youtube</span>
-              <span v-else>Connect Another</span>
-              <Icon name="logos:youtube-icon" class="icon" dynamic />
-            </div>
+      <div class="main" key=3 v-else-if="stage === 3">
+        <div class="info">
+          <div class="welcome">
+            <span>Since it’s your first time!</span>
           </div>
-        </template>
-      </div>
-      <div class="actions">
-        <div class="connected-accounts" v-if="accounts.length > 0">
-          <span>Connected Accounts</span>
-          <div class="connected-accounts-list">
-            <div v-for="account in accounts" :key="account.type" class="connected-account">
-              <img :src="account.data.picture" alt="account.data.name" />
-            </div>
+          <div class="instructions">
+            <span>
+              Choose the account(s) that you want to import content from.
+            </span>
           </div>
         </div>
-        <div class="continue-actions">
-          <UIButton
-            color="dark"
-            class="next-button"
-            @click="stage++"
-            :disabled="accounts.length === 0"
-          >
-            Next
-          </UIButton>
-          <span class="skip">
-            Skip Onboarding
-          </span>
+        <div class="platforms">
+          <template v-for="platform in ['youtube', 'instagram', 'tiktok']">
+            <div class="platform-column" v-if="hasAccountType(platform)">
+              <UISelect v-for="account in getAccountsForPlatform(platform)" :blank="true" v-model="account.import">
+                <div class="import-select">
+                  <img :src="account.data.picture" alt="account.data.name" class="pfp" />
+                  <div class="connect-info">
+                    <span>{{ account.data.name }}</span>
+                    <span>{{ account.videoCount + ' ' + decidePlural(account.videoCount, 'Video', 'Videos') }}</span>
+                  </div>
+                  <div class="overlay">
+                    <Icon name="logos:youtube-icon" class="icon" dynamic v-if="account.type === 'youtube'" />
+                    <Icon name="skill-icons:instagram" class="icon" dynamic v-if="account.type === 'instagram'" />
+                    <Icon name="logos:tiktok-icon" class="icon" dynamic v-if="account.type === 'tiktok'" />
+                  </div>
+                </div>
+              </UISelect>
+            </div>
+          </template>
         </div>
+      </div>
+    </transition>
+
+    <div class="actions">
+      <div class="connected-accounts" v-if="accounts?.length > 0 && stage < 3">
+        <span>Connected Accounts</span>
+        <div class="connected-accounts-list">
+          <div v-for="account in accounts" :key="account.type" class="connected-account">
+            <img :src="account.data.picture" alt="account.data.name" />
+          </div>
+        </div>
+      </div>
+      <div class="connected-accounts" v-else-if="importAccounts?.length > 0 && stage === 3">
+        <span>Selected Accounts</span>
+        <div class="connected-accounts-list">
+          <div v-for="account in importAccounts" :key="account.type" class="connected-account">
+            <img :src="account.data.picture" alt="account.data.name" />
+          </div>
+        </div>
+      </div>
+      <div class="continue-actions">
+        <UIButton
+          color="dark"
+          class="next-button"
+          @click="next"
+          :disabled="nextDisabled"
+        >
+          Next
+        </UIButton>
+        <span class="skip">
+          Skip Onboarding
+        </span>
       </div>
     </div>
-  </transition>
+  </div>
 </template>
 
 <style scoped lang="scss">
+
+.setup {
+  padding: 0 8rem;
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  flex-direction: column;
+  height: 100%;
+  gap: 3rem;
+}
+
 .main {
   display: flex;
   justify-content: center;
   align-items: start;
-  height: 100%;
   gap: 3rem;
   flex-direction: column;
-  padding: 0 8rem;
+  width: 100%;
 
   .info {
     display: flex;
@@ -249,6 +286,7 @@ function hasAccountType(platform: string) {
     align-items: center;
     gap: 2rem;
     width: 100%;
+    height: 65px;
 
     .continue-actions {
       display: flex;
@@ -283,8 +321,7 @@ function hasAccountType(platform: string) {
 
       span {
         color: #000;
-        font-family: Inter;
-        font-size: 1rem;
+        font-size: 0.9rem;
         font-weight: 500;
       }
 
@@ -296,8 +333,8 @@ function hasAccountType(platform: string) {
         margin-left: -3px;
 
         .connected-account {
-          width: 50px;
-          height: 50px;
+          width: 40px;
+          height: 40px;
           border-radius: 50%;
           overflow: hidden;
           border: 3px solid #EDEDED;
@@ -317,6 +354,42 @@ function hasAccountType(platform: string) {
   }
 }
 
+.import-select {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  gap: 1rem;
+  position: relative;
+  padding: 1.5rem 1.5rem;
+
+  .pfp {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .connect-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    span {
+      color: #000;
+      font-family: Inter,sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+  }
+}
+
 .connect-button {
   display: flex;
   justify-content: center;
@@ -327,6 +400,7 @@ function hasAccountType(platform: string) {
   border: 2px solid #EDEDED;
   background: #FFF;
   gap: 0.5rem;
+  position: relative;
 
   span {
     color: #000;

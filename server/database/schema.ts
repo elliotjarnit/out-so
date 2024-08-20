@@ -24,7 +24,7 @@ export const providers = sqliteTable('providers', {
   type: text('type').notNull(),
   platformId: text('platformId').notNull().unique(),
   refreshToken: text('refreshToken').notNull(),
-  data: text('data').notNull(), // JSON string with provider-specific data
+  data: text('data', { mode: 'json' }).notNull(),
   created: integer('created', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   updated: integer('updated', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 })
@@ -35,7 +35,7 @@ export const videos = sqliteTable('videos', {
   title: text('title').notNull(),
   description: text('description'),
   thumbnail: text('thumbnail').notNull(),
-  uploadedTo: text('uploadedTo').notNull(), // Array of { id: string, platform: string, platformId: string }
+  uploadedTo: text('uploadedTo', { mode: 'json' }).notNull().$type<{ id: string, platform: string, platformId: string }[]>(),
   blobLocation: text('blobLocation'),
   created: integer('created', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   updated: integer('updated', { mode: 'timestamp' }).default(sql`(unixepoch())`),
