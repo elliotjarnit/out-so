@@ -6,24 +6,31 @@ definePageMeta({
 const user = useUser();
 const router = useRouter();
 
+const stage = ref(1);
+const youtubeSelected = ref(false);
+const instagramSelected = ref(false);
+const tiktokSelected = ref(false);
+
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
+    if (data.length > 0) {
+      stage.value = 2;
 
-    if (data) {
+      youtubeSelected.value = true;
+      instagramSelected.value = true;
+      tiktokSelected.value = true;
+
       return data;
     }
     return [];
-  }
+  },
 });
 
 // if (user.value?.) {
 //   router.push('/dashboard');
 // }
 
-const stage = ref(1);
-const youtubeSelected = ref(false);
-const instagramSelected = ref(false);
-const tiktokSelected = ref(false);
+
 
 let popup: Window | null = null;
 
@@ -41,6 +48,10 @@ onMounted(() => {
       })
     }
   });
+});
+
+const importAccounts = computed(() => {
+  return accounts.value?.filter(account => account.import);
 });
 
 function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
@@ -67,6 +78,8 @@ const nextDisabled = computed(() => {
     return !(youtubeSelected.value || instagramSelected.value || tiktokSelected.value);
   } else if (stage.value === 2) {
     return accounts.value?.length === 0;
+  } else if (stage.value === 3) {
+    return importAccounts.value?.length === 0;
   }
   return false;
 });
@@ -78,10 +91,6 @@ function next() {
 
   stage.value++;
 }
-
-const importAccounts = computed(() => {
-  return accounts.value?.filter(account => account.import);
-});
 
 function decidePlural(count: number, singular: string, plural: string) {
   return count === 1 ? singular : plural;
@@ -129,7 +138,7 @@ function decidePlural(count: number, singular: string, plural: string) {
           </div>
           <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
             <span v-if="!hasAccountType('instagram')">Connect Instagram</span>
-            <span v-else>Connect Another</span>>
+            <span v-else>Connect Another</span>
             <Icon name="skill-icons:instagram" class="icon" dynamic />
           </div>
           <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
@@ -170,6 +179,16 @@ function decidePlural(count: number, singular: string, plural: string) {
               </UISelect>
             </div>
           </template>
+        </div>
+      </div>
+      <div class="main" key=4 v-else-if="stage === 4">
+        <div class="info">
+          <div class="welcome">
+            <span>Great! Is this correct?</span>
+          </div>
+        </div>
+        <div class="summary">
+          
         </div>
       </div>
     </transition>

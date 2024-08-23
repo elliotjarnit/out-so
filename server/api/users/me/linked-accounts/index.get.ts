@@ -3,7 +3,6 @@ import {providers} from "~/server/database/schema";
 export default defineEventHandler(async (event) => {
   const user = event.context.user;
   const query = getQuery(event)
-  console.log(query)
 
   if (!user) {
     throw createError({
