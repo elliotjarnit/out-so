@@ -11,20 +11,26 @@ const youtubeSelected = ref(false);
 const instagramSelected = ref(false);
 const tiktokSelected = ref(false);
 
+const checkedAccounts = ref(false);
+
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
     if (data.length > 0) {
-      tiktokSelected.value = true;
-      instagramSelected.value = true;
-      youtubeSelected.value = true;
-
-      stage.value = 2;
-
       return data;
     }
     return [];
-  },
-  lazy: true
+  }
+});
+
+watch(() => accounts.value, (accounts) => {
+  if (accounts?.length > 0 && !checkedAccounts.value) {
+    tiktokSelected.value = true;
+    instagramSelected.value = true;
+    youtubeSelected.value = true;
+
+    stage.value = 2;
+    checkedAccounts.value = true;
+  }
 });
 
 
