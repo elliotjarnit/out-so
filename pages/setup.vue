@@ -14,11 +14,11 @@ const tiktokSelected = ref(false);
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
     if (data.length > 0) {
-      stage.value = 2;
-
       youtubeSelected.value = true;
       instagramSelected.value = true;
       tiktokSelected.value = true;
+
+      stage.value = 2;
 
       return data;
     }
@@ -156,7 +156,7 @@ function decidePlural(count: number, singular: string, plural: string) {
           </div>
           <div class="instructions">
             <span>
-              Choose the account(s) that you want to import content from.
+              Choose the account(s) that you want to <strong>import</strong> content from.
             </span>
           </div>
         </div>
