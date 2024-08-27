@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
   // Add to videoCount to the query to get the video count for each provider
   if (query.videoCount === 'true') {
     for (let i = 0; i < provList.length; i++) {
-      provList[i].videoCount = await getVideoCount(provList[i]);
+      provList[i].data.videoCount = await getVideoCount(provList[i]);
     }
   }
 

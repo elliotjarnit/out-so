@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
 
       const data = {
         name: ytInfoData.items[0].snippet.title,
-        picture: ytInfoData.items[0].snippet.thumbnails.default.url,
+        picture: ytInfoData.items[0].snippet.thumbnails.default.url
       }
 
       // Link account to user
@@ -80,6 +80,7 @@ export default defineEventHandler(async (event) => {
       // Add token to cache
       await addAccessToken(provider.id.toString(), tokenData.access_token, tokenData.expires_in);
 
+      data.videoCount = await getVideoCount(provider);
       return data;
     default:
       throw createError({

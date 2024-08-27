@@ -168,7 +168,7 @@ function decidePlural(count: number, singular: string, plural: string) {
                   <img :src="account.data.picture" alt="account.data.name" class="pfp" />
                   <div class="connect-info">
                     <span>{{ account.data.name }}</span>
-                    <span>{{ account.videoCount + ' ' + decidePlural(account.videoCount, 'Video', 'Videos') }}</span>
+                    <span>{{ account.data.videoCount + ' ' + decidePlural(account.data.videoCount, 'Video', 'Videos') }}</span>
                   </div>
                   <div class="overlay">
                     <Icon name="logos:youtube-icon" class="icon" dynamic v-if="account.type === 'youtube'" />
