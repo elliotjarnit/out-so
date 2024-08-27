@@ -22,17 +22,6 @@ const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?v
   }
 });
 
-watch(() => accounts.value, (accounts) => {
-  if (accounts?.length > 0 && !checkedAccounts.value) {
-    tiktokSelected.value = true;
-    instagramSelected.value = true;
-    youtubeSelected.value = true;
-
-    stage.value = 2;
-    checkedAccounts.value = true;
-  }
-});
-
 
 
 // if (user.value?.) {
