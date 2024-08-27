@@ -14,17 +14,23 @@ const tiktokSelected = ref(false);
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
     if (data.length > 0) {
+      return data;
+    }
+    return [];
+  },
+  onResponse(request: any, response: any) {
+    // Set stage to 2 if there are accounts
+    if (response._data.length > 0) {
       youtubeSelected.value = true;
       instagramSelected.value = true;
       tiktokSelected.value = true;
 
       stage.value = 2;
-
-      return data;
     }
-    return [];
-  },
+  }
 });
+
+
 
 // if (user.value?.) {
 //   router.push('/dashboard');
