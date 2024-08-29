@@ -350,7 +350,7 @@ function next() {
           height: 40px;
           border-radius: 50%;
           overflow: hidden;
-          border: 3px solid #EDEDED;
+          border: 3px solid rgb(255, 255, 255);
 
           &:not(:first-child) {
             margin-left: -1rem;
