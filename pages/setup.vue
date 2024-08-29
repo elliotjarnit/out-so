@@ -88,7 +88,6 @@ function next() {
   stage.value++;
 }
 
-
 </script>
 
 <template>
@@ -213,7 +212,7 @@ function next() {
         >
           Next
         </UIButton>
-        <span class="skip">
+        <span class="skip" @click="skipOnboarding">
           Skip Onboarding
         </span>
       </div>
