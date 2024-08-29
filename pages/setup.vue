@@ -7,6 +7,7 @@ const user = useUser();
 const router = useRouter();
 
 const stage = ref(1);
+// const stage = ref(4);
 const youtubeSelected = ref(false);
 const instagramSelected = ref(false);
 const tiktokSelected = ref(false);
@@ -19,6 +20,16 @@ const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?v
     return [];
   }
 });
+
+// const accounts = ref([{
+//   type: 'youtube',
+//   data: {
+//     name: "Swiftzerr",
+//     picture: "https://yt3.ggpht.com/vtV8e_FdkF2XSy_woaM_tP70X4rvXiZmH1vu6Xdovh6r4qWHY4bDpgRQvEvWAA29jQfhdm4lQA=s88-c-k-c0x00ffffff-no-rj",
+//     videoCount: 3
+//   },
+//   import: true
+// }]);
 
 
 
@@ -181,7 +192,7 @@ function next() {
           </div>
         </div>
         <div class="summary">
-          <ImportContentVisual :accounts="importAccounts" />
+          <ImportContentVisual :accounts="importAccounts" class="import-content-visual" />
         </div>
       </div>
     </transition>
@@ -370,6 +381,11 @@ function next() {
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 100%;
+
+    .import-content-visual {
+      min-width: 500px;
+    }
   }
 }
 
