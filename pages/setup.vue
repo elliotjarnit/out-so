@@ -246,6 +246,7 @@ function next() {
     justify-content: center;
     align-items: start;
     gap: 2rem;
+    min-height: 160px;
 
     .welcome {
       display: flex;
@@ -363,6 +364,12 @@ function next() {
         }
       }
     }
+  }
+
+  .summary {
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 }
 

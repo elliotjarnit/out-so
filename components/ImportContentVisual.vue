@@ -43,7 +43,7 @@ const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
             <div class="line-down" />
           </div>
         </div>
-        <div class="lines-across">
+        <div class="lines-across" v-if="totalAccounts !== 1">
           <div class="line-across" />
         </div>
         <div class="lines-down lines-last" v-if="totalAccounts % 2 === 0">
