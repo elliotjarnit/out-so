@@ -11,8 +11,6 @@ const youtubeSelected = ref(false);
 const instagramSelected = ref(false);
 const tiktokSelected = ref(false);
 
-const checkedAccounts = ref(false);
-
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
     if (data.length > 0) {
@@ -90,9 +88,7 @@ function next() {
   stage.value++;
 }
 
-function decidePlural(count: number, singular: string, plural: string) {
-  return count === 1 ? singular : plural;
-}
+
 </script>
 
 <template>
@@ -186,7 +182,7 @@ function decidePlural(count: number, singular: string, plural: string) {
           </div>
         </div>
         <div class="summary">
-          
+          <ImportContentVisual :accounts="importAccounts" />
         </div>
       </div>
     </transition>
