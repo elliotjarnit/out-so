@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import decidePlural from "../utils/decidePlural";
-
 const props = defineProps<{
   accounts: {
     type: 'tiktok' | 'youtube' | 'instagram';
@@ -12,8 +10,8 @@ const props = defineProps<{
   }[];
 }>();
 
-const totalVideos = props.accounts.reduce((acc, account) => acc + account.data.videoCount, 0);
-const totalAccounts = props.accounts.length;
+const totalVideos = computed(() => props.accounts.reduce((acc, account) => acc + account.data.videoCount, 0));
+const totalAccounts = computed(() => props.accounts.length);
 
 const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
   switch (platform) {
