@@ -1,6 +1,4 @@
 // Start importing videos from platform
-
-
 import {youtubeImportTask} from "~/trigger/youtube/import";
 
 export default defineEventHandler(async (event) => {

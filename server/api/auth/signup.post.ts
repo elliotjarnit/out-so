@@ -25,11 +25,11 @@ export default eventHandler(async (event) => {
 
   if (
     typeof body?.email !== "string" ||
-    body?.email.split("@").length !== 2 ||
-    body?.email.split("@")[0].length < 1 ||
-    body?.email.split("@")[1].split(".").length !== 2 ||
-    body?.email.split("@")[1].split(".")[0].length < 1 ||
-    body?.email.split("@")[1].split(".")[1].length < 1  ||
+    body?.email?.split("@").length !== 2 ||
+    body?.email?.split("@")[0].length < 1 ||
+    body?.email?.split("@")[1]?.split(".").length !== 2 ||
+    body?.email?.split("@")[1]?.split(".")[0].length < 1 ||
+    body?.email?.split("@")[1]?.split(".")[1].length < 1  ||
     body?.email[0] === " " ||
     body?.email[body?.email.length - 1] === " " ||
     body?.email.length > 255
