@@ -1,13 +1,11 @@
 // Start importing videos from platform
-import {youtubeUploadTask} from "~/trigger/youtube/upload";
-
 export default defineEventHandler(async (event) => {
   // const user = await serverSupabaseUser(event);
   const body = await readBody(event);
 
   // Temp
   const user = {
-    id: 'oimz2gvfz6rfqbzz'
+    id: 'c0d575af-eb47-4c25-8c4a-3e0a7f17d21a'
   }
 
   if (!user) {
@@ -43,7 +41,7 @@ export default defineEventHandler(async (event) => {
 
     const provider = providerQuery[0]
 
-    if (provider.userId !== user?.id) {
+    if (provider.user !== user?.id) {
       throw createError({
         statusCode: 403,
         statusMessage: 'Forbidden',
@@ -51,19 +49,11 @@ export default defineEventHandler(async (event) => {
     }
 
     const tokenData = await getAccessAndRefreshToken(provider.id.toString())
+    const videoBlob = await hubBlob().serve(event, `${user?.id}/${body.videoId}.mp4`)
 
     switch (provider.type) {
       case "youtube":
-        await youtubeUploadTask.trigger({
-          providerId: provider.id.toString(),
-          providerAuth: {
-            access_token: tokenData?.access_token ?? '',
-            refresh_token: tokenData?.refresh_token ?? '',
-          },
-          videoId: body.videoId,
-          user: user.id
-        })
-        break
+
     }
   }
 })
