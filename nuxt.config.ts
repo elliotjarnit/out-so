@@ -12,6 +12,7 @@ export default defineNuxtConfig({
     "nuxt-svgo",
     "nuxt-icon",
     '@pinia/nuxt',
+    '@sentry/nuxt/module'
   ],
 
   googleFonts: {
@@ -47,6 +48,16 @@ export default defineNuxtConfig({
       openAPI: true,
     }
   },
+
+
+  sentry: {
+    sourceMapsUploadOptions: {
+      org: "9b28658a1260",
+      project: "main-site",
+      authToken: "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",
+    },
+  },
+
 
   compatibilityDate: "2024-08-18"
 })
