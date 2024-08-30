@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
       const videoPlaylistData: any = await videoPlaylistRes.json()
       const playlistId = videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads
 
-      const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50`, {
+      const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -58,7 +58,7 @@ export default defineEventHandler(async (event) => {
       const videosData: any = await videosRes.json()
 
       while (videosData.nextPageToken) {
-        const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
+        const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -66,6 +66,14 @@ export default defineEventHandler(async (event) => {
         const nextPageData: any = await nextPageRes.json()
         videosData.items.push(...nextPageData.items)
         videosData.nextPageToken = nextPageData.nextPageToken
+      }
+
+      // Remove all private videos
+      for (let i = 0; i < videosData.items.length; i++) {
+        if (videosData.items[i].status.privacyStatus === 'private') {
+          videosData.items.splice(i, 1)
+          i--
+        }
       }
 
       return await tasks.trigger('youtube-import', {

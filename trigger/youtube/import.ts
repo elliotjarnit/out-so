@@ -34,14 +34,6 @@ export const youtubeImportTask = task({
         const videoInfo = await ytdl.getInfo(id);
         const video: any = ytdl.downloadFromInfo(videoInfo);
 
-        // If private video, skip
-        if (videoInfo.videoDetails.isPrivate) {
-          logger.warn("Private video", {
-            id
-          });
-          return;
-        }
-
         let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
           method: 'POST',
           headers: {
