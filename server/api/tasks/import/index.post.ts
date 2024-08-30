@@ -1,5 +1,6 @@
 // Start importing videos from platform
 import {youtubeImportTask} from "~/trigger/youtube/import";
+import {tasks} from "@trigger.dev/sdk/v3";
 
 export default defineEventHandler(async (event) => {
   const user = event.context.user;
@@ -67,12 +68,14 @@ export default defineEventHandler(async (event) => {
         videosData.nextPageToken = nextPageData.nextPageToken
       }
 
-      return await youtubeImportTask.trigger({
+      return await tasks.trigger('youtube-import', {
         ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
         user: user?.id ?? '',
         providerId: provider.id.toString()
-      }, {
-        tags: [`user:${user?.id}`, `provider:${provider.id}`]
-      })
+      },
+      //   {
+      //   tags: [`user:${user?.id}`, `provider:${provider.id}`]
+      // }
+      )
   }
 })
