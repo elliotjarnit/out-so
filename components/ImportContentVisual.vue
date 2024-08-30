@@ -17,9 +17,9 @@ const totalAccounts = props.accounts.length;
 
 const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
   switch (platform) {
-    case 'tiktok':
-      return 'logos:youtube-icon';
     case 'youtube':
+      return 'logos:youtube-icon';
+    case 'tiktok':
       return 'logos:tiktok-icon';
     case 'instagram':
       return 'skill-icons:instagram';
