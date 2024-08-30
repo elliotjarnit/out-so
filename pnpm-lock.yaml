@@ -36,8 +36,8 @@ importers:
         specifier: ^0.5.3
         version: 0.5.4(rollup@4.21.1)(typescript@5.5.4)(vue@3.4.38(typescript@5.5.4))
       '@trigger.dev/sdk':
-        specifier: 3.0.0-beta.55
-        version: 3.0.0-beta.55(typescript@5.5.4)
+        specifier: 3.0.0-beta.53
+        version: 3.0.0-beta.53(typescript@5.5.4)
       drizzle-orm:
         specifier: ^0.30.10
         version: 0.30.10(@cloudflare/workers-types@4.20240821.1)(@opentelemetry/api@1.9.0)
@@ -2563,16 +2563,16 @@ packages:
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
 
-  '@trigger.dev/core-backend@3.0.0-beta.55':
-    resolution: {integrity: sha512-JLRaiawxVyG0fparYskiluPxWqzFXrqXKJFMKW6CgXklRCHMRjH5ezai62yUxAeKM8LX2BIOhOpeXB3z50Re1w==}
+  '@trigger.dev/core-backend@3.0.0-beta.53':
+    resolution: {integrity: sha512-+mtkIb2EZew79bKPLyXDKKW/H+3OqqxSwvNprZCWx5LB/i9tB8pAimzpzyGWcsC6vChSGYsbMSRjFoHti/K+Rw==}
     engines: {node: '>=18.0.0'}
 
-  '@trigger.dev/core@3.0.0-beta.55':
-    resolution: {integrity: sha512-MXfBnM3HvT+RyXwlIeQjUJ0lWKg5vFrPugwy5AbDaio/p8QLyRpEHIL8zcMU6rUxdjD7jVbZk3KTUnGRLRZ+tw==}
+  '@trigger.dev/core@3.0.0-beta.53':
+    resolution: {integrity: sha512-xElTBEh1VXtIdPg3inVtGJaTKp/TnkpPNPjCpI0v7BjPa16XTpzSXI4V3Nzay/tNHjKsu0Uec9zslKZXeIi+Dw==}
     engines: {node: '>=18.0.0'}
 
-  '@trigger.dev/sdk@3.0.0-beta.55':
-    resolution: {integrity: sha512-B4mS79S0esp5yRun/siDHIRfD8ZF8S6dadYayq0Irj2izFx50R3bUJ+BXh6gPx/4cF26NL7jcJMOwtW8P9PsFQ==}
+  '@trigger.dev/sdk@3.0.0-beta.53':
+    resolution: {integrity: sha512-wSAxIXH/YZxqv1dIul3k1KN0e6AoiUQLAFggfgZhFbsaV+FHIXVwQ7+DuKS7YtfqBZfao5MIwAsB815Qg7q6gQ==}
     engines: {node: '>=18.0.0'}
 
   '@trysound/sax@0.2.0':
@@ -9086,11 +9086,11 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@trigger.dev/core-backend@3.0.0-beta.55':
+  '@trigger.dev/core-backend@3.0.0-beta.53':
     dependencies:
       '@opentelemetry/api': 1.9.0
 
-  '@trigger.dev/core@3.0.0-beta.55':
+  '@trigger.dev/core@3.0.0-beta.53':
     dependencies:
       '@google-cloud/precise-date': 4.0.0
       '@opentelemetry/api': 1.9.0
@@ -9116,13 +9116,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@trigger.dev/sdk@3.0.0-beta.55(typescript@5.5.4)':
+  '@trigger.dev/sdk@3.0.0-beta.53(typescript@5.5.4)':
     dependencies:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/api-logs': 0.48.0
       '@opentelemetry/semantic-conventions': 1.26.0
-      '@trigger.dev/core': 3.0.0-beta.55
-      '@trigger.dev/core-backend': 3.0.0-beta.55
+      '@trigger.dev/core': 3.0.0-beta.53
+      '@trigger.dev/core-backend': 3.0.0-beta.53
       chalk: 5.3.0
       cronstrue: 2.50.0
       debug: 4.3.6
