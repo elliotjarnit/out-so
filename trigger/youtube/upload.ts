@@ -1,6 +1,16 @@
 import ytdl from "@distube/ytdl-core";
 import { task, logger } from "@trigger.dev/sdk/v3";
 import {google} from "googleapis";
+import {S3Client, GetObjectCommand} from "@aws-sdk/client-s3";
+
+const S3 = new S3Client({
+  region: "auto",
+  endpoint: `https://0e3f711f1998a9ce7b9e3467d088988f.r2.cloudflarestorage.com`,
+  credentials: {
+    accessKeyId: process.env.AWS_KEY ?? '',
+    secretAccessKey: process.env.AWS_SECRET ?? '',
+  },
+});
 
 export const youtubeUploadTask = task({
   id: "youtube-upload",
@@ -14,7 +24,6 @@ export const youtubeUploadTask = task({
       refresh_token: string,
     },
     videoId: string,
-    videoBlob: ReadableStream<any>,
     user: string
   }, { ctx }) => {
     const oauth2Client = new google.auth.OAuth2(
@@ -29,20 +38,32 @@ export const youtubeUploadTask = task({
       auth: oauth2Client,
     });
 
-    // const res = youtube.videos.insert({
-    //   part: 'snippet,status',
-    //   requestBody: {
-    //     snippet: {
-    //       title: 'Test video',
-    //       description: 'Test video description',
-    //     },
-    //     status: {
-    //       privacyStatus: 'private',
-    //     },
-    //   },
-    //   media: {
-    //     body: payload.videoBlob,
-    //   },
-    // });
+    const blobLocation = `${payload.user}/${payload.videoId}.mp4`
+
+    const command = new GetObjectCommand({
+      Bucket: process.env.CF_BUCKET ?? 'nuxt-blob',
+      Key: blobLocation,
+    });
+
+    const response = await S3.send(command);
+
+
+    const res = await youtube.videos.insert({
+      part: ['snippet', 'status'],
+      requestBody: {
+        snippet: {
+          title: "New video",
+          description: "New video description",
+        },
+        status: {
+          privacyStatus: "private",
+        },
+      },
+      media: {
+        body: response.Body,
+      },
+    });
+
+    return res;
   },
 });
