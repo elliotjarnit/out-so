@@ -4,14 +4,16 @@ const props = defineProps<{
   icon?: string;
   trailing?: boolean;
   disabled?: boolean;
+  loading?: boolean;
 }>();
 </script>
 
 <template>
   <div class="button" :class="{light: color == 'light' || !color, dark: color == 'dark', disabled: disabled}">
-    <Icon v-if="icon && !trailing" :name="icon" class="icon" />
-    <slot></slot>
-    <Icon v-if="icon && trailing" :name="icon" class="icon" />
+    <Icon v-if="icon && !trailing && !loading" :name="icon" class="icon" />
+    <slot v-if="!loading" />
+    <LoadingSpinner v-if="loading" class="loading" />
+    <Icon v-if="icon && trailing && !loading" :name="icon" class="icon" />
   </div>
 </template>
 
@@ -49,5 +51,9 @@ const props = defineProps<{
     width: 1.4rem;
     height: 1.4rem;
   }
+}
+
+.loading {
+  transform: scale(0.35);
 }
 </style>

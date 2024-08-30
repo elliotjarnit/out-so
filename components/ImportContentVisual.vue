@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import decidePlural from "../composables/decidePlural";
+import decidePlural from "../utils/decidePlural";
 
 const props = defineProps<{
   accounts: {

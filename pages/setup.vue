@@ -12,6 +12,8 @@ const youtubeSelected = ref(false);
 const instagramSelected = ref(false);
 const tiktokSelected = ref(false);
 
+const importLoading = ref(false);
+
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
     if (data.length > 0) {
@@ -51,6 +53,7 @@ onMounted(() => {
       accounts.value.push({
         type: data.provider,
         data: data.data,
+        id: data.id,
         import: false
       })
     }
@@ -58,7 +61,7 @@ onMounted(() => {
 });
 
 const importAccounts = computed(() => {
-  return accounts.value?.filter(account => account.import);
+  return accounts.value?.filter((account: any) => account.import);
 });
 
 function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
@@ -69,11 +72,11 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
 }
 
 function hasAccountType(platform: string) {
-  return accounts.value.some(account => account.type === platform);
+  return accounts.value.some((account: any) => account.type === platform);
 }
 
 function getAccountsForPlatform(platform: string) {
-  return accounts.value.filter(account => account.type === platform);
+  return accounts.value.filter((account: any) => account.type === platform);
 }
 
 function skipOnboarding() {
@@ -91,8 +94,41 @@ const nextDisabled = computed(() => {
   return false;
 });
 
-function next() {
+async function startImport() {
+  const selectedAccounts = importAccounts.value.map((account: any) => account.id);
+  for (const account of selectedAccounts) {
+    const importTask = await fetchWithAuth('/api/tasks/import', {
+      method: 'POST',
+      body: JSON.stringify({
+        id: account
+      })
+    });
+
+    if (importTask.status !== 200) {
+      console.error('Failed to start import task');
+      throw new Error('Failed to start import task');
+    }
+
+
+  }
+}
+
+async function next() {
   if (nextDisabled.value) {
+    return;
+  }
+
+  if (stage.value === 4) {
+    importLoading.value = true;
+    try {
+      await startImport();
+    } catch (e) {
+      console.error(e);
+      importLoading.value = false;
+      return;
+    }
+    importLoading.value = false;
+    await router.push('/dashboard');
     return;
   }
 
@@ -220,8 +256,9 @@ function next() {
           class="next-button"
           @click="next"
           :disabled="nextDisabled"
+          :loading="importLoading"
         >
-          Next
+          {{ stage === 4 ? 'Finish' : 'Next' }}
         </UIButton>
         <span class="skip" @click="skipOnboarding">
           Skip Onboarding
