@@ -67,6 +67,11 @@ export default defineEventHandler(async (event) => {
         videosData.nextPageToken = nextPageData.nextPageToken
       }
 
+      return {
+        statusCode: 200,
+        body: videosData
+      }
+
       return await youtubeImportTask.trigger({
         ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
         user: user?.id ?? '',
