@@ -11,8 +11,7 @@ export default defineNuxtConfig({
     "@nuxtjs/google-fonts",
     "nuxt-svgo",
     "nuxt-icon",
-    '@pinia/nuxt',
-    '@sentry/nuxt/module'
+    '@pinia/nuxt'
   ],
 
   googleFonts: {
@@ -30,7 +29,11 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      baseURL: process.env.BASE_URL || "http://localhost:3000"
+      baseURL: process.env.BASE_URL || "http://localhost:3000",
+      sentry: {
+        dsn: 'https://d81d66b899532c460ba5d3235200e373@o4507864420712448.ingest.us.sentry.io/4507864428511232',
+        environment: 'development',
+      }
     },
     private: {
       pepper: process.env.PW_PEPPER
@@ -47,15 +50,6 @@ export default defineNuxtConfig({
     experimental: {
       openAPI: true,
     }
-  },
-
-
-  sentry: {
-    sourceMapsUploadOptions: {
-      org: "9b28658a1260",
-      project: "main-site",
-      authToken: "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",
-    },
   },
 
 
