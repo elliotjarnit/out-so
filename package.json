@@ -9,7 +9,9 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "db:generate": "drizzle-kit generate:sqlite"
+    "db:generate": "drizzle-kit generate:sqlite",
+    "trigger:dev": "pnpm dlx trigger.dev@beta dev",
+    "trigger:deploy": "pnpm dlx trigger.dev@beta deploy --skip-typecheck"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.633.0",
@@ -21,7 +23,7 @@
     "@noble/hashes": "^1.4.0",
     "@nuxthub/core": "^0.6.17",
     "@pinia/nuxt": "^0.5.3",
-    "@trigger.dev/sdk": "3.0.0-beta.53",
+    "@trigger.dev/sdk": "3.0.0-beta.56",
     "drizzle-orm": "^0.30.10",
     "googleapis": "^137.1.0",
     "lucia": "^3.2.0",
