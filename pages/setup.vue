@@ -96,6 +96,8 @@ const nextDisabled = computed(() => {
 
 async function startImport() {
   const selectedAccounts = importAccounts.value.map((account: any) => account.id);
+  const tasks = [];
+
   for (const account of selectedAccounts) {
     const importTask = await fetchWithAuth('/api/tasks/import', {
       method: 'POST',
@@ -109,8 +111,10 @@ async function startImport() {
       throw new Error('Failed to start import task');
     }
 
-
+    tasks.push(importTask.json());
   }
+
+  return tasks
 }
 
 async function next() {
