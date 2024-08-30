@@ -42,6 +42,7 @@
     "@nuxtjs/google-fonts": "^3.2.0",
     "@sentry/node": "^8.27.0",
     "@sentry/profiling-node": "^8.27.0",
+    "@sentry/vite-plugin": "^2.22.3",
     "drizzle-kit": "^0.20.18",
     "nuxt-icon": "^0.6.10",
     "nuxt-svgo": "^4.0.3",

@@ -1,4 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import {sentryVitePlugin} from "@sentry/vite-plugin";
+
 export default defineNuxtConfig({
   devtools: {
     enabled: true
@@ -13,6 +15,19 @@ export default defineNuxtConfig({
     "nuxt-icon",
     '@pinia/nuxt'
   ],
+
+  vite: {
+    build: {
+      sourcemap: true,
+    },
+    plugins: [
+      sentryVitePlugin({
+        org: "9b28658a1260",
+        project: "main-site",
+        authToken: process.env.SENTRY_AUTH_TOKEN
+      }),
+    ],
+  },
 
   googleFonts: {
     families: {
