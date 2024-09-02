@@ -79,11 +79,8 @@ export default defineEventHandler(async (event) => {
       return await tasks.trigger('youtube-import', {
         ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
         user: user?.id ?? '',
-        providerId: provider.id.toString()
-      },
-      //   {
-      //   tags: [`user:${user?.id}`, `provider:${provider.id}`]
-      // }
-      )
+        providerId: provider.id.toString(),
+        accessToken: token,
+      }, {tags: [`user:${user?.id}`, `provider:${provider.id}`]})
   }
 })

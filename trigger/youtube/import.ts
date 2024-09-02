@@ -25,14 +25,24 @@ export const youtubeImportTask = task({
   run: async (payload: {
     providerId: string,
     ids: string[],
-    user: string
+    user: string,
+    accessToken: string,
   }, { ctx }) => {
     let addedIds: string[] = [];
 
+    const options = {
+      requestOptions: {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3',
+          'Authorization': 'Bearer ' + payload.accessToken
+        }
+      }
+    }
+
     for (const id of payload.ids) {
       await logger.trace(`Import Video (${id})`, async (span) => {
-        const videoInfo = await ytdl.getInfo(id);
-        const video: any = ytdl.downloadFromInfo(videoInfo);
+        const videoInfo = await ytdl.getInfo(id, options);
+        const video: any = ytdl.downloadFromInfo(videoInfo, options);
 
         let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
           method: 'POST',
