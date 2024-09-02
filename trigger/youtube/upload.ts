@@ -17,6 +17,9 @@ export const youtubeUploadTask = task({
   queue: {
     concurrencyLimit: 1,
   },
+  retry: {
+    maxAttempts: 0,
+  },
   run: async (payload: {
     providerId: string,
     providerAuth: {

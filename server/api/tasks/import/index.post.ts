@@ -81,6 +81,9 @@ export default defineEventHandler(async (event) => {
         user: user?.id ?? '',
         providerId: provider.id.toString(),
         accessToken: token,
-      }, {tags: [`user:${user?.id}`, `provider:${provider.id}`]})
+      }, {
+        tags: [`user:${user?.id}`, `provider:${provider.id}`],
+        concurrencyKey: user?.id
+      })
   }
 })

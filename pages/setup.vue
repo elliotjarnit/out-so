@@ -4,7 +4,6 @@ definePageMeta({
 })
 
 const user = useUser();
-const router = useRouter();
 
 const stage = ref(1);
 // const stage = ref(4);
@@ -80,7 +79,7 @@ function getAccountsForPlatform(platform: string) {
 }
 
 function skipOnboarding() {
-  router.push('/dashboard');
+  await navigateTo('/dashboard/videos')
 }
 
 const nextDisabled = computed(() => {
@@ -132,7 +131,7 @@ async function next() {
       return;
     }
     importLoading.value = false;
-    await router.push('/dashboard');
+    await navigateTo('/dashboard/videos')
     return;
   }
 

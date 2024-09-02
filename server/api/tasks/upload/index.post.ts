@@ -61,6 +61,9 @@ export default defineEventHandler(async (event) => {
           },
           videoId: body.videoId,
           user: user.id
+        }, {
+          tags: [`user:${user?.id}`, `provider:${provider.id}`],
+          concurrencyKey: user?.id
         })
         break
     }

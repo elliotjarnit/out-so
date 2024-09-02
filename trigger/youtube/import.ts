@@ -22,6 +22,9 @@ export const youtubeImportTask = task({
   queue: {
     concurrencyLimit: 1,
   },
+  retry: {
+    maxAttempts: 0,
+  },
   run: async (payload: {
     providerId: string,
     ids: string[],
