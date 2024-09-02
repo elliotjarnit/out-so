@@ -105,7 +105,7 @@ async function startImport() {
       })
     });
 
-    if (importTask.status !== 200) {
+    if (importTask.error) {
       console.error('Failed to start import task');
       throw new Error('Failed to start import task');
     }
