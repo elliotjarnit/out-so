@@ -78,7 +78,7 @@ function getAccountsForPlatform(platform: string) {
   return accounts.value.filter((account: any) => account.type === platform);
 }
 
-function skipOnboarding() {
+async function skipOnboarding() {
   await navigateTo('/dashboard/videos')
 }
 
