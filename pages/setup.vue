@@ -71,11 +71,11 @@ function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
 }
 
 function hasAccountType(platform: string) {
-  return accounts.value.some((account: any) => account.type === platform);
+  return accounts.value?.some((account: any) => account.type === platform);
 }
 
 function getAccountsForPlatform(platform: string) {
-  return accounts.value.filter((account: any) => account.type === platform);
+  return accounts.value?.filter((account: any) => account.type === platform);
 }
 
 async function skipOnboarding() {
@@ -281,6 +281,7 @@ async function next() {
   flex-direction: column;
   height: 100%;
   gap: 3rem;
+  padding-bottom: 3rem;
 }
 
 .main {
@@ -290,6 +291,7 @@ async function next() {
   gap: 3rem;
   flex-direction: column;
   width: 100%;
+  height: 100%;
 
   .info {
     display: flex;
