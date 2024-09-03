@@ -59,13 +59,7 @@ export const youtubeImportTask = task({
               title: videoInfo.videoDetails.title,
               description: videoInfo.videoDetails.description,
               thumbnail: videoInfo.videoDetails.thumbnails[0].url,
-              uploadedTo: [
-                {
-                  id: payload.providerId,
-                  platform: 'youtube',
-                  platformId: id,
-                }
-              ]
+              uploadedTo: [payload?.providerId]
             }
           })
         })
@@ -108,6 +102,9 @@ export const youtubeImportTask = task({
 
         let blobUpdate: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
           method: 'POST',
+          headers: {
+            "Content-Type": "application/json",
+          },
           body: JSON.stringify({
             trigger_secret: process.env.API_SECRET,
             payload: {

@@ -22,6 +22,7 @@ CREATE TABLE `users` (
 	`email` text NOT NULL,
 	`passwordHash` text NOT NULL,
 	`username` text NOT NULL,
+	`setupCompleted` integer DEFAULT false NOT NULL,
 	`created` integer DEFAULT (unixepoch()),
 	`updated` integer DEFAULT (unixepoch())
 );

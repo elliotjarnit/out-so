@@ -36,7 +36,7 @@ export const videos = sqliteTable('videos', {
   title: text('title').notNull(),
   description: text('description'),
   thumbnail: text('thumbnail').notNull(),
-  uploadedTo: text('uploadedTo', { mode: 'json' }).notNull().$type<{ id: string, platform: string, platformId: string }[]>(),
+  uploadedTo: text('uploadedTo', { mode: 'json' }).notNull().$type<string[]>(),
   blobLocation: text('blobLocation'),
   created: integer('created', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   updated: integer('updated', { mode: 'timestamp' }).default(sql`(unixepoch())`),
