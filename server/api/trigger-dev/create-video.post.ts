@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // Check for video with uploadedTo already containing the videoId
-  const videoExistsQuery = await useDrizzle().select().from(videos).where(inArray(videos.uploadedTo, body?.payload?.uploadedTo[0]))
+  const videoExistsQuery = await useDrizzle().select().from(videos).where(inArray(videos.uploadedTo, body?.payload?.uploadedTo))
 
   if (videoExistsQuery.length > 0) {
     throw createError({
