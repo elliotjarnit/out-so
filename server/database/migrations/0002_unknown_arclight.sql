@@ -1,0 +1,1 @@
+ALTER TABLE videos ADD `uploadedToLocation` text NOT NULL;

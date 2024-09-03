@@ -1,0 +1,1 @@
+ALTER TABLE users ADD `setupCompleted` integer DEFAULT false NOT NULL;

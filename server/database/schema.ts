@@ -6,6 +6,7 @@ export const users = sqliteTable('users', {
   email: text('email').notNull().unique(),
   passwordHash: text('passwordHash').notNull(),
   username: text('username').notNull().unique(),
+  setupCompleted: integer('setupCompleted', { mode: 'boolean' }).notNull().default(false),
   created: integer('created', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   updated: integer('updated', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 });

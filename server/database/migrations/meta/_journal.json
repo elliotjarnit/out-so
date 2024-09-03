@@ -8,6 +8,27 @@
       "when": 1723822608096,
       "tag": "0000_perpetual_risque",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1725306731034,
+      "tag": "0001_chunky_hellion",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1725381791250,
+      "tag": "0002_unknown_arclight",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1725381967697,
+      "tag": "0003_youthful_alice",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 import {videos} from "~/server/database/schema";
+import {inArray} from "drizzle-orm";
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -7,6 +8,16 @@ export default defineEventHandler(async (event) => {
     throw createError({
       statusCode: 401,
       statusMessage: 'Unauthorized',
+    });
+  }
+
+  // Check for video with uploadedTo already containing the videoId
+  const videoExistsQuery = await useDrizzle().select().from(videos).where(inArray(videos.uploadedTo, body?.payload?.uploadedTo[0]))
+
+  if (videoExistsQuery.length > 0) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Video already exists',
     });
   }
 
