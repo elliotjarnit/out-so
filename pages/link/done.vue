@@ -20,14 +20,13 @@ onMounted(async () => {
     headers: headers
   });
 
-  console.log(window)
-
   if (response) {
     if (window.opener) {
       window.opener.postMessage({
         type: 'account-linked',
         provider: body.provider,
-        data: response
+        data: response.data,
+        id: response.id
       }, '*');
     }
   }
