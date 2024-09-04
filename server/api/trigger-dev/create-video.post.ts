@@ -11,8 +11,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  // Check for video with uploadedTo already containing the videoId
-  const videoExistsQuery = await useDrizzle().select().from(videos).where(inArray(videos.uploadedTo, body?.payload?.uploadedTo)).all()
+  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value = '${body?.payload?.uploadedTo[0]}')`).all()
 
   console.log(videoExistsQuery)
   if (videoExistsQuery.length > 0) {

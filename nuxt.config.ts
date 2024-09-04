@@ -16,6 +16,15 @@ export default defineNuxtConfig({
     '@pinia/nuxt'
   ],
 
+  routeRules: {
+    // /discord
+    "/discord": {
+      redirect: {
+        to: "https://discord.gg/applemusic"
+      }
+    }
+  },
+
   vite: {
     build: {
       sourcemap: true,
