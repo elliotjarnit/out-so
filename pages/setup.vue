@@ -110,7 +110,7 @@ async function startImport() {
       throw new Error('Failed to start import task');
     }
 
-    tasks.push(importTask.data.id);
+    tasks.push(importTask.data);
   }
 
   return tasks
