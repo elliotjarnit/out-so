@@ -3,11 +3,11 @@ definePageMeta({
   layout: 'dashboard'
 });
 
-// const { data: videos } = await useAuthedFetch("/api/users/me/videos");
+const { data: videos } = await useAuthedFetch("/api/users/me/videos");
 
-const devVideos = computed(() => {
-  return [{"id":2,"userId":"basssiq6yzq3muia","title":"Out.so Test","description":"Test description","thumbnail":"https://i.ytimg.com/vi/OUzmRxa1lK8/hqdefault.jpg?sqp=-oaymwE1CKgBEF5IVfKriqkDKAgBFQAAiEIYAXABwAEG8AEB-AH-CYAC0AWKAgwIABABGEQgIyh_MA8=&rs=AOn4CLB3AsEbPLsspAtk48mfwtqHfjOI_A","uploadedTo":"[{\"id\":\"1\",\"platform\":\"youtube\",\"platformId\":\"OUzmRxa1lK8\"}]","blobLocation":"basssiq6yzq3muia/2.mp4","created":1725551717,"updated":1725551717}]
-})
+// const devVideos = computed(() => {
+//   return [{"id":2,"userId":"basssiq6yzq3muia","title":"Out.so Test","description":"Test description","thumbnail":"https://i.ytimg.com/vi/OUzmRxa1lK8/hqdefault.jpg?sqp=-oaymwE1CKgBEF5IVfKriqkDKAgBFQAAiEIYAXABwAEG8AEB-AH-CYAC0AWKAgwIABABGEQgIyh_MA8=&rs=AOn4CLB3AsEbPLsspAtk48mfwtqHfjOI_A","uploadedTo":"[{\"id\":\"1\",\"platform\":\"youtube\",\"platformId\":\"OUzmRxa1lK8\"}]","blobLocation":"basssiq6yzq3muia/2.mp4","created":1725551717,"updated":1725551717}]
+// })
 </script>
 
 <template>
@@ -17,11 +17,11 @@ const devVideos = computed(() => {
       <p>You have no videos yet.</p>
     </div>
     <div class="videos">
-      <div v-for="video in devVideos" :key="video.id" class="video">
+      <div v-for="video in videos" :key="video.id" class="video">
         <span class="title">{{ video?.title }}</span>
         <div class="video-info">
           <div class="platforms">
-            <PlatformCircle v-for="platform in video.uploadedTo" :key="platform.id" :picture="platform" :type="platform.platform" />
+            <PlatformCircle v-for="platform in video.uploadedTo" :key="platform.id" :picture="platform.picture" :type="platform.platform" />
           </div>
         </div>
       </div>
