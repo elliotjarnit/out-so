@@ -12,17 +12,6 @@ const props = defineProps<{
 
 const totalVideos = computed(() => props.accounts.reduce((acc, account) => acc + account.data.videoCount, 0));
 const totalAccounts = computed(() => props.accounts.length);
-
-const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
-  switch (platform) {
-    case 'youtube':
-      return 'logos:youtube-icon';
-    case 'tiktok':
-      return 'logos:tiktok-icon';
-    case 'instagram':
-      return 'skill-icons:instagram';
-  }
-}
 </script>
 
 <template>
@@ -30,10 +19,7 @@ const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
     <div class="dot-array top-left" />
     <div class="content">
       <div class="import-from">
-        <div class="account" v-for="account in props.accounts" :key="account.data.name">
-          <img :src="account.data.picture" alt="Profile picture" class="pfp">
-          <Icon :name="getIconForPlatform(account.type)" class="platform-icon" />
-        </div>
+        <PlatformCircle class="account" v-for="account in props.accounts" :key="account.data.name" :picture="account.data.picture" :type="account.type" />
       </div>
       <div class="lines">
         <div class="lines-down">
@@ -101,27 +87,6 @@ const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
       display: flex;
       gap: 2rem;
       justify-content: center;
-
-      .account {
-        width: 70px;
-        height: 70px;
-        position: relative;
-
-        .pfp {
-          border-radius: 50%;
-          width: 70px;
-          height: 70px;
-        }
-
-        .platform-icon {
-          position: absolute;
-          bottom: 0;
-          right: 0;
-          width: 23px;
-          height: 23px;
-          display: block;
-        }
-      }
     }
 
     .lines {
