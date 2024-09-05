@@ -11,7 +11,8 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value = '${body?.payload?.uploadedTo[0]}')`).all()
+  const uploadedToId = body?.payload?.uploadedTo[0]
+  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value = ${uploadedToId})`).all()
 
   console.log(videoExistsQuery)
   if (videoExistsQuery.length > 0) {
