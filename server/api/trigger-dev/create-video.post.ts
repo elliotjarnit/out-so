@@ -1,5 +1,4 @@
 import {providers, videos} from "~/server/database/schema";
-import {inArray} from "drizzle-orm";
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -12,21 +11,26 @@ export default defineEventHandler(async (event) => {
   }
 
   const uploadedToId = body?.payload?.uploadedTo[0].id
-  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value ->> "$.id" = ${uploadedToId})`).f
+  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value ->> "$.id" = ${uploadedToId})`).all()
 
-  console.log(videoExistsQuery)
-  if (videoExistsQuery.length > 0) {
+  if (videoExistsQuery?.length > 0) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Video already exists',
     });
   }
 
-  const platformData = await useDrizzle().select().from(providers).where(inArray(providers.id, body?.payload?.uploadedTo.map((x: any) => x.id)))
-  // Add platform picture
-  for (let i = 0; i < body?.payload?.uploadedTo.length; i++) {
-    body.payload.uploadedTo[i].picture = platformData.find((x: any) => x.id === body.payload.uploadedTo[i].id).data.picture
+  const provList = await useDrizzle().select().from(providers).where(eq(providers.id, uploadedToId)).all();
+
+  if (provList.length == 0) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'Provider not found',
+    });
   }
+
+  // Add picture
+  body.payload.uploadedTo[0].picture = provList[0].data.picture
 
   return useDrizzle().insert(videos).values({
     userId: body?.payload?.user,

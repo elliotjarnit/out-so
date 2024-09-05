@@ -16,7 +16,7 @@ const { data: videos } = await useAuthedFetch("/api/users/me/videos");
     <div v-if="videos?.length === 0">
       <p>You have no videos yet.</p>
     </div>
-    <div class="videos">
+    <div class="videos" v-else>
       <div v-for="video in videos" :key="video.id" class="video">
         <span class="title">{{ video?.title }}</span>
         <div class="video-info">
