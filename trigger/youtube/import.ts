@@ -65,8 +65,8 @@ export const youtubeImportTask = task({
         })
 
         if (!videoDB.ok) {
-          const text = await videoDB.text();
-          if (text == 'Video already exists') {
+          const json = await videoDB.json();
+          if (json.message == 'Video already exists') {
             logger.info("Video already exists, skipping", {
               videoId: id
             });
@@ -75,7 +75,7 @@ export const youtubeImportTask = task({
 
           console.error("URL", process.env.API_BASE_URL + '/trigger-dev/create-video')
           console.error("Status", videoDB.status);
-          console.error("Error", text);
+          console.error("Error", json);
           throw new Error("Failed to create video");
         }
 
