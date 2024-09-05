@@ -59,7 +59,13 @@ export const youtubeImportTask = task({
               title: videoInfo.videoDetails.title,
               description: videoInfo.videoDetails.description,
               thumbnail: videoInfo.videoDetails.thumbnails[0].url,
-              uploadedTo: [payload?.providerId]
+              uploadedTo: [
+                {
+                  id: payload.providerId,
+                  platform: 'youtube',
+                  platformId: id,
+                }
+              ]
             }
           })
         })
