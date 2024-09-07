@@ -21,11 +21,6 @@ async function logout() {
     method: 'POST',
   });
 }
-
-const triggerError = () => {
-  throw new Error("Nuxt Button Error");
-};
-
 </script>
 
 <template>
@@ -56,7 +51,7 @@ const triggerError = () => {
     </div>
     <UIButton
       color="dark"
-      @click="triggerError"
+      @click=""
     >
       Get Started
     </UIButton>

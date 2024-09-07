@@ -7,7 +7,6 @@ const user = useUser();
     <title>Out</title>
   </Head>
   <div class="page">
-    <NuxtLoadingIndicator />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
@@ -26,7 +25,7 @@ body {
   margin: 0;
   font-family: 'Inter', sans-serif;
   background-color: #FFF;
-  color: #333;
+  color: #000;
   box-sizing: border-box;
   line-height: inherit;
 }

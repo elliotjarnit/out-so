@@ -1,0 +1,79 @@
+<script setup lang="ts">
+const props = defineProps<{
+  videos: any[];
+}>();
+
+const route = useRoute();
+
+async function goToVideo(video: any) {
+  await navigateTo(`/dashboard/videos/${video.id}`);
+}
+</script>
+
+<template>
+  <div class="videos">
+    <div v-for="video in videos" :key="video.id" class="video" @click="goToVideo(video)" :class="{selected: video.id == route.params.id}">
+      <span class="title">{{ video?.title }}</span>
+      <div class="video-info">
+        <div class="platforms">
+          <PlatformCircle v-for="platform in video.uploadedTo" :key="platform.id" :picture="platform.picture" :type="platform.platform" size="30" />
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.videos {
+  background-color: #F1F1F1;
+  border: 2px solid #EDEDED;
+  padding: 1rem;
+  border-radius: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 220px);
+  gap: 1rem;
+  flex: 1 1 auto;
+  overflow-y: auto;
+
+  .video {
+    background-color: #FFF;
+    border-radius: 15px;
+    height: 150px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+    user-select: none;
+
+    &:hover {
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    &.selected {
+      border: 2px solid #939393;
+    }
+
+    .title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 2;
+    }
+
+    .video-info {
+      display: flex;
+      justify-content: end;
+      align-items: center;
+      z-index: 2;
+
+      .platforms {
+        display: flex;
+        gap: 0.3rem;
+      }
+    }
+  }
+}
+</style>

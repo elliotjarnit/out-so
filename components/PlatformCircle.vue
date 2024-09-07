@@ -2,7 +2,15 @@
 const props = defineProps<{
   picture: string;
   type: 'tiktok' | 'youtube' | 'instagram';
+  size?: number | string;
 }>();
+
+const sizeCss = computed(() => {
+  if (props.size) {
+    return `${props.size}px`;
+  }
+  return '70px';
+});
 
 const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
   switch (platform) {
@@ -25,22 +33,22 @@ const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
 
 <style scoped lang="scss">
 .account {
-  width: 70px;
-  height: 70px;
+  width: v-bind(sizeCss);
+  height: v-bind(sizeCss);
   position: relative;
 
   .pfp {
     border-radius: 50%;
-    width: 70px;
-    height: 70px;
+    width: 100%;
+    height: 100%;
   }
 
   .platform-icon {
     position: absolute;
     bottom: 0;
     right: 0;
-    width: 23px;
-    height: 23px;
+    width: calc(v-bind(sizeCss) / 2.5);
+    height: calc(v-bind(sizeCss) / 2.5);
     display: block;
   }
 }
