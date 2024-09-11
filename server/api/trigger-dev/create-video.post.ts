@@ -10,8 +10,8 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const uploadedToId = body?.payload?.uploadedTo[0].id
-  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value ->> "$.id" = ${uploadedToId})`).all()
+  const uploadedToId = body?.payload?.uploadedTo[0].platformId
+  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value ->> "$.platformId" = ${uploadedToId})`).all()
 
   if (videoExistsQuery?.length > 0) {
     throw createError({
@@ -20,7 +20,8 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const provList = await useDrizzle().select().from(providers).where(eq(providers.id, uploadedToId)).all();
+  const providerId = body?.payload?.uploadedTo[0].id
+  const provList = await useDrizzle().select().from(providers).where(eq(providers.id, providerId)).all();
 
   if (provList.length == 0) {
     throw createError({
