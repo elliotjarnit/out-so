@@ -1,0 +1,199 @@
+<script setup lang="ts">
+definePageMeta({
+  layout: 'dashboard'
+});
+
+const nuxtApp = useNuxtApp();
+
+const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
+  getCachedData(key) {
+    return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+  },
+  lazy: true,
+});
+
+const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
+  transform: (data) => {
+    if (data.length > 0) {
+      return data;
+    }
+    return [];
+  },
+  lazy: true,
+});
+
+const search = ref('');
+
+const filteredVideos = computed(() => {
+  return videos.value.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()));
+});
+</script>
+
+<template>
+  <div class="container">
+    <div class="header">
+      <span>All Videos</span>
+      <UIInput label="Search by title" class="search" v-model="search" />
+    </div>
+    <div class="main">
+      <VideoGrid :videos="filteredVideos" />
+      <div class="reupload">
+        <div class="drag-drop">
+          <div class="dashed">
+            <span>Drag and Drop Videos</span>
+          </div>
+        </div>
+        <div class="arrow">
+          <IconArrowRight />
+        </div>
+        <div class="upload-to">
+          <div class="providers">
+            <UISelect class="provider" v-for="account in accounts" :blank="true" v-model="account.selected" circle-size="16">
+              <div class="import-select">
+                <PlatformCircle :type="account.type" :picture="account.data.picture" size="33" />
+                <div class="connect-info">
+                  <span>{{ account.data.name }}</span>
+                </div>
+              </div>
+            </UISelect>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .search {
+    width: 300px;
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+
+  .reupload {
+    flex-basis: 40%;
+    display: flex;
+    width: 100%;
+
+    .drag-drop {
+      flex-basis: 45%;
+
+      background-color: #F1F1F1;
+      border: 2px solid #EDEDED;
+      padding: 3rem;
+      border-radius: 15px;
+
+      .dashed {
+        width: 100%;
+        height: 100%;
+
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        --b: 2px;
+        --s: 17px;
+        --c1: #C0C0C0;
+        --c2: transparent;
+
+        &:before {
+          content:"";
+          position: absolute;
+          inset: 0;
+          padding: var(--b);
+          background:
+            repeating-conic-gradient(var(--c1) 0 25%,var(--c2) 0 50%)
+            0 0/var(--s) var(--s) round;
+          mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+          mask-composite: exclude;
+
+          border-radius: 15px;
+        }
+
+        span {
+          font-size: 1.2rem;
+          font-weight: 400;
+          color: #C0C0C0;
+        }
+      }
+    }
+
+    .arrow {
+      flex-basis: 10%;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 1.5rem;
+      border-radius: 10px;
+    }
+
+    .upload-to {
+      flex-basis: 45%;
+
+      background-color: #F1F1F1;
+      border: 2px solid #EDEDED;
+      padding: 1rem;
+      border-radius: 15px;
+
+      .providers {
+        width: 100%;
+        height: 100%;
+
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 200px);
+
+        .provider {
+          height: 75px;
+        }
+      }
+    }
+  }
+}
+
+.import-select {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  gap: 0.8rem;
+  position: relative;
+  padding: 1.2rem;
+
+  .connect-info {
+    display: flex;
+    flex-direction: column;
+
+    span {
+      color: #000;
+      font-family: Inter,sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+    }
+  }
+}
+</style>

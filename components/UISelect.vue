@@ -3,7 +3,15 @@ const props = defineProps<{
   icon?: string;
   label?: string;
   blank?: boolean;
+  circleSize?: string;
 }>();
+
+const circleSizeCss = computed(() => {
+  if (props.circleSize) {
+    return props.circleSize + 'px'
+  }
+  return '24px'
+})
 
 const model = defineModel()
 
@@ -75,12 +83,12 @@ function toggle () {
     position: absolute;
     bottom: 0;
     right: 0;
-    width: 24px;
-    height: 24px;
+    width: v-bind(circleSizeCss);
+    height: v-bind(circleSizeCss);
     border-radius: 50%;
     flex-shrink: 0;
-    margin-right: 14px;
-    margin-bottom: 14px;
+    margin-right: calc(v-bind(circleSizeCss) / 2);
+    margin-bottom: calc(v-bind(circleSizeCss) / 2);
   }
 
   .selected {

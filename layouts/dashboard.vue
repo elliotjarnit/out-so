@@ -1,21 +1,22 @@
 <script setup lang="ts">
 const route = useRoute();
+const user = useUser();
 </script>
 
 <template>
   <div class="sidebar">
     <div class="sidebar-header">
       <div class="user-info">
-        <img class="pfp" v-if="user?.user_metadata?.avatar_url" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />
-        <img class="pfp" v-else src="~/assets/defaultpfp.png" alt="Profile Picture" />
-        <span class="username">{{ user?.user_metadata?.username ?? 'User' }}</span>
+<!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
+        <img class="pfp" src="~/assets/defaultpfp.png" alt="Profile Picture" />
+        <span class="username">{{ user?.username ?? 'User' }}</span>
       </div>
       <NuxtLink id="notification-link" to="/dashboard/notifications">
         <Icon name="iconoir:bell" />
       </NuxtLink>
     </div>
     <div class="sidebar-links">
-      <NuxtLink class="link" :class="{selected: route.path == '/dashboard/videos'}" to="/dashboard/videos">
+      <NuxtLink class="link" :class="{selected: route.path?.startsWith('/dashboard/videos')}" to="/dashboard/videos">
         <img src="~/assets/logo/small-light.png" class="icon" v-if="route.path == '/dashboard/videos'" alt="Out Logo"/>
         <img src="~/assets/logo/small-dark.png" class="icon" v-else alt="Out Logo" />
         All Videos
