@@ -44,85 +44,89 @@ export const youtubeImportTask = task({
 
     for (const id of payload.ids) {
       await logger.trace(`Import Video (${id})`, async (span) => {
-        const videoInfo = await ytdl.getInfo(id, options);
-        const video: any = ytdl.downloadFromInfo(videoInfo, options);
+        try {
+          const videoInfo = await ytdl.getInfo(id, options);
+          const video: any = ytdl.downloadFromInfo(videoInfo, options);
 
-        let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
-          method: 'POST',
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            trigger_secret: process.env.API_SECRET,
-            payload: {
-              user: payload.user,
-              title: videoInfo.videoDetails.title,
-              description: videoInfo.videoDetails.description,
-              thumbnail: videoInfo.videoDetails.thumbnails[0].url,
-              uploadedTo: [
-                {
-                  id: payload.providerId,
-                  platform: 'youtube',
-                  platformId: id,
-                }
-              ]
-            }
+          let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
+            method: 'POST',
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              trigger_secret: process.env.API_SECRET,
+              payload: {
+                user: payload.user,
+                title: videoInfo.videoDetails.title,
+                description: videoInfo.videoDetails.description,
+                thumbnail: videoInfo.videoDetails.thumbnails[0].url,
+                uploadedTo: [
+                  {
+                    id: payload.providerId,
+                    platform: 'youtube',
+                    platformId: id,
+                  }
+                ]
+              }
+            })
           })
-        })
 
-        if (!videoDB.ok) {
-          const json = await videoDB.json();
-          if (json.message == 'Video already exists') {
-            logger.info("Video already exists, skipping", {
-              videoId: id
-            });
-            return;
+          if (!videoDB.ok) {
+            const json = await videoDB.json();
+            if (json.message == 'Video already exists') {
+              logger.info("Video already exists, skipping", {
+                videoId: id
+              });
+              return;
+            }
+
+            console.error("URL", process.env.API_BASE_URL + '/trigger-dev/create-video')
+            console.error("Status", videoDB.status);
+            console.error("Error", json);
+            throw new Error("Failed to create video");
           }
 
-          console.error("URL", process.env.API_BASE_URL + '/trigger-dev/create-video')
-          console.error("Status", videoDB.status);
-          console.error("Error", json);
-          throw new Error("Failed to create video");
-        }
+          videoDB = await videoDB.json();
+          logger.info("Video created", videoDB);
 
-        videoDB = await videoDB.json();
-        logger.info("Video created", videoDB);
+          const blobLocation = `${payload.user}/${videoDB[0].id}.mp4`
 
-        const blobLocation = `${payload.user}/${videoDB[0].id}.mp4`
-
-        const upload = new Upload({
-          client: S3,
-          params: {
-            Bucket: process.env.CF_BUCKET ?? 'nuxt-blob',
-            Key: blobLocation,
-            Body: video,
-          },
-        })
-
-        await upload.done();
-
-        logger.info("Blob uploaded", {
-          blobLocation,
-          videoId: videoDB[0].id
-        });
-
-        let blobUpdate: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
-          method: 'POST',
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            trigger_secret: process.env.API_SECRET,
-            payload: {
-              blobLocation,
-              videoId: videoDB[0].id
-            }
+          const upload = new Upload({
+            client: S3,
+            params: {
+              Bucket: process.env.CF_BUCKET ?? 'nuxt-blob',
+              Key: blobLocation,
+              Body: video,
+            },
           })
-        })
-        blobUpdate = await blobUpdate.json();
-        logger.info("Blob location updated", blobUpdate);
 
-        addedIds.push(videoDB[0].id.toString());
+          await upload.done();
+
+          logger.info("Blob uploaded", {
+            blobLocation,
+            videoId: videoDB[0].id
+          });
+
+          let blobUpdate: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
+            method: 'POST',
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              trigger_secret: process.env.API_SECRET,
+              payload: {
+                blobLocation,
+                videoId: videoDB[0].id
+              }
+            })
+          })
+          blobUpdate = await blobUpdate.json();
+          logger.info("Blob location updated", blobUpdate);
+
+          addedIds.push(videoDB[0].id.toString());
+        } catch (e) {
+          console.error("Error caught: ", e);
+        }
       });
     }
 
