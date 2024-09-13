@@ -15,7 +15,7 @@ const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
 const search = ref('');
 
 const filteredVideos = computed(() => {
-  return videos.value.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()));
+  return videos.value?.filter((video: any) => video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()));
 });
 </script>
 
