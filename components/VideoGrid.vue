@@ -13,6 +13,7 @@ async function goToVideo(video: any) {
 <template>
   <div class="videos">
     <div v-for="video in videos" :key="video.id" class="video" @click="goToVideo(video)" :class="{selected: video.id == route.params.id}">
+      <img class="thumbnail" :src="video?.thumbnail" alt="Video Thumbnail" />
       <span class="title">{{ video?.title }}</span>
       <div class="video-info">
         <div class="platforms">
@@ -30,7 +31,7 @@ async function goToVideo(video: any) {
   padding: 1rem;
   border-radius: 15px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, 220px);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1rem;
   flex: 1 1 auto;
   overflow-y: auto;
@@ -51,16 +52,44 @@ async function goToVideo(video: any) {
     &:hover {
       cursor: pointer;
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+      .thumbnail {
+        filter: blur(0);
+        opacity: 1;
+      }
     }
 
     &.selected {
       border: 2px solid #939393;
+
+      .thumbnail {
+        filter: blur(0);
+        opacity: 1;
+      }
+    }
+
+    .thumbnail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      transition: filter 0.2s, opacity 0.2s;
+
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.5;
+      filter: blur(5px);
     }
 
     .title {
       font-size: 0.9rem;
       font-weight: 500;
       z-index: 2;
+
+      color: white;
+      text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
     }
 
     .video-info {
