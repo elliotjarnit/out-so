@@ -42,9 +42,11 @@ export const youtubeVideoImportTask = task({
       }
     }
 
+    logger.info("Fetching video info");
     const videoInfo = await ytdl.getInfo(payload?.videoId, options);
-    const video: any = ytdl.downloadFromInfo(videoInfo, options);
+    logger.info("Video info fetched", videoInfo);
 
+    logger.info("Creating video in database");
     let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
       method: 'POST',
       headers: {
@@ -82,10 +84,14 @@ export const youtubeVideoImportTask = task({
     }
 
     videoDB = await videoDB.json();
-    logger.info("Video created", videoDB);
+    logger.info("Video created in database", videoDB);
 
+    logger.info("Downloading video");
+    const video: any = ytdl.downloadFromInfo(videoInfo, options);
+    logger.info("Video downloaded");
+
+    logger.info("Uploading blob to video storage");
     const blobLocation = `${payload.user}/${videoDB[0].id}.mp4`
-
     const upload = new Upload({
       client: S3,
       params: {
@@ -94,13 +100,12 @@ export const youtubeVideoImportTask = task({
         Body: video,
       },
     })
-
     await upload.done();
-
     logger.info("Blob uploaded", {
       blobLocation
     });
 
+    logger.info("Updating blob location in database");
     let blobUpdate: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
       method: 'POST',
       headers: {
@@ -116,8 +121,8 @@ export const youtubeVideoImportTask = task({
     })
 
     blobUpdate = await blobUpdate.json();
-    logger.info("Blob location updated", blobUpdate);
+    logger.info("Blob location updated in database", blobUpdate);
 
-    logger.info("Video imported");
+    logger.info("Video imported successfully");
   },
 });
