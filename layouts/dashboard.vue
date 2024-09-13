@@ -17,7 +17,7 @@ const user = useUser();
     </div>
     <div class="sidebar-links">
       <NuxtLink class="link" :class="{selected: route.path?.startsWith('/dashboard/videos')}" to="/dashboard/videos">
-        <img src="~/assets/logo/small-light.png" class="icon" v-if="route.path == '/dashboard/videos'" alt="Out Logo"/>
+        <img src="~/assets/logo/small-light.png" class="icon" v-if="route.path?.startsWith('/dashboard/videos')" alt="Out Logo"/>
         <img src="~/assets/logo/small-dark.png" class="icon" v-else alt="Out Logo" />
         All Videos
       </NuxtLink>
@@ -41,7 +41,7 @@ const user = useUser();
 .sidebar {
   display: flex;
   flex-direction: column;
-  width: 300px;
+  width: 20vw;
   height: 100vh;
   border-right: 2px solid #EDEDED;
   position: relative;

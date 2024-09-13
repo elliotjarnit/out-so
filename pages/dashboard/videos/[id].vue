@@ -26,9 +26,9 @@ const filteredVideos = computed(() => {
       <UIInput label="Search by title" class="search" v-model="search" />
     </div>
     <div class="split">
-      <VideoGrid :videos="filteredVideos" class="video-grid" />
+     <VideoGrid :videos="filteredVideos" class="video-grid" />
       <div class="video-preview">
-
+        <h1>Video Preview</h1>
       </div>
     </div>
   </div>
@@ -58,16 +58,13 @@ const filteredVideos = computed(() => {
 
 
 .split {
-  display: flex;
+  display: grid;
+  grid-template-columns: 6fr 4fr;
+  flex-grow: 1;
   gap: 1rem;
-  height: 100%;
-
-  .video-grid {
-    flex-basis: 60%;
-  }
+  overflow: hidden;
 
   .video-preview {
-    flex-basis: 40%;
     background-color: #F1F1F1;
     border: 2px solid #EDEDED;
     border-radius: 15px;

@@ -35,6 +35,8 @@ async function goToVideo(video: any) {
   gap: 1rem;
   flex: 1 1 auto;
   overflow-y: auto;
+  height: 100%;
+  user-select: none;
 
   .video {
     background-color: #FFF;
