@@ -36,7 +36,7 @@ const filteredVideos = computed(() => {
       <UIInput label="Search by title" class="search" v-model="search" />
     </div>
     <div class="main">
-      <VideoGrid :videos="filteredVideos" />
+      <VideoGrid class="video-grid" :videos="filteredVideos" />
       <div class="reupload">
         <div class="drag-drop">
           <div class="dashed">
@@ -90,9 +90,14 @@ const filteredVideos = computed(() => {
   flex-direction: column;
   gap: 1rem;
   height: 100%;
+  overflow: hidden;
+
+  .video-grid {
+    flex-basis: 70%;
+  }
 
   .reupload {
-    flex-basis: 40%;
+    flex-basis: 30%;
     display: flex;
     width: 100%;
 
@@ -165,7 +170,9 @@ const filteredVideos = computed(() => {
         height: 100%;
 
         display: grid;
-        grid-template-columns: repeat(auto-fill, 200px);
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        grid-template-rows: repeat(auto-fill, 75px);
+        gap: 0.5rem;
 
         .provider {
           height: 75px;
@@ -177,9 +184,10 @@ const filteredVideos = computed(() => {
 
 .import-select {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   flex-direction: row;
+  width: 100%;
   gap: 0.8rem;
   position: relative;
   padding: 1.2rem;
