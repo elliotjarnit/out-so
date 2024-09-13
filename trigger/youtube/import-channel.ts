@@ -21,9 +21,11 @@ export const youtubeImportTask = task({
     // Batch trigger up to 100 videos at a time
     const batch = 100;
     for (let i = 0; i < ids.length; i += batch) {
-      logger.log("Importing batch " + (i + 1));
-
       let batchIds = ids.slice(i, i + batch);
+
+      logger.log("Importing batch " + ((i / batch) + 1), {
+        ids: batchIds
+      });
 
       let existingIdsReq: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/check-existing-videos', {
         method: 'POST',
