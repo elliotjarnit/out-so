@@ -3,7 +3,12 @@ import {youtubeImportTask} from "~/trigger/youtube/import";
 import {tasks} from "@trigger.dev/sdk/v3";
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  // const user = event.context.user;
+
+  const user = {
+    id: "iwcbclysi6hplmym"
+  }
+
   const body = await readBody(event);
 
   if (!user) {
@@ -76,7 +81,7 @@ export default defineEventHandler(async (event) => {
         }
       }
 
-      return await tasks.trigger('youtube-import', {
+      return await tasks.trigger('youtube-import-channel', {
         ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
         user: user?.id ?? '',
         providerId: provider.id.toString(),
