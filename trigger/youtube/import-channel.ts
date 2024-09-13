@@ -25,7 +25,7 @@ export const youtubeImportTask = task({
 
       let batchIds = ids.slice(i, i + batch);
 
-      let existingIds: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/check-existing-videos', {
+      let existingIdsReq: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/check-existing-videos', {
         method: 'POST',
         headers: {
           "Content-Type": "application/json",
@@ -37,6 +37,8 @@ export const youtubeImportTask = task({
           }
         })
       })
+
+      const existingIds = await existingIdsReq.json()
 
       batchIds = batchIds.filter((id: string) => !existingIds.includes(id))
 
