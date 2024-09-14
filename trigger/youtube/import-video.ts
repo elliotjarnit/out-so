@@ -58,7 +58,7 @@ export const youtubeVideoImportTask = task({
           user: payload.user,
           title: videoInfo.videoDetails.title,
           description: videoInfo.videoDetails.description,
-          thumbnail: videoInfo.videoDetails.thumbnails[-1].url,
+          thumbnail: videoInfo.videoDetails.thumbnails[videoInfo.videoDetails.thumbnails.length - 1].url,
           uploadedTo: [
             {
               id: payload.providerId,
