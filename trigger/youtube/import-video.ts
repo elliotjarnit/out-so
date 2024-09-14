@@ -44,7 +44,7 @@ export const youtubeVideoImportTask = task({
 
     logger.info("Fetching video info");
     const videoInfo = await ytdl.getInfo(payload?.videoId, options);
-    logger.info("Video info fetched", videoInfo);
+    logger.info("Video info fetched", videoInfo.videoDetails);
 
     logger.info("Creating video in database");
     let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
