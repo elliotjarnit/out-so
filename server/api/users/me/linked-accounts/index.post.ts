@@ -6,6 +6,10 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const host = event.headers.get('host')
 
+  if (!body.dev) {
+    return;
+  }
+
   if (!user) {
     throw createError({
       statusCode: 401,
