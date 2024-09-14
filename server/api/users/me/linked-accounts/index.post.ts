@@ -6,10 +6,6 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const host = event.headers.get('host')
 
-  if (!body.dev) {
-    return;
-  }
-
   if (!user) {
     throw createError({
       statusCode: 401,
@@ -33,19 +29,20 @@ export default defineEventHandler(async (event) => {
 
   switch (body.provider) {
     case "youtube": {
-      // Get refresh token from YouTube
+      const reqBody = {
+        client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID,
+        client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET,
+        code: body.token,
+        grant_type: "authorization_code",
+        redirect_uri: `https://${host}/link/done`,
+      }
+
       const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
         },
-        body: new URLSearchParams({
-          client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID,
-          client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET,
-          code: body.token,
-          grant_type: "authorization_code",
-          redirect_uri: `https://${host}/link/done`,
-        }),
+        body: new URLSearchParams(reqBody),
       });
       const tokenData: any = await response.json();
 
@@ -89,18 +86,20 @@ export default defineEventHandler(async (event) => {
       return provider;
     }
     case "tiktok": {
-      const response = await fetch("https://open-api.tiktok.com/oauth/access_token", {
+      const reqBody = {
+        "client_key": process.env.OAUTH_TIKTOK_CLIENT_ID,
+        "client_secret": process.env.OAUTH_TIKTOK_CLIENT_SECRET,
+        "code": decodeURI(body.token),
+        "grant_type": "authorization_code",
+        "redirect_uri": `https://prod.out.so/link/done`,
+      }
+
+      const response = await fetch("https://open.tiktokapis.com/v2/oauth/token/", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "application/x-www-form-urlencoded"
         },
-        body: JSON.stringify({
-          "client_key": process.env.OAUTH_TIKTOK_CLIENT_ID,
-          "client_secret": process.env.OAUTH_TIKTOK_CLIENT_SECRET,
-          "code": body.token,
-          "grant_type": "authorization_code",
-          "redirect_uri": `https://${host}/link/done`,
-        }),
+        body: new URLSearchParams(reqBody),
       });
       const tokenData: any = await response.json();
 
