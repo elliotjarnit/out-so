@@ -3,11 +3,7 @@ import {youtubeImportTask} from "~/trigger/youtube/import";
 import {tasks} from "@trigger.dev/sdk/v3";
 
 export default defineEventHandler(async (event) => {
-  // const user = event.context.user;
-
-  const user = {
-    id: "iwcbclysi6hplmym"
-  }
+  const user = event.context.user;
 
   const body = await readBody(event);
 

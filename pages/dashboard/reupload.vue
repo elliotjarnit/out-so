@@ -93,11 +93,11 @@ const filteredVideos = computed(() => {
   overflow: hidden;
 
   .video-grid {
-    flex-basis: 70%;
+    flex-basis: 65%;
   }
 
   .reupload {
-    flex-basis: 30%;
+    flex-basis: 35%;
     display: flex;
     width: 100%;
 
@@ -173,6 +173,7 @@ const filteredVideos = computed(() => {
         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
         grid-template-rows: repeat(auto-fill, 75px);
         gap: 0.5rem;
+        overflow-y: auto;
 
         .provider {
           height: 75px;
