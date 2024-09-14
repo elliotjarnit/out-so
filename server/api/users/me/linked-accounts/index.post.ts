@@ -103,9 +103,27 @@ export default defineEventHandler(async (event) => {
       });
       const tokenData: any = await response.json();
 
+      // Get TikTok user info
+      const ttInfo = await fetch(`https://open.tiktokapis.com/v2/user/info/`, {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+        },
+      });
+
+      if (!ttInfo.ok) {
+        console.error(await ttInfo.json());
+
+        throw createError({
+          statusCode: 400,
+          statusMessage: 'Invalid token',
+        });
+      }
+
+      const ttInfoData: any = await ttInfo.json();
+
       const data = {
-        name: tokenData.open_id,
-        picture: tokenData.avatar_url
+        name: ttInfoData.data.display_name,
+        picture: ttInfoData.data.avatar_url
       }
 
       const provider = await useDrizzle().insert(providers).values({
