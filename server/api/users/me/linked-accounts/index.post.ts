@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
   }
 
   switch (body.provider) {
-    case "youtube":
+    case "youtube": {
       // Get refresh token from YouTube
       const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
         method: "POST",
@@ -83,7 +83,8 @@ export default defineEventHandler(async (event) => {
 
       provider.data = data;
       return provider;
-    case "tiktok":
+    }
+    case "tiktok": {
       const response = await fetch("https://open-api.tiktok.com/oauth/access_token", {
         method: "POST",
         headers: {
@@ -116,10 +117,12 @@ export default defineEventHandler(async (event) => {
 
       provider.data = data;
       return provider;
-    default:
+    }
+    default: {
       throw createError({
         statusCode: 400,
         statusMessage: 'Invalid provider',
       });
+    }
   }
 });
