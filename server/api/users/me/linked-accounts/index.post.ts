@@ -2,9 +2,13 @@
 import {providers, users} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  // const user = event.context.user;
   const body = await readBody(event);
   const host = event.headers.get('host')
+
+  const user = {
+    id: "sbdrf6h76mpqebyz"
+  }
 
   if (!user) {
     throw createError({
@@ -104,7 +108,7 @@ export default defineEventHandler(async (event) => {
       const tokenData: any = await response.json();
 
       // Get TikTok user info
-      const ttInfo = await fetch(`https://open.tiktokapis.com/v2/user/info/`, {
+      const ttInfo = await fetch(`https://open.tiktokapis.com/v2/user/info/?fields=display_name,avatar_url`, {
         headers: {
           Authorization: `Bearer ${tokenData.access_token}`,
         },
@@ -122,8 +126,8 @@ export default defineEventHandler(async (event) => {
       const ttInfoData: any = await ttInfo.json();
 
       const data = {
-        name: ttInfoData.data.display_name,
-        picture: ttInfoData.data.avatar_url
+        name: ttInfoData.data.user.display_name,
+        picture: ttInfoData.data.user.avatar_url
       }
 
       const provider = await useDrizzle().insert(providers).values({

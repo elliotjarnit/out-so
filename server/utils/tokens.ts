@@ -7,15 +7,15 @@ async function refreshToken(id: string) {
   let token: string;
   let expiresIn: number;
   switch (provider.type) {
-    case "youtube":
+    case "youtube": {
       const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({
-          client_id: "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
-          client_secret: process.env.YOUTUBE_SECRET ?? '',
+          client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID,
+          client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET,
           refresh_token: provider.refreshToken,
           grant_type: "refresh_token",
         }),
@@ -24,6 +24,24 @@ async function refreshToken(id: string) {
       token = tokenData.access_token;
       expiresIn = tokenData.expires_in;
       break;
+    }
+    case "tiktok": {
+      const response = await fetch("https://open-api.tiktok.com/oauth/refresh_token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          client_key: process.env.OAUTH_TIKTOK_CLIENT_ID,
+          client_secret: process.env.OAUTH_TIKTOK_CLIENT,
+          refresh_token: provider.refreshToken,
+          grant_type: "refresh_token",
+        }),
+      });
+      const tokenData: any = await response.json();
+      token = tokenData.access_token;
+      expiresIn = tokenData.expires_in;
+    }
     default:
       return undefined;
   }
