@@ -4,8 +4,8 @@ const runtimeConfig = useRuntimeConfig();
 const csrfState = Math.random().toString(36).substring(2);
 
 const url = "https://www.tiktok.com/v2/auth/authorize/" +
-  "?client_key=awc0awlwjvvmumkr" +
-  "&redirect_uri=https://out.so/link/done" +
+  "?client_key=" + runtimeConfig.public.oauthTiktokClientId +
+  "&redirect_uri=https://prod.out.so/link/done" +
   "&scope=" + encodeURIComponent("user.info.basic,video.list,video.publish,video.upload") +
   "&state=tiktok-" + csrfState +
   "&response_type=code";

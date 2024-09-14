@@ -54,6 +54,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       baseURL: process.env.BASE_URL || "http://localhost:3000",
+      oauthYoutubeClientId: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
+      oauthTiktokClientId: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
       sentry: {
         dsn: 'https://d81d66b899532c460ba5d3235200e373@o4507864420712448.ingest.us.sentry.io/4507864428511232',
         environment: 'development',

@@ -83,6 +83,39 @@ export default defineEventHandler(async (event) => {
 
       provider.data = data;
       return provider;
+    case "tiktok":
+      const response = await fetch("https://open-api.tiktok.com/oauth/access_token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          "client_key": "awc3h7h5m4g8h8w4",
+          "client_secret": process.env.TIKTOK_SECRET ?? '',
+          "code": body.token,
+          "grant_type": "authorization_code",
+          "redirect_uri": `https://${host}/link/done`,
+        }),
+      });
+      const tokenData: any = await response.json();
+
+      const data = {
+        name: tokenData.open_id,
+        picture: tokenData.avatar_url
+      }
+
+      const provider = await useDrizzle().insert(providers).values({
+        "userId": user.id,
+        "type": "tiktok",
+        "refreshToken": tokenData.refresh_token,
+        "platformId": tokenData.open_id,
+        "data": data,
+      }).returning().get();
+
+      await addAccessToken(provider.id.toString(), tokenData.access_token, tokenData.expires_in);
+
+      provider.data = data;
+      return provider;
     default:
       throw createError({
         statusCode: 400,

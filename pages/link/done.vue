@@ -11,6 +11,7 @@ onMounted(async () => {
     body.provider = 'instagram';
   } else if (route.query.state?.startsWith('tiktok')) {
     body.provider = 'tiktok';
+    body.token = route.query.code;
   }
 
   const headers = useRequestHeaders(['cookie'])
