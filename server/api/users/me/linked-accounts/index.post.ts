@@ -36,8 +36,8 @@ export default defineEventHandler(async (event) => {
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({
-          client_id: "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
-          client_secret: process.env.YOUTUBE_SECRET ?? '',
+          client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID,
+          client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET,
           code: body.token,
           grant_type: "authorization_code",
           redirect_uri: `https://${host}/link/done`,
@@ -91,8 +91,8 @@ export default defineEventHandler(async (event) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          "client_key": "awc3h7h5m4g8h8w4",
-          "client_secret": process.env.TIKTOK_SECRET ?? '',
+          "client_key": process.env.OAUTH_TIKTOK_CLIENT_ID,
+          "client_secret": process.env.OAUTH_TIKTOK_CLIENT_SECRET,
           "code": body.token,
           "grant_type": "authorization_code",
           "redirect_uri": `https://${host}/link/done`,
