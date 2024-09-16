@@ -12,11 +12,45 @@ export const youtubeImportTask = task({
   },
   run: async (payload: {
     providerId: string,
-    ids: string[],
+    youtubeChannelId: string,
     user: string,
     accessToken: string,
   }, { ctx }) => {
-    const ids = payload.ids;
+    const videoPlaylistRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${payload?.youtubeChannelId}`, {
+      headers: {
+        Authorization: `Bearer ${payload?.accessToken}`,
+      },
+    });
+    const videoPlaylistData: any = await videoPlaylistRes.json()
+    const playlistId = videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads
+
+    const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50`, {
+      headers: {
+        Authorization: `Bearer ${payload?.accessToken}`,
+      },
+    });
+    const videosData: any = await videosRes.json()
+
+    while (videosData.nextPageToken) {
+      const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
+        headers: {
+          Authorization: `Bearer ${payload?.accessToken}`,
+        },
+      });
+      const nextPageData: any = await nextPageRes.json()
+      videosData.items.push(...nextPageData.items)
+      videosData.nextPageToken = nextPageData.nextPageToken
+    }
+
+    // Remove all private videos
+    for (let i = 0; i < videosData.items.length; i++) {
+      if (videosData.items[i].status.privacyStatus === 'private') {
+        videosData.items.splice(i, 1)
+        i--
+      }
+    }
+
+    const ids = videosData.items.map((item: any) => item.snippet.resourceId.videoId)
 
     // Batch trigger up to 100 videos at a time
     const batch = 100;

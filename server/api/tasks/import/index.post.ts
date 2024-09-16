@@ -3,7 +3,11 @@ import {youtubeImportTask} from "~/trigger/youtube/import";
 import {tasks} from "@trigger.dev/sdk/v3";
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  // const user = event.context.user;
+
+  const user = {
+    id: "sbdrf6h76mpqebyz"
+  }
 
   const body = await readBody(event);
 
@@ -43,42 +47,17 @@ export default defineEventHandler(async (event) => {
 
   switch (provider.type) {
     case "youtube":
-      const videoPlaylistRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${provider.platformId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      const videoPlaylistData: any = await videoPlaylistRes.json()
-      const playlistId = videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads
-
-      const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      const videosData: any = await videosRes.json()
-
-      while (videosData.nextPageToken) {
-        const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        const nextPageData: any = await nextPageRes.json()
-        videosData.items.push(...nextPageData.items)
-        videosData.nextPageToken = nextPageData.nextPageToken
-      }
-
-      // Remove all private videos
-      for (let i = 0; i < videosData.items.length; i++) {
-        if (videosData.items[i].status.privacyStatus === 'private') {
-          videosData.items.splice(i, 1)
-          i--
-        }
-      }
-
       return await tasks.trigger('youtube-import-channel', {
-        ids: videosData.items.map((item: any) => item.snippet.resourceId.videoId),
+        youtubeChannelId: provider.providerId,
+        user: user?.id ?? '',
+        providerId: provider.id.toString(),
+        accessToken: token,
+      }, {
+        tags: [`user:${user?.id}`, `provider:${provider.id}`],
+        concurrencyKey: user?.id
+      })
+    case "tiktok":
+      return await tasks.trigger('tiktok-import-channel', {
         user: user?.id ?? '',
         providerId: provider.id.toString(),
         accessToken: token,

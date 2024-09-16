@@ -39,8 +39,10 @@ async function refreshToken(id: string) {
         }),
       });
       const tokenData: any = await response.json();
-      token = tokenData.access_token;
-      expiresIn = tokenData.expires_in;
+
+      token = tokenData.data.access_token;
+      expiresIn = tokenData.data.expires_in;
+      break;
     }
     default:
       return undefined;
