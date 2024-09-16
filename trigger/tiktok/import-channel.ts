@@ -1,5 +1,5 @@
 import { task, logger } from "@trigger.dev/sdk/v3";
-import {tiktokVideoImportTask} from "~/trigger/tiktok/import-video";
+import { tiktokVideoImportTask } from "./import-video";
 
 export const tiktokImportTask = task({
   id: "tiktok-import-channel",

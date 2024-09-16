@@ -1,5 +1,5 @@
 import { task, logger } from "@trigger.dev/sdk/v3";
-import {youtubeVideoImportTask} from "./import-video";
+import { youtubeVideoImportTask } from "./import-video";
 
 
 export const youtubeImportTask = task({
