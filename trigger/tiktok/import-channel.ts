@@ -14,6 +14,9 @@ export const tiktokImportTask = task({
     user: string,
     accessToken: string,
   }, { ctx }) => {
+    logger.info("Importing TikTok channel");
+
+    logger.info("Fetching video details");
     const videosReq = await fetch(`https://open.tiktokapis.com/v2/video/list/?fields=id,title,description`, {
       method: 'POST',
       headers: {
@@ -27,6 +30,7 @@ export const tiktokImportTask = task({
 
     const videosData: any = await videosReq.json();
     const videos = videosData.data.videos;
+    logger.info("Fetched " + videos.length + " videos");
 
     const ids = videos.map((video: any) => video.id);
 
