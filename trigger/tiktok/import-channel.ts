@@ -29,6 +29,8 @@ export const tiktokImportTask = task({
     });
 
     const videosData: any = await videosReq.json();
+    logger.info("Video detailed fetched", videosData)
+
     const videos = videosData.data.videos;
     logger.info("Fetched " + videos.length + " videos");
 
