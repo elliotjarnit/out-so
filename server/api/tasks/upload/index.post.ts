@@ -1,13 +1,13 @@
 import {youtubeUploadTask} from "~/trigger/youtube/upload";
 
 export default defineEventHandler(async (event) => {
-  // const user = await serverSupabaseUser(event);
+  const user = event.context.user;
   const body = await readBody(event);
 
   // Temp
-  const user = {
-    id: 'oimz2gvfz6rfqbzz'
-  }
+  // const user = {
+  //   id: 'oimz2gvfz6rfqbzz'
+  // }
 
   if (!user) {
     throw createError({

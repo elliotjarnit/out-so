@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
   switch (provider.type) {
     case "youtube":
       return await tasks.trigger('youtube-import-channel', {
-        youtubeChannelId: provider.providerId,
+        youtubeChannelId: provider.platformId,
         user: user?.id ?? '',
         providerId: provider.id.toString(),
         accessToken: token,

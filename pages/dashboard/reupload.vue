@@ -5,12 +5,14 @@ definePageMeta({
 
 const nuxtApp = useNuxtApp();
 
-const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
+const { data: videoData } = await useAuthedFetch("/api/users/me/videos", {
   getCachedData(key) {
     return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
   },
-  lazy: true,
+  lazy: true
 });
+
+const videos = ref(videoData);
 
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
@@ -24,9 +26,22 @@ const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?v
 
 const search = ref('');
 
-const filteredVideos = computed(() => {
-  return videos.value.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()));
-});
+const videosToReupload = ref([]);
+
+function remove(event) {
+  const index = videosToReupload.value.findIndex((video) => video.id === event.clonedData.id);
+  videosToReupload.value.splice(index, 1);
+}
+
+function removeIfExists(event) {
+  let list = [...videosToReupload.value];
+  let index = list.findIndex((video) => video.id === event.clonedData.id);
+  list.splice(index, 1);
+  index = list.findIndex((video) => video.id === event.clonedData.id);
+  if (index !== -1) {
+    videosToReupload.value.splice(index, 1);
+  }
+}
 </script>
 
 <template>
@@ -36,10 +51,27 @@ const filteredVideos = computed(() => {
       <UIInput label="Search by title" class="search" v-model="search" />
     </div>
     <div class="main">
-      <VideoGrid class="video-grid" :videos="filteredVideos" />
+      <VideoGrid class="video-grid" v-model="videos" drag-drop />
       <div class="reupload">
         <div class="drag-drop">
-          <div class="dashed">
+          <VueDraggable
+            v-model="videosToReupload"
+            group="videos"
+            class="videos-draggable"
+            :sort="false"
+            :animation="150"
+            @end="remove"
+            @add="removeIfExists"
+          >
+            <VideoCard
+              v-for="video in videosToReupload"
+              :key="video.id"
+              :id="video.id"
+              :uploadedTo="video.uploadedTo"
+              :thumbnail="video.thumbnail"
+            />
+          </VueDraggable>
+          <div class="dashed" v-if="videosToReupload.length < 1">
             <span>Drag and Drop Videos</span>
           </div>
         </div>
@@ -85,6 +117,10 @@ const filteredVideos = computed(() => {
   }
 }
 
+.videos-draggable {
+
+}
+
 .main {
   display: flex;
   flex-direction: column;
@@ -108,6 +144,25 @@ const filteredVideos = computed(() => {
       border: 2px solid #EDEDED;
       padding: 3rem;
       border-radius: 15px;
+
+      position: relative;
+
+      .videos-draggable {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 1rem;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        height: 100%;
+        user-select: none;
+
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 100;
+      }
 
       .dashed {
         width: 100%;

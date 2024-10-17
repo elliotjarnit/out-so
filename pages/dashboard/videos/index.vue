@@ -14,6 +14,8 @@ const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
 
 const search = ref('');
 
+
+
 const filteredVideos = computed(() => {
   return videos.value?.filter((video: any) => video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()));
 });
@@ -25,7 +27,7 @@ const filteredVideos = computed(() => {
       <span>All Videos</span>
       <UIInput label="Search by title" class="search" v-model="search" />
     </div>
-    <VideoGrid :videos="filteredVideos" />
+    <VideoGrid v-model="filteredVideos" />
   </div>
 </template>
 

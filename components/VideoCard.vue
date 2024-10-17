@@ -1,0 +1,105 @@
+<script setup lang="ts">
+const props = defineProps<{
+  id: string | number;
+  title?: string;
+  uploadedTo: {
+    id: string | number;
+    platform: string;
+    picture: string;
+  }[];
+  thumbnail: string;
+  noBlur?: boolean;
+}>();
+
+async function goToVideo() {
+  await navigateTo(`/dashboard/videos/${props.id}`);
+}
+
+const route = useRoute();
+</script>
+
+<template>
+  <div class="video" @click="goToVideo()" :class="{selected: id == route.params.id}">
+    <img class="thumbnail" :class="{blur: !noBlur}" :src="thumbnail" alt="Video Thumbnail" />
+    <span class="title">{{ title ? title : '' }}</span>
+    <div class="video-info">
+      <div class="platforms">
+        <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="platform.platform" size="30" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.video {
+  background-color: #FFF;
+  border-radius: 15px;
+  height: 150px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+  user-select: none;
+
+  &:hover {
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+    .thumbnail {
+      filter: blur(0) !important;
+      opacity: 1 !important;
+    }
+  }
+
+  &.selected {
+    border: 2px solid #939393;
+
+    .thumbnail {
+      filter: blur(0) !important;
+      opacity: 1 !important;
+    }
+  }
+
+  .thumbnail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    transition: filter 0.2s, opacity 0.2s;
+
+    object-fit: cover;
+    object-position: center;
+
+    &.blur {
+      filter: blur(5px);
+      opacity: 0.5;
+    }
+  }
+
+  .title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    z-index: 2;
+
+    color: white;
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+  }
+
+  .video-info {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    z-index: 2;
+
+    .platforms {
+      display: flex;
+      gap: 0.3rem;
+    }
+  }
+}
+</style>
