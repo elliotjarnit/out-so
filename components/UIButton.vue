@@ -9,12 +9,12 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div class="button" :class="{light: color == 'light' || !color, dark: color == 'dark', disabled: disabled}">
+  <button class="button" :class="{light: color == 'light' || !color, dark: color == 'dark', disabled: disabled}">
     <Icon v-if="icon && !trailing && !loading" :name="icon" class="icon" />
     <slot v-if="!loading" />
     <LoadingSpinner v-if="loading" class="loading" />
     <Icon v-if="icon && trailing && !loading" :name="icon" class="icon" />
-  </div>
+  </button>
 </template>
 
 <style scoped lang="scss">

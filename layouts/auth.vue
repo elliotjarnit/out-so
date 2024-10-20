@@ -17,6 +17,7 @@ async function checkIfEmailExists(email: string) {
 }
 
 async function continueAction() {
+  console.log('continueAction')
   if (route.path === '/get-started') {
     navigatedTo.value = true;
     if (await checkIfEmailExists(emailState.value as string)) {
@@ -35,7 +36,7 @@ async function continueAction() {
       });
     }
   } else if (route.path === '/login') {
-    const auth = await useRequestFetch()('/api/auth/login', {
+    const auth = await fetchWithAuth('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({
         email: emailState.value as string,
@@ -47,7 +48,7 @@ async function continueAction() {
       await router.push('/dashboard');
     }
   } else if (route.path === '/register') {
-    const auth = await useRequestFetch()('/api/auth/signup', {
+    const auth = await fetchWithAuth('/api/auth/signup', {
       method: 'POST',
       body: JSON.stringify({
         email: emailState.value as string,
