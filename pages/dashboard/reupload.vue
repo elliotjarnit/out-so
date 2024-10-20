@@ -5,14 +5,12 @@ definePageMeta({
 
 const nuxtApp = useNuxtApp();
 
-const { data: videoData } = await useAuthedFetch("/api/users/me/videos", {
+const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
   getCachedData(key) {
     return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
   },
   lazy: true
 });
-
-const videos = ref(videoData);
 
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {

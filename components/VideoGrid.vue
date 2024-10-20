@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const props = defineProps<{
-  dragDrop: boolean | undefined;
+  dragDrop?: boolean;
 }>();
 
 const model = defineModel()
