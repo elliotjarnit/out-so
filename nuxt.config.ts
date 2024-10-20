@@ -25,6 +25,16 @@ export default defineNuxtConfig({
     }
   },
 
+  vite: {
+    css: {
+      preprocessorOptions: {
+        scss: {
+          api: 'modern-compiler'
+        }
+      }
+    }
+  },
+
   googleFonts: {
     families: {
       Inter: [300, 400, 500, 600, 700]
