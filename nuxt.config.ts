@@ -7,7 +7,6 @@ export default defineNuxtConfig({
   },
 
   modules: [
-    "@formkit/auto-animate",
     "nuxt-link-checker",
     "@nuxthub/core",
     "@nuxtjs/google-fonts",
