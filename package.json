@@ -46,7 +46,7 @@
     "sass": "^1.80.3"
   },
   "engines": {
-    "node": ">=19.0.0"
+    "node": ">=18.0.0"
   },
   "packageManager": "pnpm@9.12.2"
 }
