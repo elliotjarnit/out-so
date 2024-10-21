@@ -1,5 +1,5 @@
 {
-  "name": "nuxt-app",
+  "name": "out-site",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "generate": "nuxt generate",
     "preview": "NODE_OPTIONS='--import ./public/instrument.server.mjs' nuxt preview",
     "start": "node --import .output/public/instrument.server.mjs .output/server/index.mjs",
+    "preinstall": "npx only-allow pnpm",
     "postinstall": "nuxt prepare",
     "db:generate": "drizzle-kit generate:sqlite",
     "trigger:dev": "pnpm dlx trigger.dev@beta dev",
@@ -43,5 +44,9 @@
     "nuxt-icon": "^0.6.10",
     "nuxt-svgo": "^4.0.6",
     "sass": "^1.80.3"
-  }
+  },
+  "engines": {
+    "node": ">=19.0.0"
+  },
+  "packageManager": "pnpm@9.12.2"
 }
