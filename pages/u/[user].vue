@@ -77,7 +77,6 @@ const route = useRoute()
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100vh;
 }
 
 header {
@@ -116,6 +115,7 @@ main {
   .content {
     display: flex;
     justify-content: center;
+    margin: 1.5rem;
 
     .creator-card {
       border: 2px dashed #000;
