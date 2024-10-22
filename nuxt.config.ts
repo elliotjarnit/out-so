@@ -1,5 +1,4 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import {sentryVitePlugin} from "@sentry/vite-plugin";
 
 export default defineNuxtConfig({
   devtools: {
@@ -36,7 +35,8 @@ export default defineNuxtConfig({
 
   googleFonts: {
     families: {
-      Inter: [300, 400, 500, 600, 700]
+      Inter: [100, 200, 300, 400, 500, 600, 700, 800, 900],
+      "Libre Barcode 128 Text": true
     }
   },
 

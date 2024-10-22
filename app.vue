@@ -21,7 +21,7 @@ const user = useUser();
   width: 100%;
 }
 
-body {
+body, p, h1, h2, h3, h4, h5, h6 {
   margin: 0;
   font-family: 'Inter', sans-serif;
   background-color: #FFF;
