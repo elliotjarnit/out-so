@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const users = await useDrizzle()
-    .select()
+    .select(['id', 'type', 'platformId', 'data'])
     .from(tables.users)
     .where(eq(lower(tables.users.username), name.toLowerCase()))
     .limit(1)
