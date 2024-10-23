@@ -7,6 +7,8 @@ const usernameState = useState('auth-username');
 const router = useRouter();
 const route = useRoute();
 
+const dontRenavigate = ref(false);
+
 async function checkIfEmailExists(email: string) {
   const data = await $fetch('/api/auth/user-exists', {
     method: 'POST',
@@ -16,11 +18,36 @@ async function checkIfEmailExists(email: string) {
   return data.exists;
 }
 
+async function checkIfUsernameExists(username: string) {
+  const data = await $fetch('/api/auth/user-exists', {
+    method: 'POST',
+    body: JSON.stringify({ username }),
+  })
+
+  return data.exists;
+}
+
+const validateEmail = (email) => {
+  return String(email)
+    .toLowerCase()
+    .match(
+      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    );
+};
+
 async function continueAction() {
   console.log('continueAction')
+  const isEmail = validateEmail(emailState.value)
   if (route.path === '/get-started') {
     navigatedTo.value = true;
-    if (await checkIfEmailExists(emailState.value as string)) {
+    let exists = false;
+    if (isEmail) {
+      exists = await checkIfEmailExists(emailState.value as string);
+    } else {
+      exists = await checkIfUsernameExists(emailState.value as string);
+    }
+
+    if (exists) {
       await router.push({
         path: '/login',
         query: {
@@ -34,14 +61,30 @@ async function continueAction() {
           animate: 'true'
         },
       });
+
+      if (!isEmail) {
+        usernameState.value = emailState.value as string;
+        emailState.value = '';
+        dontRenavigate.value = true;
+      }
     }
   } else if (route.path === '/login') {
-    const auth = await fetchWithAuth('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({
+    let body = {};
+    if (isEmail) {
+      body = {
         email: emailState.value as string,
         password: passwordState.value as string,
-      }),
+      }
+    } else {
+      body = {
+        username: emailState.value as string,
+        password: passwordState.value as string,
+      }
+    }
+
+    const auth = await fetchWithAuth('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(body),
     });
 
     if (auth) {
@@ -66,7 +109,7 @@ async function continueAction() {
 
 // Watch email
 watch(emailState, (newEmail) => {
-  if (route.path !== '/get-started' && navigatedTo.value) {
+  if (route.path !== '/get-started' && navigatedTo.value && !dontRenavigate.value) {
     router.push('/get-started');
     passwordState.value = '';
     usernameState.value = '';
@@ -99,7 +142,7 @@ onMounted(() => {
         <span>OR</span>
         <div class="info-form">
           <UIInput
-            label="Email"
+            :label="(route.path === '/register' ? '' : 'Username or ') + 'Email'"
             v-model="emailState"
             @keyup.enter="continueAction"
           />
@@ -109,7 +152,7 @@ onMounted(() => {
             @click="continueAction"
             class="continue-btn"
           >
-            {{ $route.path !== '/register' ? 'Continue' : 'Register'}}
+            {{ route.path !== '/register' ? 'Continue' : 'Register'}}
           </UIButton>
         </div>
       </div>

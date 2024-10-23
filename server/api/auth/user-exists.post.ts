@@ -4,9 +4,13 @@ export default eventHandler(async (event) => {
   if (body?.username) {
     if (
       typeof body?.username !== "string" ||
-      body?.username.length < 3 ||
-      body?.username.length > 31 ||
-      !/^[a-z0-9_-]+$/.test(body?.username)
+      body?.username?.length < 3 ||
+      body?.username?.length > 31 ||
+      !/^[a-zA-Z0-9_]+$/.test(body?.username) ||
+      body?.username[0] === "_" ||
+      body?.username[body?.username.length - 1] === "_" ||
+      body?.username[0] === " " ||
+      body?.username[body?.username.length - 1] === " "
     ) {
       throw createError({
         message: "Invalid username",
