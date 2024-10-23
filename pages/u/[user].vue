@@ -25,7 +25,7 @@ const { data: accounts } = await useAuthedFetch(`/api/users/${(route.params.user
           <div class="padding">
             <div class="title">
               <h2>Out <span>Creator Card</span></h2>
-              <p>Joined <span>Jan 2024</span> UID <span class="gold">1</span></p>
+              <p>Joined <span>Jan 2024</span> UID <span class="gold">{{ user.id }}</span></p>
             </div>
             <div class="main-social">
               <div class="img-container">
@@ -60,8 +60,8 @@ const { data: accounts } = await useAuthedFetch(`/api/users/${(route.params.user
               </div>
             </div>
             <div class="user-container">
-              <h3>{{ route.params.user }}</h3>
-              <p>@{{ (route.params.user as string).toLowerCase() }}</p>
+              <h3>{{ user.username }}</h3>
+              <p>@{{ user.username?.toLowerCase() }}</p>
             </div>
             <div class="footer">
               <p>out.so/u/{{ (route.params.user as string).toLowerCase() }}</p>
