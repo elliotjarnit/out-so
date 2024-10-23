@@ -2,13 +2,13 @@
 import {providers, users} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
-  // const user = event.context.user;
+  const user = event.context.user;
   const body = await readBody(event);
   const host = event.headers.get('host')
 
-  const user = {
-    id: "sbdrf6h76mpqebyz"
-  }
+  // const user = {
+  //   id: "sbdrf6h76mpqebyz"
+  // }
 
   if (!user) {
     throw createError({
