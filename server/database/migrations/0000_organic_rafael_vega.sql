@@ -42,4 +42,4 @@ CREATE TABLE `videos` (
 --> statement-breakpoint
 CREATE UNIQUE INDEX `providers_platformId_unique` ON `providers` (`platformId`);--> statement-breakpoint
 CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);--> statement-breakpoint
-CREATE UNIQUE INDEX `users_username_unique` ON `users` (`username`);
+CREATE UNIQUE INDEX `usernameUniqueIndex` ON `users` (`lower("users"."username")`);

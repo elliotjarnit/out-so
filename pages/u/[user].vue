@@ -4,6 +4,15 @@ definePageMeta({
 })
 
 const route = useRoute()
+
+const { data: user } = await useAuthedFetch(`/api/users/${(route.params.user as string).toLowerCase()}`, {
+  transform: (data) => {
+    if (data.length > 0) {
+      return data;
+    }
+    return [];
+  }
+});
 </script>
 
 <template>
@@ -17,6 +26,7 @@ const route = useRoute()
     </header>
     <main>
       <div class="content">
+        {{ user }}
         <div class="creator-card">
           <IconDotGrid class="dots" />
           <div class="padding">

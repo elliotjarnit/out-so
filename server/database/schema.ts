@@ -1,15 +1,17 @@
-import {sqliteTable, text, integer} from 'drizzle-orm/sqlite-core'
-import {sql} from 'drizzle-orm'
+import {sqliteTable, text, integer, uniqueIndex, AnySQLiteColumn} from 'drizzle-orm/sqlite-core'
+import {sql, SQL} from 'drizzle-orm'
 
 export const users = sqliteTable('users', {
   id: text('id').notNull().primaryKey(),
   email: text('email').notNull().unique(),
   passwordHash: text('passwordHash').notNull(),
-  username: text('username').notNull().unique(),
+  username: text('username').notNull(),
   setupCompleted: integer('setupCompleted', { mode: 'boolean' }).notNull().default(false),
   created: integer('created', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   updated: integer('updated', { mode: 'timestamp' }).default(sql`(unixepoch())`),
-});
+}, (table) => ({
+  usernameUniqueIndex: uniqueIndex('usernameUniqueIndex').on(lower(table.username)),
+}));
 
 export const sessions = sqliteTable('sessions', {
   id: text("id").notNull().primaryKey(),
@@ -41,3 +43,7 @@ export const videos = sqliteTable('videos', {
   created: integer('created', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   updated: integer('updated', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 })
+
+export function lower(column: AnySQLiteColumn): SQL {
+  return sql`lower(${column})`;
+}

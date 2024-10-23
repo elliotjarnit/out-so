@@ -9,5 +9,7 @@ export function useDrizzle() {
   return drizzle(hubDatabase(), {schema})
 }
 
+export type User = typeof schema.users.$inferSelect
 export type Video = typeof schema.videos.$inferSelect
 export type Provider = typeof schema.providers.$inferSelect
+export type Session = typeof schema.sessions.$inferSelect

@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "sqlite",
-  "id": "c8b528bb-fa79-4bc6-be33-4f1d5a4278c7",
+  "id": "a7a95562-262c-4f4b-bd61-6b07a32ab3ed",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "providers": {
@@ -201,10 +201,10 @@
           ],
           "isUnique": true
         },
-        "users_username_unique": {
-          "name": "users_username_unique",
+        "usernameUniqueIndex": {
+          "name": "usernameUniqueIndex",
           "columns": [
-            "username"
+            "lower(\"users\".\"username\")"
           ],
           "isUnique": true
         }
