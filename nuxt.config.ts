@@ -11,7 +11,8 @@ export default defineNuxtConfig({
     "@nuxtjs/google-fonts",
     "nuxt-svgo",
     "nuxt-icon",
-    '@pinia/nuxt'
+    '@pinia/nuxt',
+    '@vueuse/motion/nuxt'
   ],
 
   routeRules: {
