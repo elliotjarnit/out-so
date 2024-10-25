@@ -65,7 +65,7 @@ const user = (route.params.user as string).replace('@', '')
       <img src="~/assets/logo/small-dark.png" alt="Out.so logo" />
       <h1 class="path">
         <span>/</span>
-        {{ (route.params.user as string).toLowerCase() }}
+        {{ user.toLowerCase() }}
       </h1>
     </header>
     <main>
