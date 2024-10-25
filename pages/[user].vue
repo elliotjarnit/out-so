@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   layout: false,
+  middleware: 'bio'
 })
 
 const target = ref<HTMLElement>()
@@ -50,6 +51,9 @@ const clickEvent = () => {
 }
 
 const route = useRoute()
+const router = useRouter()
+
+const user = (route.params.user as string).replace('@', '')
 
 // const { data: user } = await useAuthedFetch(`/api/users/${(route.params.user as string).toLowerCase()}`);
 // const { data: accounts } = await useAuthedFetch(`/api/users/${(route.params.user as string).toLowerCase()}/linked-accounts`);
@@ -107,11 +111,11 @@ const route = useRoute()
                 </div>
               </div>
               <div class="user-container">
-                <h3>{{ route.params.user }}</h3>
-                <p>@{{ (route.params.user as string).toLowerCase() }}</p>
+                <h3>{{ user }}</h3>
+                <p>@{{ user.toLowerCase() }}</p>
               </div>
               <div class="footer">
-                <p>out.so/u/{{ (route.params.user as string).toLowerCase() }}</p>
+                <p>out.so/u/{{ user.toLowerCase() }}</p>
                 <img src="~/assets/logo/small-dashed-dark.png" alt="Out.so logo" />
               </div>
             </div>
