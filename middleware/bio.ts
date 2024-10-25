@@ -1,8 +1,9 @@
 export default defineNuxtRouteMiddleware(async () => {
-    const route = useRoute();
-    const router = useRouter();
+    if (import.meta.server) {
+        const route = useRoute();
 
-    if (!(route.params.user as string).startsWith('@')) {
-        return router.push('/')
+        if (!(route.params.user as string).startsWith('@')) {
+            return navigateTo('/')
+        }
     }
 });
