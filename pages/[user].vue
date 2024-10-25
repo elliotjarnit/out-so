@@ -115,7 +115,7 @@ const user = (route.params.user as string).replace('@', '')
                 <p>@{{ user.toLowerCase() }}</p>
               </div>
               <div class="footer">
-                <p>out.so/u/{{ user.toLowerCase() }}</p>
+                <p>out.so/u/@{{ user.toLowerCase() }}</p>
                 <img src="~/assets/logo/small-dashed-dark.png" alt="Out.so logo" />
               </div>
             </div>
