@@ -51,7 +51,6 @@ const clickEvent = () => {
 }
 
 const route = useRoute()
-const router = useRouter()
 
 const user = (route.params.user as string).replace('@', '')
 
@@ -73,10 +72,10 @@ const user = (route.params.user as string).replace('@', '')
         <div class="creator-card" ref="target" @click="clickEvent">
           <div v-if="side === 'front'" class="front">
             <IconDotGrid class="dots" />
-            <div class="padding" ref="content">
+            <div class="padding">
               <div class="title">
                 <h2>Out <span>Creator Card</span></h2>
-                <p>Joined <span>Jan 2024</span> UID <span class="gold">1</span></p>
+                <p>Joined <span>Jan 2024</span></p>
               </div>
               <div class="main-social">
                 <div class="img-container">
@@ -115,13 +114,60 @@ const user = (route.params.user as string).replace('@', '')
                 <p>@{{ user.toLowerCase() }}</p>
               </div>
               <div class="footer">
-                <p>out.so/u/@{{ user.toLowerCase() }}</p>
+                <p>out.so/@{{ user.toLowerCase() }}</p>
                 <img src="~/assets/logo/small-dashed-dark.png" alt="Out.so logo" />
               </div>
             </div>
           </div>
           <div v-if="side === 'back'" class="back">
-            <h1>Back Side</h1>
+            <IconDotGrid class="dots" />
+            <div class="padding">
+              <div class="title">
+                <h2>Out <span>Creator Card</span></h2>
+              </div>
+              <div class="main-social">
+                <div class="img-container">
+                  <div class="gradient" />
+                  <img src="~/assets/defaultpfp.png" alt="" />
+                </div>
+              </div>
+              <div class="user-container">
+                <h3>{{ user }}</h3>
+                <p>Lorem Ipsum test test placeholder text 1234 test test test test 123.</p>
+              </div>
+            </div>
+            <div class="black-bar">
+              <IconSpiral class="spiral" />
+              <div class="uid-container">
+                <h4>
+                  Out <span>User ID:</span>
+                </h4>
+                <div class="uid-box">
+                  <p>1</p>
+                </div>
+              </div>
+              <p class="barcode">out.so/@{{ user.toLowerCase() }}</p>
+            </div>
+            <div class="footer">
+              <div class="socials">
+                <div class="social">
+                  <div class="social-bg">
+                    <Icon name="logos:youtube-icon" class="social-icon" />
+                  </div>
+                </div>
+                <div class="social">
+                  <div class="social-bg">
+                    <Icon name="logos:youtube-icon" class="social-icon" />
+                  </div>
+                </div>
+                <div class="social">
+                  <div class="social-bg">
+                    <Icon name="logos:youtube-icon" class="social-icon" />
+                  </div>
+                </div>
+              </div>
+              <img src="~/assets/logo/small-dashed-dark.png" alt="Out.so logo" />
+            </div>
           </div>
         </div>
       </div>
@@ -199,28 +245,18 @@ main {
           padding: 0.75rem;
 
           .title {
-            h2 {
-              font-size: 1.4rem;
-              font-weight: 800;
+            font-weight: 800;
 
-              span {
-                font-weight: 200;
-              }
+            h2 {
+              font-size: 1.3rem;
             }
 
             p {
-              font-size: 0.7rem;
-              font-weight: 800;
+              font-size: 0.6rem;
+            }
 
-              span {
-                font-weight: 200;
-
-                &.gold {
-                  font-weight: 800;
-                  font-style: italic;
-                  color: #ffd900;
-                }
-              }
+            span {
+              font-weight: 200;
             }
           }
 
@@ -274,7 +310,7 @@ main {
                 display: flex;
                 align-items: center;
                 width: 5rem;
-                height: 5em;
+                height: 5rem;
                 border: 2px dotted #000;
                 border-radius: 100%;
 
@@ -295,7 +331,7 @@ main {
 
           .user-container {
             text-align: center;
-            margin-top: 1rem;
+            margin-top: 0.75rem;
 
             h3 {
               font-size: 2rem;
@@ -320,8 +356,8 @@ main {
             }
 
             img {
-              width: 1.5rem;
-              height: 1.5rem;
+              width: 1.75rem;
+              height: 1.75rem;
             }
           }
         }
@@ -329,6 +365,186 @@ main {
 
       .back {
         transform: rotateY(180deg);
+
+        .dots {
+          display: flex;
+          position: absolute;
+          transform: translateY(240px);
+          width: 44rem;
+          height: 12rem;
+          padding: 2px;
+          z-index: 2;
+        }
+
+        .padding {
+          padding: 0.75rem;
+
+          .title {
+            h2 {
+              text-align: end;
+              font-size: 1.3rem;
+              font-weight: 800;
+
+              span {
+                font-weight: 200;
+              }
+            }
+          }
+
+          .main-social {
+            display: flex;
+            margin-left: 1.2rem;
+
+            .img-container {
+              border-radius: 100%;
+              border: 2px dotted #000;
+              position: relative;
+
+              .gradient {
+                background-image: linear-gradient(to bottom, white, transparent);
+                width: 100%;
+                scale: 1.04;
+                height: 100%;
+                position: absolute;
+                top: 0;
+                z-index: 1;
+              }
+
+              img {
+                width: 7.5rem;
+                height: 7.5rem;
+                margin-bottom: -4px;
+                border-radius: 100%;
+                padding: 0.5rem;
+                position: relative;
+                background-color: white;
+                z-index: 3;
+              }
+            }
+          }
+
+          .user-container {
+            margin-left: 1.3rem;
+            margin-top: 0.2rem;
+            width: 7.5rem;
+
+            h3 {
+              text-align: center;
+              font-size: 1rem;
+              font-weight: 600;
+            }
+
+            p {
+              margin-top: 0.15rem;
+              text-align: center;
+              font-size: 0.6rem;
+              font-weight: 300;
+            }
+          }
+        }
+
+        .black-bar {
+          display: flex;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          position: relative;
+          transform: translateY(7px);
+          background-color: black;
+          width: 100%;
+          height: 100px;
+          margin-top: 0.5rem;
+          z-index: 5;
+          padding-left: 0.7rem;
+          padding-right: 0.5rem;
+
+          .spiral {
+            position: absolute;
+            transform: translateY(100px) translateX(8px);
+            bottom: 0;
+            z-index: 3;
+          }
+
+          .uid-container {
+            h4 {
+              color: white;
+              font-size: 1.2rem;
+              font-weight: 800;
+
+              span {
+                font-weight: 200;
+              }
+            }
+
+            .uid-box {
+              width: 11rem;
+              height: 3.7rem;
+              border-radius: 0.6rem;
+              border: 2px solid white;
+              margin-top: 0.1rem;
+              padding-top: 0.7rem;
+
+              p {
+                text-align: center;
+                font-size: 1.75rem;
+                font-weight: 800;
+                color: #FFD770;
+              }
+            }
+          }
+
+          .barcode {
+            text-align: end;
+            color: #FFF;
+            font-size: 5.5rem;
+            padding-top: 0.25rem;
+            font-family: "Libre Barcode 128 Text", sans-serif;
+            z-index: 10;
+          }
+        }
+
+        .footer {
+          display: flex;
+          position: relative;
+          align-items: center;
+          justify-content: space-between;
+          margin-top: 2rem;
+          padding-left: 0.75rem;
+          padding-right: 0.75rem;
+
+          .socials {
+            display: flex;
+            flex-direction: row;
+            gap: 0.5rem;
+
+            .social {
+              display: flex;
+              align-items: center;
+              width: 2rem;
+              height: 2rem;
+              border: 2px dotted #000;
+              border-radius: 100%;
+
+              .social-bg {
+                display: flex;
+                padding: 0.275rem;
+                margin: auto;
+                background-color: lightgray;
+                border-radius: 100%;
+
+                .social-icon {
+                  width: 0.9rem;
+                  height: 0.9rem;
+                }
+              }
+            }
+          }
+
+          img {
+            width: 1.75rem;
+            height: 1.75rem;
+          }
+        }
       }
     }
   }
