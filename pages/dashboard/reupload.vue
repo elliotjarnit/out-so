@@ -40,6 +40,10 @@ function removeIfExists(event) {
     videosToReupload.value.splice(index, 1);
   }
 }
+
+const selectedAccounts = computed(() => {
+  return accounts.value?.filter((account) => account.selected);
+});
 </script>
 
 <template>
@@ -51,7 +55,7 @@ function removeIfExists(event) {
     <div class="main">
       <VideoGrid class="video-grid" v-model="videos" drag-drop />
       <div class="reupload">
-        <div class="drag-drop">
+        <Card class="drag-drop">
           <VueDraggable
             v-model="videosToReupload"
             group="videos"
@@ -67,17 +71,18 @@ function removeIfExists(event) {
               :id="video.id"
               :uploadedTo="video.uploadedTo"
               :thumbnail="video.thumbnail"
+              no-blur
             />
           </VueDraggable>
           <div class="dashed" v-if="videosToReupload.length < 1">
             <span>Drag and Drop Videos</span>
           </div>
-        </div>
+        </Card>
         <div class="arrow">
           <IconArrowRight />
         </div>
         <div class="upload-to">
-          <div class="providers">
+          <Card class="providers">
             <UISelect class="provider" v-for="account in accounts" :blank="true" v-model="account.selected" circle-size="16">
               <div class="import-select">
                 <PlatformCircle :type="account.type" :picture="account.data.picture" size="33" />
@@ -86,6 +91,11 @@ function removeIfExists(event) {
                 </div>
               </div>
             </UISelect>
+          </Card>
+          <div class="actions">
+            <SelectedAccountsDisplay v-if="selectedAccounts.length > 0" :accounts="selectedAccounts" />
+            <div v-else style="height: 65px;"></div>
+            <UIButton color="dark">Next</UIButton>
           </div>
         </div>
       </div>
@@ -137,13 +147,8 @@ function removeIfExists(event) {
 
     .drag-drop {
       flex-basis: 45%;
-
-      background-color: #F1F1F1;
-      border: 2px solid #EDEDED;
-      padding: 3rem;
-      border-radius: 15px;
-
       position: relative;
+      padding: 2rem;
 
       .videos-draggable {
         display: grid;
@@ -202,7 +207,6 @@ function removeIfExists(event) {
 
     .arrow {
       flex-basis: 10%;
-
       display: flex;
       justify-content: center;
       align-items: center;
@@ -213,15 +217,13 @@ function removeIfExists(event) {
     .upload-to {
       flex-basis: 45%;
 
-      background-color: #F1F1F1;
-      border: 2px solid #EDEDED;
-      padding: 1rem;
-      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
 
       .providers {
         width: 100%;
         height: 100%;
-
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
         grid-template-rows: repeat(auto-fill, 75px);
@@ -231,6 +233,13 @@ function removeIfExists(event) {
         .provider {
           height: 75px;
         }
+      }
+
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
       }
     }
   }

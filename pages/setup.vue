@@ -227,22 +227,8 @@ async function next() {
     </transition>
 
     <div class="actions">
-      <div class="connected-accounts" v-if="accounts?.length > 0 && stage < 3">
-        <span>Connected Accounts</span>
-        <div class="connected-accounts-list">
-          <div v-for="account in accounts" :key="account.type" class="connected-account">
-            <img :src="account.data.picture" alt="account.data.name" />
-          </div>
-        </div>
-      </div>
-      <div class="connected-accounts" v-else-if="importAccounts?.length > 0 && stage === 3">
-        <span>Selected Accounts</span>
-        <div class="connected-accounts-list">
-          <div v-for="account in importAccounts" :key="account.type" class="connected-account">
-            <img :src="account.data.picture" alt="account.data.name" />
-          </div>
-        </div>
-      </div>
+      <SelectedAccountsDisplay v-if="stage < 3" :accounts="accounts" label="Connected Accounts" />
+      <SelectedAccountsDisplay v-if="stage === 3" :accounts="importAccounts" label="Selected Accounts" />
       <div class="continue-actions">
         <UIButton
           color="dark"
@@ -365,46 +351,6 @@ async function next() {
         font-size: 10px;
         font-weight: 300;
         cursor: pointer;
-      }
-    }
-
-    .connected-accounts {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      gap: 0.5rem;
-
-      span {
-        color: #000;
-        font-size: 0.9rem;
-        font-weight: 500;
-      }
-
-      .connected-accounts-list {
-        width: 100%;
-        display: flex;
-        justify-content: flex-start;
-        align-items: center;
-        margin-left: -3px;
-
-        .connected-account {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          overflow: hidden;
-          border: 3px solid rgb(255, 255, 255);
-
-          &:not(:first-child) {
-            margin-left: -1rem;
-          }
-
-          img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-          }
-        }
       }
     }
   }
