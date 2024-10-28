@@ -22,7 +22,7 @@
     "@iconify-json/logos": "^1.2.3",
     "@lucia-auth/adapter-drizzle": "^1.1.0",
     "@noble/hashes": "^1.5.0",
-    "@nuxthub/core": "^0.6.17",
+    "@nuxthub/core": "npm:@nuxthub/core@nightly",
     "@pinia/nuxt": "^0.5.5",
     "@trigger.dev/sdk": "3.0.0-beta.56",
     "@vueuse/motion": "^2.2.6",
