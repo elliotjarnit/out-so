@@ -69,5 +69,11 @@ export default defineNuxtConfig({
     componentPrefix: 'icon',
   },
 
+  $development: {
+    hub: {
+      remote: true
+    }
+  },
+
   compatibilityDate: "2024-10-17",
 })
