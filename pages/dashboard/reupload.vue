@@ -50,12 +50,12 @@ const selectedAccounts = computed(() => {
   <div class="container">
     <div class="header">
       <span>All Videos</span>
-      <UIInput label="Search by title" class="search" v-model="search" />
+      <UiInput label="Search by title" class="search" v-model="search" />
     </div>
     <div class="main">
       <VideoGrid class="video-grid" v-model="videos" drag-drop />
       <div class="reupload">
-        <Card class="drag-drop">
+        <UiCard class="drag-drop">
           <VueDraggable
             v-model="videosToReupload"
             group="videos"
@@ -77,25 +77,25 @@ const selectedAccounts = computed(() => {
           <div class="dashed" v-if="videosToReupload.length < 1">
             <span>Drag and Drop Videos</span>
           </div>
-        </Card>
+        </UiCard>
         <div class="arrow">
           <IconArrowRight />
         </div>
         <div class="upload-to">
-          <Card class="providers">
-            <UISelect class="provider" v-for="account in accounts" :blank="true" v-model="account.selected" circle-size="16">
+          <UiCard class="providers">
+            <UiSelect class="provider" v-for="account in accounts" :blank="true" v-model="account.selected" circle-size="16">
               <div class="import-select">
                 <PlatformCircle :type="account.type" :picture="account.data.picture" size="33" />
                 <div class="connect-info">
                   <span>{{ account.data.name }}</span>
                 </div>
               </div>
-            </UISelect>
-          </Card>
+            </UiSelect>
+          </UiCard>
           <div class="actions">
             <SelectedAccountsDisplay v-if="selectedAccounts.length > 0" :accounts="selectedAccounts" />
             <div v-else style="height: 65px;"></div>
-            <UIButton color="dark">Next</UIButton>
+            <UiButton color="dark">Next</UiButton>
           </div>
         </div>
       </div>

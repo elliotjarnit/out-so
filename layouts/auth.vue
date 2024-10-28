@@ -132,28 +132,28 @@ onMounted(() => {
       <span class="title" v-if="$route.path !== '/register'">Let's start creating.</span>
       <span class="title" v-else>Register your account</span>
       <div class="login-options">
-        <UIButton
+        <UiButton
           color="light"
           icon="logos:google-icon"
           class="google-button"
         >
           Continue with Google
-        </UIButton>
+        </UiButton>
         <span>OR</span>
         <div class="info-form">
-          <UIInput
+          <UiInput
             :label="(route.path === '/register' ? '' : 'Username or ') + 'Email'"
             v-model="emailState"
             @keyup.enter="continueAction"
           />
           <slot />
-          <UIButton
+          <UiButton
             color="dark"
             @click="continueAction"
             class="continue-btn"
           >
             {{ route.path !== '/register' ? 'Continue' : 'Register'}}
-          </UIButton>
+          </UiButton>
         </div>
       </div>
     </div>
