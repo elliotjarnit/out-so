@@ -27,12 +27,12 @@ onMounted(() => {
 <template>
   <div class="expand-container">
     <div class="expanding-view">
-      <UiInput
+      <UIInput
         label="Password"
         v-model="password"
         type="password"
       />
-      <UiInput
+      <UIInput
         label="Username"
         v-model="username"
       />

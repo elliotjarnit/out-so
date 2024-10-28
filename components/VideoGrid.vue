@@ -7,7 +7,7 @@ const model = defineModel()
 </script>
 
 <template>
-  <UiCard
+  <Card
     v-if="dragDrop"
     class="videos-draggable"
   >
@@ -28,8 +28,8 @@ const model = defineModel()
         :thumbnail="video.thumbnail"
       />
     </VueDraggable>
-  </UiCard>
-  <UiCard v-else class="videos" id="videos-grid">
+  </Card>
+  <Card v-else class="videos" id="videos-grid">
     <VideoCard
       v-for="video in model"
       :key="video.id"
@@ -38,7 +38,7 @@ const model = defineModel()
       :uploadedTo="video.uploadedTo"
       :thumbnail="video.thumbnail"
     />
-  </UiCard>
+  </Card>
 </template>
 
 <style scoped lang="scss">

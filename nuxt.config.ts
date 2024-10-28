@@ -20,6 +20,14 @@ export default defineNuxtConfig({
     }
   },
 
+  components: [
+    {
+      path: '~/components/ui',
+      prefix: 'UI'
+    },
+    '~/components'
+  ],
+
   vite: {
     css: {
       preprocessorOptions: {

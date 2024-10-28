@@ -144,9 +144,9 @@ async function next() {
           </div>
         </div>
         <div class="platforms">
-          <UiSelect label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
-          <UiSelect label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
-          <UiSelect label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
+          <UISelect label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
+          <UISelect label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
+          <UISelect label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
         </div>
       </div>
 
@@ -196,7 +196,7 @@ async function next() {
         <div class="platforms">
           <template v-for="platform in ['youtube', 'instagram', 'tiktok']">
             <div class="platform-column" v-if="hasAccountType(platform)">
-              <UiSelect v-for="account in getAccountsForPlatform(platform)" :blank="true" v-model="account.import">
+              <UISelect v-for="account in getAccountsForPlatform(platform)" :blank="true" v-model="account.import">
                 <div class="import-select">
                   <img :src="account.data.picture" alt="account.data.name" class="pfp" />
                   <div class="connect-info">
@@ -209,7 +209,7 @@ async function next() {
                     <Icon name="logos:tiktok-icon" class="icon" dynamic v-if="account.type === 'tiktok'" />
                   </div>
                 </div>
-              </UiSelect>
+              </UISelect>
             </div>
           </template>
         </div>
@@ -230,7 +230,7 @@ async function next() {
       <SelectedAccountsDisplay v-if="stage < 3" :accounts="accounts" label="Connected Accounts" />
       <SelectedAccountsDisplay v-if="stage === 3" :accounts="importAccounts" label="Selected Accounts" />
       <div class="continue-actions">
-        <UiButton
+        <UIButton
           color="dark"
           class="next-button"
           @click="next"
@@ -238,7 +238,7 @@ async function next() {
           :loading="importLoading"
         >
           {{ stage === 4 ? 'Finish' : 'Next' }}
-        </UiButton>
+        </UIButton>
         <span class="skip" @click="skipOnboarding">
           Skip Onboarding
         </span>

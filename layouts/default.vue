@@ -22,20 +22,20 @@ async function logout() {
       <div class="auth">
         <div class="unauthed" v-if="!user">
           <NuxtLink to="/login" class="nav-link">Log in</NuxtLink>
-          <UiButton
+          <UIButton
             color="dark"
             @click="$router.push('/get-started')"
           >
             Get Started
-            </UiButton>
+          </UIButton>
         </div>
         <div class="authed" v-else>
-          <UiButton
+          <UIButton
             color="dark"
             @click="logout"
           >
             Log out
-          </UiButton>
+          </UIButton>
         </div>
 
       </div>

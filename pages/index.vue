@@ -49,12 +49,12 @@ async function logout() {
         Out seamlessly unifies your social media presence across platforms.
       </span>
     </div>
-    <UiButton
+    <UIButton
       color="dark"
       @click=""
     >
       Get Started
-    </UiButton>
+    </UIButton>
   </div>
 </template>
 

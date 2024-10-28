@@ -23,7 +23,7 @@ const filteredVideos = computed(() => {
   <div class="container">
     <div class="header">
       <span>All Videos</span>
-      <UiInput label="Search by title" class="search" v-model="search" />
+      <UIInput label="Search by title" class="search" v-model="search" />
     </div>
     <div class="split">
      <VideoGrid :videos="filteredVideos" class="video-grid" />
