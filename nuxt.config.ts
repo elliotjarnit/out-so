@@ -49,7 +49,7 @@ export default defineNuxtConfig({
     database: true,
     kv: true,
     blob: true,
-    cache: true
+    cache: true,
   },
 
   runtimeConfig: {
@@ -69,11 +69,13 @@ export default defineNuxtConfig({
     componentPrefix: 'icon',
   },
 
+  compatibilityDate: "2024-10-17",
+
   $development: {
     hub: {
       remote: true
     }
   },
 
-  compatibilityDate: "2024-10-17",
+  devtools: { enabled: true },
 })

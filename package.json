@@ -10,7 +10,7 @@
     "start": "node --import .output/public/instrument.server.mjs .output/server/index.mjs",
     "preinstall": "npx only-allow pnpm",
     "postinstall": "nuxt prepare",
-    "db:generate": "drizzle-kit generate:sqlite",
+    "db:generate": "drizzle-kit generate",
     "trigger:dev": "pnpm dlx trigger.dev@beta dev",
     "trigger:deploy": "pnpm dlx trigger.dev@beta deploy --skip-typecheck"
   },
