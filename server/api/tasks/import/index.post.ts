@@ -1,8 +1,9 @@
 // Start importing videos from platform
 import {tasks} from "@trigger.dev/sdk/v3";
+import {getServerSession} from "#auth";
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  const { user } = await getServerSession(event);
   //
   // const user = {
   //   id: "sbdrf6h76mpqebyz"

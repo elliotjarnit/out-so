@@ -1,3 +1,6 @@
+import {getServerSession} from "#auth";
+
 export default defineEventHandler((event) => {
-  return event.context.user;
+  const { user } = await getServerSession(event);
+  return user;
 });

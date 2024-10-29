@@ -1,7 +1,8 @@
 import {youtubeUploadTask} from "~/trigger/youtube/upload";
+import {getServerSession} from "#auth";
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  const { user } = await getServerSession(event);
   const body = await readBody(event);
 
   // Temp

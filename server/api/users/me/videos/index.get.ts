@@ -1,5 +1,7 @@
+import {getServerSession} from "#auth";
+
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  const { user } = await getServerSession(event);
 
   if (!user) {
     throw createError({

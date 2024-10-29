@@ -1,7 +1,7 @@
 import {providers} from "~/server/database/schema";
 
 export default defineEventHandler(async (event) => {
-  const user = event.context.user;
+  const { user } = await getServerSession(event);
   const query = getQuery(event)
 
   if (!user) {
