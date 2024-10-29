@@ -3,7 +3,7 @@ definePageMeta({
   layout: 'simple',
 })
 
-const user = useUser();
+const { data } = useAuth();
 
 const stage = ref(1);
 // const stage = ref(4);
@@ -21,15 +21,6 @@ const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?v
     return [];
   }
 });
-
-
-
-// if (user.value?.) {
-//   router.push('/dashboard');
-// }
-
-
-
 let popup: Window | null = null;
 
 onMounted(() => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const route = useRoute();
-const user = useUser();
+const { data } = useAuth();
 </script>
 
 <template>
@@ -9,7 +9,7 @@ const user = useUser();
       <div class="user-info">
 <!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
         <img class="pfp" src="~/assets/defaultpfp.png" alt="Profile Picture" />
-        <span class="username">{{ user?.username ?? 'User' }}</span>
+        <span class="username">{{ data?.user?.username ?? 'User' }}</span>
       </div>
       <NuxtLink id="notification-link" to="/dashboard/notifications">
         <Icon name="iconoir:bell" />

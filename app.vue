@@ -1,7 +1,3 @@
-<script setup lang="ts">
-const user = useUser();
-</script>
-
 <template>
   <Head>
     <title>Out</title>

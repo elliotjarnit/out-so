@@ -8,8 +8,24 @@ export default defineNuxtConfig({
     "nuxt-svgo",
     "nuxt-icon",
     '@pinia/nuxt',
-    '@vueuse/motion/nuxt'
+    '@vueuse/motion/nuxt',
+    "@sidebase/nuxt-auth",
   ],
+
+  auth: {
+    isEnabled: true,
+    disableServerSideAuth: false,
+    sessionRefresh: {
+      enablePeriodically: true,
+      enableOnWindowFocus: true,
+    },
+    provider: {
+      type: 'authjs',
+      trustHost: false,
+      defaultProvider: 'github',
+      addDefaultCallbackUrl: true
+    }
+  },
 
   routeRules: {
     // /discord

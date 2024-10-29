@@ -1,9 +1,12 @@
 <script setup lang="ts">
 definePageMeta({
   layout: 'auth',
+  auth: {
+    unauthenticatedOnly: true,
+    navigateAuthenticatedTo: '/'
+  }
 })
 
-const email = useState('auth-email');
 const password = useState('auth-password');
 const username = useState('auth-username');
 const route = useRoute();

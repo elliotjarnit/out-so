@@ -6,6 +6,7 @@ const passwordState = useState('auth-password');
 const usernameState = useState('auth-username');
 const router = useRouter();
 const route = useRoute();
+const auth = useAuth();
 
 const dontRenavigate = ref(false);
 
@@ -15,7 +16,7 @@ async function checkIfEmailExists(email: string) {
     body: JSON.stringify({ email }),
   })
 
-  return data.exists;
+  return data?.exists;
 }
 
 async function checkIfUsernameExists(username: string) {
@@ -24,10 +25,10 @@ async function checkIfUsernameExists(username: string) {
     body: JSON.stringify({ username }),
   })
 
-  return data.exists;
+  return data?.exists;
 }
 
-const validateEmail = (email) => {
+const validateEmail = (email: string) => {
   return String(email)
     .toLowerCase()
     .match(
@@ -36,11 +37,10 @@ const validateEmail = (email) => {
 };
 
 async function continueAction() {
-  console.log('continueAction')
   const isEmail = validateEmail(emailState.value)
   if (route.path === '/get-started') {
     navigatedTo.value = true;
-    let exists = false;
+    let exists: boolean;
     if (isEmail) {
       exists = await checkIfEmailExists(emailState.value as string);
     } else {
@@ -82,16 +82,9 @@ async function continueAction() {
       }
     }
 
-    const auth = await fetchWithAuth('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-
-    if (auth) {
-      await router.push('/dashboard');
-    }
+    await auth.signIn('credentials', body)
   } else if (route.path === '/register') {
-    const auth = await fetchWithAuth('/api/auth/signup', {
+    const auth = await fetchWithAuth('/api/auth/create-account', {
       method: 'POST',
       body: JSON.stringify({
         email: emailState.value as string,
@@ -128,8 +121,9 @@ onMounted(() => {
 
 <template>
   <NuxtLayout name="simple">
+    {{auth.data}}
     <div class="auth">
-      <span class="title" v-if="$route.path !== '/register'">Let's start creating.</span>
+      <span class="title" v-if="route.path !== '/register'">Let's start creating.</span>
       <span class="title" v-else>Register your account</span>
       <div class="login-options">
         <UIButton

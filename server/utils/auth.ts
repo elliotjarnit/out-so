@@ -1,38 +1,82 @@
-import { Lucia } from "lucia";
-import { DrizzleSQLiteAdapter } from "@lucia-auth/adapter-drizzle";
+import {argon2id} from "@noble/hashes/argon2";
+import {bytesToHex} from "@noble/hashes/utils";
 
-export function useLucia(): Promise<Lucia> {
-  return new Promise(resolve => {
-    onHubReady(async () => {
-      const adapter = new DrizzleSQLiteAdapter(useDrizzle(), tables.sessions, tables.users)
+export default async function login(identifier: string, identifierType: 'email' | 'username', password?: string) {
+  const runtimeConfig = useRuntimeConfig();
 
-      const lucia = new Lucia(adapter, {
-        sessionCookie: {
-          attributes: {
-            secure: !process.dev
-          }
-        },
-        getUserAttributes: (attributes) => {
-          return {
-            username: attributes.username,
-            email: attributes.email
-          };
-        }
-      });
+  if (!validatePassword(password)) {
+    return null;
+  }
 
-      resolve(lucia);
-    });
+  let existingUser: any;
+
+  if (identifierType === 'username') {
+    if (!validateUsername(identifier)) return null;
+
+    existingUser = await useDrizzle()
+      .select()
+      .from(tables.users)
+      .where(eq(tables.users.username, identifier))
+      .get();
+
+    if (!existingUser) return null;
+  } else if (identifierType === 'email') {
+    if (!validateEmail(identifier)) return null;
+
+    existingUser = await useDrizzle()
+      .select()
+      .from(tables.users)
+      .where(eq(tables.users.email, identifier))
+      .get();
+
+    if (!existingUser) return null;
+  }
+
+  const salt = existingUser?.passwordHash?.slice(-32);
+  const givenHash = argon2id(password + runtimeConfig.private.pepper, salt, {
+    m: 47104,
+    t: 1,
+    dkLen: 32,
+    p: 1
   });
-}
 
-declare module "lucia" {
-  interface Register {
-    Lucia: Lucia<Record<never, never>, DatabaseUserAttributes>;
-    DatabaseUserAttributes: DatabaseUserAttributes;
+  const validPassword = bytesToHex(givenHash) + salt === existingUser.passwordHash;
+  if (!validPassword) {
+    return null;
+  }
+
+  return {
+    id: existingUser.id,
+    username: existingUser.username,
+    email: existingUser.email
   }
 }
 
-interface DatabaseUserAttributes {
-  username: string;
-  email: string;
+export function validatePassword(password: any) {
+  return typeof password === "string" &&
+    password.length >= 6 &&
+    password.length <= 255;
+}
+
+export function validateUsername(username: any) {
+  return typeof username === "string" &&
+    username.length >= 3 &&
+    username.length <= 31 &&
+    /^[a-zA-Z0-9_]+$/.test(username) &&
+    username[0] !== "_" &&
+    username[username.length - 1] !== "_" &&
+    username[0] !== " " &&
+    username[username.length - 1] !== " ";
+}
+
+export function validateEmail(email: any) {
+  return typeof email === "string" &&
+    email.split("@").length === 2 &&
+    email.split("@")[0].length >= 1 &&
+    email.split("@")[1].split(".").length === 2 &&
+    email.split("@")[1].split(".")[0].length >= 1 &&
+    email.split("@")[1].split(".")[1].length >= 1 &&
+    email[0] !== " " &&
+    email[email.length - 1] !== " " &&
+    email.length <= 255;
 }
