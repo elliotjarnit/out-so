@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'auth',
   auth: {
     unauthenticatedOnly: true,
-    navigateAuthenticatedTo: '/'
+    navigateAuthenticatedTo: '/dashboard'
   }
 })
 </script>

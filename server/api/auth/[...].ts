@@ -12,15 +12,32 @@ export default NuxtAuthHandler({
       name: "Credentials",
 
       async authorize(credentials, req) {
-        let user: any;
         if (credentials.username) {
-          user = await login(credentials.username, "username", credentials.password);
+          return login(credentials.username, "username", credentials.password);
         } else if (credentials.email) {
-          user = await login(credentials.email, "email", credentials);
+          return login(credentials.email, "email", credentials);
         }
-        console.log('user', user)
-        return user;
       }
     })
-  ]
+  ],
+  callbacks: {
+    jwt({token, user}) {
+      if (user) {
+        token.user = user
+      }
+      return token
+    },
+    async session({ session, token }) {
+      const user = token.user
+
+      return {
+        ...session,
+        user: {
+          id: user.id,
+          username: user.username,
+          email: user.email,
+        }
+      }
+    },
+  }
 })

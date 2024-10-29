@@ -15,16 +15,13 @@ export default defineNuxtConfig({
   auth: {
     isEnabled: true,
     disableServerSideAuth: false,
-    sessionRefresh: {
-      enablePeriodically: true,
-      enableOnWindowFocus: true,
-    },
     provider: {
       type: 'authjs',
       trustHost: false,
-      defaultProvider: 'github',
+      defaultProvider: 'credentials',
       addDefaultCallbackUrl: true
-    }
+    },
+    globalAppMiddleware: true
   },
 
   routeRules: {

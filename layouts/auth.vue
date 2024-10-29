@@ -121,7 +121,6 @@ onMounted(() => {
 
 <template>
   <NuxtLayout name="simple">
-    {{auth.data}}
     <div class="auth">
       <span class="title" v-if="route.path !== '/register'">Let's start creating.</span>
       <span class="title" v-else>Register your account</span>

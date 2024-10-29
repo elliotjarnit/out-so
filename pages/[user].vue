@@ -1,7 +1,8 @@
 <script setup lang="ts">
 definePageMeta({
   layout: false,
-  middleware: 'bio'
+  middleware: 'bio',
+  auth: false
 })
 
 const target = ref<HTMLElement>()
