@@ -20,7 +20,6 @@ export default defineNuxtConfig({
   auth: {
     isEnabled: true,
     disableServerSideAuth: false,
-    baseURL: process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`,
     provider: {
       type: 'authjs',
       trustHost: false,
@@ -73,6 +72,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
+      authOrigin: process.env.BASE_URL || "http://localhost:3000",
       baseURL: process.env.BASE_URL || "http://localhost:3000",
       oauthYoutubeClientId: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
       oauthTiktokClientId: process.env.OAUTH_TIKTOK_CLIENT_ID || ""
