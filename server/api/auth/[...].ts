@@ -8,7 +8,7 @@ export default NuxtAuthHandler({
     signIn: '/login',
   },
   providers: [
-    CredentialsProvider({
+    CredentialsProvider.default({
       name: "Credentials",
 
       async authorize(credentials, req) {
