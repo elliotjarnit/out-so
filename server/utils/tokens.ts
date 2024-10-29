@@ -14,8 +14,8 @@ async function refreshToken(id: string) {
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({
-          client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID,
-          client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET,
+          client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
+          client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
           refresh_token: provider.refreshToken,
           grant_type: "refresh_token",
         }),
@@ -33,8 +33,8 @@ async function refreshToken(id: string) {
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({
-          client_key: process.env.OAUTH_TIKTOK_CLIENT_ID,
-          client_secret: process.env.OAUTH_TIKTOK_CLIENT,
+          client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
+          client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
           refresh_token: provider.refreshToken,
           grant_type: "refresh_token",
         }),

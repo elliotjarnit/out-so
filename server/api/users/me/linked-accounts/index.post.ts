@@ -1,21 +1,15 @@
 // Route for linking an external account to the current user's account
 import {providers, users} from "~/server/database/schema";
+import {getUser} from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const { user } = await getServerSession(event);
+  const user = await getUser(event);
   const body = await readBody(event);
   const host = event.headers.get('host')
 
   // const user = {
   //   id: "sbdrf6h76mpqebyz"
   // }
-
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
-  }
 
   if (!body?.token) {
     throw createError({
@@ -34,8 +28,8 @@ export default defineEventHandler(async (event) => {
   switch (body.provider) {
     case "youtube": {
       const reqBody = {
-        client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID,
-        client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET,
+        client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
+        client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
         code: body.token,
         grant_type: "authorization_code",
         redirect_uri: `https://${host}/link/done`,
@@ -68,7 +62,7 @@ export default defineEventHandler(async (event) => {
 
       const ytInfoData: any = await ytInfo.json();
 
-      const data = {
+      const data: any = {
         name: ytInfoData.items[0].snippet.title,
         picture: ytInfoData.items[0].snippet.thumbnails.default.url
       }
@@ -91,8 +85,8 @@ export default defineEventHandler(async (event) => {
     }
     case "tiktok": {
       const reqBody = {
-        "client_key": process.env.OAUTH_TIKTOK_CLIENT_ID,
-        "client_secret": process.env.OAUTH_TIKTOK_CLIENT_SECRET,
+        "client_key": process.env.OAUTH_TIKTOK_CLIENT_ID || "",
+        "client_secret": process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
         "code": decodeURI(body.token),
         "grant_type": "authorization_code",
         "redirect_uri": `https://prod.out.so/link/done`,

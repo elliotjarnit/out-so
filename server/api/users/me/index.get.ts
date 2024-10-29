@@ -1,6 +1,5 @@
-import {getServerSession} from "#auth";
+import {getUser} from "~/server/utils/auth";
 
-export default defineEventHandler((event) => {
-  const { user } = await getServerSession(event);
-  return user;
+export default defineEventHandler(async (event) => {
+  return await getUser(event);
 });

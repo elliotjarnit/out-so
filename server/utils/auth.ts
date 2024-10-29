@@ -1,5 +1,7 @@
 import {argon2id} from "@noble/hashes/argon2";
 import {bytesToHex} from "@noble/hashes/utils";
+import {H3Event} from "h3";
+import {getServerSession} from "#auth";
 
 export default async function login(identifier: string, identifierType: 'email' | 'username', password?: string) {
   const runtimeConfig = useRuntimeConfig();
@@ -79,4 +81,15 @@ export function validateEmail(email: any) {
     email[0] !== " " &&
     email[email.length - 1] !== " " &&
     email.length <= 255;
+}
+
+export async function getUser(event: H3Event<Request>) {
+  const session = await getServerSession(event);
+  if (!session || !session.user) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Unauthorized',
+    });
+  }
+  return session.user;
 }

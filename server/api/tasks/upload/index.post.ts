@@ -1,21 +1,14 @@
 import {youtubeUploadTask} from "~/trigger/youtube/upload";
-import {getServerSession} from "#auth";
+import {getUser} from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const { user } = await getServerSession(event);
+  const user = await getUser(event);
   const body = await readBody(event);
 
   // Temp
   // const user = {
   //   id: 'oimz2gvfz6rfqbzz'
   // }
-
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
-  }
 
   if (!body?.videoId) {
     throw createError({

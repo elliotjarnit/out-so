@@ -24,14 +24,14 @@ const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?v
 
 const search = ref('');
 
-const videosToReupload = ref([]);
+const videosToReupload = ref<any[]>([]);
 
-function remove(event) {
+function remove(event: any) {
   const index = videosToReupload.value.findIndex((video) => video.id === event.clonedData.id);
   videosToReupload.value.splice(index, 1);
 }
 
-function removeIfExists(event) {
+function removeIfExists(event: any) {
   let list = [...videosToReupload.value];
   let index = list.findIndex((video) => video.id === event.clonedData.id);
   list.splice(index, 1);
@@ -42,7 +42,10 @@ function removeIfExists(event) {
 }
 
 const selectedAccounts = computed(() => {
-  return accounts.value?.filter((account) => account.selected);
+  if (!accounts.value) {
+    return [];
+  }
+  return accounts.value?.filter((account: any) => account.selected);
 });
 </script>
 

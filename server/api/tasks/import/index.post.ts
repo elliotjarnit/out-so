@@ -1,22 +1,15 @@
 // Start importing videos from platform
 import {tasks} from "@trigger.dev/sdk/v3";
-import {getServerSession} from "#auth";
+import {getUser} from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const { user } = await getServerSession(event);
+  const user = await getUser(event);
   //
   // const user = {
   //   id: "sbdrf6h76mpqebyz"
   // }
 
   const body = await readBody(event);
-
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
-  }
 
   if (!body?.id) {
     throw createError({

@@ -1,15 +1,7 @@
-import {getServerSession} from "#auth";
+import {getUser} from "~/server/utils/auth";
 
 export default defineEventHandler(async (event) => {
-  const { user } = await getServerSession(event);
-
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
-  }
-
+  const user = await getUser(event);
   const videos: any = useDrizzle().select().from(tables.videos).where(eq(tables.videos.userId, user.id));
 
   for (let i = 0; i < videos.length; i++) {
