@@ -7,8 +7,11 @@ const model = defineModel()
 </script>
 
 <template>
+  <Card v-if="!model || model?.length === 0" class="empty">
+    <p>No videos found :(</p>
+  </Card>
   <Card
-    v-if="dragDrop"
+    v-else-if="dragDrop"
     class="videos-draggable"
   >
     <VueDraggable
@@ -61,6 +64,18 @@ const model = defineModel()
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 1rem;
     user-select: none;
+  }
+}
+
+.empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  flex-grow: 1;
+  p {
+    font-size: 1.5rem;
+    color: #000;
   }
 }
 </style>
