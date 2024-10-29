@@ -15,6 +15,7 @@ export default defineNuxtConfig({
   auth: {
     isEnabled: true,
     disableServerSideAuth: false,
+    baseURL: process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`,
     provider: {
       type: 'authjs',
       trustHost: false,
