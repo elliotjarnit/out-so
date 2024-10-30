@@ -28,7 +28,7 @@ export default NuxtAuthHandler({
       return token
     },
     async session({ session, token }) {
-      const user = token.user
+      const user: any = token.user
 
       return {
         ...session,

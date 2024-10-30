@@ -2,9 +2,9 @@
 
 export default defineNuxtConfig({
   // Uncomment part below to debug builds locally
-  // nitro: {
-  //   minify: false
-  // },
+  nitro: {
+    minify: false
+  },
 
   modules: [
     "nuxt-link-checker",
