@@ -20,7 +20,7 @@ export default defineNuxtConfig({
   auth: {
     isEnabled: true,
     disableServerSideAuth: false,
-    baseURL: process.env.CF_PAGES_URL || process.env.BASE_URL || "http://localhost:3000",
+    baseURL: `https://${process.env.CF_PAGES_URL}/api/auth` || `https://${process.env.BASE_URL}/api/auth` || "http://localhost:3000/api/auth",
     provider: {
       type: 'authjs',
       trustHost: false,
