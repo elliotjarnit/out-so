@@ -7,7 +7,7 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "NODE_OPTIONS='--import ./public/instrument.server.mjs' nuxt preview",
-    "start": "node --import .output/public/instrument.server.mjs .output/server/index.mjs",
+    "start": "node .output/server/index.mjs",
     "preinstall": "npx only-allow pnpm",
     "postinstall": "nuxt prepare",
     "db:generate": "prisma generate",
