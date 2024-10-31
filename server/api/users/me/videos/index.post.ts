@@ -5,6 +5,4 @@ export default defineEventHandler((event) => {
         name: 'John Doe',
         email: 'me@example.com'
     };
-
-
 });

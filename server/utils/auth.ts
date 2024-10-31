@@ -1,7 +1,9 @@
-import {argon2id} from "@noble/hashes/argon2";
-import {bytesToHex} from "@noble/hashes/utils";
 import {H3Event} from "h3";
 import {getServerSession} from "#auth";
+import { PrismaClient } from '@prisma/client'
+import {Argon2id} from "oslo/password";
+
+const prisma = new PrismaClient();
 
 export default async function login(identifier: string, identifierType: 'email' | 'username', password?: string) {
   const runtimeConfig = useRuntimeConfig();
@@ -15,34 +17,28 @@ export default async function login(identifier: string, identifierType: 'email' 
   if (identifierType === 'username') {
     if (!validateUsername(identifier)) return null;
 
-    existingUser = await useDrizzle()
-      .select()
-      .from(tables.users)
-      .where(eq(tables.users.username, identifier))
-      .get();
+    existingUser = await prisma.user.findFirst({
+      where: {
+        username: identifier
+      }
+    });
 
     if (!existingUser) return null;
   } else if (identifierType === 'email') {
     if (!validateEmail(identifier)) return null;
 
-    existingUser = await useDrizzle()
-      .select()
-      .from(tables.users)
-      .where(eq(tables.users.email, identifier))
-      .get();
+    existingUser = await prisma.user.findFirst({
+      where: {
+        email: identifier
+      }
+    });
 
     if (!existingUser) return null;
   }
 
-  const salt = existingUser?.passwordHash?.slice(-32);
-  const givenHash = argon2id(password + runtimeConfig.private.pepper, salt, {
-    m: 47104,
-    t: 1,
-    dkLen: 32,
-    p: 1
-  });
+  const argon = new Argon2id();
 
-  const validPassword = bytesToHex(givenHash) + salt === existingUser.passwordHash;
+  const validPassword = argon.verify(existingUser.passwordHash, password + runtimeConfig.private.pepper);
   if (!validPassword) {
     return null;
   }

@@ -1,3 +1,7 @@
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
+
 export default eventHandler(async (event) => {
   const body = await readBody(event);
 
@@ -47,11 +51,11 @@ export default eventHandler(async (event) => {
       });
     }
 
-    const existingUser = await useDrizzle()
-      .select()
-      .from(tables.users)
-      .where(eq(tables.users.email, body.email))
-      .get();
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        email: body.email
+      }
+    });
 
     return {
       exists: !!existingUser

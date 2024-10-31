@@ -1,14 +1,16 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
 export default defineNuxtConfig({
-  // Uncomment part below to debug builds locally
-  // nitro: {
-  //   minify: false
-  // },
+  nitro: {
+    // Uncomment part below to debug builds locally
+    minify: false,
+    rollupConfig: {
+      external: ["cloudflare:sockets"],
+    },
+  },
 
   modules: [
     "nuxt-link-checker",
-    "@nuxthub/core",
     "@nuxtjs/google-fonts",
     "nuxt-svgo",
     "nuxt-icon",
@@ -64,13 +66,6 @@ export default defineNuxtConfig({
     }
   },
 
-  hub: {
-    database: true,
-    kv: true,
-    blob: true,
-    cache: true,
-  },
-
   runtimeConfig: {
     public: {
       baseURL: process.env.BASE_URL || "http://localhost:3000",
@@ -89,12 +84,6 @@ export default defineNuxtConfig({
   },
 
   compatibilityDate: "2024-10-17",
-
-  $development: {
-    hub: {
-      remote: true
-    }
-  },
 
   devtools: { enabled: true },
 })

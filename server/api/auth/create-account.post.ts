@@ -1,7 +1,8 @@
-import { generateIdFromEntropySize } from "lucia";
-import { argon2id } from '@noble/hashes/argon2';
-import { bytesToHex, randomBytes } from '@noble/hashes/utils';
-import {validateEmail, validateUsername, validatePassword} from "~/server/utils/auth";
+import {validateEmail, validatePassword, validateUsername} from "~/server/utils/auth";
+import {Argon2id} from "oslo/password";
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient()
 
 export default eventHandler(async (event) => {
   const body = await readBody(event);
@@ -28,25 +29,19 @@ export default eventHandler(async (event) => {
     });
   }
 
-  const salt = generateIdFromEntropySize(20);
-  const passwordHash = argon2id(body?.password + runtimeConfig.private.pepper, salt, {
-    m: 47104,
-    t: 1,
-    dkLen: 32,
-    p: 1
+  const argon = new Argon2id()
+  const passwordHash = await argon.hash(body?.password + runtimeConfig.private.pepper)
+
+  return prisma.user.create({
+    data: {
+      username: body?.username,
+      email: body?.email,
+      passwordHash: passwordHash,
+    },
+    select: {
+      id: true,
+      username: true,
+      email: true,
+    }
   });
-  const userId = generateIdFromEntropySize(10);
-
-  const user = await useDrizzle().insert(tables.users).values({
-    id: userId,
-    username: body?.username,
-    email: body?.email,
-    passwordHash: bytesToHex(passwordHash) + salt,
-  }).returning({
-    id: tables.users.id,
-    username: tables.users.username,
-    email: tables.users.email
-  }).get();
-
-  return user;
 });

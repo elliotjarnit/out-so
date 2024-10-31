@@ -11,7 +11,7 @@ export const tiktokImportTask = task({
   },
   run: async (payload: {
     providerId: string,
-    user: string,
+    user: number,
     accessToken: string,
   }, { ctx }) => {
     logger.info("Importing TikTok channel");

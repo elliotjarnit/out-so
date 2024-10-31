@@ -28,7 +28,7 @@ export const youtubeVideoImportTask = task({
   run: async (payload: {
     providerId: string,
     videoId: string,
-    user: string,
+    user: number,
     accessToken: string,
   }, { ctx }) => {
     logger.info("Importing video " + payload.videoId);
@@ -44,7 +44,7 @@ export const youtubeVideoImportTask = task({
 
     logger.info("Fetching video info");
     const videoInfo = await ytdl.getInfo(payload?.videoId, options);
-    logger.info("Video info fetched", videoInfo.videoDetails);
+    logger.info("Video info fetched", JSON.parse(JSON.stringify(videoInfo.videoDetails)));
 
     logger.info("Creating video in database");
     let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {

@@ -4,7 +4,7 @@ declare module 'next-auth' {
   /* Returned by `useAuth`, `getSession` and `getServerSession` */
   interface Session extends DefaultSession {
     user: {
-      id: string
+      id: number
       username: string
       email: string
     }

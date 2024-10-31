@@ -32,7 +32,7 @@ export const tiktokVideoImportTask = task({
       description: string,
       thumbnailURL: string
     },
-    user: string,
+    user: number,
     accessToken: string,
   }, { ctx }) => {
     logger.info("Importing video " + payload.videoInfo.id);

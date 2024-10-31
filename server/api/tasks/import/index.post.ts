@@ -1,6 +1,9 @@
 // Start importing videos from platform
+import { PrismaClient } from "@prisma/client";
 import {tasks} from "@trigger.dev/sdk/v3";
 import {getUser} from "~/server/utils/auth";
+
+const prisma = new PrismaClient()
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
@@ -18,7 +21,11 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const providerQuery = await useDrizzle().select().from(tables.providers).where(eq(tables.providers.id, body.id))
+  const providerQuery = await prisma.provider.findMany({
+    where: {
+      id: body.id
+    }
+  });
 
   if (providerQuery.length === 0) {
     throw createError({
@@ -42,21 +49,21 @@ export default defineEventHandler(async (event) => {
     case "youtube":
       return await tasks.trigger('youtube-import-channel', {
         youtubeChannelId: provider.platformId,
-        user: user?.id ?? '',
+        user: user?.id,
         providerId: provider.id.toString(),
         accessToken: token,
       }, {
         tags: [`user:${user?.id}`, `provider:${provider.id}`],
-        concurrencyKey: user?.id
+        concurrencyKey: user?.id.toString()
       })
     case "tiktok":
       return await tasks.trigger('tiktok-import-channel', {
-        user: user?.id ?? '',
+        user: user?.id,
         providerId: provider.id.toString(),
         accessToken: token,
       }, {
         tags: [`user:${user?.id}`, `provider:${provider.id}`],
-        concurrencyKey: user?.id
+        concurrencyKey: user?.id.toString()
       })
   }
 })

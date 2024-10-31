@@ -1,12 +1,14 @@
 import {getUser} from "~/server/utils/auth";
+import { Prisma, PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
-  const videos: any = useDrizzle().select().from(tables.videos).where(eq(tables.videos.userId, user.id));
+  return prisma.video.findMany({
+    where: {
+      userId: user.id
+    }
+  });
 
-  for (let i = 0; i < videos.length; i++) {
-    videos[i].uploadedTo = JSON.parse(videos[i].uploadedTo);
-  }
-
-  return videos;
 });

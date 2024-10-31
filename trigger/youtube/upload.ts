@@ -27,12 +27,12 @@ export const youtubeUploadTask = task({
       refresh_token: string,
     },
     videoId: string,
-    user: string
+    user: number
   }, { ctx }) => {
     const oauth2Client = new google.auth.OAuth2(
       "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
       process.env.YOUTUBE_SECRET ?? '',
-      process.env.NUXT_HUB_PROJECT_URL + "/link/done"
+      process.env.BASE_URL + "/link/done"
     );
     oauth2Client.setCredentials(payload.providerAuth);
 

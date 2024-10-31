@@ -1,6 +1,8 @@
 // Route for linking an external account to the current user's account
-import {providers, users} from "~/server/database/schema";
 import {getUser} from "~/server/utils/auth";
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
@@ -68,13 +70,15 @@ export default defineEventHandler(async (event) => {
       }
 
       // Link account to user
-      const provider = await useDrizzle().insert(providers).values({
-        "userId": user.id,
-        "type": "youtube",
-        "refreshToken": tokenData.refresh_token,
-        "platformId": ytInfoData.items[0].id,
-        "data": data,
-      }).returning().get();
+      const provider = await prisma.provider.create({
+        data: {
+          userId: user.id,
+          type: "youtube",
+          refreshToken: tokenData.refresh_token,
+          platformId: ytInfoData.items[0].id,
+          data: data,
+        }
+      });
 
       // Add token to cache
       await addAccessToken(provider.id.toString(), tokenData.access_token, tokenData.expires_in);
@@ -124,13 +128,15 @@ export default defineEventHandler(async (event) => {
         picture: ttInfoData.data.user.avatar_url
       }
 
-      const provider = await useDrizzle().insert(providers).values({
-        "userId": user.id,
-        "type": "tiktok",
-        "refreshToken": tokenData.refresh_token,
-        "platformId": tokenData.open_id,
-        "data": data,
-      }).returning().get();
+      const provider = await prisma.provider.create({
+        data: {
+          userId: user.id,
+          type: "tiktok",
+          refreshToken: tokenData.refresh_token,
+          platformId: tokenData.open_id,
+          data: data,
+        }
+      });
 
       await addAccessToken(provider.id.toString(), tokenData.access_token, tokenData.expires_in);
 

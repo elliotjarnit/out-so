@@ -1,4 +1,6 @@
-import {videos} from "~/server/database/schema";
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -10,7 +12,12 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  return useDrizzle().update(videos).set({
-    blobLocation: body?.payload?.blobLocation,
-  }).where(eq(videos.id, body?.payload?.videoId)).returning();
+  return prisma.video.update({
+    where: {
+      id: body?.payload?.videoId
+    },
+    data: {
+      blobLocation: body?.payload?.blobLocation
+    }
+  });
 });

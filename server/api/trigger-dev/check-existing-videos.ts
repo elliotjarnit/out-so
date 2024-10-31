@@ -1,4 +1,6 @@
-import {videos} from "~/server/database/schema";
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -13,13 +15,20 @@ export default defineEventHandler(async (event) => {
   const ids: string[] = body?.payload?.ids;
 
   // Query to get all videos whose uploadedTo column (array of objects) contains an object with the 'platformId' field equal to any of the ids in the 'ids' array
-  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value ->> "$.platformId" in ${ids})`).all()
+  const videoExistsQuery = await prisma.video.findMany({
+    where: {
+      uploadedTo: {
+        path: ['$[*].platformId'],
+        array_contains: [...ids]
+      }
+    }
+  });
 
-  const existingIds = []
+  const existingIds: any[] = []
 
   // If there are any existing videos, add their platformIds to the 'existingIds' array
-  videoExistsQuery.forEach((video) => {
-    video.uploadedTo.forEach((platform) => {
+  videoExistsQuery.forEach((video: any) => {
+    (video.uploadedTo).forEach((platform: any) => {
       if (ids.includes(platform.platformId) && !existingIds.includes(platform.platformId)) {
         existingIds.push(platform.platformId)
       }

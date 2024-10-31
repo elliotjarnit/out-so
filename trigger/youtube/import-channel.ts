@@ -13,7 +13,7 @@ export const youtubeImportTask = task({
   run: async (payload: {
     providerId: string,
     youtubeChannelId: string,
-    user: string,
+    user: number,
     accessToken: string,
   }, { ctx }) => {
     const videoPlaylistRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${payload?.youtubeChannelId}`, {

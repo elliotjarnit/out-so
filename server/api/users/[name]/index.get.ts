@@ -1,5 +1,6 @@
-import { eq } from 'drizzle-orm';
-import {lower} from "~/server/database/schema";
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const name = getRouterParam(event, 'name')
@@ -11,18 +12,22 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const users = await useDrizzle()
-    .select(['id', 'type', 'platformId', 'data'])
-    .from(tables.users)
-    .where(eq(lower(tables.users.username), name.toLowerCase()))
-    .limit(1)
+  const user = await prisma.user.findFirst({
+    where: {
+      username: name
+    },
+    select: {
+      id: true,
+      username: true
+    }
+  });
 
-  if (!users.length) {
+  if (!user) {
     throw createError({
       statusCode: 404,
       statusMessage: 'User not found'
     });
   }
 
-  return users[0]
+  return user;
 });

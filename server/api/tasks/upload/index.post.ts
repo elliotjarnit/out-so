@@ -1,5 +1,8 @@
 import {youtubeUploadTask} from "~/trigger/youtube/upload";
 import {getUser} from "~/server/utils/auth";
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
@@ -25,7 +28,11 @@ export default defineEventHandler(async (event) => {
   }
 
   for (const providerId of body.providerIds) {
-    const providerQuery = await useDrizzle().select().from(tables.providers).where(eq(tables.providers.id, providerId))
+    const providerQuery = await prisma.provider.findMany({
+      where: {
+        id: providerId
+      }
+    });
 
     if (providerQuery.length === 0) {
       throw createError({
@@ -57,7 +64,7 @@ export default defineEventHandler(async (event) => {
           user: user.id
         }, {
           tags: [`user:${user?.id}`, `provider:${provider.id}`],
-          concurrencyKey: user?.id
+          concurrencyKey: user?.id.toString()
         })
         break
     }

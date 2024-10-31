@@ -1,4 +1,6 @@
-import {providers, videos} from "~/server/database/schema";
+import {Prisma, PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -11,7 +13,14 @@ export default defineEventHandler(async (event) => {
   }
 
   const uploadedToId = body?.payload?.uploadedTo[0].platformId
-  const videoExistsQuery = await useDrizzle().select().from(videos).where(sql`EXISTS (SELECT 1 FROM json_each(videos.uploadedTo) WHERE value ->> "$.platformId" = ${uploadedToId})`).all()
+  const videoExistsQuery = await prisma.video.findMany({
+    where: {
+      uploadedTo: {
+        path: ['$[*].platformId'],
+        array_contains: [uploadedToId]
+      }
+    }
+  });
 
   if (videoExistsQuery?.length > 0) {
     throw createError({
@@ -21,7 +30,11 @@ export default defineEventHandler(async (event) => {
   }
 
   const providerId = body?.payload?.uploadedTo[0].id
-  const provList = await useDrizzle().select().from(providers).where(eq(providers.id, providerId)).all();
+  const provList = await prisma.provider.findMany({
+    where: {
+      id: providerId
+    }
+  });
 
   if (provList.length == 0) {
     throw createError({
@@ -31,13 +44,15 @@ export default defineEventHandler(async (event) => {
   }
 
   // Add picture
-  body.payload.uploadedTo[0].picture = provList[0].data.picture
+  body.payload.uploadedTo[0].picture = (provList[0]?.data as Prisma.JsonObject)?.picture
 
-  return useDrizzle().insert(videos).values({
-    userId: body?.payload?.user,
-    title: body?.payload?.title,
-    description: body?.payload?.description,
-    thumbnail: body?.payload?.thumbnail,
-    uploadedTo: body?.payload?.uploadedTo
-  }).returning();
+  return prisma.video.create({
+    data: {
+      userId: parseInt(body?.payload?.userId),
+      title: body?.payload?.title,
+      description: body?.payload?.description,
+      thumbnail: body?.payload?.thumbnail,
+      uploadedTo: body?.payload?.uploadedTo
+    }
+  });
 });

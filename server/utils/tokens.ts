@@ -1,5 +1,13 @@
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient();
+
 async function refreshToken(id: string) {
-  const provider = (await useDrizzle().select().from(tables.providers).where(eq(tables.providers.id, Number(id))))[0]
+  const provider = await prisma.provider.findFirst({
+    where: {
+      id: Number(id),
+    },
+  });
   if (!provider) {
     return undefined;
   }
@@ -80,7 +88,11 @@ export async function getAccessToken(id: string) {
 }
 
 export async function getAccessAndRefreshToken(id: string) {
-  const provider = (await useDrizzle().select().from(tables.providers).where(eq(tables.providers.id, Number(id))))[0]
+  const provider = await prisma.provider.findFirst({
+    where: {
+      id: Number(id),
+    },
+  });
   if (!provider) {
     return undefined;
   }
