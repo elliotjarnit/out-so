@@ -26,7 +26,7 @@ export const youtubeVideoImportTask = task({
     maxAttempts: 0,
   },
   run: async (payload: {
-    providerId: string,
+    providerId: number,
     videoId: string,
     user: number,
     accessToken: string,

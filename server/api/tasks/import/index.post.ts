@@ -50,20 +50,20 @@ export default defineEventHandler(async (event) => {
       return await tasks.trigger('youtube-import-channel', {
         youtubeChannelId: provider.platformId,
         user: user?.id,
-        providerId: provider.id.toString(),
+        providerId: provider.id,
         accessToken: token,
       }, {
         tags: [`user:${user?.id}`, `provider:${provider.id}`],
-        concurrencyKey: user?.id.toString()
+        concurrencyKey: user?.id
       })
     case "tiktok":
       return await tasks.trigger('tiktok-import-channel', {
         user: user?.id,
-        providerId: provider.id.toString(),
+        providerId: provider.id,
         accessToken: token,
       }, {
         tags: [`user:${user?.id}`, `provider:${provider.id}`],
-        concurrencyKey: user?.id.toString()
+        concurrencyKey: user?.id
       })
   }
 })
