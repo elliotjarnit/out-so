@@ -129,7 +129,7 @@ const selectedAccounts = computed(() => {
 }
 
 .videos-draggable {
-
+  padding: 1rem;
 }
 
 .main {
