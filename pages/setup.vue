@@ -12,6 +12,8 @@ const tiktokSelected = ref(false);
 
 const importLoading = ref(false);
 
+const { fetch } = useUserSession();
+
 const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
     if (data.length > 0) {
@@ -120,10 +122,14 @@ async function next() {
       });
     } catch (e) {
       console.error('Failed to update setup completed status');
+      importLoading.value = false;
+      return;
     }
 
+    await fetch();
+
     importLoading.value = false;
-    await navigateTo('/dashboard/videos')
+    await navigateTo('/dashboard/videos');
     return;
   }
 
