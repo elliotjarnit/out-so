@@ -73,7 +73,7 @@ export const youtubeImportTask = task({
         })
       })
 
-      const existingIds = await existingIdsReq.json()
+      const existingIds = (await existingIdsReq.json()) || []
 
       batchIds = batchIds.filter((id: string) => !existingIds.includes(id))
 
