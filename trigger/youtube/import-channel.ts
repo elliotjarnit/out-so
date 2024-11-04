@@ -52,7 +52,6 @@ export const youtubeImportTask = task({
 
     const ids = videosData.items.map((item: any) => item.snippet.resourceId.videoId)
 
-    // Batch trigger up to 100 videos at a time
     const batch = 100;
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds = ids.slice(i, i + batch);
