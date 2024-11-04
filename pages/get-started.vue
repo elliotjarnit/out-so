@@ -3,10 +3,7 @@
 
 definePageMeta({
   layout: 'auth',
-  auth: {
-    unauthenticatedOnly: true,
-    navigateAuthenticatedTo: '/dashboard'
-  }
+  middleware: 'no-auth'
 })
 </script>
 

@@ -1,8 +1,4 @@
 <script setup lang="ts">
-definePageMeta({
-  auth: false
-})
-
 const slogan = ref();
 const soText = ref();
 

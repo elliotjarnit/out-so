@@ -1,10 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   layout: 'auth',
-  auth: {
-    unauthenticatedOnly: true,
-    navigateAuthenticatedTo: '/dashboard'
-  }
+  middleware: 'no-auth'
 })
 
 const password = useState('auth-password');

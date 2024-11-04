@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   layout: 'simple',
+  middleware: 'auth'
 })
 
 const stage = ref(1);
