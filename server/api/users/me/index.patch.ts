@@ -5,13 +5,14 @@ const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
-  console.log("User", user)
   const body = await readBody(event);
 
   let changes = {};
   if (body.setupCompleted) {
-    changes['setupCompleted'] = body.setupCompleted;
+    changes.setupCompleted = body.setupCompleted;
   }
+
+  console.log("Changes", changes);
 
   const newUser = prisma.user.update({
     where: {
