@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
       id: user.id
     },
     data: {
-      setupCompleted: true
+      ...changes
     }
   });
 
@@ -29,9 +29,7 @@ export default defineEventHandler(async (event) => {
   }
 
   await setUserSession(event, {
-    user: {
-      setupCompleted: newUser.setupCompleted
-    }
+    user: safeUser
   })
 
   return safeUser;
