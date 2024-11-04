@@ -22,7 +22,7 @@
     "@iconify-json/logos": "^1.2.3",
     "@pinia/nuxt": "^0.5.5",
     "@prisma/client": "5.21.1",
-    "@trigger.dev/sdk": "3.0.0-beta.56",
+    "@trigger.dev/sdk": "3.1.1",
     "@vueuse/motion": "^2.2.6",
     "googleapis": "^137.1.0",
     "lucia": "^3.2.2",
