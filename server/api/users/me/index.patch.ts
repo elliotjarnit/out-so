@@ -28,8 +28,10 @@ export default defineEventHandler(async (event) => {
     setupCompleted: newUser.setupCompleted
   }
 
-  await updateSession(event, {
-    user: safeUser
+  await setUserSession(event, {
+    user: {
+      setupCompleted: newUser.setupCompleted
+    }
   })
 
   return safeUser;
