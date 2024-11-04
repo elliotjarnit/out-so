@@ -121,7 +121,7 @@ export const youtubeVideoImportTask = task({
     })
 
     blobUpdate = await blobUpdate.json();
-    logger.info("Blob location updated in database: " + blobLocation);
+    logger.info("Blob location updated in database", blobUpdate);
 
     logger.info("Video imported successfully");
   },
