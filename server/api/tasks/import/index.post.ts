@@ -54,7 +54,7 @@ export default defineEventHandler(async (event) => {
         accessToken: token,
       }, {
         tags: [`user:${user?.id}`, `provider:${provider.id}`],
-        concurrencyKey: user?.id
+        concurrencyKey: user?.id.toString()
       })
     case "tiktok":
       return await tasks.trigger('tiktok-import-channel', {
@@ -63,7 +63,7 @@ export default defineEventHandler(async (event) => {
         accessToken: token,
       }, {
         tags: [`user:${user?.id}`, `provider:${provider.id}`],
-        concurrencyKey: user?.id
+        concurrencyKey: user?.id.toString()
       })
   }
 })
