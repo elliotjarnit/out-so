@@ -88,7 +88,7 @@ export const youtubeVideoImportTask = task({
 
     logger.info("Downloading video");
     const video: any = ytdl.downloadFromInfo(videoInfo, options);
-    logger.info("Video downloaded");
+    logger.info("Video downloaded successfully");
 
     logger.info("Uploading blob to video storage");
     const blobLocation = `${payload.user}/${videoDB[0].id}.mp4`
