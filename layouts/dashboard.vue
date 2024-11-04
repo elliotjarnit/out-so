@@ -7,7 +7,7 @@ const { user } = useUserSession();
 <template>
   <div class="sidebar">
     <div class="sidebar-header">
-      <div class="user-info">
+      <div class="user-info" @click="navigateTo(`/@${user?.username}`)">
 <!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
         <img class="pfp" src="~/assets/defaultpfp.png" alt="Profile Picture" />
         <span class="username">{{ user?.username ?? 'User' }}</span>

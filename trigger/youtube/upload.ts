@@ -1,4 +1,3 @@
-import ytdl from "@distube/ytdl-core";
 import { task, logger } from "@trigger.dev/sdk/v3";
 import {google} from "googleapis";
 import {S3Client, GetObjectCommand} from "@aws-sdk/client-s3";
@@ -59,7 +58,7 @@ export const youtubeUploadTask = task({
           description: "New video description",
         },
         status: {
-          privacyStatus: "private",
+          privacyStatus: "public",
         },
       },
       media: {
