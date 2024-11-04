@@ -22,11 +22,11 @@ export default eventHandler(async (event) => {
       });
     }
 
-    const existingUser = await useDrizzle()
-      .select()
-      .from(tables.users)
-      .where(eq(tables.users.username, body.username))
-      .get();
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        username: body.username
+      }
+    });
 
     return {
       exists: !!existingUser

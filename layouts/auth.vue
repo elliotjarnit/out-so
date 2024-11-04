@@ -84,7 +84,7 @@ async function continueAction() {
 
     await auth.signIn('credentials', body)
   } else if (route.path === '/register') {
-    const auth = await fetchWithAuth('/api/auth/create-account', {
+    const account = await fetchWithAuth('/api/auth/create-account', {
       method: 'POST',
       body: JSON.stringify({
         email: emailState.value as string,
@@ -93,8 +93,11 @@ async function continueAction() {
       }),
     });
 
-    if (auth) {
-      await router.push('/dashboard');
+    if (account.email) {
+      await auth.signIn('credentials', {
+        email: account.email,
+        password: passwordState.value as string,
+      });
     }
   }
 }

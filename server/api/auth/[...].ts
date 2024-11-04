@@ -8,14 +8,16 @@ export default NuxtAuthHandler({
     signIn: '/login',
   },
   providers: [
+    // @ts-ignore
     CredentialsProvider.default({
       name: "Credentials",
 
+      // @ts-ignore
       async authorize(credentials, req) {
         if (credentials.username) {
           return login(credentials.username, "username", credentials.password);
         } else if (credentials.email) {
-          return login(credentials.email, "email", credentials);
+          return login(credentials.email, "email", credentials.password);
         }
       }
     })
