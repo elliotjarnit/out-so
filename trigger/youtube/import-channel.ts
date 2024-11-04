@@ -56,10 +56,6 @@ export const youtubeImportTask = task({
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds = ids.slice(i, i + batch);
 
-      logger.log("Importing batch " + ((i / batch) + 1), {
-        ids: batchIds
-      });
-
       let existingIdsReq: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/check-existing-videos', {
         method: 'POST',
         headers: {
@@ -76,6 +72,10 @@ export const youtubeImportTask = task({
       const existingIds = (await existingIdsReq.json()) || []
 
       batchIds = batchIds.filter((id: string) => !existingIds.includes(id))
+
+      logger.log("Importing batch " + ((i / batch) + 1), {
+        ids: batchIds
+      });
 
       await youtubeVideoImportTask.batchTriggerAndWait([
         ...batchIds.map((id: string) => ({payload: {
