@@ -32,7 +32,7 @@ export default eventHandler(async (event) => {
   const argon = new Argon2id()
   const passwordHash = await argon.hash(body?.password + runtimeConfig.private.pepper)
 
-  return prisma.user.create({
+  const user = await prisma.user.create({
     data: {
       username: body?.username,
       email: body?.email,
@@ -42,6 +42,14 @@ export default eventHandler(async (event) => {
       id: true,
       username: true,
       email: true,
+      setupCompleted: true,
     }
   });
+
+  await setUserSession(event, {
+    user,
+    loggedInAt: new Date(),
+  });
+
+  return user;
 });

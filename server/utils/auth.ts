@@ -1,55 +1,4 @@
 import {H3Event} from "h3";
-import {getServerSession} from "#auth";
-import { PrismaClient } from '@prisma/client'
-import {Argon2id} from "oslo/password";
-
-const prisma = new PrismaClient();
-
-export default async function login(identifier: string, identifierType: 'email' | 'username', password?: string) {
-  const runtimeConfig = useRuntimeConfig();
-
-  if (!validatePassword(password)) {
-    return null;
-  }
-
-  let existingUser: any;
-
-  if (identifierType === 'username') {
-    if (!validateUsername(identifier)) return null;
-
-    existingUser = await prisma.user.findFirst({
-      where: {
-        username: identifier
-      }
-    });
-
-    if (!existingUser) return null;
-  } else if (identifierType === 'email') {
-    if (!validateEmail(identifier)) return null;
-
-    existingUser = await prisma.user.findFirst({
-      where: {
-        email: identifier
-      }
-    });
-
-    if (!existingUser) return null;
-  }
-
-  const argon = new Argon2id();
-
-  const validPassword = argon.verify(existingUser.passwordHash, password + runtimeConfig.private.pepper);
-  if (!validPassword) {
-    return null;
-  }
-
-  return {
-    id: existingUser.id,
-    username: existingUser.username,
-    email: existingUser.email,
-    setupCompleted: existingUser.setupCompleted,
-  }
-}
 
 export function validatePassword(password: any) {
   return typeof password === "string" &&
@@ -81,7 +30,7 @@ export function validateEmail(email: any) {
 }
 
 export async function getUser(event: H3Event<Request>) {
-  const session = await getServerSession(event);
+  const session = await getUserSession(event)
   if (!session || !session.user) {
     throw createError({
       statusCode: 401,

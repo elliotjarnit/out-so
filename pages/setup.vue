@@ -3,8 +3,6 @@ definePageMeta({
   layout: 'simple',
 })
 
-const { data } = useAuth();
-
 const stage = ref(1);
 // const stage = ref(4);
 const youtubeSelected = ref(false);
@@ -79,7 +77,7 @@ async function startImport() {
   const tasks = [];
 
   for (const account of selectedAccounts) {
-    const importTask = await fetchWithAuth('/api/tasks/import', {
+    const importTask: any = await fetchWithAuth('/api/tasks/import', {
       method: 'POST',
       body: JSON.stringify({
         id: account

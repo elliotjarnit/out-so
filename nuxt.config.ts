@@ -16,21 +16,8 @@ export default defineNuxtConfig({
     "nuxt-icon",
     '@pinia/nuxt',
     '@vueuse/motion/nuxt',
-    "@sidebase/nuxt-auth",
+    "nuxt-auth-utils",
   ],
-
-  auth: {
-    isEnabled: true,
-    disableServerSideAuth: false,
-    baseURL: process.env.BASE_URL ? `${process.env.BASE_URL}/api/auth` : "http://localhost:3000/api/auth",
-    provider: {
-      type: 'authjs',
-      trustHost: false,
-      defaultProvider: 'credentials',
-      addDefaultCallbackUrl: true
-    },
-    globalAppMiddleware: true
-  },
 
   routeRules: {
     // /discord
@@ -73,7 +60,7 @@ export default defineNuxtConfig({
       oauthTiktokClientId: process.env.OAUTH_TIKTOK_CLIENT_ID || ""
     },
     private: {
-      pepper: process.env.PW_PEPPER
+      pepper: process.env.NUXT_SESSION_PASSWORD
     }
   },
 

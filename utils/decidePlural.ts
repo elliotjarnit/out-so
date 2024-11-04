@@ -1,3 +1,3 @@
-export default function decidePlural(count: number, singular: string, plural: string) {
+export default function (count: number, singular: string, plural: string) {
   return count === 1 ? singular : plural;
 }

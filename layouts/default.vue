@@ -1,9 +1,5 @@
 <script setup lang="ts">
-const { data, signOut } = useAuth();
-
-async function logout() {
-  await signOut();
-}
+const { loggedIn } = useUserSession()
 </script>
 
 <template>
@@ -16,7 +12,7 @@ async function logout() {
         <NuxtLink class="nav-link"></NuxtLink>
       </div>
       <div class="auth">
-        <div class="unauthed" v-if="!data">
+        <div class="unauthed" v-if="!loggedIn">
           <NuxtLink to="/login" class="nav-link">Log in</NuxtLink>
           <UIButton
             color="dark"

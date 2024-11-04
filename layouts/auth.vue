@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Shared layout for auth pages which allows smooth transition between login and register fields
+import signIn from "~/utils/signIn";
+
 const navigatedTo = ref(false);
 const emailState = useState('auth-email');
 const passwordState = useState('auth-password');
 const usernameState = useState('auth-username');
 const router = useRouter();
 const route = useRoute();
-const auth = useAuth();
 
 const dontRenavigate = ref(false);
 
@@ -16,7 +17,7 @@ async function checkIfEmailExists(email: string) {
     body: JSON.stringify({ email }),
   })
 
-  return data?.exists;
+  return data?.exists || false;
 }
 
 async function checkIfUsernameExists(username: string) {
@@ -25,23 +26,14 @@ async function checkIfUsernameExists(username: string) {
     body: JSON.stringify({ username }),
   })
 
-  return data?.exists;
+  return data?.exists || false;
 }
 
-const validateEmail = (email: string) => {
-  return String(email)
-    .toLowerCase()
-    .match(
-      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
-    );
-};
-
 async function continueAction() {
-  const isEmail = validateEmail(emailState.value)
   if (route.path === '/get-started') {
     navigatedTo.value = true;
     let exists: boolean;
-    if (isEmail) {
+    if (isEmail(emailState.value as string)) {
       exists = await checkIfEmailExists(emailState.value as string);
     } else {
       exists = await checkIfUsernameExists(emailState.value as string);
@@ -69,36 +61,23 @@ async function continueAction() {
       }
     }
   } else if (route.path === '/login') {
-    let body = {};
-    if (isEmail) {
-      body = {
+    if (isEmail(emailState.value as string)) {
+      await signIn({
         email: emailState.value as string,
         password: passwordState.value as string,
-      }
+      })
     } else {
-      body = {
+      await signIn({
         username: emailState.value as string,
         password: passwordState.value as string,
-      }
+      })
     }
-
-    await auth.signIn('credentials', body)
   } else if (route.path === '/register') {
-    const account = await fetchWithAuth('/api/auth/create-account', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: emailState.value as string,
-        password: passwordState.value as string,
-        username: usernameState.value as string,
-      }),
-    });
-
-    if (account.email) {
-      await auth.signIn('credentials', {
-        email: account.email,
-        password: passwordState.value as string,
-      });
-    }
+    await signUp({
+      email: emailState.value as string,
+      password: passwordState.value as string,
+      username: usernameState.value as string,
+    })
   }
 }
 
