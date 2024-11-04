@@ -71,7 +71,11 @@ export const youtubeImportTask = task({
 
       const existingIds = (await existingIdsReq.json()) || []
 
-      batchIds = batchIds.filter((id: string) => !existingIds.includes(id))
+      try {
+        batchIds = batchIds.filter((id: string) => !existingIds.includes(id))
+      } catch (e) {
+        logger.error("Failed to filter existing ids, continuing...", e);
+      }
 
       logger.log("Importing batch " + ((i / batch) + 1), {
         ids: batchIds

@@ -1,12 +1,8 @@
 import { defineConfig } from "@trigger.dev/sdk/v3";
-// import { additionalPackages } from "@trigger.dev/build/extensions/core";
 
 export default defineConfig({
   project: "proj_qherffxhnhnwcbonkqgx",
   logLevel: "log",
-  // extensions: [
-  //   additionalPackages({ packages: ['nuxt@latest', '@distube/ytdl-core@latest', '@aws-sdk/client-s3@latest', '@aws-sdk/lib-storage@latest', 'googleapis@latest'] })
-  // ],
   retries: {
     enabledInDev: false,
     default: {
