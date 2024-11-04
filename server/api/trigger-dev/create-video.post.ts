@@ -48,7 +48,11 @@ export default defineEventHandler(async (event) => {
 
   return prisma.video.create({
     data: {
-      userId: parseInt(body?.payload?.userId),
+      user: {
+        connect: {
+          id: body?.payload?.user
+        }
+      },
       title: body?.payload?.title,
       description: body?.payload?.description,
       thumbnail: body?.payload?.thumbnail,
