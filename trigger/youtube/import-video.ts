@@ -91,7 +91,7 @@ export const youtubeVideoImportTask = task({
     logger.info("Video downloaded successfully");
 
     logger.info("Uploading blob to video storage");
-    const blobLocation = `${payload.user}/${videoDB[0].id}.mp4`
+    const blobLocation = `${payload.user}/${videoDB.id}.mp4`
     const upload = new Upload({
       client: S3,
       params: {
@@ -115,7 +115,7 @@ export const youtubeVideoImportTask = task({
         trigger_secret: process.env.API_SECRET,
         payload: {
           blobLocation,
-          videoId: videoDB[0].id
+          videoId: videoDB.id
         }
       })
     })
