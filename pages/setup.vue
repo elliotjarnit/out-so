@@ -78,19 +78,18 @@ async function startImport() {
   const tasks = [];
 
   for (const account of selectedAccounts) {
-    const importTask: any = await fetchWithAuth('/api/tasks/import', {
-      method: 'POST',
-      body: JSON.stringify({
-        id: account
-      })
-    });
-
-    if (importTask.error) {
+    try {
+      const importTask: any = await fetchWithAuth('/api/tasks/import', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: account
+        })
+      });
+      tasks.push(importTask);
+    } catch (e) {
       console.error('Failed to start import task');
       throw new Error('Failed to start import task');
     }
-
-    tasks.push(importTask.data);
   }
 
   return tasks
@@ -110,6 +109,19 @@ async function next() {
       importLoading.value = false;
       return;
     }
+
+    // Change setup completed status
+    try {
+      await fetchWithAuth('/api/users/me', {
+        method: 'PATCH',
+        body: {
+          setupCompleted: true
+        }
+      });
+    } catch (e) {
+      console.error('Failed to update setup completed status');
+    }
+
     importLoading.value = false;
     await navigateTo('/dashboard/videos')
     return;
