@@ -12,9 +12,7 @@ export default defineEventHandler(async (event) => {
     changes.setupCompleted = body.setupCompleted;
   }
 
-  console.log("Changes", changes);
-
-  const newUser = prisma.user.update({
+  const newUser = await prisma.user.update({
     where: {
       id: user.id
     },
