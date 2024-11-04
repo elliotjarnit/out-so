@@ -46,7 +46,8 @@ export default async function login(identifier: string, identifierType: 'email' 
   return {
     id: existingUser.id,
     username: existingUser.username,
-    email: existingUser.email
+    email: existingUser.email,
+    setupCompleted: existingUser.setupCompleted,
   }
 }
 

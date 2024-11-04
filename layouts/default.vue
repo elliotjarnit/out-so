@@ -28,12 +28,11 @@ async function logout() {
         <div class="authed" v-else>
           <UIButton
             color="dark"
-            @click="logout"
+            @click="$router.push('/dashboard')"
           >
-            Log out
+            Dashboard
           </UIButton>
         </div>
-
       </div>
     </div>
     <div class="content">

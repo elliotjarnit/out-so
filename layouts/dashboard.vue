@@ -1,6 +1,10 @@
 <script setup lang="ts">
+definePageMeta({
+  middleware: 'setup-check'
+});
+
 const route = useRoute();
-const { data } = useAuth();
+const { data, signOut } = useAuth();
 </script>
 
 <template>
@@ -16,20 +20,28 @@ const { data } = useAuth();
       </NuxtLink>
     </div>
     <div class="sidebar-links">
-      <NuxtLink class="link" :class="{selected: route.path?.startsWith('/dashboard/videos')}" to="/dashboard/videos">
-        <img src="~/assets/logo/small-light.png" class="icon" v-if="route.path?.startsWith('/dashboard/videos')" alt="Out Logo"/>
-        <img src="~/assets/logo/small-dark.png" class="icon" v-else alt="Out Logo" />
-        All Videos
-      </NuxtLink>
-      <div class="separator" />
-      <NuxtLink class="link" :class="{selected: route.path == '/dashboard/reupload'}" to="/dashboard/reupload">
-        <Icon name="iconoir:upload" />
-        Reupload
-      </NuxtLink>
-      <NuxtLink class="link" :class="{selected: route.path == '/dashboard/tasks'}" to="/dashboard/tasks">
-        <Icon name="iconoir:hourglass" />
-        Your Tasks
-      </NuxtLink>
+      <div class="sidebar-links-top">
+        <NuxtLink class="link" :class="{selected: route.path?.startsWith('/dashboard/videos')}" to="/dashboard/videos">
+          <img src="~/assets/logo/small-light.png" class="icon" v-if="route.path?.startsWith('/dashboard/videos')" alt="Out Logo"/>
+          <img src="~/assets/logo/small-dark.png" class="icon" v-else alt="Out Logo" />
+          All Videos
+        </NuxtLink>
+        <div class="separator" />
+        <NuxtLink class="link" :class="{selected: route.path == '/dashboard/reupload'}" to="/dashboard/reupload">
+          <Icon name="iconoir:upload" />
+          Reupload
+        </NuxtLink>
+        <NuxtLink class="link" :class="{selected: route.path == '/dashboard/tasks'}" to="/dashboard/tasks">
+          <Icon name="iconoir:hourglass" />
+          Your Tasks
+        </NuxtLink>
+      </div>
+      <div class="sidebar-links-bottom">
+        <a class="link" @click="signOut()">
+          <Icon name="iconoir:log-out" />
+          Log Out
+        </a>
+      </div>
     </div>
   </div>
   <div class="content">
@@ -93,8 +105,11 @@ const { data } = useAuth();
 .sidebar-links {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  flex-grow: 1;
 
   .link {
+    z-index: 10;
     display: flex;
     align-items: center;
     gap: 0.5rem;
