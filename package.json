@@ -12,8 +12,8 @@
     "postinstall": "nuxt prepare",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "trigger:dev": "pnpm dlx trigger.dev@beta dev",
-    "trigger:deploy": "pnpm dlx trigger.dev@beta deploy --skip-typecheck"
+    "trigger:dev": "pnpm dlx trigger.dev@latest dev",
+    "trigger:deploy": "pnpm dlx trigger.dev@latest deploy"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.675.0",
@@ -26,7 +26,6 @@
     "@vueuse/motion": "^2.2.6",
     "googleapis": "^137.1.0",
     "lucia": "^3.2.2",
-    "next-auth": "4.21.1",
     "nuxt": "^3.13.2",
     "nuxt-auth-utils": "^0.5.1",
     "nuxt-link-checker": "3.0.0-rc.10",
