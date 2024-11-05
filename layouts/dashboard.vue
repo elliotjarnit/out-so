@@ -66,6 +66,7 @@ const { user } = useUserSession();
     display: flex;
     align-items: center;
     gap: 1rem;
+    cursor: pointer;
 
     .pfp {
       width: 40px;
