@@ -10,5 +10,7 @@
   border: 2px solid #EDEDED;
   padding: 1rem;
   border-radius: 15px;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 </style>
