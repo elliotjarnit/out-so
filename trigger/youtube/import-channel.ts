@@ -15,13 +15,13 @@ export const youtubeImportTask = task({
     youtubeChannelId: string,
     user: number,
     accessToken: string,
-  }, { ctx }) => {
+  }) => {
     const videoPlaylistRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${payload?.youtubeChannelId}`, {
       headers: {
         Authorization: `Bearer ${payload?.accessToken}`,
       },
     });
-    const videoPlaylistData: any = await videoPlaylistRes.json()
+    const videoPlaylistData: never = await videoPlaylistRes.json()
     const playlistId = videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads
 
     const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50`, {
@@ -29,7 +29,7 @@ export const youtubeImportTask = task({
         Authorization: `Bearer ${payload?.accessToken}`,
       },
     });
-    const videosData: any = await videosRes.json()
+    const videosData: never = await videosRes.json()
 
     while (videosData.nextPageToken) {
       const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
@@ -37,7 +37,7 @@ export const youtubeImportTask = task({
           Authorization: `Bearer ${payload?.accessToken}`,
         },
       });
-      const nextPageData: any = await nextPageRes.json()
+      const nextPageData: never = await nextPageRes.json()
       videosData.items.push(...nextPageData.items)
       videosData.nextPageToken = nextPageData.nextPageToken
     }
@@ -50,7 +50,7 @@ export const youtubeImportTask = task({
       }
     }
 
-    const ids = videosData.items.map((item: any) => item.snippet.resourceId.videoId)
+    const ids = videosData.items.map((item) => item.snippet.resourceId.videoId)
 
     const batch = 100;
     for (let i = 0; i < ids.length; i += batch) {

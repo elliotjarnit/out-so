@@ -30,7 +30,7 @@ export const youtubeVideoImportTask = task({
     videoId: string,
     user: number,
     accessToken: string,
-  }, { ctx }) => {
+  }) => {
     logger.info("Importing video " + payload.videoId);
 
     const options = {
@@ -47,7 +47,7 @@ export const youtubeVideoImportTask = task({
     logger.info("Video info fetched", JSON.parse(JSON.stringify(videoInfo.videoDetails)));
 
     logger.info("Creating video in database");
-    let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
+    let videoDB = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
       method: 'POST',
       headers: {
         "Content-Type": "application/json",
@@ -87,7 +87,7 @@ export const youtubeVideoImportTask = task({
     logger.info("Video created in database", videoDB);
 
     logger.info("Downloading video");
-    const video: any = ytdl.downloadFromInfo(videoInfo, options);
+    const video = ytdl.downloadFromInfo(videoInfo, options);
     logger.info("Video downloaded successfully");
 
     logger.info("Uploading blob to video storage");
@@ -106,7 +106,7 @@ export const youtubeVideoImportTask = task({
     });
 
     logger.info("Updating blob location in database");
-    let blobUpdate: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
+    let blobUpdate = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
       method: 'POST',
       headers: {
         "Content-Type": "application/json",

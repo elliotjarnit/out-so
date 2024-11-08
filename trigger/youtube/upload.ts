@@ -1,6 +1,6 @@
-import { task, logger } from "@trigger.dev/sdk/v3";
+import {task} from "@trigger.dev/sdk/v3";
 import {google} from "googleapis";
-import {S3Client, GetObjectCommand} from "@aws-sdk/client-s3";
+import {GetObjectCommand, S3Client} from "@aws-sdk/client-s3";
 
 const S3 = new S3Client({
   region: "auto",
@@ -27,7 +27,7 @@ export const youtubeUploadTask = task({
     },
     videoId: string,
     user: number
-  }, { ctx }) => {
+  }) => {
     const oauth2Client = new google.auth.OAuth2(
       "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
       process.env.YOUTUBE_SECRET ?? '',
@@ -50,7 +50,7 @@ export const youtubeUploadTask = task({
     const response = await S3.send(command);
 
 
-    const res = await youtube.videos.insert({
+    return await youtube.videos.insert({
       part: ['snippet', 'status'],
       requestBody: {
         snippet: {
@@ -65,7 +65,5 @@ export const youtubeUploadTask = task({
         body: response.Body,
       },
     });
-
-    return res;
   },
 });
