@@ -1,6 +1,6 @@
 import { task, logger } from "@trigger.dev/sdk/v3";
 import { youtubeVideoImportTask } from "./import-video";
-
+import {removeExistingIds} from "~/trigger/utils";
 
 export const youtubeImportTask = task({
   id: "youtube-import-channel",
@@ -56,25 +56,10 @@ export const youtubeImportTask = task({
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds = ids.slice(i, i + batch);
 
-      let existingIdsReq: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/check-existing-videos', {
-        method: 'POST',
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          trigger_secret: process.env.API_SECRET,
-          payload: {
-            ids: batchIds
-          }
-        })
-      })
+      batchIds = removeExistingIds(batchIds);
 
-      const existingIds = (await existingIdsReq.json()) || []
-
-      try {
-        batchIds = batchIds.filter((id: string) => !existingIds.includes(id))
-      } catch (e) {
-        logger.error("Failed to filter existing ids, continuing...", e);
+      if (batchIds.length === 0) {
+        continue;
       }
 
       logger.log("Importing batch " + ((i / batch) + 1), {
@@ -90,5 +75,7 @@ export const youtubeImportTask = task({
         }}))
       ])
     }
+
+    logger.log("Imported all videos");
   },
 });

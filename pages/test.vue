@@ -19,6 +19,6 @@
 
 .calender {
   width: 80%;
-  height: 50%;
+  height: 60%;
 }
 </style>

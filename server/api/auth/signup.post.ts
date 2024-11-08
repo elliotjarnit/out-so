@@ -46,7 +46,7 @@ export default eventHandler(async (event) => {
     }
   });
 
-  await setUserSession(event, {
+  await replaceUserSession(event, {
     user,
     loggedInAt: new Date(),
   });

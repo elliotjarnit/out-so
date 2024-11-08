@@ -79,7 +79,7 @@ export default eventHandler(async (event) => {
     setupCompleted: existingUser.setupCompleted,
   }
 
-  await setUserSession(event, {
+  await replaceUserSession(event, {
     user,
     loggedInAt: new Date(),
   });

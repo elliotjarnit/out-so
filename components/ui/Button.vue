@@ -5,11 +5,14 @@ const props = defineProps<{
   trailing?: boolean;
   disabled?: boolean;
   loading?: boolean;
+  size?: 'x-small' | 'small' | 'medium' | 'large';
 }>();
+
+const size = props.size || 'medium';
 </script>
 
 <template>
-  <button class="button" :class="{light: color == 'light' || !color, dark: color == 'dark', disabled: disabled}">
+  <button class="button" :class="{light: color == 'light' || !color, dark: color == 'dark', disabled: disabled, [size]: size}">
     <Icon v-if="icon && !trailing && !loading" :name="icon" class="icon" />
     <slot v-if="!loading" />
     <LoadingSpinner v-if="loading" class="loading" />
@@ -19,9 +22,7 @@ const props = defineProps<{
 
 <style scoped lang="scss">
 .button {
-  font-size: 0.9rem;
   font-weight: 500;
-  padding: 0.6rem 0.6rem;
   border-radius: 0.6rem;
   display: flex;
   justify-content: center;
@@ -29,6 +30,26 @@ const props = defineProps<{
   gap: 0.5rem;
   cursor: pointer;
   text-align: center;
+
+  &.x-small {
+    font-size: 0.6rem;
+    padding: 0.2rem 0.6rem;
+  }
+
+  &.small {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.6rem;
+  }
+
+  &.medium {
+    font-size: 0.9rem;
+    padding: 0.6rem 0.6rem;
+  }
+
+  &.large {
+    font-size: 1rem;
+    padding: 0.8rem 0.6rem;
+  }
 
   &.disabled {
     opacity: 0.5;

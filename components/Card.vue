@@ -1,6 +1,12 @@
+<script setup lang="ts">
+const props = defineProps<{
+  allowOverflow?: boolean;
+}>();
+</script>
+
 <template>
-  <div class="card">
-    <slot></slot>
+  <div class="card" :class="{noOverflow: !allowOverflow}">
+    <slot />
   </div>
 </template>
 
@@ -10,7 +16,14 @@
   border: 2px solid #EDEDED;
   padding: 1rem;
   border-radius: 15px;
-  overflow-x: hidden;
-  overflow-y: auto;
+  position: relative;
+  width: 100%;
+  height: 100%;
+
+  &.noOverflow {
+    overflow: hidden;
+  }
 }
 </style>
+<script setup lang="ts">
+</script>

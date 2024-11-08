@@ -1,9 +1,16 @@
 <script setup lang="ts">
 const props = defineProps<{
   month: number;
+  noNumbers?: boolean;
+  backgroundColor?: string;
 }>();
 
 const date = new Date();
+
+function isToday(day: number) {
+  if (date.getMonth() + 1 !== props.month) return false;
+  return day === date.getDate();
+}
 
 const daysInMonth = computed(() => {
   return new Date(date.getFullYear(), props.month, 0).getDate();
@@ -13,6 +20,17 @@ const firstDay = computed(() => {
   return new Date(date.getFullYear(), props.month - 1, 1).getDay();
 });
 
+const rowsNeeded = computed(() => {
+  return Math.ceil((daysInMonth.value + firstDay.value) / 7);
+});
+
+const cssBackground = computed(() => {
+  return props.backgroundColor || "#F1F1F1";
+});
+
+const aspectRatio = computed(() => {
+  return rowsNeeded.value === 5 ? 2.25 : 2;
+});
 </script>
 
 <template>
@@ -21,10 +39,9 @@ const firstDay = computed(() => {
 
     <div class="calender-box" :class="{ 'first-in-row': (day + firstDay) % 7 === 1
     }" v-for="day in daysInMonth" :key="day">
-      <div class="calender-day">{{ day }}</div>
+      <div class="calender-day" :class="{today: isToday(day)}" v-if="!noNumbers">{{ day }}</div>
     </div>
-
-    <div class="calender-box empty" v-for="i in 35 - daysInMonth - firstDay" :key="i"></div>
+    <div class="calender-box empty" v-for="i in (rowsNeeded * 7) - daysInMonth - firstDay" :key="i"></div>
   </div>
 </template>
 
@@ -32,21 +49,21 @@ const firstDay = computed(() => {
 .calender {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: repeat(5, 1fr);
+  grid-template-rows: repeat(v-bind(rowsNeeded), 1fr);
   box-sizing: border-box;
   position: relative;
-  width: auto;
-  height: 100%;
+  width: 100%;
+  height: auto;
   grid-gap: 2px;
   background-color: #C0C0C0;
-  aspect-ratio: 2.25;
+  aspect-ratio: v-bind(aspectRatio);
 }
 
 .calender-box {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #F1F1F1;
+  background-color: v-bind(cssBackground);
   position: relative;
   box-shadow: -2px 0 0 #C0C0C0;
 
@@ -55,7 +72,7 @@ const firstDay = computed(() => {
   }
 
   &.empty {
-    box-shadow: 2px 0 0 #F1F1F1;
+    box-shadow: 2px 0 0 v-bind(cssBackground);
   }
 
   .calender-day {
@@ -64,6 +81,11 @@ const firstDay = computed(() => {
     bottom: 0;
     padding-right: 0.2rem;
     color: #D9D9D9;
+    user-select: none;
+
+    &.today {
+      color: #000;
+    }
   }
 }
 </style>

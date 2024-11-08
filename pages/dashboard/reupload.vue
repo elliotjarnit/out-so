@@ -5,22 +5,24 @@ definePageMeta({
 
 const nuxtApp = useNuxtApp();
 
-const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
-  getCachedData(key) {
-    return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
-  },
-  lazy: true
-});
+const page = ref(2);
 
-const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
-  transform: (data) => {
-    if (data.length > 0) {
-      return data;
-    }
-    return [];
-  },
-  lazy: true,
-});
+// const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
+//   getCachedData(key) {
+//     return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+//   },
+//   lazy: true
+// });
+//
+// const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
+//   transform: (data) => {
+//     if (data.length > 0) {
+//       return data;
+//     }
+//     return [];
+//   },
+//   lazy: true,
+// });
 
 const search = ref('');
 
@@ -52,10 +54,10 @@ const selectedAccounts = computed(() => {
 <template>
   <div class="container">
     <div class="header">
-      <span>All Videos</span>
-      <UIInput label="Search by title" class="search" v-model="search" />
+      <span>{{page === 1 ? 'Reupload' : 'Schedule'}}</span>
+      <UIInput label="Search by title" class="search" v-model="search" v-if="page === 1" />
     </div>
-    <div class="main">
+    <div class="page-1" v-if="page === 1">
       <VideoGrid class="video-grid" v-model="videos" drag-drop />
       <div class="reupload">
         <Card class="drag-drop">
@@ -103,6 +105,10 @@ const selectedAccounts = computed(() => {
         </div>
       </div>
     </div>
+    <div class="page-2" v-else-if="page === 2">
+      <ScheduleCalender />
+      <VideoGrid class="video-grid" v-model="videos" />
+    </div>
   </div>
 </template>
 
@@ -113,6 +119,7 @@ const selectedAccounts = computed(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: relative;
 }
 
 .header {
@@ -132,7 +139,7 @@ const selectedAccounts = computed(() => {
   padding: 1rem;
 }
 
-.main {
+.page-1 {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -246,6 +253,14 @@ const selectedAccounts = computed(() => {
       }
     }
   }
+}
+
+.page-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  position: relative;
 }
 
 .import-select {

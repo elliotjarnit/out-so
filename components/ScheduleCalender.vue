@@ -1,58 +1,61 @@
 <script setup lang="ts">
-const month = ref(10);
+const date = new Date();
+const month = ref(date.getMonth() + 1);
 </script>
 
 <template>
-  <Card class="scheduler">
-    <div class="schedule-options">
-      <div class="quick-options">
-        <span class="title">Quick Schedule</span>
-        <div class="options">
-          <UIButton icon="iconoir:clock" color="light">Every Day</UIButton>
-          <UIButton icon="iconoir:clock" color="light">Every 2 Days</UIButton>
-          <UIButton icon="iconoir:clock" color="light">Custom</UIButton>
+  <Card allow-overflow>
+    <div class="scheduler">
+      <div class="schedule-options">
+        <div class="quick-options">
+          <span class="title">Quick Schedule</span>
+          <div class="options">
+            <UIButton icon="iconoir:clock" color="light" size="small">Every Day</UIButton>
+            <UIButton icon="iconoir:clock" color="light" size="small">Every 2 Days</UIButton>
+            <UIButton icon="iconoir:clock" color="light" size="small">Custom</UIButton>
+          </div>
+        </div>
+        <div class="month-options">
+          <MonthSelector v-model="month" />
         </div>
       </div>
-      <div class="month-options">
-        <MonthSelector v-model="month" />
+      <div class="schedule-calender">
+        <Calender :month="month" />
       </div>
-    </div>
-    <div class="schedule-calender">
-      <Calender :month="month" />
     </div>
   </Card>
 </template>
 
 <style scoped lang="scss">
 .scheduler {
-  display: flex;
+  display: grid;
   width: 100%;
   height: 100%;
-  justify-content: space-between;
   box-sizing: border-box;
-  padding: 2rem;
+  grid-template-columns: 2fr 7fr;
+  gap: 2rem;
 
   .schedule-options {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    width: 30%;
+    gap: 1rem;
     height: 100%;
     justify-content: center;
     align-items: center;
+    padding: 1rem;
 
     .quick-options {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      width: 80%;
+      width: 100%;
 
       .title {
         text-align: center;
-        font-size: 1.5rem;
+        font-size: 1rem;
         font-weight: 500;
         border-bottom: 2px solid #C0C0C0;
-        padding-bottom: 0.8rem;
+        padding-bottom: 0.5rem;
       }
 
       .options {
@@ -62,13 +65,19 @@ const month = ref(10);
         width: 100%;
       }
     }
+
+    .month-options {
+      width: 100%;
+    }
   }
 
   .schedule-calender {
-    display: flex;
-    width: 100%;
     height: 100%;
-    justify-content: flex-end;
+    padding: 1rem;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 }
 </style>

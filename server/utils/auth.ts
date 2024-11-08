@@ -30,12 +30,6 @@ export function validateEmail(email: any) {
 }
 
 export async function getUser(event: H3Event<Request>) {
-  const session = await getUserSession(event)
-  if (!session || !session.user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
-  }
+  const session = await requireUserSession(event);
   return session.user;
 }
