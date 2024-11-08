@@ -1,5 +1,5 @@
 import { task, logger } from "@trigger.dev/sdk/v3";
-import { youtubeVideoImportTask } from "./import-video";
+import { youtubeVideoImportTask } from "~/trigger/youtube/import-video";
 import {removeExistingIds} from "~/trigger/utils";
 
 export const youtubeImportTask = task({
@@ -54,7 +54,7 @@ export const youtubeImportTask = task({
 
     const batch = 100;
     for (let i = 0; i < ids.length; i += batch) {
-      let batchIds = ids.slice(i, i + batch);
+      let batchIds: string[] = ids.slice(i, i + batch);
 
       batchIds = await removeExistingIds(batchIds);
 
