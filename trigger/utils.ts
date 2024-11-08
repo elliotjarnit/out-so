@@ -12,6 +12,16 @@ export async function removeExistingIds(ids: string[]) {
     }
   });
 
-  const existingIds = videoExistsQuery.map(video => video.uploadedTo[0].platformId);
+  const existingIds: any[] = []
+
+  // If there are any existing videos, add their platformIds to the 'existingIds' array
+  videoExistsQuery.forEach((video: any) => {
+    (video.uploadedTo).forEach((platform: any) => {
+      if (ids.includes(platform.platformId) && !existingIds.includes(platform.platformId)) {
+        existingIds.push(platform.platformId)
+      }
+    })
+  })
+
   return ids.filter(id => !existingIds.includes(id));
 }
