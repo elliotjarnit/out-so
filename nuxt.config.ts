@@ -17,6 +17,7 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@vueuse/motion/nuxt',
     "nuxt-auth-utils",
+    "@nuxt/eslint",
   ],
 
   routeRules: {
