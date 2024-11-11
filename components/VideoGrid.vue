@@ -1,9 +1,11 @@
 <script setup lang="ts">
-const props = defineProps<{
+import { VueDraggable } from "vue-draggable-plus";
+defineProps<{
   dragDrop?: boolean;
+  selectedProp?: string;
+  dontNavigate?: boolean;
 }>();
-
-const model = defineModel()
+const model = defineModel<any[]>()
 </script>
 
 <template>
@@ -14,31 +16,40 @@ const model = defineModel()
     v-else-if="dragDrop"
     class="videos-draggable"
   >
-    <VueDraggable
-      id="videos-grid"
-      v-model="model"
-      class="draggable"
-      :group="{ name: 'videos', pull: 'clone', put: false }"
-      :sort="false"
-      :animation="150"
-    >
-      <VideoCard
-        v-for="video in model"
-        :key="video.id"
-        :id="video.id"
-        :title="video.title"
-        :uploadedTo="video.uploadedTo"
-        :thumbnail="video.thumbnail"
-      />
-    </VueDraggable>
+    <ClientOnly>
+      <VueDraggable
+        id="videos-grid"
+        v-model="model"
+        class="draggable"
+        :group="{ name: 'videos', pull: 'clone', put: false }"
+        :sort="false"
+        :animation="150"
+      >
+        <UISelect
+          v-for="video in model"
+          :key="video.id"
+          v-model="video[selectedProp || 'selected']"
+          blank
+          circle-position="top-right"
+        >
+          <VideoCard
+            :id="video.id"
+            :title="video.title"
+            :uploaded-to="video.uploadedTo"
+            dont-navigate
+            style="width: 100%;"
+          />
+        </UISelect>
+      </VueDraggable>
+    </ClientOnly>
   </Card>
-  <Card v-else class="videos" id="videos-grid">
+  <Card v-else id="videos-grid" class="videos">
     <VideoCard
       v-for="video in model"
-      :key="video.id"
       :id="video.id"
+      :key="video.id"
       :title="video.title"
-      :uploadedTo="video.uploadedTo"
+      :uploaded-to="video.uploadedTo"
       :thumbnail="video.thumbnail"
     />
   </Card>

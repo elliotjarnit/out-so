@@ -1,8 +1,11 @@
 <script setup lang="ts">
+// import { VueDraggable } from "vue-draggable-plus";
+
 const props = defineProps<{
   month: number;
   noNumbers?: boolean;
   backgroundColor?: string;
+  dragDrop?: boolean;
 }>();
 
 const date = new Date();
@@ -35,13 +38,17 @@ const aspectRatio = computed(() => {
 
 <template>
   <div class="calender">
-    <div class="calender-box empty" v-for="i in firstDay" :key="i"></div>
+    <div v-for="i in firstDay" :key="i" class="calender-box empty"></div>
 
-    <div class="calender-box" :class="{ 'first-in-row': (day + firstDay) % 7 === 1
-    }" v-for="day in daysInMonth" :key="day">
-      <div class="calender-day" :class="{today: isToday(day)}" v-if="!noNumbers">{{ day }}</div>
+    <div
+      v-for="day in daysInMonth"
+      :key="day" class="calender-box"
+      :class="{ 'first-in-row': (day + firstDay) % 7 === 1}"
+    >
+      <div v-if="!noNumbers" class="calender-day" :class="{today: isToday(day)}">{{ day }}</div>
     </div>
-    <div class="calender-box empty" v-for="i in (rowsNeeded * 7) - daysInMonth - firstDay" :key="i"></div>
+
+    <div v-for="i in (rowsNeeded * 7) - daysInMonth - firstDay" :key="i" class="calender-box empty"></div>
   </div>
 </template>
 

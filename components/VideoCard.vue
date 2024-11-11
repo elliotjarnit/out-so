@@ -7,11 +7,13 @@ const props = defineProps<{
     platform: string;
     picture: string;
   }[];
-  thumbnail: string;
+  thumbnail?: string;
   noBlur?: boolean;
+  dontNavigate?: boolean;
 }>();
 
 async function goToVideo() {
+  if (props.dontNavigate) return;
   await navigateTo(`/dashboard/videos/${props.id}`);
 }
 
@@ -19,9 +21,9 @@ const route = useRoute();
 </script>
 
 <template>
-  <div class="video" @click="goToVideo()" :class="{selected: id == route.params.id}">
-    <img class="thumbnail" :class="{blur: !noBlur}" :src="thumbnail" alt="Video Thumbnail" />
-    <span class="title">{{ title ? title : '' }}</span>
+  <div class="video" :class="{selected: id == route.params.id}" @click="goToVideo()">
+    <img v-if="thumbnail" class="thumbnail" :class="{blur: !noBlur}" :src="thumbnail" alt="Video Thumbnail" />
+    <span class="title" :class="{dark: !thumbnail}">{{ title ? title : '' }}</span>
     <div class="video-info">
       <div class="platforms">
         <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="platform.platform" size="30" />
@@ -88,6 +90,11 @@ const route = useRoute();
 
     color: white;
     text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+
+    &.dark {
+      color: #000;
+      text-shadow: none;
+    }
   }
 
   .video-info {

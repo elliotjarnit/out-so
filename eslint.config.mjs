@@ -8,7 +8,8 @@ export default withNuxt(
   {
     rules: {
       "no-self-compare": "error",
-      "@typescript-eslint/no-explicit-any": "off"
+      "@typescript-eslint/no-explicit-any": "off",
+      "vue/multi-word-component-names": "off",
     }
   }
 )

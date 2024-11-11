@@ -4,6 +4,8 @@ const props = defineProps<{
   label?: string;
   blank?: boolean;
   circleSize?: string;
+  circlePosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  disabled?: boolean;
 }>();
 
 const circleSizeCss = computed(() => {
@@ -13,22 +15,30 @@ const circleSizeCss = computed(() => {
   return '24px'
 })
 
-const model = defineModel()
+const circlePositionCss = computed(() => {
+  if (props.circlePosition) {
+    return props.circlePosition
+  }
+  return 'bottom-right'
+})
+
+const model = defineModel<boolean>()
 
 function toggle () {
+  if (props.disabled) return
   model.value = !model.value
 }
 </script>
 
 <template>
-  <div class="select-box" @click="toggle" :class="{selectedbox: model, notBlank: !blank}">
+  <div class="select-box" :class="{selectedbox: model, notBlank: !blank, disabled: disabled}" @click="toggle">
     <div class="info">
-      <Icon :name="icon" class="icon" v-if="icon" />
-      <span class="box-label" v-if="label">{{ label }}</span>
+      <Icon v-if="icon" :name="icon" class="icon" />
+      <span v-if="label" class="box-label">{{ label }}</span>
       <slot />
     </div>
-    <div class="selected circle" v-if="model" />
-    <div class="unselected circle" v-else />
+    <div v-if="model" class="selected circle" :class="{[circlePositionCss]: circlePositionCss}" />
+    <div v-else class="unselected circle" :class="{[circlePositionCss]: circlePositionCss}" />
   </div>
 </template>
 
@@ -43,6 +53,10 @@ function toggle () {
   background: #FFF;
   position: relative;
   user-select: none;
+
+  &.disabled {
+    opacity: 0.5;
+  }
 
   &.notBlank {
     width: 13rem;
@@ -81,14 +95,38 @@ function toggle () {
 
   .circle {
     position: absolute;
-    bottom: 0;
-    right: 0;
     width: v-bind(circleSizeCss);
     height: v-bind(circleSizeCss);
     border-radius: 50%;
     flex-shrink: 0;
-    margin-right: calc(v-bind(circleSizeCss) / 2);
-    margin-bottom: calc(v-bind(circleSizeCss) / 2);
+
+    &.top-left {
+      top: 0;
+      left: 0;
+      margin-left: calc(v-bind(circleSizeCss) / 2);
+      margin-top: calc(v-bind(circleSizeCss) / 2);
+    }
+
+    &.top-right {
+      top: 0;
+      right: 0;
+      margin-right: calc(v-bind(circleSizeCss) / 2);
+      margin-top: calc(v-bind(circleSizeCss) / 2);
+    }
+
+    &.bottom-left {
+      bottom: 0;
+      left: 0;
+      margin-left: calc(v-bind(circleSizeCss) / 2);
+      margin-bottom: calc(v-bind(circleSizeCss) / 2);
+    }
+
+    &.bottom-right {
+      bottom: 0;
+      right: 0;
+      margin-right: calc(v-bind(circleSizeCss) / 2);
+      margin-bottom: calc(v-bind(circleSizeCss) / 2);
+    }
   }
 
   .selected {

@@ -204,7 +204,7 @@ async function next() {
         <div class="platforms">
           <template v-for="platform in ['youtube', 'instagram', 'tiktok']">
             <div class="platform-column" v-if="hasAccountType(platform)">
-              <UISelect v-for="account in getAccountsForPlatform(platform)" :blank="true" v-model="account.import">
+              <UISelect v-for="account in getAccountsForPlatform(platform)" v-model="account.import" blank>
                 <div class="import-select">
                   <img :src="account.data.picture" alt="account.data.name" class="pfp" />
                   <div class="connect-info">

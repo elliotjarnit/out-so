@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { VueDraggable } from "vue-draggable-plus";
+
 definePageMeta({
   layout: 'dashboard'
 });
 
 const nuxtApp = useNuxtApp();
 
-const page = ref(2);
+const page = ref(1);
 
 const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
   getCachedData(key) {
@@ -28,18 +30,21 @@ const search = ref('');
 
 const videosToReupload = ref<any[]>([]);
 
-function remove(event: any) {
+function dragEnd(event: any) {
   const index = videosToReupload.value.findIndex((video) => video.id === event.clonedData.id);
   videosToReupload.value.splice(index, 1);
+  videos.value.find((video) => video.id === event.clonedData.id).selected = false;
 }
 
-function removeIfExists(event: any) {
+function dragAdd(event: any) {
   const list = [...videosToReupload.value];
   let index = list.findIndex((video) => video.id === event.clonedData.id);
   list.splice(index, 1);
   index = list.findIndex((video) => video.id === event.clonedData.id);
   if (index !== -1) {
     videosToReupload.value.splice(index, 1);
+  } else {
+    videos.value.find((video: any) => video.id === event.clonedData.id).selected = true;
   }
 }
 
@@ -49,6 +54,13 @@ const selectedAccounts = computed(() => {
   }
   return accounts.value?.filter((account: any) => account.selected);
 });
+
+// Update videosToReupload when video selected status changes
+watch(videos.value, (newVideos) => {
+  if (page.value === 1) {
+    videosToReupload.value = newVideos.filter((video: any) => video.selected);
+  }
+}, { deep: true });
 </script>
 
 <template>
@@ -58,27 +70,29 @@ const selectedAccounts = computed(() => {
       <UIInput v-if="page === 1" v-model="search" label="Search by title" class="search" />
     </div>
     <div v-if="page === 1" class="page-1">
-      <VideoGrid v-model="videos" class="video-grid" drag-drop />
+      <VideoGrid v-model="videos" class="video-grid" drag-drop dont-navigate />
       <div class="reupload">
         <Card class="drag-drop">
-          <VueDraggable
-            v-model="videosToReupload"
-            group="videos"
-            class="videos-draggable"
-            :sort="false"
-            :animation="150"
-            @end="remove"
-            @add="removeIfExists"
-          >
-            <VideoCard
-              v-for="video in videosToReupload"
-              :id="video.id"
-              :key="video.id"
-              :uploaded-to="video.uploadedTo"
-              :thumbnail="video.thumbnail"
-              no-blur
-            />
-          </VueDraggable>
+          <ClientOnly>
+            <VueDraggable
+              v-model="videosToReupload"
+              group="videos"
+              class="videos-draggable"
+              :sort="false"
+              :animation="150"
+              @end="dragEnd"
+              @add="dragAdd"
+            >
+              <VideoCard
+                v-for="video in videosToReupload"
+                :id="video.id"
+                :key="video.id"
+                :title="video.title"
+                :uploaded-to="video.uploadedTo"
+                no-blur
+              />
+            </VueDraggable>
+          </ClientOnly>
           <div v-if="videosToReupload.length < 1" class="dashed">
             <span>Drag and Drop Videos</span>
           </div>
@@ -100,14 +114,14 @@ const selectedAccounts = computed(() => {
           <div class="actions">
             <SelectedAccountsDisplay v-if="selectedAccounts.length > 0" :accounts="selectedAccounts" />
             <div v-else style="height: 65px;"/>
-            <UIButton color="dark">Next</UIButton>
+            <UIButton color="dark" @click="page = 2">Next</UIButton>
           </div>
         </div>
       </div>
     </div>
     <div v-else-if="page === 2" class="page-2">
       <ScheduleCalender />
-      <VideoGrid v-model="videos" class="video-grid" />
+      <VideoGrid v-model="videosToReupload" class="video-grid" drag-drop />
     </div>
   </div>
 </template>
