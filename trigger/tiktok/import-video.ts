@@ -34,7 +34,7 @@ export const tiktokVideoImportTask = task({
     },
     user: number,
     accessToken: string,
-  }, { ctx }) => {
+  }) => {
     logger.info("Importing video " + payload.videoInfo.id);
 
     logger.info("Creating video in database");
@@ -47,14 +47,14 @@ export const tiktokVideoImportTask = task({
         trigger_secret: process.env.API_SECRET,
         payload: {
           user: payload.user,
-          title: videoInfo.videoDetails.title,
-          description: videoInfo.videoDetails.description,
-          thumbnail: videoInfo.videoDetails.thumbnails[videoInfo.videoDetails.thumbnails.length - 1].url,
+          title: payload.videoInfo.title,
+          description: payload.videoInfo.description,
+          thumbnail: payload.videoInfo.thumbnailURL,
           uploadedTo: [
             {
               id: payload.providerId,
               platform: 'tiktok',
-              platformId: payload.videoId,
+              platformId: payload.videoInfo.id
             }
           ]
         }
@@ -79,12 +79,15 @@ export const tiktokVideoImportTask = task({
 
     logger.info("Fetching video download URL");
     const videoDownloadAPI = await fetch(`https://api22-normal-c-alisg.tiktokv.com/aweme/v1/feed/?aweme_id=${payload?.videoInfo?.id}&iid=7318518857994389254&device_id=7318517321748022790&channel=googleplay&app_name=musical_ly&version_code=300904&device_platform=android&device_type=ASUS_Z01QD&version=9`)
-    const videoDownloadAPIData = await video.json();
+    const videoDownloadAPIData = await videoDownloadAPI.json();
     logger.info("Fetched video download URL", videoDownloadAPIData);
 
     logger.info("Downloading video");
     const videoDownloadURL = videoDownloadAPIData.aweme_list[0].video.play_addr.url_list[0];
     const video = await fetch(videoDownloadURL);
+    if (!video.body) {
+      throw new Error("Failed to download video");
+    }
     logger.info("Video downloaded");
 
     logger.info("Uploading blob to video storage");
@@ -94,7 +97,7 @@ export const tiktokVideoImportTask = task({
       params: {
         Bucket: process.env.CF_BUCKET ?? 'nuxt-blob',
         Key: blobLocation,
-        Body: video,
+        Body: video.body,
       },
     })
     await upload.done();

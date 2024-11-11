@@ -1,5 +1,6 @@
 import { task, logger } from "@trigger.dev/sdk/v3";
 import { tiktokVideoImportTask } from "./import-video";
+import { removeExistingIds } from "~/trigger/utils";
 
 export const tiktokImportTask = task({
   id: "tiktok-import-channel",
@@ -13,7 +14,7 @@ export const tiktokImportTask = task({
     providerId: string,
     user: number,
     accessToken: string,
-  }, { ctx }) => {
+  }) => {
     logger.info("Importing TikTok channel");
 
     logger.info("Fetching video details");
@@ -39,36 +40,26 @@ export const tiktokImportTask = task({
     // Batch trigger up to 100 videos at a time
     const batch = 100;
     for (let i = 0; i < ids.length; i += batch) {
-      let batchIds = ids.slice(i, i + batch);
+      let batchIds: string[] = ids.slice(i, i + batch);
+
+      batchIds = await removeExistingIds(batchIds);
+
+      if (batchIds.length === 0) {
+        continue;
+      }
 
       logger.log("Importing batch " + ((i / batch) + 1), {
         ids: batchIds
       });
 
-      let existingIdsReq: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/check-existing-videos', {
-        method: 'POST',
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          trigger_secret: process.env.API_SECRET,
-          payload: {
-            ids: batchIds
-          }
-        })
-      })
-
-      const existingIds = await existingIdsReq.json()
-
-      batchIds = batchIds.filter((id: string) => !existingIds.includes(id))
-
       await tiktokVideoImportTask.batchTriggerAndWait([
-        ...batchIds.map((id: string) => ({payload: {
+        ...batchIds.map((id: string) => ({
+          payload: {
             providerId: payload.providerId,
-            video: {
+            videoInfo: {
               id: id,
-              title: videos.find((video: any) => video.id === id).title,
-              description: videos.find((video: any) => video.id === id).description,
+              title: videos.find((video: any) => video.id === id).title as string,
+              description: videos.find((video: any) => video.id === id).description as string,
               thumbnailURL: ''
             },
             user: payload.user,

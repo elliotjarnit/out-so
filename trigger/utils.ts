@@ -16,13 +16,18 @@ export async function removeExistingIds(ids: string[]) {
   const existingIds: string[] = []
 
   // If there are any existing videos, add their platformIds to the 'existingIds' array
-  videoExistsQuery.forEach((video: Prisma.VideoSelect) => {
-    (video.uploadedTo).forEach((platform: typeof video.uploadedTo) => {
-      if (ids.includes(platform.platformId) && !existingIds.includes(platform.platformId)) {
-        existingIds.push(platform.platformId)
+  videoExistsQuery.forEach((video) => {
+    ((video?.uploadedTo ?? []) as Prisma.JsonArray).forEach((platform) => {
+      const platformId = (platform as any)?.platformId;
+      if (ids.includes(platformId) && !existingIds.includes(platformId)) {
+        existingIds.push(platformId)
       }
     })
   })
 
   return ids.filter(id => !existingIds.includes(id));
+}
+
+export function parse(object: any) {
+  return JSON.parse(JSON.stringify(object));
 }

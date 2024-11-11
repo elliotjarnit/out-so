@@ -5,6 +5,7 @@ import eslintConfigPrettier from "eslint-config-prettier";
 
 export default withNuxt({
   rules: {
-    'no-self-compare': 'error'
+    "no-self-compare": "error",
+    "@typescript-eslint/no-explicit-any": "off"
   }
 }).prepend(eslintConfigPrettier)

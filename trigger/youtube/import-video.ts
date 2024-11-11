@@ -7,6 +7,7 @@ import {
 import {
   Upload
 } from "@aws-sdk/lib-storage";
+import { parse } from '../utils';
 
 const S3 = new S3Client({
   region: "auto",
@@ -47,7 +48,7 @@ export const youtubeVideoImportTask = task({
     logger.info("Video info fetched", JSON.parse(JSON.stringify(videoInfo.videoDetails)));
 
     logger.info("Creating video in database");
-    let videoDB = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
+    let videoDB: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/create-video', {
       method: 'POST',
       headers: {
         "Content-Type": "application/json",
@@ -84,7 +85,7 @@ export const youtubeVideoImportTask = task({
     }
 
     videoDB = await videoDB.json();
-    logger.info("Video created in database", videoDB);
+    logger.info("Video created in database", parse(videoDB));
 
     logger.info("Downloading video");
     const video = ytdl.downloadFromInfo(videoInfo, options);
@@ -106,7 +107,7 @@ export const youtubeVideoImportTask = task({
     });
 
     logger.info("Updating blob location in database");
-    let blobUpdate = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
+    let blobUpdate: any = await fetch(process.env.API_BASE_URL + '/trigger-dev/update-blob-location', {
       method: 'POST',
       headers: {
         "Content-Type": "application/json",
@@ -115,13 +116,13 @@ export const youtubeVideoImportTask = task({
         trigger_secret: process.env.API_SECRET,
         payload: {
           blobLocation,
-          videoId: videoDB.id
+          videoId: videoDB?.id
         }
       })
     })
 
     blobUpdate = await blobUpdate.json();
-    logger.info("Blob location updated in database", blobUpdate);
+    logger.info("Blob location updated in database", parse(blobUpdate));
 
     logger.info("Video imported successfully");
   },
