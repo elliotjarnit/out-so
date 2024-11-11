@@ -3,9 +3,12 @@ import withNuxt from './.nuxt/eslint.config.mjs'
 // @ts-ignore
 import eslintConfigPrettier from "eslint-config-prettier";
 
-export default withNuxt({
-  rules: {
-    "no-self-compare": "error",
-    "@typescript-eslint/no-explicit-any": "off"
+export default withNuxt(
+  eslintConfigPrettier,
+  {
+    rules: {
+      "no-self-compare": "error",
+      "@typescript-eslint/no-explicit-any": "off"
+    }
   }
-}).prepend(eslintConfigPrettier)
+)

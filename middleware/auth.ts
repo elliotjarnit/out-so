@@ -1,4 +1,4 @@
-export default defineNuxtRouteMiddleware(async (to, from) => {
+export default defineNuxtRouteMiddleware(async () => {
   const { loggedIn } = useUserSession();
   if (!loggedIn.value) {
     return navigateTo('/get-started');
