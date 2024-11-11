@@ -70,12 +70,19 @@ export default defineEventHandler(async (event) => {
       }
 
       // Link account to user
-      const provider = await prisma.provider.create({
-        data: {
+      const provider = await prisma.provider.upsert({
+        where: {
+          platformId: ytInfoData.items[0].id,
+        },
+        create: {
           userId: user.id,
           type: "youtube",
           refreshToken: tokenData.refresh_token,
           platformId: ytInfoData.items[0].id,
+          data: data,
+        },
+        update: {
+          refreshToken: tokenData.refresh_token,
           data: data,
         }
       });
@@ -128,12 +135,19 @@ export default defineEventHandler(async (event) => {
         picture: ttInfoData.data.user.avatar_url
       }
 
-      const provider = await prisma.provider.create({
-        data: {
+      const provider = await prisma.provider.upsert({
+        where: {
+          platformId: tokenData.open_id,
+        },
+        create: {
           userId: user.id,
           type: "tiktok",
           refreshToken: tokenData.refresh_token,
           platformId: tokenData.open_id,
+          data: data,
+        },
+        update: {
+          refreshToken: tokenData.refresh_token,
           data: data,
         }
       });

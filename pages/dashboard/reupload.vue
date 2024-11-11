@@ -7,22 +7,22 @@ const nuxtApp = useNuxtApp();
 
 const page = ref(2);
 
-// const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
-//   getCachedData(key) {
-//     return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
-//   },
-//   lazy: true
-// });
-//
-// const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
-//   transform: (data) => {
-//     if (data.length > 0) {
-//       return data;
-//     }
-//     return [];
-//   },
-//   lazy: true,
-// });
+const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
+  getCachedData(key) {
+    return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+  },
+  lazy: true
+});
+
+const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
+  transform: (data) => {
+    if (data.length > 0) {
+      return data;
+    }
+    return [];
+  },
+  lazy: true,
+});
 
 const search = ref('');
 
@@ -34,7 +34,7 @@ function remove(event: any) {
 }
 
 function removeIfExists(event: any) {
-  let list = [...videosToReupload.value];
+  const list = [...videosToReupload.value];
   let index = list.findIndex((video) => video.id === event.clonedData.id);
   list.splice(index, 1);
   index = list.findIndex((video) => video.id === event.clonedData.id);
@@ -55,10 +55,10 @@ const selectedAccounts = computed(() => {
   <div class="container">
     <div class="header">
       <span>{{page === 1 ? 'Reupload' : 'Schedule'}}</span>
-      <UIInput label="Search by title" class="search" v-model="search" v-if="page === 1" />
+      <UIInput v-if="page === 1" v-model="search" label="Search by title" class="search" />
     </div>
-    <div class="page-1" v-if="page === 1">
-      <VideoGrid class="video-grid" v-model="videos" drag-drop />
+    <div v-if="page === 1" class="page-1">
+      <VideoGrid v-model="videos" class="video-grid" drag-drop />
       <div class="reupload">
         <Card class="drag-drop">
           <VueDraggable
@@ -72,14 +72,14 @@ const selectedAccounts = computed(() => {
           >
             <VideoCard
               v-for="video in videosToReupload"
-              :key="video.id"
               :id="video.id"
-              :uploadedTo="video.uploadedTo"
+              :key="video.id"
+              :uploaded-to="video.uploadedTo"
               :thumbnail="video.thumbnail"
               no-blur
             />
           </VueDraggable>
-          <div class="dashed" v-if="videosToReupload.length < 1">
+          <div v-if="videosToReupload.length < 1" class="dashed">
             <span>Drag and Drop Videos</span>
           </div>
         </Card>
@@ -88,7 +88,7 @@ const selectedAccounts = computed(() => {
         </div>
         <div class="upload-to">
           <Card class="providers">
-            <UISelect class="provider" v-for="account in accounts" :blank="true" v-model="account.selected" circle-size="16">
+            <UISelect v-for="account in accounts" :key="account.id" v-model="account.selected" class="provider" :blank="true" circle-size="16">
               <div class="import-select">
                 <PlatformCircle :type="account.type" :picture="account.data.picture" size="33" />
                 <div class="connect-info">
@@ -99,15 +99,15 @@ const selectedAccounts = computed(() => {
           </Card>
           <div class="actions">
             <SelectedAccountsDisplay v-if="selectedAccounts.length > 0" :accounts="selectedAccounts" />
-            <div v-else style="height: 65px;"></div>
+            <div v-else style="height: 65px;"/>
             <UIButton color="dark">Next</UIButton>
           </div>
         </div>
       </div>
     </div>
-    <div class="page-2" v-else-if="page === 2">
+    <div v-else-if="page === 2" class="page-2">
       <ScheduleCalender />
-      <VideoGrid class="video-grid" v-model="videos" />
+      <VideoGrid v-model="videos" class="video-grid" />
     </div>
   </div>
 </template>
@@ -166,7 +166,6 @@ const selectedAccounts = computed(() => {
         gap: 1rem;
         flex: 1 1 auto;
         overflow-y: auto;
-        height: 100%;
         user-select: none;
 
         position: absolute;

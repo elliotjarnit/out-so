@@ -77,7 +77,7 @@ export async function addAccessToken(id: string, token: string, expiresIn: numbe
 export async function getAccessToken(id: string) {
   // Get from KV and check if expired
   const now = Date.now()
-  let tokenData = await useStorage<{token: string, expires: string}>('pat').getItem(id)
+  const tokenData = await useStorage<{token: string, expires: string}>('pat').getItem(id)
   let token = tokenData?.token
 
   if (!token || new Date(tokenData?.expires ?? 0) < new Date(now)) {
