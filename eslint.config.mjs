@@ -1,8 +1,10 @@
 // @ts-check
 import withNuxt from './.nuxt/eslint.config.mjs'
+// @ts-ignore
+import eslintConfigPrettier from "eslint-config-prettier";
 
 export default withNuxt({
   rules: {
     'no-self-compare': 'error'
   }
-})
+}).prepend(eslintConfigPrettier)
