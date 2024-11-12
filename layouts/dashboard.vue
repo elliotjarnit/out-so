@@ -8,9 +8,9 @@ const { user } = useUserSession();
   <div class="sidebar">
     <div class="sidebar-header">
       <div class="user-info" @click="navigateTo(`/@${user?.username}`)">
-<!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
+        <!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
         <img class="pfp" src="~/assets/defaultpfp.png" alt="Profile Picture" />
-        <span class="username">{{ user?.username ?? 'User' }}</span>
+        <span class="username">{{ user?.username ?? "User" }}</span>
       </div>
       <NuxtLink id="notification-link" to="/dashboard/notifications">
         <Icon name="iconoir:bell" />
@@ -18,17 +18,39 @@ const { user } = useUserSession();
     </div>
     <div class="sidebar-links">
       <div class="sidebar-links-top">
-        <NuxtLink class="link" :class="{selected: route.path?.startsWith('/dashboard/videos')}" to="/dashboard/videos">
-          <img src="~/assets/logo/small-light.png" class="icon" v-if="route.path?.startsWith('/dashboard/videos')" alt="Out Logo"/>
-          <img src="~/assets/logo/small-dark.png" class="icon" v-else alt="Out Logo" />
+        <NuxtLink
+          class="link"
+          :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
+          to="/dashboard/videos"
+        >
+          <img
+            v-if="route.path?.startsWith('/dashboard/videos')"
+            src="~/assets/logo/small-light.png"
+            class="icon"
+            alt="Out Logo"
+          />
+          <img
+            v-else
+            src="~/assets/logo/small-dark.png"
+            class="icon"
+            alt="Out Logo"
+          />
           All Videos
         </NuxtLink>
         <div class="separator" />
-        <NuxtLink class="link" :class="{selected: route.path == '/dashboard/reupload'}" to="/dashboard/reupload">
+        <NuxtLink
+          class="link"
+          :class="{ selected: route.path == '/dashboard/reupload' }"
+          to="/dashboard/reupload"
+        >
           <Icon name="iconoir:upload" />
           Reupload
         </NuxtLink>
-        <NuxtLink class="link" :class="{selected: route.path == '/dashboard/tasks'}" to="/dashboard/tasks">
+        <NuxtLink
+          class="link"
+          :class="{ selected: route.path == '/dashboard/tasks' }"
+          to="/dashboard/tasks"
+        >
           <Icon name="iconoir:hourglass" />
           Your Tasks
         </NuxtLink>
@@ -52,7 +74,7 @@ const { user } = useUserSession();
   flex-direction: column;
   width: 20vw;
   height: 100vh;
-  border-right: 2px solid #EDEDED;
+  border-right: 2px solid #ededed;
   position: relative;
 }
 
@@ -120,7 +142,7 @@ const { user } = useUserSession();
     color: black;
 
     &:hover {
-      background-color: #EDEDED;
+      background-color: #ededed;
     }
 
     .icon {
@@ -142,7 +164,7 @@ const { user } = useUserSession();
 .separator {
   width: 100%;
   height: 2px;
-  background-color: #EDEDED;
+  background-color: #ededed;
   margin: 0.5rem 0;
 }
 
@@ -150,6 +172,6 @@ const { user } = useUserSession();
   padding: 2rem;
   height: 100vh;
   overflow-y: auto;
-  width: calc(100% - 300px);
+  width: 80vw;
 }
 </style>
