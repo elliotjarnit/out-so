@@ -35,6 +35,7 @@ function adjustStatus(status: string) {
       :key="task.id"
       :status="adjustStatus(task.status)"
       :created-at="new Date(task.createdAt)"
+      :finished-at="task.finishedAt ? new Date(task.finishedAt) : undefined"
     />
   </div>
 </template>

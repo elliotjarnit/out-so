@@ -61,7 +61,7 @@ function getAccountsForPlatform(platform: string) {
 }
 
 async function skipOnboarding() {
-  await navigateTo('/dashboard/videos')
+  await navigateTo('/dashboard/tasks')
 }
 
 const nextDisabled = computed(() => {
@@ -129,7 +129,7 @@ async function next() {
     await fetch();
 
     importLoading.value = false;
-    await navigateTo('/dashboard/videos');
+    await navigateTo('/dashboard/tasks');
     return;
   }
 

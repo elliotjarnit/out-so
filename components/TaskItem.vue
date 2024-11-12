@@ -2,6 +2,7 @@
 defineProps<{
   status: "queued" | "running" | "paused" | "killed" | "error" | "finished";
   createdAt: Date;
+  finishedAt?: Date;
 }>();
 
 const progress = ref(0.3);
@@ -19,7 +20,7 @@ function formatDate(date: Date) {
   <div class="task-item">
     <div class="task-details">
       <span class="task-date">
-        {{ formatDate(createdAt) }} - {{ formatDate(createdAt) }}
+        {{ formatDate(createdAt) }}{{ finishedAt ? `- ${formatDate(finishedAt)}` : ''}}
       </span>
       <div class="task-progress-bar">
         <div class="task-progress" :style="{ width: `${progress * 100}%` }" />
@@ -28,7 +29,9 @@ function formatDate(date: Date) {
         </span>
       </div>
     </div>
-    <div class="task-accounts"></div>
+    <div class="task-accounts">
+<!--      <SelectedAccountsDisplay :accounts-->
+    </div>
     <div class="task-videos"></div>
     <div class="task-actions">
       <UIButton v-if="status === 'queued'" class="status-button queued">
