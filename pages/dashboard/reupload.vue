@@ -102,7 +102,6 @@ watch(
                 :key="video.id"
                 :title="video.title"
                 :uploaded-to="video.uploadedTo"
-                no-blur
               />
             </VueDraggable>
           </ClientOnly>
