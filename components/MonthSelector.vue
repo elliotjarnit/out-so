@@ -11,27 +11,24 @@ const months = [
   "September",
   "October",
   "November",
-  "December"
+  "December",
 ];
 
+const emit = defineEmits(["input"]);
+
 // 1-12 for months
-const model = defineModel<number>();
+const model = defineModel<number>({
+  default: 1,
+});
 
 const open = ref(false);
-
-onMounted(() => {
-  console.log(model.value);
-  if (!model.value) {
-    model.value = 1;
-  }
-});
 </script>
 
 <template>
   <div class="month-select" @blur="open = false">
     <div class="selected" :class="{ open: open }" @click="open = true">
       <div class="month">
-        {{ months[(model ?? 1) - 1] + ' ' + new Date().getFullYear() }}
+        {{ months[(model ?? 1) - 1] + " " + new Date().getFullYear() }}
       </div>
       <div class="calender">
         <Calender :month="model" background-color="#D9D9D9" no-numbers />
@@ -44,7 +41,7 @@ onMounted(() => {
         @click="
           model = i + 1;
           open = false;
-          $emit('input', i);
+          emit('input', i);
         "
       >
         {{ option }}
@@ -62,9 +59,9 @@ onMounted(() => {
   line-height: 47px;
 
   .selected {
-    background-color: #D9D9D9;
+    background-color: #d9d9d9;
     border-radius: 6px;
-    border: 2px solid #C0C0C0;
+    border: 2px solid #c0c0c0;
     color: #000;
     cursor: pointer;
     user-select: none;
@@ -82,7 +79,7 @@ onMounted(() => {
     }
 
     &.open {
-      border: 2px solid #C0C0C0;
+      border: 2px solid #c0c0c0;
       border-radius: 6px 6px 0px 0px;
     }
 
@@ -102,11 +99,11 @@ onMounted(() => {
     color: #000;
     border-radius: 0px 0px 6px 6px;
     overflow: hidden;
-    border-right: 2px solid #C0C0C0;
-    border-left: 2px solid #C0C0C0;
-    border-bottom: 2px solid #C0C0C0;
+    border-right: 2px solid #c0c0c0;
+    border-left: 2px solid #c0c0c0;
+    border-bottom: 2px solid #c0c0c0;
     position: absolute;
-    background-color: #D9D9D9;
+    background-color: #d9d9d9;
     left: 0;
     right: 0;
     top: 42px;
@@ -125,7 +122,7 @@ onMounted(() => {
       z-index: 100;
 
       &:hover {
-        background-color: #C0C0C0;
+        background-color: #c0c0c0;
       }
     }
   }

@@ -1,13 +1,7 @@
-<script setup lang="ts">
-definePageMeta({
-  layout: 'dashboard'
-});
-</script>
+<script setup lang="ts"></script>
 
 <template>
-
+  <div></div>
 </template>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
-  middleware: ['setup-check', 'auth']
+  middleware: ["setup-check", "auth"],
+  layout: "dashboard",
 });
 </script>
 

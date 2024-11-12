@@ -1,39 +1,41 @@
 <script setup lang="ts">
 import { VueDraggable } from "vue-draggable-plus";
 
-definePageMeta({
-  layout: 'dashboard'
-});
-
 const nuxtApp = useNuxtApp();
 
 const page = ref(1);
 
 const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
   getCachedData(key) {
-    return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
-  },
-  lazy: true
-});
-
-const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
-  transform: (data) => {
-    if (data.length > 0) {
-      return data;
-    }
-    return [];
+    return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
   },
   lazy: true,
 });
 
-const search = ref('');
+const { data: accounts } = await useAuthedFetch(
+  "/api/users/me/linked-accounts?videoCount=true",
+  {
+    transform: (data) => {
+      if (data.length > 0) {
+        return data;
+      }
+      return [];
+    },
+    lazy: true,
+  },
+);
+
+const search = ref("");
 
 const videosToReupload = ref<any[]>([]);
 
 function dragEnd(event: any) {
-  const index = videosToReupload.value.findIndex((video) => video.id === event.clonedData.id);
+  const index = videosToReupload.value.findIndex(
+    (video) => video.id === event.clonedData.id,
+  );
   videosToReupload.value.splice(index, 1);
-  videos.value.find((video) => video.id === event.clonedData.id).selected = false;
+  videos.value.find((video) => video.id === event.clonedData.id).selected =
+    false;
 }
 
 function dragAdd(event: any) {
@@ -44,7 +46,9 @@ function dragAdd(event: any) {
   if (index !== -1) {
     videosToReupload.value.splice(index, 1);
   } else {
-    videos.value.find((video: any) => video.id === event.clonedData.id).selected = true;
+    videos.value.find(
+      (video: any) => video.id === event.clonedData.id,
+    ).selected = true;
   }
 }
 
@@ -56,18 +60,27 @@ const selectedAccounts = computed(() => {
 });
 
 // Update videosToReupload when video selected status changes
-watch(videos.value, (newVideos) => {
-  if (page.value === 1) {
-    videosToReupload.value = newVideos.filter((video: any) => video.selected);
-  }
-}, { deep: true });
+watch(
+  videos.value,
+  (newVideos) => {
+    if (page.value === 1) {
+      videosToReupload.value = newVideos.filter((video: any) => video.selected);
+    }
+  },
+  { deep: true },
+);
 </script>
 
 <template>
   <div class="container">
     <div class="header">
-      <span>{{page === 1 ? 'Reupload' : 'Schedule'}}</span>
-      <UIInput v-if="page === 1" v-model="search" label="Search by title" class="search" />
+      <span>{{ page === 1 ? "Reupload" : "Schedule" }}</span>
+      <UIInput
+        v-if="page === 1"
+        v-model="search"
+        label="Search by title"
+        class="search"
+      />
     </div>
     <div v-if="page === 1" class="page-1">
       <VideoGrid v-model="videos" class="video-grid" drag-drop dont-navigate />
@@ -102,9 +115,20 @@ watch(videos.value, (newVideos) => {
         </div>
         <div class="upload-to">
           <Card class="providers">
-            <UISelect v-for="account in accounts" :key="account.id" v-model="account.selected" class="provider" :blank="true" circle-size="16">
+            <UISelect
+              v-for="account in accounts"
+              :key="account.id"
+              v-model="account.selected"
+              class="provider"
+              :blank="true"
+              circle-size="16"
+            >
               <div class="import-select">
-                <PlatformCircle :type="account.type" :picture="account.data.picture" size="33" />
+                <PlatformCircle
+                  :type="account.type"
+                  :picture="account.data.picture"
+                  size="33"
+                />
                 <div class="connect-info">
                   <span>{{ account.data.name }}</span>
                 </div>
@@ -112,8 +136,11 @@ watch(videos.value, (newVideos) => {
             </UISelect>
           </Card>
           <div class="actions">
-            <SelectedAccountsDisplay v-if="selectedAccounts.length > 0" :accounts="selectedAccounts" />
-            <div v-else style="height: 65px;"/>
+            <SelectedAccountsDisplay
+              v-if="selectedAccounts.length > 0"
+              :accounts="selectedAccounts"
+            />
+            <div v-else style="height: 65px" />
             <UIButton color="dark" @click="page = 2">Next</UIButton>
           </div>
         </div>
@@ -201,17 +228,16 @@ watch(videos.value, (newVideos) => {
 
         --b: 2px;
         --s: 17px;
-        --c1: #C0C0C0;
+        --c1: #c0c0c0;
         --c2: transparent;
 
         &:before {
-          content:"";
+          content: "";
           position: absolute;
           inset: 0;
           padding: var(--b);
-          background:
-            repeating-conic-gradient(var(--c1) 0 25%,var(--c2) 0 50%)
-            0 0/var(--s) var(--s) round;
+          background: repeating-conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%)
+            0 0 / var(--s) var(--s) round;
           mask:
             linear-gradient(#000 0 0) content-box,
             linear-gradient(#000 0 0);
@@ -223,7 +249,7 @@ watch(videos.value, (newVideos) => {
         span {
           font-size: 1.2rem;
           font-weight: 400;
-          color: #C0C0C0;
+          color: #c0c0c0;
         }
       }
     }
@@ -292,7 +318,7 @@ watch(videos.value, (newVideos) => {
 
     span {
       color: #000;
-      font-family: Inter,sans-serif;
+      font-family: Inter, sans-serif;
       font-size: 0.6rem;
       font-weight: 500;
     }
