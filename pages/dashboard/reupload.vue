@@ -59,6 +59,18 @@ const selectedAccounts = computed(() => {
   return accounts.value?.filter((account: any) => account.selected);
 });
 
+// Reset values incase of page change
+onMounted(() => {
+  videos.value.forEach((video: any) => {
+    video.selected = false;
+    video.disabled = false;
+    video["schedule-date"] = false;
+  });
+  videosToReupload.value = [];
+  selectedCalenderDate.value = null;
+  schedule.value = {};
+});
+
 // Update videosToReupload when video selected status changes
 watch(
   videos.value,
@@ -100,25 +112,42 @@ watch(
         }
         return acc;
       }, {});
+    } else if (page.value === 1) {
+      schedule.value = {};
+
+      newVideos.forEach((video) => {
+        video["schedule-date"] = false;
+      });
     }
   },
   { deep: true },
 );
 
 // Update video.disabled when selectedCalenderDate changes. Set to false if selectedCalenderDate != video["schedule-date"]
-watch(selectedCalenderDate, (newDate) => {
+watch([selectedCalenderDate, page], ([newDate]) => {
   if (page.value === 2) {
     videosToReupload.value.forEach((video) => {
-      if (
+      // If video has a schedule-date and it's not the same as the selectedCalenderDate, disable it
+      // Or if selectedCalenderDate is in the past, disable it
+      video.disabled =
         video["schedule-date"] &&
-        video["schedule-date"] !== newDate?.toISOString().split("T")[0]
-      ) {
+        video["schedule-date"] !== newDate?.toISOString().split("T")[0];
+
+      const today = new Date();
+      today.setDate(today.getDate() - 1);
+      if (newDate && newDate <= today) {
         video.disabled = true;
-      } else {
-        video.disabled = false;
       }
     });
+  } else {
+    videosToReupload.value.forEach((video) => {
+      video.disabled = false;
+    });
   }
+});
+
+const unscheduledVideos = computed(() => {
+  return videosToReupload.value.filter((video) => !video["schedule-date"]);
 });
 </script>
 
@@ -207,13 +236,24 @@ watch(selectedCalenderDate, (newDate) => {
     </div>
     <div v-else-if="page === 2" class="page-2">
       <ScheduleCalender v-model="selectedCalenderDate" :schedule="schedule" />
-      <VideoGrid
-        v-model="videosToReupload"
-        class="video-grid"
-        selected-prop="schedule-date"
-        :disabled="!selectedCalenderDate"
-        selectable
-      />
+      <div class="lower">
+        <VideoGrid
+          v-model="videosToReupload"
+          class="video-grid"
+          selected-prop="schedule-date"
+          :disabled="!selectedCalenderDate"
+          selectable
+        />
+        <div class="actions">
+          <UIButton
+            color="dark"
+            :disabled="unscheduledVideos.length > 0"
+          >
+            Next
+          </UIButton>
+          <UIButton color="light" @click="page = 1">Back</UIButton>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -269,6 +309,7 @@ watch(selectedCalenderDate, (newDate) => {
       .videos-draggable {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        grid-template-rows: repeat(auto-fill, 150px);
         gap: 1rem;
         flex: 1 1 auto;
         overflow-y: auto;
@@ -365,6 +406,24 @@ watch(selectedCalenderDate, (newDate) => {
   gap: 1rem;
   height: 100%;
   position: relative;
+
+  .lower {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 2rem;
+
+      button {
+        padding: 0.7rem 3.5rem;
+      }
+    }
+  }
 }
 
 .import-select {
