@@ -1,6 +1,12 @@
 <script setup lang="ts">
-const date = new Date();
-const month = ref(date.getMonth() + 1);
+defineProps<{
+  schedule: {[key: string]: string[]}
+}>();
+
+const today = new Date();
+const month = ref(today.getMonth() + 1);
+
+const model = defineModel<Date | null>()
 </script>
 
 <template>
@@ -20,7 +26,7 @@ const month = ref(date.getMonth() + 1);
         </div>
       </div>
       <div class="schedule-calender">
-        <Calender :month="month" />
+        <Calender v-model="model" :month="month" :schedule="schedule" selectable />
       </div>
     </div>
   </Card>

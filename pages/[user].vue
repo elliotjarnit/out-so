@@ -5,7 +5,7 @@ definePageMeta({
 })
 
 const target = ref<HTMLElement>()
-let side = ref<"front" | "back">("front")
+const side = ref<"front" | "back">("front")
 
 const { variant } = useMotion(target, {
   start: {
@@ -51,11 +51,18 @@ const clickEvent = () => {
 }
 
 const route = useRoute()
+const router = useRouter()
 
 const user = (route.params.user as string).replace('@', '')
 
-// const { data: user } = await useAuthedFetch(`/api/users/${(route.params.user as string).toLowerCase()}`);
-// const { data: accounts } = await useAuthedFetch(`/api/users/${(route.params.user as string).toLowerCase()}/linked-accounts`);
+const { data: userData, error } = await useAuthedFetch(`/api/users/${user}`);
+const { data: accountsData } = await useAuthedFetch(`/api/users/${user}/linked-accounts`);
+
+if (error.value) {
+  if (error.value.message?.includes('404 User not found')) {
+    router.push('/')
+  }
+}
 </script>
 
 <template>
@@ -75,7 +82,10 @@ const user = (route.params.user as string).replace('@', '')
             <div class="padding">
               <div class="title">
                 <h2>Out <span>Creator Card</span></h2>
-                <p>Joined <span>Jan 2024</span></p>
+                <p>Joined <span>{{ userData?.createdAt ? new Intl.DateTimeFormat("en-US", {
+                  month: "short",
+                  year: "numeric",
+                }).format(new Date(userData?.createdAt)) : ''}}</span></p>
               </div>
               <div class="main-social">
                 <div class="img-container">
@@ -143,7 +153,7 @@ const user = (route.params.user as string).replace('@', '')
                   Out <span>User ID:</span>
                 </h4>
                 <div class="uid-box">
-                  <p>1</p>
+                  <p>{{ userData?.id }}</p>
                 </div>
               </div>
               <p class="barcode">@{{ user.toLowerCase() }}</p>

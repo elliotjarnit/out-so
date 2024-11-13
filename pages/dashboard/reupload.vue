@@ -69,6 +69,57 @@ watch(
   },
   { deep: true },
 );
+
+const selectedCalenderDate = ref<Date | null>(null);
+
+// {Date: [video1Id, video2Id, ...]}
+const schedule = ref<{
+  [key: string]: string[];
+}>({});
+
+// Update schedule when videosToReupload changes
+watch(
+  videosToReupload,
+  (newVideos) => {
+    if (page.value === 2) {
+      newVideos.forEach((video) => {
+        if (video["schedule-date"] === true) {
+          video["schedule-date"] = selectedCalenderDate.value
+            ?.toISOString()
+            .split("T")[0];
+        }
+      });
+
+      schedule.value = newVideos.reduce((acc, video) => {
+        if (video["schedule-date"]) {
+          const date = video["schedule-date"]
+          if (!acc[date]) {
+            acc[date] = [];
+          }
+          acc[date].push(video.id);
+        }
+        return acc;
+      }, {});
+    }
+  },
+  { deep: true },
+);
+
+// Update video.disabled when selectedCalenderDate changes. Set to false if selectedCalenderDate != video["schedule-date"]
+watch(selectedCalenderDate, (newDate) => {
+  if (page.value === 2) {
+    videosToReupload.value.forEach((video) => {
+      if (
+        video["schedule-date"] &&
+        video["schedule-date"] !== newDate?.toISOString().split("T")[0]
+      ) {
+        video.disabled = true;
+      } else {
+        video.disabled = false;
+      }
+    });
+  }
+});
 </script>
 
 <template>
@@ -83,7 +134,7 @@ watch(
       />
     </div>
     <div v-if="page === 1" class="page-1">
-      <VideoGrid v-model="videos" class="video-grid" drag-drop dont-navigate />
+      <VideoGrid v-model="videos" class="video-grid" drag-drop selectable />
       <div class="reupload">
         <Card class="drag-drop">
           <ClientOnly>
@@ -102,6 +153,7 @@ watch(
                 :key="video.id"
                 :title="video.title"
                 :uploaded-to="video.uploadedTo"
+                dont-navigate
               />
             </VueDraggable>
           </ClientOnly>
@@ -140,14 +192,28 @@ watch(
               :accounts="selectedAccounts"
             />
             <div v-else style="height: 65px" />
-            <UIButton color="dark" @click="page = 2">Next</UIButton>
+            <UIButton
+              color="dark"
+              @click="page = 2"
+              :disabled="
+                selectedAccounts.length < 1 || videosToReupload.length < 1
+              "
+            >
+              Next
+            </UIButton>
           </div>
         </div>
       </div>
     </div>
     <div v-else-if="page === 2" class="page-2">
-      <ScheduleCalender />
-      <VideoGrid v-model="videosToReupload" class="video-grid" drag-drop />
+      <ScheduleCalender v-model="selectedCalenderDate" :schedule="schedule" />
+      <VideoGrid
+        v-model="videosToReupload"
+        class="video-grid"
+        selected-prop="schedule-date"
+        :disabled="!selectedCalenderDate"
+        selectable
+      />
     </div>
   </div>
 </template>

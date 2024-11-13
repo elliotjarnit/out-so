@@ -18,7 +18,8 @@ export default defineEventHandler(async (event) => {
     },
     select: {
       id: true,
-      username: true
+      username: true,
+      createdAt: true,
     }
   });
 

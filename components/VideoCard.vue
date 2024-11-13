@@ -10,6 +10,7 @@ const props = defineProps<{
   thumbnail?: string;
   noBlur?: boolean;
   dontNavigate?: boolean;
+  disabled?: boolean;
 }>();
 
 async function goToVideo() {
@@ -21,7 +22,7 @@ const route = useRoute();
 </script>
 
 <template>
-  <div class="video" :class="{selected: id == route.params.id}" @click="goToVideo()">
+  <div class="video" :class="{selected: id === route.params.id, disabled: disabled}" @click="goToVideo()">
     <img v-if="thumbnail" class="thumbnail" :class="{blur: !noBlur}" :src="thumbnail" alt="Video Thumbnail" />
     <span class="title" :class="{dark: !thumbnail}">{{ title ? title : '' }}</span>
     <div class="video-info">
@@ -45,6 +46,11 @@ const route = useRoute();
   overflow: hidden;
   transition: box-shadow 0.2s;
   user-select: none;
+
+  &.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
 
   &:hover {
     cursor: pointer;

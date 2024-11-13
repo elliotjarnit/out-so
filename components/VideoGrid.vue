@@ -2,8 +2,10 @@
 import { VueDraggable } from "vue-draggable-plus";
 defineProps<{
   dragDrop?: boolean;
+  selectable?: boolean;
   selectedProp?: string;
   dontNavigate?: boolean;
+  disabled?: boolean;
 }>();
 const model = defineModel<any[]>()
 </script>
@@ -13,7 +15,7 @@ const model = defineModel<any[]>()
     <p>No videos found :(</p>
   </Card>
   <Card
-    v-else-if="dragDrop"
+    v-else-if="dragDrop && selectable"
     class="videos-draggable"
   >
     <ClientOnly>
@@ -31,6 +33,7 @@ const model = defineModel<any[]>()
           v-model="video[selectedProp || 'selected']"
           blank
           circle-position="top-right"
+          :disabled="disabled || video.disabled"
         >
           <VideoCard
             :id="video.id"
@@ -43,7 +46,47 @@ const model = defineModel<any[]>()
       </VueDraggable>
     </ClientOnly>
   </Card>
-  <Card v-else id="videos-grid" class="videos">
+  <Card v-else-if="dragDrop" class="videos-draggable">
+    <VueDraggable
+      id="videos-grid"
+      v-model="model"
+      class="videos"
+      :group="{ name: 'videos', pull: 'clone', put: false }"
+      :sort="false"
+      :animation="150"
+    >
+      <VideoCard
+        v-for="video in model"
+        :id="video.id"
+        :key="video.id"
+        :title="video.title"
+        :uploaded-to="video.uploadedTo"
+        :thumbnail="video.thumbnail"
+        :disabled="disabled || video.disabled"
+        dont-navigate
+      />
+    </VueDraggable>
+  </Card>
+  <Card v-else-if="selectable" class="videos selectable">
+    <UISelect
+      v-for="video in model"
+      :key="video.id"
+      v-model="video[selectedProp || 'selected']"
+      blank
+      circle-position="top-right"
+      :disabled="disabled || video.disabled"
+      class="video"
+    >
+      <VideoCard
+        :id="video.id"
+        :title="video.title"
+        :uploaded-to="video.uploadedTo"
+        dont-navigate
+        style="width: 100%;"
+      />
+    </UISelect>
+  </Card>
+  <Card v-else class="videos">
     <VideoCard
       v-for="video in model"
       :id="video.id"
@@ -51,6 +94,8 @@ const model = defineModel<any[]>()
       :title="video.title"
       :uploaded-to="video.uploadedTo"
       :thumbnail="video.thumbnail"
+      :disabled="disabled || video.disabled"
+      :dont-navigate="dontNavigate"
     />
   </Card>
 </template>
@@ -64,6 +109,11 @@ const model = defineModel<any[]>()
   overflow-y: auto;
   height: 100%;
   user-select: none;
+
+  .video {
+    width: 100%;
+    height: 150px;
+  }
 }
 
 .videos-draggable {
