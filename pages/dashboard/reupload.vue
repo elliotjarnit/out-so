@@ -35,7 +35,7 @@ function dragEnd(event: any) {
     (video) => video.id === event.clonedData.id,
   );
   videosToReupload.value.splice(index, 1);
-  videos.value.find((video) => video.id === event.clonedData.id).selected =
+  videos.value.find((video: any) => video.id === event.clonedData.id).selected =
     false;
 }
 
@@ -161,7 +161,7 @@ async function createScheduleTask() {
         body: {
           videoId,
           date: dateObj.toISO(),
-          providerIds: selectedAccounts.value.map((account) => account.id),
+          providerIds: selectedAccounts.value.map((account: any) => account.id),
         },
       });
     }
@@ -402,8 +402,8 @@ async function createScheduleTask() {
           background: repeating-conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%)
             0 0 / var(--s) var(--s) round;
           mask:
-            linear-gradient(#000 0 0) content-box,
-            linear-gradient(#000 0 0);
+            linear-gradient(#000000 0px, #000000 0px) content-box,
+            linear-gradient(#000000 0px, #000000 0px);
           mask-composite: exclude;
 
           border-radius: 15px;
