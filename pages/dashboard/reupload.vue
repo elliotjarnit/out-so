@@ -146,10 +146,16 @@ const unscheduledVideos = computed(() => {
   return videosToReupload.value.filter((video) => !video["schedule-date"]);
 });
 
+const hour = ref(1);
+const minute = ref(0);
+const ampm = ref("AM");
+
 async function createScheduleTask() {
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
-      const dateObj = DateTime.fromISO(date, { setZone: true }).set({ hour: 18, minute: 15, second: 0, millisecond: 0 });
+      const dateObj = DateTime.fromISO(date, { setZone: true })
+        .set({ hour: hour.value + (ampm.value === "PM" ? 12 : 0) })
+        .set({ minute: minute.value });
       await fetchWithAuth("/api/tasks/upload", {
         method: "POST",
         body: {
@@ -260,13 +266,51 @@ async function createScheduleTask() {
           <UIButton
             color="dark"
             :disabled="unscheduledVideos.length > 0"
-            @click="createScheduleTask"
+            @click="page = 3"
           >
             Next
           </UIButton>
           <UIButton color="light" @click="page = 1">Back</UIButton>
         </div>
       </div>
+    </div>
+    <div v-else-if="page === 3" class="page-3">
+      <label>Hour</label>
+      <select v-model="hour">
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option>4</option>
+        <option>5</option>
+        <option>6</option>
+        <option>7</option>
+        <option>8</option>
+        <option>9</option>
+        <option>10</option>
+        <option>11</option>
+        <option>12</option>
+      </select>
+      <label>Minute</label>
+      <select v-model="minute">
+        <option>00</option>
+        <option>5</option>
+        <option>10</option>
+        <option>15</option>
+        <option>20</option>
+        <option>25</option>
+        <option>30</option>
+        <option>35</option>
+        <option>40</option>
+        <option>45</option>
+        <option>50</option>
+        <option>55</option>
+      </select>
+      <label>AM/PM</label>
+      <select v-model="ampm">
+        <option>AM</option>
+        <option>PM</option>
+      </select>
+      <UIButton @click="createScheduleTask">Schedule</UIButton>
     </div>
   </div>
 </template>
