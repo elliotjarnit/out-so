@@ -1,6 +1,7 @@
-import {youtubeUploadTask} from "~/trigger/youtube/upload";
-import {getUser} from "~/server/utils/auth";
-import { PrismaClient } from '@prisma/client'
+import { youtubeUploadTask } from "~/trigger/youtube/upload";
+import { getUser } from "~/server/utils/auth";
+import { PrismaClient } from "@prisma/client";
+import { DateTime } from "luxon";
 
 const prisma = new PrismaClient();
 
@@ -16,57 +17,81 @@ export default defineEventHandler(async (event) => {
   if (!body?.videoId) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'ID of video to upload is required',
+      statusMessage: "ID of video to upload is required",
     });
   }
 
   if (!body?.providerIds) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'IDs of providers to upload to are required',
+      statusMessage: "IDs of providers to upload to are required",
+    });
+  }
+
+  if (!body?.date) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Date is required",
+    });
+  }
+
+  const date = DateTime.fromISO(body.date, { setZone: true });
+
+  console.log(date.hour);
+  console.log(date.diffNow());
+
+  if (date.diffNow().milliseconds < 0) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Date must be in future",
     });
   }
 
   for (const providerId of body.providerIds) {
-    const providerQuery = await prisma.provider.findMany({
+    const provider = await prisma.provider.findOne({
       where: {
-        id: providerId
-      }
+        id: providerId,
+      },
     });
 
-    if (providerQuery.length === 0) {
+    if (!provider) {
       throw createError({
         statusCode: 404,
-        statusMessage: 'Provider not found',
+        statusMessage: "Provider not found",
       });
     }
-
-    const provider = providerQuery[0]
 
     if (provider.userId !== user?.id) {
       throw createError({
         statusCode: 403,
-        statusMessage: 'Forbidden',
+        statusMessage: "Forbidden",
       });
     }
 
-    const tokenData = await getAccessAndRefreshToken(provider.id.toString())
+    const tokenData = await getAccessAndRefreshToken(provider.id.toString());
 
     switch (provider.type) {
       case "youtube":
-        await youtubeUploadTask.trigger({
-          providerId: provider.id.toString(),
-          providerAuth: {
-            access_token: tokenData?.access_token ?? '',
-            refresh_token: tokenData?.refresh_token ?? '',
+        await youtubeUploadTask.trigger(
+          {
+            providerId: provider.id.toString(),
+            providerAuth: {
+              access_token: tokenData?.access_token ?? "",
+              refresh_token: tokenData?.refresh_token ?? "",
+            },
+            videoId: body.videoId,
+            user: user.id,
           },
-          videoId: body.videoId,
-          user: user.id
-        }, {
-          tags: [`user:${user?.id}`, `provider:${provider.id}`],
-          concurrencyKey: user?.id.toString()
-        })
-        break
+          {
+            tags: [`user:${user?.id}`, `provider:${provider.id}`],
+            concurrencyKey: user?.id.toString(),
+            delay: date,
+          },
+        );
+        break;
     }
   }
-})
+
+  setResponseStatus(204);
+  return;
+});

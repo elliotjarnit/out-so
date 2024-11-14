@@ -1,5 +1,6 @@
-import { PrismaClient } from '@prisma/client'
-import {Argon2id} from "oslo/password";
+import { PrismaClient } from "@prisma/client";
+import { Argon2id } from "oslo/password";
+import { DateTime } from "luxon";
 
 const prisma = new PrismaClient();
 
@@ -14,7 +15,7 @@ export default eventHandler(async (event) => {
   if (!validatePassword(password)) {
     throw createError({
       message: "Invalid password",
-      statusCode: 400
+      statusCode: 400,
     });
   }
 
@@ -24,51 +25,54 @@ export default eventHandler(async (event) => {
     if (!validateUsername(username)) {
       throw createError({
         message: "Invalid username",
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
     existingUser = await prisma.user.findFirst({
       where: {
-        username
-      }
+        username,
+      },
     });
 
     if (!existingUser) {
       throw createError({
         message: "User not found",
-        statusCode: 404
+        statusCode: 404,
       });
     }
   } else if (email) {
     if (!validateEmail(email)) {
       throw createError({
         message: "Invalid email",
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
     existingUser = await prisma.user.findFirst({
       where: {
-        email
-      }
+        email,
+      },
     });
 
     if (!existingUser) {
       throw createError({
         message: "User not found",
-        statusCode: 404
+        statusCode: 404,
       });
     }
   }
 
   const argon = new Argon2id();
 
-  const validPassword = argon.verify(existingUser.passwordHash, password + runtimeConfig.private.pepper);
+  const validPassword = argon.verify(
+    existingUser.passwordHash,
+    password + runtimeConfig.private.pepper,
+  );
   if (!validPassword) {
     throw createError({
       message: "Invalid password",
-      statusCode: 400
+      statusCode: 400,
     });
   }
 
@@ -77,11 +81,11 @@ export default eventHandler(async (event) => {
     username: existingUser.username,
     email: existingUser.email,
     setupCompleted: existingUser.setupCompleted,
-  }
+  };
 
   await replaceUserSession(event, {
     user,
-    loggedInAt: new Date(),
+    loggedInAt: DateTime.now(),
   });
 
   return user;

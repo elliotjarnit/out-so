@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { DateTime } from "luxon";
+
 const months = [
   "January",
   "February",
@@ -28,7 +30,7 @@ const open = ref(false);
   <div class="month-select" @blur="open = false">
     <div class="selected" :class="{ open: open }" @click="open = true">
       <div class="month">
-        {{ months[(model ?? 1) - 1] + " " + new Date().getFullYear() }}
+        {{ months[(model ?? 1) - 1] + " " + DateTime.now().year }}
       </div>
       <div class="calender">
         <Calender :month="model" background-color="#D9D9D9" no-numbers />

@@ -1,18 +1,16 @@
 <script setup lang="ts">
+import type { DateTime } from "luxon";
+
 defineProps<{
   status: "queued" | "running" | "paused" | "killed" | "error" | "finished";
-  createdAt: Date;
-  finishedAt?: Date;
+  createdAt: DateTime;
+  finishedAt?: DateTime;
 }>();
 
 const progress = ref(0.3);
 
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric",
-  }).format(date);
+function formatDate(date: DateTime) {
+  return date.toLocaleString(DateTime.DATE_SHORT);
 }
 </script>
 
@@ -20,7 +18,8 @@ function formatDate(date: Date) {
   <div class="task-item">
     <div class="task-details">
       <span class="task-date">
-        {{ formatDate(createdAt) }}{{ finishedAt ? `- ${formatDate(finishedAt)}` : ''}}
+        {{ formatDate(createdAt)
+        }}{{ finishedAt ? `- ${formatDate(finishedAt)}` : "" }}
       </span>
       <div class="task-progress-bar">
         <div class="task-progress" :style="{ width: `${progress * 100}%` }" />
@@ -30,7 +29,7 @@ function formatDate(date: Date) {
       </div>
     </div>
     <div class="task-accounts">
-<!--      <SelectedAccountsDisplay :accounts-->
+      <!--      <SelectedAccountsDisplay :accounts-->
     </div>
     <div class="task-videos"></div>
     <div class="task-actions">

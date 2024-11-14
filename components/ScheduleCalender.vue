@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import { DateTime } from "luxon";
+
 defineProps<{
-  schedule: {[key: string]: string[]}
+  schedule: { [key: string]: string[] };
 }>();
 
-const today = new Date();
-const month = ref(today.getMonth() + 1);
+const today = DateTime.now();
+const month = ref(today.month);
 
-const model = defineModel<Date | null>()
+const model = defineModel<DateTime | null>();
 </script>
 
 <template>
@@ -16,17 +18,28 @@ const model = defineModel<Date | null>()
         <div class="quick-options">
           <span class="title">Quick Schedule</span>
           <div class="options">
-            <UIButton icon="iconoir:clock" color="light" size="small">Every Day</UIButton>
-            <UIButton icon="iconoir:clock" color="light" size="small">Every 2 Days</UIButton>
-            <UIButton icon="iconoir:clock" color="light" size="small">Custom</UIButton>
+            <UIButton icon="iconoir:clock" color="light" size="small"
+              >Every Day</UIButton
+            >
+            <UIButton icon="iconoir:clock" color="light" size="small"
+              >Every 2 Days</UIButton
+            >
+            <UIButton icon="iconoir:clock" color="light" size="small"
+              >Custom</UIButton
+            >
           </div>
         </div>
         <div class="month-options">
-          <MonthSelector v-model="month" />
+          <!--          <MonthSelector v-model="month" />-->
         </div>
       </div>
       <div class="schedule-calender">
-        <Calender v-model="model" :month="month" :schedule="schedule" selectable />
+        <Calender
+          v-model="model"
+          :month="month"
+          :schedule="schedule"
+          selectable
+        />
       </div>
     </div>
   </Card>
@@ -60,7 +73,7 @@ const model = defineModel<Date | null>()
         text-align: center;
         font-size: 1rem;
         font-weight: 500;
-        border-bottom: 2px solid #C0C0C0;
+        border-bottom: 2px solid #c0c0c0;
         padding-bottom: 0.5rem;
       }
 

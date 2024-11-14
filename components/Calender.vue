@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // import { VueDraggable } from "vue-draggable-plus";
+import { DateTime } from "luxon";
 
 const props = defineProps<{
   month: number;
@@ -11,25 +12,32 @@ const props = defineProps<{
 }>();
 
 // Date selector
-const model = defineModel<Date | null>();
+const model = defineModel<DateTime | null>();
 
-const date = new Date();
+const today = DateTime.now();
 
 function isToday(day: number) {
-  if (date.getMonth() + 1 !== props.month) return false;
-  return day === date.getDate();
+  return today.day === day && today.month === props.month;
 }
 
-const daysInMonth = computed(() => {
-  return new Date(date.getFullYear(), props.month, 0).getDate();
+const firstDay = computed(() => {
+  return DateTime.fromObject({
+    year: today.year,
+    month: props.month,
+    day: 1,
+  }).weekday;
 });
 
-const firstDay = computed(() => {
-  return new Date(date.getFullYear(), props.month - 1, 1).getDay();
+const daysInMonth = computed(() => {
+  return DateTime.fromObject({
+    year: today.year,
+    month: props.month,
+    day: 1,
+  }).daysInMonth;
 });
 
 const rowsNeeded = computed(() => {
-  return Math.ceil((daysInMonth.value + firstDay.value) / 7);
+  return Math.ceil((daysInMonth?.value + firstDay.value) / 7);
 });
 
 const cssBackground = computed(() => {
@@ -42,7 +50,12 @@ const aspectRatio = computed(() => {
 
 function videosForDay(day: number) {
   if (!props.schedule) return [];
-  return props.schedule[`${date.getFullYear()}-${props.month}-${('0' + day).slice(-2)}`] || [];
+  const date = DateTime.fromObject({
+    year: today.year,
+    month: props.month,
+    day,
+  });
+  return props.schedule[date] || [];
 }
 
 // Watch for month changes and set model to null
@@ -60,22 +73,41 @@ watch(
 
     <div
       v-for="day in daysInMonth"
-      :key="day" class="calender-box"
+      :key="day"
+      class="calender-box"
       :class="{
         'first-in-row': (day + firstDay) % 7 === 1,
-        'selectable': selectable,
-        'selected': model?.getDate() === day && selectable
+        selectable: selectable,
+        selected: model?.day === day && selectable,
       }"
-      @click="model = new Date(date.getFullYear(), props.month - 1, day)"
+      @click="
+        model = DateTime.fromObject({
+          year: today.year,
+          month: props.month,
+          day,
+        })
+      "
     >
       <div v-if="schedule && videosForDay(day).length > 0" class="videos">
         <div v-for="video in videosForDay(day)" :key="video" class="video" />
-        <div class="video-count">{{ videosForDay(day).length }} <IconPlay /></div>
+        <div class="video-count">
+          {{ videosForDay(day).length }} <IconPlay />
+        </div>
       </div>
-      <div v-if="!noNumbers" class="calender-day" :class="{today: isToday(day)}">{{ day }}</div>
+      <div
+        v-if="!noNumbers"
+        class="calender-day"
+        :class="{ today: isToday(day) }"
+      >
+        {{ day }}
+      </div>
     </div>
 
-    <div v-for="i in (rowsNeeded * 7) - daysInMonth - firstDay" :key="i" class="calender-box empty"></div>
+    <div
+      v-for="i in rowsNeeded * 7 - daysInMonth - firstDay"
+      :key="i"
+      class="calender-box empty"
+    ></div>
   </div>
 </template>
 
@@ -89,7 +121,7 @@ watch(
   width: 100%;
   height: auto;
   grid-gap: 2px;
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
   aspect-ratio: v-bind(aspectRatio);
 }
 
@@ -99,7 +131,7 @@ watch(
   align-items: center;
   background-color: v-bind(cssBackground);
   position: relative;
-  box-shadow: -2px 0 0 #C0C0C0;
+  box-shadow: -2px 0 0 #c0c0c0;
   transition: transform 0.2s;
 
   &.selectable {
@@ -107,17 +139,17 @@ watch(
 
     &:hover {
       box-shadow: none;
-      border: 2px solid #C0C0C0;
+      border: 2px solid #c0c0c0;
       transform: scale(1.1);
       z-index: 100;
     }
   }
 
   &.selected {
-    background-color: #A0A0A0;
+    background-color: #a0a0a0;
 
     .videos {
-      background-color: #A0A0A0;
+      background-color: #a0a0a0;
     }
   }
 
@@ -135,7 +167,7 @@ watch(
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: #E9E9E9;
+    background-color: #e9e9e9;
 
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -147,7 +179,7 @@ watch(
     .video {
       width: 100%;
       height: 100%;
-      background-color: #FFFFFF;
+      background-color: #ffffff;
       border-radius: 0.2rem;
     }
 
@@ -173,7 +205,7 @@ watch(
     right: 0;
     bottom: 0;
     padding-right: 0.3rem;
-    color: #D9D9D9;
+    color: #d9d9d9;
     user-select: none;
     z-index: 100;
 

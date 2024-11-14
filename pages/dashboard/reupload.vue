@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { VueDraggable } from "vue-draggable-plus";
+import { DateTime } from "luxon";
 
 const nuxtApp = useNuxtApp();
 
@@ -82,7 +83,7 @@ watch(
   { deep: true },
 );
 
-const selectedCalenderDate = ref<Date | null>(null);
+const selectedCalenderDate = ref<DateTime | null>(null);
 
 // {Date: [video1Id, video2Id, ...]}
 const schedule = ref<{
@@ -96,15 +97,13 @@ watch(
     if (page.value === 2) {
       newVideos.forEach((video) => {
         if (video["schedule-date"] === true) {
-          video["schedule-date"] = selectedCalenderDate.value
-            ?.toISOString()
-            .split("T")[0];
+          video["schedule-date"] = selectedCalenderDate.value?.toISO();
         }
       });
 
       schedule.value = newVideos.reduce((acc, video) => {
         if (video["schedule-date"]) {
-          const date = video["schedule-date"]
+          const date = video["schedule-date"];
           if (!acc[date]) {
             acc[date] = [];
           }
@@ -130,12 +129,13 @@ watch([selectedCalenderDate, page], ([newDate]) => {
       // If video has a schedule-date and it's not the same as the selectedCalenderDate, disable it
       // Or if selectedCalenderDate is in the past, disable it
       video.disabled =
-        video["schedule-date"] &&
-        video["schedule-date"] !== newDate?.toISOString().split("T")[0];
+        video["schedule-date"] && video["schedule-date"] !== newDate?.toISO();
 
-      const today = new Date();
-      today.setDate(today.getDate() - 1);
-      if (newDate && newDate <= today) {
+      if (
+        newDate
+          ?.set({ hour: 11, minute: 59, second: 59, millisecond: 999 })
+          ?.diffNow().milliseconds < 0
+      ) {
         video.disabled = true;
       }
     });
@@ -149,6 +149,24 @@ watch([selectedCalenderDate, page], ([newDate]) => {
 const unscheduledVideos = computed(() => {
   return videosToReupload.value.filter((video) => !video["schedule-date"]);
 });
+
+async function createScheduleTask() {
+  for (const date in schedule.value) {
+    for (const videoId of schedule.value[date]) {
+      const dateObj = DateTime.fromISO(date, { setZone: true });
+      // At 12 PM
+      dateObj.set({ hour: 12, minute: 0, second: 0, millisecond: 0 });
+      await fetchWithAuth("/api/tasks/upload", {
+        method: "POST",
+        body: {
+          videoId,
+          date: dateObj.toISO(),
+          providerIds: selectedAccounts.value.map((account) => account.id),
+        },
+      });
+    }
+  }
+}
 </script>
 
 <template>
@@ -223,10 +241,10 @@ const unscheduledVideos = computed(() => {
             <div v-else style="height: 65px" />
             <UIButton
               color="dark"
-              @click="page = 2"
               :disabled="
                 selectedAccounts.length < 1 || videosToReupload.length < 1
               "
+              @click="page = 2"
             >
               Next
             </UIButton>
@@ -248,6 +266,7 @@ const unscheduledVideos = computed(() => {
           <UIButton
             color="dark"
             :disabled="unscheduledVideos.length > 0"
+            @click="createScheduleTask"
           >
             Next
           </UIButton>

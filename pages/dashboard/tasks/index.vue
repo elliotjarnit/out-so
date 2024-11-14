@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { DateTime } from "luxon";
+
 const { data } = await useAuthedFetch("/api/users/me/tasks", {
   lazy: true,
 });
@@ -34,8 +36,12 @@ function adjustStatus(status: string) {
       v-for="task in data?.runs || []"
       :key="task.id"
       :status="adjustStatus(task.status)"
-      :created-at="new Date(task.createdAt)"
-      :finished-at="task.finishedAt ? new Date(task.finishedAt) : undefined"
+      :created-at="DateTime.fromISO(task.createdAt, { setZone: true })"
+      :finished-at="
+        task.finishedAt
+          ? DateTime?.fromISO(task?.finishedAt, { setZone: true })
+          : undefined
+      "
     />
   </div>
 </template>

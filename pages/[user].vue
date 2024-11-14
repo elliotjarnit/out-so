@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { DateTime } from "luxon";
+
 definePageMeta({
   layout: false,
-  middleware: 'bio'
-})
+  middleware: "bio",
+});
 
-const target = ref<HTMLElement>()
-const side = ref<"front" | "back">("front")
+const target = ref<HTMLElement>();
+const side = ref<"front" | "back">("front");
 
 const { variant } = useMotion(target, {
   start: {
@@ -16,11 +18,11 @@ const { variant } = useMotion(target, {
     },
   },
   mid: {
-    transform: 'rotate3d(-0.05, 1, 0, 180deg)',
+    transform: "rotate3d(-0.05, 1, 0, 180deg)",
     transition: {
       ease: [0.39, 0.21, 0.12, 0.96],
       duration: 1000,
-      onComplete: () => (variant.value = 'end'),
+      onComplete: () => (variant.value = "end"),
     },
   },
   end: {
@@ -30,37 +32,39 @@ const { variant } = useMotion(target, {
       duration: 300,
     },
   },
-})
+});
 
 onMounted(() => {
-  variant.value = 'start'
-})
+  variant.value = "start";
+});
 
 const clickEvent = () => {
-  if (side.value === 'front') {
+  if (side.value === "front") {
     setTimeout(() => {
-      side.value = 'back'
+      side.value = "back";
     }, 275);
-    variant.value = 'mid'
-  } else if (side.value === 'back') {
+    variant.value = "mid";
+  } else if (side.value === "back") {
     setTimeout(() => {
-      side.value = 'front'
+      side.value = "front";
     }, 275);
-    variant.value = 'start'
+    variant.value = "start";
   }
-}
+};
 
-const route = useRoute()
-const router = useRouter()
+const route = useRoute();
+const router = useRouter();
 
-const user = (route.params.user as string).replace('@', '')
+const user = (route.params.user as string).replace("@", "");
 
 const { data: userData, error } = await useAuthedFetch(`/api/users/${user}`);
-const { data: accountsData } = await useAuthedFetch(`/api/users/${user}/linked-accounts`);
+const { data: accountsData } = await useAuthedFetch(
+  `/api/users/${user}/linked-accounts`,
+);
 
 if (error.value) {
-  if (error.value.message?.includes('404 User not found')) {
-    router.push('/')
+  if (error.value.message?.includes("404 User not found")) {
+    router.push("/");
   }
 }
 </script>
@@ -76,16 +80,22 @@ if (error.value) {
     </header>
     <main>
       <div class="content">
-        <div class="creator-card" ref="target" @click="clickEvent">
+        <div ref="target" class="creator-card" @click="clickEvent">
           <div v-if="side === 'front'" class="front">
             <IconDotGrid class="dots" />
             <div class="padding">
               <div class="title">
                 <h2>Out <span>Creator Card</span></h2>
-                <p>Joined <span>{{ userData?.createdAt ? new Intl.DateTimeFormat("en-US", {
-                  month: "short",
-                  year: "numeric",
-                }).format(new Date(userData?.createdAt)) : ''}}</span></p>
+                <p>
+                  Joined
+                  <span>{{
+                    userData?.createdAt
+                      ? DateTime.fromISO(userData?.createdAt, {
+                          setZone: true,
+                        }).toFormat("LLL yyyy")
+                      : ""
+                  }}</span>
+                </p>
               </div>
               <div class="main-social">
                 <div class="img-container">
@@ -125,7 +135,10 @@ if (error.value) {
               </div>
               <div class="footer">
                 <p>@{{ user.toLowerCase() }}</p>
-                <img src="~/assets/logo/small-dashed-dark.png" alt="Out.so logo" />
+                <img
+                  src="~/assets/logo/small-dashed-dark.png"
+                  alt="Out.so logo"
+                />
               </div>
             </div>
           </div>
@@ -143,15 +156,16 @@ if (error.value) {
               </div>
               <div class="user-container">
                 <h3>{{ user }}</h3>
-                <p>Lorem Ipsum test test placeholder text 1234 test test test test 123.</p>
+                <p>
+                  Lorem Ipsum test test placeholder text 1234 test test test
+                  test 123.
+                </p>
               </div>
             </div>
             <div class="black-bar">
               <IconSpiral class="spiral" />
               <div class="uid-container">
-                <h4>
-                  Out <span>User ID:</span>
-                </h4>
+                <h4>Out <span>User ID:</span></h4>
                 <div class="uid-box">
                   <p>{{ userData?.id }}</p>
                 </div>
@@ -176,7 +190,10 @@ if (error.value) {
                   </div>
                 </div>
               </div>
-              <img src="~/assets/logo/small-dashed-dark.png" alt="Out.so logo" />
+              <img
+                src="~/assets/logo/small-dashed-dark.png"
+                alt="Out.so logo"
+              />
             </div>
           </div>
         </div>
@@ -282,7 +299,11 @@ main {
               position: relative;
 
               .gradient {
-                background-image: linear-gradient(to bottom, white, transparent);
+                background-image: linear-gradient(
+                  to bottom,
+                  white,
+                  transparent
+                );
                 width: 100%;
                 scale: 1.02;
                 height: 100%;
@@ -411,7 +432,11 @@ main {
               position: relative;
 
               .gradient {
-                background-image: linear-gradient(to bottom, white, transparent);
+                background-image: linear-gradient(
+                  to bottom,
+                  white,
+                  transparent
+                );
                 width: 100%;
                 scale: 1.04;
                 height: 100%;
@@ -498,14 +523,14 @@ main {
                 text-align: center;
                 font-size: 1.75rem;
                 font-weight: 800;
-                color: #FFD770;
+                color: #ffd770;
               }
             }
           }
 
           .barcode {
             text-align: end;
-            color: #FFF;
+            color: #fff;
             font-size: 5.5rem;
             padding-top: 0.25rem;
             font-family: "Libre Barcode 128 Text", sans-serif;

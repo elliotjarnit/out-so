@@ -1,8 +1,13 @@
-import {validateEmail, validatePassword, validateUsername} from "~/server/utils/auth";
-import {Argon2id} from "oslo/password";
-import { PrismaClient } from '@prisma/client'
+import {
+  validateEmail,
+  validatePassword,
+  validateUsername,
+} from "~/server/utils/auth";
+import { Argon2id } from "oslo/password";
+import { PrismaClient } from "@prisma/client";
+import { DateTime } from "luxon";
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient();
 
 export default eventHandler(async (event) => {
   const body = await readBody(event);
@@ -11,26 +16,28 @@ export default eventHandler(async (event) => {
   if (!validateUsername(body?.username)) {
     throw createError({
       message: "Invalid username",
-      statusCode: 400
+      statusCode: 400,
     });
   }
 
   if (!validateEmail(body?.email)) {
     throw createError({
       message: "Invalid email",
-      statusCode: 400
+      statusCode: 400,
     });
   }
 
   if (!validatePassword(body?.password)) {
     throw createError({
       message: "Invalid password",
-      statusCode: 400
+      statusCode: 400,
     });
   }
 
-  const argon = new Argon2id()
-  const passwordHash = await argon.hash(body?.password + runtimeConfig.private.pepper)
+  const argon = new Argon2id();
+  const passwordHash = await argon.hash(
+    body?.password + runtimeConfig.private.pepper,
+  );
 
   const user = await prisma.user.create({
     data: {
@@ -43,12 +50,12 @@ export default eventHandler(async (event) => {
       username: true,
       email: true,
       setupCompleted: true,
-    }
+    },
   });
 
   await replaceUserSession(event, {
     user,
-    loggedInAt: new Date(),
+    loggedInAt: DateTime.now(),
   });
 
   return user;
