@@ -292,7 +292,7 @@ async function createScheduleTask() {
       </select>
       <label>Minute</label>
       <select v-model="minute">
-        <option>00</option>
+        <option>0</option>
         <option>5</option>
         <option>10</option>
         <option>15</option>
