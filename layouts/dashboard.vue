@@ -72,7 +72,7 @@ const { user } = useUserSession();
 .sidebar {
   display: flex;
   flex-direction: column;
-  width: 20vw;
+  width: 17rem;
   height: 100vh;
   border-right: 2px solid #ededed;
   position: relative;
@@ -172,6 +172,6 @@ const { user } = useUserSession();
   padding: 2rem;
   height: 100vh;
   overflow-y: auto;
-  width: 80vw;
+  width: calc(100% - 17rem);
 }
 </style>
