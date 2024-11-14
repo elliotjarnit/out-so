@@ -131,11 +131,7 @@ watch([selectedCalenderDate, page], ([newDate]) => {
       video.disabled =
         video["schedule-date"] && video["schedule-date"] !== newDate?.toISO();
 
-      if (
-        newDate
-          ?.set({ hour: 11, minute: 59, second: 59, millisecond: 999 })
-          ?.diffNow().milliseconds < 0
-      ) {
+      if ((newDate?.endOf("day") || 0) < DateTime.now().endOf("day")) {
         video.disabled = true;
       }
     });
@@ -153,9 +149,7 @@ const unscheduledVideos = computed(() => {
 async function createScheduleTask() {
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
-      const dateObj = DateTime.fromISO(date, { setZone: true });
-      // At 12 PM
-      dateObj.set({ hour: 12, minute: 0, second: 0, millisecond: 0 });
+      const dateObj = DateTime.fromISO(date, { setZone: true }).set({ hour: 18, minute: 15, second: 0, millisecond: 0 });
       await fetchWithAuth("/api/tasks/upload", {
         method: "POST",
         body: {

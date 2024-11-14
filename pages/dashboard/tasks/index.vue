@@ -12,6 +12,7 @@ function adjustStatus(status: string) {
       return "queued";
     case "EXECUTING":
     case "REATTEMPTING":
+    case "DELAYED":
       return "running";
     case "FROZEN":
       return "paused";

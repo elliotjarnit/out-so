@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DateTime } from "luxon";
+import { DateTime } from "luxon";
 
 defineProps<{
   status: "queued" | "running" | "paused" | "killed" | "error" | "finished";

@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
   }
 
   for (const providerId of body.providerIds) {
-    const provider = await prisma.provider.findOne({
+    const provider = await prisma.provider.findUnique({
       where: {
         id: providerId,
       },
@@ -85,13 +85,13 @@ export default defineEventHandler(async (event) => {
           {
             tags: [`user:${user?.id}`, `provider:${provider.id}`],
             concurrencyKey: user?.id.toString(),
-            delay: date,
+            delay: date.toJSDate(),
           },
         );
         break;
     }
   }
 
-  setResponseStatus(204);
+  setResponseStatus(event, 204);
   return;
 });
