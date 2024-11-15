@@ -210,6 +210,8 @@ function populateVideoTimes() {
   }
 }
 
+const timeSelectionDialogueOpen = ref(false);
+
 // async function createScheduleTask() {
 //   for (const date in schedule.value) {
 //     for (const videoId of schedule.value[date]) {
@@ -359,10 +361,15 @@ function populateVideoTimes() {
                   <span class="video-subtitle">At {{ videoTimes[video.id]?.toFormat('hh:mm a') }}</span>
                 </div>
                 <div class="time-display">
-                  <TimeDisplayClock v-model="videoTimes[video.id]" :size="100" />
+                  <TimeDisplayClock v-model="videoTimes[video.id]" :size="100" @click="timeSelectionDialogueOpen = true" />
                 </div>
               </div>
             </div>
+            <PopupDialogue
+              v-model="timeSelectionDialogueOpen"
+            >
+              Time
+            </PopupDialogue>
           </Card>
         </div>
         <div class="more-details">

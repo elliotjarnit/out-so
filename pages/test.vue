@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { DateTime } from "luxon";
+import PopupDialogue from "~/components/PopupDialogue.vue";
 
-const now = DateTime.now();
+const now = ref(DateTime.now());
 </script>
 
 <template>
   <div class="main">
     <div class="calender">
-      <TimeDisplayClock v-model="now" :size="100" />
+      <PopupDialogue>
+        <TimePicker v-model="now" />
+      </PopupDialogue>
     </div>
   </div>
 </template>
