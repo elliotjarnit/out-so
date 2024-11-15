@@ -150,7 +150,7 @@ const dateDetailsPage = ref<DateTime | null>(null);
 const dateDetailsMonth = ref(0);
 
 function nextDetailPage() {
-  if (!dateDetailsPage.value) {
+  if (!dateDetailsPage.value || page.value === 2) {
     dateDetailsPage.value = DateTime.fromISO(
       Object.keys(schedule.value).sort()[0],
     );
@@ -165,6 +165,49 @@ function nextDetailPage() {
   }
   dateDetailsMonth.value = dateDetailsPage.value.month;
   console.log(dateDetailsPage.value);
+}
+
+function previousDetailPage() {
+  if (!dateDetailsPage.value) {
+    dateDetailsPage.value = DateTime.fromISO(
+      Object.keys(schedule.value).sort()[0],
+    );
+  } else {
+    const dates = Object.keys(schedule.value).sort();
+    const index = dates.indexOf(dateDetailsPage.value.toISO() as string);
+    if (index - 1 >= 0) {
+      dateDetailsPage.value = DateTime.fromISO(dates[index - 1]);
+    } else {
+      page.value = 2;
+    }
+  }
+  dateDetailsMonth.value = dateDetailsPage.value.month;
+  console.log(dateDetailsPage.value);
+}
+
+function getVideosFromDate(date: DateTime | null) {
+  if (!date) return [];
+  return videosToReupload.value.filter((video) => {
+    return video["schedule-date"] === date.toISO();
+  });
+}
+
+// {videoId: DateTime}
+const videoTimes = ref<{
+  [key: string]: DateTime;
+}>({});
+
+function populateVideoTimes() {
+  for (const date in schedule.value) {
+    for (const videoId of schedule.value[date]) {
+      if (!videoTimes.value[videoId]) {
+        videoTimes.value[videoId] = DateTime.fromISO(date, { setZone: true }).set({
+          hour: 12,
+          minute: 0,
+        });
+      }
+    }
+  }
 }
 
 // async function createScheduleTask() {
@@ -283,7 +326,7 @@ function nextDetailPage() {
           <UIButton
             color="dark"
             :disabled="unscheduledVideos.length > 0"
-            @click="() => { nextDetailPage(); page = 3 }"
+            @click="() => { populateVideoTimes(); nextDetailPage(); page = 3 }"
           >
             Next
           </UIButton>
@@ -303,7 +346,24 @@ function nextDetailPage() {
       </Card>
       <div class="upload-details">
         <div class="upload-time">
-
+          <span class="title">Upload Times for {{ dateDetailsPage?.toFormat('LL/dd/yyyy') }}</span>
+          <Card class="details">
+            <div class="video-preview">
+              <img :src="getVideosFromDate(dateDetailsPage)[0]?.thumbnail" />
+            </div>
+            <div class="videos">
+              <div v-for="video in getVideosFromDate(dateDetailsPage)" :key="video.id" class="video">
+                <div class="video-details">
+                  <span class="video-title">{{ video.title }}</span>
+                  <span class="video-subtitle">Scheduled for {{ dateDetailsPage?.toFormat('LL/dd/yyyy') }}</span>
+                  <span class="video-subtitle">At {{ videoTimes[video.id]?.toFormat('hh:mm a') }}</span>
+                </div>
+                <div class="time-display">
+                  <TimeDisplayClock v-model="videoTimes[video.id]" :size="100" />
+                </div>
+              </div>
+            </div>
+          </Card>
         </div>
         <div class="more-details">
           <div class="video-tags">
@@ -313,7 +373,9 @@ function nextDetailPage() {
             <UIButton color="dark" @click="nextDetailPage">
               Next
             </UIButton>
-            <UIButton color="light" @click="page = 2">Back</UIButton>
+            <UIButton color="light" @click="previousDetailPage">
+              Back
+            </UIButton>
           </div>
         </div>
       </div>
@@ -492,13 +554,12 @@ function nextDetailPage() {
 .page-3 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 2rem;
   height: 100%;
   align-items: center;
+  padding: 3rem 0;
 
   .schedule-calender {
-    height: 90%;
-
     display: flex;
     justify-content: center;
     align-items: center;
@@ -506,15 +567,74 @@ function nextDetailPage() {
   }
 
   .upload-details {
-    display: flex;
+    display: grid;
+    grid-template-rows: 2fr 1fr;
+    height: 100%;
+
     gap: 1rem;
 
     .upload-time {
-      flex-basis: 50%;
-    }
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
 
-    .video-tags {
-      flex-basis: 50%;
+      .title {
+        font-size: 1.7rem;
+        font-weight: 500;
+      }
+
+      .details {
+        display: grid;
+        grid-template-columns: 3fr 4fr;
+        gap: 2rem;
+        padding: 1.5rem;
+
+        .video-preview {
+          padding: 0.5rem 0;
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.5rem;
+          }
+        }
+
+        .videos {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 2rem;
+          height: 100%;
+
+          .video {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+
+            .video-details {
+              display: flex;
+              flex-direction: column;
+
+              .video-title {
+                font-size: 1.1rem;
+                font-weight: 500;
+              }
+
+              .video-subtitle {
+                font-size: 0.8rem;
+                font-weight: 400;
+              }
+            }
+
+            .time-display {
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              cursor: pointer;
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { DateTime } from "luxon";
+
+const now = DateTime.now();
 </script>
 
 <template>
   <div class="main">
     <div class="calender">
-      <ScheduleCalender />
+      <TimeDisplayClock v-model="now" :size="100" />
     </div>
   </div>
 </template>

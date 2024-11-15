@@ -151,7 +151,7 @@ const selectedDay = computed(() => {
 
     &:hover {
       box-shadow: none;
-      border: 2px solid #c0c0c0;
+      //border: 2px solid #c0c0c0;
       transform: scale(1.1);
       z-index: 100;
     }
@@ -162,6 +162,12 @@ const selectedDay = computed(() => {
 
     .videos {
       background-color: #a0a0a0;
+    }
+
+    .calender-day {
+      background-color: #000000;
+      border-radius: 50%;
+      color: #ffffff !important;
     }
   }
 
@@ -216,10 +222,15 @@ const selectedDay = computed(() => {
     position: absolute;
     right: 0;
     bottom: 0;
-    padding-right: 0.3rem;
     color: #d9d9d9;
+    margin: 0 0.1rem;
     user-select: none;
     z-index: 100;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
     &.today {
       color: #000;
