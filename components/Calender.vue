@@ -9,10 +9,14 @@ const props = defineProps<{
   noNumbers?: boolean;
   backgroundColor?: string;
   dragDrop?: boolean;
+  daysInRow?: number;
+  flexible?: boolean;
 }>();
 
 // Date selector
 const model = defineModel<DateTime | null>();
+
+const daysInRow = props.daysInRow || 7;
 
 const today = DateTime.now();
 
@@ -21,11 +25,12 @@ function isToday(day: number) {
 }
 
 const firstDay = computed(() => {
+  if (daysInRow !== 7) return 0;
   return DateTime.fromObject({
     year: today.year,
     month: props.month,
     day: 1,
-  }).weekday;
+  }).weekday - 1;
 });
 
 const daysInMonth = computed(() => {
@@ -33,11 +38,11 @@ const daysInMonth = computed(() => {
     year: today.year,
     month: props.month,
     day: 1,
-  }).daysInMonth;
+  }).daysInMonth || 30;
 });
 
 const rowsNeeded = computed(() => {
-  return Math.ceil((daysInMonth?.value + firstDay.value) / 7);
+  return Math.ceil((daysInMonth.value + firstDay.value) / daysInRow);
 });
 
 const cssBackground = computed(() => {
@@ -45,7 +50,7 @@ const cssBackground = computed(() => {
 });
 
 const aspectRatio = computed(() => {
-  return rowsNeeded.value === 5 ? 2.25 : 2;
+  return `${daysInRow} / ${rowsNeeded.value / 1.75}`;
 });
 
 function videosForDay(day: number) {
@@ -55,8 +60,13 @@ function videosForDay(day: number) {
     month: props.month,
     day,
   });
-  return props.schedule[date] || [];
+  return props.schedule[date.toISO() ?? ''] || [];
 }
+
+const selectedDay = computed(() => {
+  if (!model.value) return 0;
+  return model.value.day;
+});
 
 // Watch for month changes and set model to null
 watch(
@@ -68,7 +78,7 @@ watch(
 </script>
 
 <template>
-  <div class="calender">
+  <div class="calender" :class="{'strict': !flexible}">
     <div v-for="i in firstDay" :key="i" class="calender-box empty"></div>
 
     <div
@@ -76,16 +86,19 @@ watch(
       :key="day"
       class="calender-box"
       :class="{
-        'first-in-row': (day + firstDay) % 7 === 1,
+        'first-in-row': (day + firstDay) % daysInRow === 1,
         selectable: selectable,
-        selected: model?.day === day && selectable,
+        selected: selectedDay === day,
       }"
-      @click="
-        model = DateTime.fromObject({
-          year: today.year,
-          month: props.month,
-          day,
-        })
+      @click="() => {
+        if (selectable) {
+          model = DateTime.fromObject({
+            year: today.year,
+            month: props.month,
+            day,
+          })
+         }
+        }
       "
     >
       <div v-if="schedule && videosForDay(day).length > 0" class="videos">
@@ -104,7 +117,7 @@ watch(
     </div>
 
     <div
-      v-for="i in rowsNeeded * 7 - daysInMonth - firstDay"
+      v-for="i in rowsNeeded * daysInRow - daysInMonth - firstDay"
       :key="i"
       class="calender-box empty"
     ></div>
@@ -114,7 +127,7 @@ watch(
 <style scoped lang="scss">
 .calender {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(v-bind(daysInRow), 1fr);
   grid-template-rows: repeat(v-bind(rowsNeeded), 1fr);
   box-sizing: border-box;
   position: relative;
@@ -122,7 +135,14 @@ watch(
   height: auto;
   grid-gap: 2px;
   background-color: #c0c0c0;
-  aspect-ratio: v-bind(aspectRatio);
+
+  &.strict {
+    aspect-ratio: v-bind(aspectRatio);
+  }
+
+  &:not(.strict) {
+    height: 100%;
+  }
 }
 
 .calender-box {

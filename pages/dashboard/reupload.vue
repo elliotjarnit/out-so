@@ -146,27 +146,44 @@ const unscheduledVideos = computed(() => {
   return videosToReupload.value.filter((video) => !video["schedule-date"]);
 });
 
-const hour = ref(1);
-const minute = ref(0);
-const ampm = ref("AM");
+const dateDetailsPage = ref<DateTime | null>(null);
+const dateDetailsMonth = ref(0);
 
-async function createScheduleTask() {
-  for (const date in schedule.value) {
-    for (const videoId of schedule.value[date]) {
-      const dateObj = DateTime.fromISO(date, { setZone: true })
-        .set({ hour: hour.value + (ampm.value === "PM" ? 12 : 0) })
-        .set({ minute: minute.value });
-      await fetchWithAuth("/api/tasks/upload", {
-        method: "POST",
-        body: {
-          videoId,
-          date: dateObj.toISO(),
-          providerIds: selectedAccounts.value.map((account: any) => account.id),
-        },
-      });
+function nextDetailPage() {
+  if (!dateDetailsPage.value) {
+    dateDetailsPage.value = DateTime.fromISO(
+      Object.keys(schedule.value).sort()[0],
+    );
+  } else {
+    const dates = Object.keys(schedule.value).sort();
+    const index = dates.indexOf(dateDetailsPage.value.toISO() as string);
+    if (index + 1 < dates.length) {
+      dateDetailsPage.value = DateTime.fromISO(dates[index + 1]);
+    } else {
+      page.value = 4;
     }
   }
+  dateDetailsMonth.value = dateDetailsPage.value.month;
+  console.log(dateDetailsPage.value);
 }
+
+// async function createScheduleTask() {
+//   for (const date in schedule.value) {
+//     for (const videoId of schedule.value[date]) {
+//       const dateObj = DateTime.fromISO(date, { setZone: true })
+//         .set({ hour: hour.value + (ampm.value === "PM" ? 12 : 0) })
+//         .set({ minute: minute.value });
+//       await fetchWithAuth("/api/tasks/upload", {
+//         method: "POST",
+//         body: {
+//           videoId,
+//           date: dateObj.toISO(),
+//           providerIds: selectedAccounts.value.map((account: any) => account.id),
+//         },
+//       });
+//     }
+//   }
+// }
 </script>
 
 <template>
@@ -266,7 +283,7 @@ async function createScheduleTask() {
           <UIButton
             color="dark"
             :disabled="unscheduledVideos.length > 0"
-            @click="page = 3"
+            @click="() => { nextDetailPage(); page = 3 }"
           >
             Next
           </UIButton>
@@ -275,42 +292,31 @@ async function createScheduleTask() {
       </div>
     </div>
     <div v-else-if="page === 3" class="page-3">
-      <label>Hour</label>
-      <select v-model="hour">
-        <option>1</option>
-        <option>2</option>
-        <option>3</option>
-        <option>4</option>
-        <option>5</option>
-        <option>6</option>
-        <option>7</option>
-        <option>8</option>
-        <option>9</option>
-        <option>10</option>
-        <option>11</option>
-        <option>12</option>
-      </select>
-      <label>Minute</label>
-      <select v-model="minute">
-        <option>0</option>
-        <option>5</option>
-        <option>10</option>
-        <option>15</option>
-        <option>20</option>
-        <option>25</option>
-        <option>30</option>
-        <option>35</option>
-        <option>40</option>
-        <option>45</option>
-        <option>50</option>
-        <option>55</option>
-      </select>
-      <label>AM/PM</label>
-      <select v-model="ampm">
-        <option>AM</option>
-        <option>PM</option>
-      </select>
-      <UIButton @click="createScheduleTask">Schedule</UIButton>
+      <Card class="schedule-calender">
+        <Calender
+          v-model="dateDetailsPage"
+          :month="dateDetailsMonth || 0"
+          :schedule="schedule"
+          :days-in-row="4"
+          flexible
+        />
+      </Card>
+      <div class="upload-details">
+        <div class="upload-time">
+
+        </div>
+        <div class="more-details">
+          <div class="video-tags">
+
+          </div>
+          <div class="actions">
+            <UIButton color="dark" @click="nextDetailPage">
+              Next
+            </UIButton>
+            <UIButton color="light" @click="page = 2">Back</UIButton>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -479,6 +485,36 @@ async function createScheduleTask() {
       button {
         padding: 0.7rem 3.5rem;
       }
+    }
+  }
+}
+
+.page-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  height: 100%;
+  align-items: center;
+
+  .schedule-calender {
+    height: 90%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .upload-details {
+    display: flex;
+    gap: 1rem;
+
+    .upload-time {
+      flex-basis: 50%;
+    }
+
+    .video-tags {
+      flex-basis: 50%;
     }
   }
 }

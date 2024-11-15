@@ -30,7 +30,7 @@ const model = defineModel<DateTime | null>();
           </div>
         </div>
         <div class="month-options">
-          <!--          <MonthSelector v-model="month" />-->
+          <MonthSelector v-model="month" />
         </div>
       </div>
       <div class="schedule-calender">
