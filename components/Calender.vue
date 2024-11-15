@@ -120,7 +120,7 @@ const selectedDay = computed(() => {
 .calender {
   display: grid;
   grid-template-columns: repeat(v-bind(daysInRow), 1fr);
-  grid-template-rows: repeat(v-bind(rowsNeeded), 1fr);
+  //grid-template-rows: repeat(v-bind(rowsNeeded), 1fr);
   box-sizing: border-box;
   position: relative;
   width: 100%;
