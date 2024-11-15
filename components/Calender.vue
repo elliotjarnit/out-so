@@ -67,14 +67,6 @@ const selectedDay = computed(() => {
   if (!model.value) return 0;
   return model.value.day;
 });
-
-// Watch for month changes and set model to null
-watch(
-  () => props.month,
-  () => {
-    model.value = null;
-  },
-);
 </script>
 
 <template>

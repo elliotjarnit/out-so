@@ -9,6 +9,14 @@ const today = DateTime.now();
 const month = ref(today.month);
 
 const model = defineModel<DateTime | null>();
+
+// Watch for month changes and set model to null
+watch(
+  () => month.value,
+  () => {
+    model.value = null;
+  },
+);
 </script>
 
 <template>
