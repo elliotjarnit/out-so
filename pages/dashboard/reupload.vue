@@ -205,30 +205,36 @@ function populateVideoTimes() {
           hour: 12,
           minute: 0,
         });
+
+        if (DateTime.now().diff(videoTimes.value[videoId], "minutes").minutes < 30) {
+          videoTimes.value[videoId] = DateTime.now().plus({ minutes: 30 });
+        }
       }
     }
   }
 }
 
 const timeSelectionDialogueOpen = ref(false);
+const timeSelectionDialogueVideoId = ref("");
 
-// async function createScheduleTask() {
-//   for (const date in schedule.value) {
-//     for (const videoId of schedule.value[date]) {
-//       const dateObj = DateTime.fromISO(date, { setZone: true })
-//         .set({ hour: hour.value + (ampm.value === "PM" ? 12 : 0) })
-//         .set({ minute: minute.value });
-//       await fetchWithAuth("/api/tasks/upload", {
-//         method: "POST",
-//         body: {
-//           videoId,
-//           date: dateObj.toISO(),
-//           providerIds: selectedAccounts.value.map((account: any) => account.id),
-//         },
-//       });
-//     }
-//   }
-// }
+async function createScheduleTask() {
+  for (const date in schedule.value) {
+    for (const videoId of schedule.value[date]) {
+      const dateObj = DateTime.fromISO(date, { setZone: true }).set({
+        hour: videoTimes.value[videoId].hour,
+        minute: videoTimes.value[videoId].minute,
+      });
+      await fetchWithAuth("/api/tasks/upload", {
+        method: "POST",
+        body: {
+          videoId,
+          date: dateObj.toISO(),
+          providerIds: selectedAccounts.value.map((account: any) => account.id),
+        },
+      });
+    }
+  }
+}
 </script>
 
 <template>
@@ -361,14 +367,25 @@ const timeSelectionDialogueOpen = ref(false);
                   <span class="video-subtitle">At {{ videoTimes[video.id]?.toFormat('hh:mm a') }}</span>
                 </div>
                 <div class="time-display">
-                  <TimeDisplayClock v-model="videoTimes[video.id]" :size="100" @click="timeSelectionDialogueOpen = true" />
+                  <TimeDisplayClock
+                    v-model="videoTimes[video.id]"
+                    :size="100"
+                    @click="() => {
+                      timeSelectionDialogueOpen = true;
+                      timeSelectionDialogueVideoId = video.id
+                    }"
+                  />
                 </div>
               </div>
             </div>
             <PopupDialogue
               v-model="timeSelectionDialogueOpen"
             >
-              Time
+              <TimePicker
+                v-model="videoTimes[timeSelectionDialogueVideoId]"
+                :oldest-date="DateTime.now().plus({ minutes: 15 })"
+                @close="timeSelectionDialogueOpen = false"
+              />
             </PopupDialogue>
           </Card>
         </div>
@@ -385,6 +402,17 @@ const timeSelectionDialogueOpen = ref(false);
             </UIButton>
           </div>
         </div>
+      </div>
+    </div>
+    <div v-else-if="page === 4" class="page-4">
+      <span class="title">Finalize</span>
+      <div class="actions">
+        <UIButton color="dark" @click="createScheduleTask">
+          Finish
+        </UIButton>
+        <UIButton color="light" @click="page = 3">
+          Back
+        </UIButton>
       </div>
     </div>
   </div>
