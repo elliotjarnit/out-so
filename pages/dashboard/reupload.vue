@@ -60,16 +60,33 @@ const selectedAccounts = computed(() => {
   return accounts.value?.filter((account: any) => account.selected);
 });
 
+// Watch videos.value for changes
+watch(
+  videos.value,
+  () => {
+    if (videos.value) {
+      videos.value.forEach((video: any) => {
+        video.selected = false;
+        video.disabled = false;
+        video["schedule-date"] = false;
+      });
+    }
+  },
+  { deep: true },
+);
+
 // Reset values incase of page change
 onMounted(() => {
-  videos.value.forEach((video: any) => {
-    video.selected = false;
-    video.disabled = false;
-    video["schedule-date"] = false;
-  });
   videosToReupload.value = [];
   selectedCalenderDate.value = null;
   schedule.value = {};
+  if (videos.value) {
+    videos.value.forEach((video: any) => {
+      video.selected = false;
+      video.disabled = false;
+      video["schedule-date"] = false;
+    });
+  }
 });
 
 // Update videosToReupload when video selected status changes
