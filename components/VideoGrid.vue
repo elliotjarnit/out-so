@@ -7,17 +7,14 @@ defineProps<{
   dontNavigate?: boolean;
   disabled?: boolean;
 }>();
-const model = defineModel<any[]>()
+const model = defineModel<any[]>();
 </script>
 
 <template>
   <Card v-if="!model || model?.length === 0" class="empty">
     <p>No videos found :(</p>
   </Card>
-  <Card
-    v-else-if="dragDrop && selectable"
-    class="videos-draggable"
-  >
+  <Card v-else-if="dragDrop && selectable" class="videos-draggable">
     <ClientOnly>
       <VueDraggable
         id="videos-grid"
@@ -40,7 +37,7 @@ const model = defineModel<any[]>()
             :title="video.title"
             :uploaded-to="video.uploadedTo"
             dont-navigate
-            style="width: 100%;"
+            style="width: 100%"
           />
         </UISelect>
       </VueDraggable>
@@ -82,7 +79,7 @@ const model = defineModel<any[]>()
         :title="video.title"
         :uploaded-to="video.uploadedTo"
         dont-navigate
-        style="width: 100%;"
+        style="width: 100%"
       />
     </UISelect>
   </Card>
@@ -106,7 +103,7 @@ const model = defineModel<any[]>()
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1rem;
   flex: 1 1 auto;
-  overflow-y: auto;
+  overflow-y: auto !important;
   height: 100%;
   user-select: none;
 
@@ -118,7 +115,7 @@ const model = defineModel<any[]>()
 
 .videos-draggable {
   flex: 1 1 auto;
-  overflow-y: auto;
+  overflow-y: auto !important;
   width: 100%;
   .draggable {
     display: grid;
