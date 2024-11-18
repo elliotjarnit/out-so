@@ -10,6 +10,17 @@ const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
   getCachedData(key) {
     return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
   },
+  transform: (data) => {
+    if (data.length > 0) {
+      return data.map((video) => {
+        video.selected = false;
+        video.disabled = false;
+        video["schedule-date"] = false;
+        return video;
+      });
+    }
+    return [];
+  },
   lazy: true,
 });
 
@@ -59,21 +70,6 @@ const selectedAccounts = computed(() => {
   }
   return accounts.value?.filter((account: any) => account.selected);
 });
-
-// Watch videos.value for changes
-watch(
-  videos.value,
-  () => {
-    if (videos.value) {
-      videos.value.forEach((video: any) => {
-        video.selected = false;
-        video.disabled = false;
-        video["schedule-date"] = false;
-      });
-    }
-  },
-  { deep: true },
-);
 
 // Reset values incase of page change
 onMounted(() => {
@@ -218,12 +214,16 @@ function populateVideoTimes() {
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
       if (!videoTimes.value[videoId]) {
-        videoTimes.value[videoId] = DateTime.fromISO(date, { setZone: true }).set({
+        videoTimes.value[videoId] = DateTime.fromISO(date, {
+          setZone: true,
+        }).set({
           hour: 12,
           minute: 0,
         });
 
-        if (DateTime.now().diff(videoTimes.value[videoId], "minutes").minutes < 30) {
+        if (
+          DateTime.now().diff(videoTimes.value[videoId], "minutes").minutes < 30
+        ) {
           videoTimes.value[videoId] = DateTime.now().plus({ minutes: 30 });
         }
       }
@@ -351,7 +351,13 @@ async function createScheduleTask() {
           <UIButton
             color="dark"
             :disabled="unscheduledVideos.length > 0"
-            @click="() => { populateVideoTimes(); nextDetailPage(); page = 3 }"
+            @click="
+              () => {
+                populateVideoTimes();
+                nextDetailPage();
+                page = 3;
+              }
+            "
           >
             Next
           </UIButton>
@@ -371,33 +377,45 @@ async function createScheduleTask() {
       </Card>
       <div class="upload-details">
         <div class="upload-time">
-          <span class="title">Upload Times for {{ dateDetailsPage?.toFormat('LL/dd/yyyy') }}</span>
+          <span class="title"
+            >Upload Times for
+            {{ dateDetailsPage?.toFormat("LL/dd/yyyy") }}</span
+          >
           <Card class="details">
             <div class="video-preview">
               <img :src="getVideosFromDate(dateDetailsPage)[0]?.thumbnail" />
             </div>
             <div class="videos">
-              <div v-for="video in getVideosFromDate(dateDetailsPage)" :key="video.id" class="video">
+              <div
+                v-for="video in getVideosFromDate(dateDetailsPage)"
+                :key="video.id"
+                class="video"
+              >
                 <div class="video-details">
                   <span class="video-title">{{ video.title }}</span>
-                  <span class="video-subtitle">Scheduled for {{ dateDetailsPage?.toFormat('LL/dd/yyyy') }}</span>
-                  <span class="video-subtitle">At {{ videoTimes[video.id]?.toFormat('hh:mm a') }}</span>
+                  <span class="video-subtitle"
+                    >Scheduled for
+                    {{ dateDetailsPage?.toFormat("LL/dd/yyyy") }}</span
+                  >
+                  <span class="video-subtitle"
+                    >At {{ videoTimes[video.id]?.toFormat("hh:mm a") }}</span
+                  >
                 </div>
                 <div class="time-display">
                   <TimeDisplayClock
                     v-model="videoTimes[video.id]"
                     :size="100"
-                    @click="() => {
-                      timeSelectionDialogueOpen = true;
-                      timeSelectionDialogueVideoId = video.id
-                    }"
+                    @click="
+                      () => {
+                        timeSelectionDialogueOpen = true;
+                        timeSelectionDialogueVideoId = video.id;
+                      }
+                    "
                   />
                 </div>
               </div>
             </div>
-            <PopupDialogue
-              v-model="timeSelectionDialogueOpen"
-            >
+            <PopupDialogue v-model="timeSelectionDialogueOpen">
               <TimePicker
                 v-model="videoTimes[timeSelectionDialogueVideoId]"
                 :oldest-date="DateTime.now().plus({ minutes: 15 })"
@@ -407,13 +425,9 @@ async function createScheduleTask() {
           </Card>
         </div>
         <div class="more-details">
-          <div class="video-tags">
-
-          </div>
+          <div class="video-tags"></div>
           <div class="actions">
-            <UIButton color="dark" @click="nextDetailPage">
-              Next
-            </UIButton>
+            <UIButton color="dark" @click="nextDetailPage"> Next </UIButton>
             <UIButton color="light" @click="previousDetailPage">
               Back
             </UIButton>
@@ -424,12 +438,8 @@ async function createScheduleTask() {
     <div v-else-if="page === 4" class="page-4">
       <span class="title">Finalize</span>
       <div class="actions">
-        <UIButton color="dark" @click="createScheduleTask">
-          Finish
-        </UIButton>
-        <UIButton color="light" @click="page = 3">
-          Back
-        </UIButton>
+        <UIButton color="dark" @click="createScheduleTask"> Finish </UIButton>
+        <UIButton color="light" @click="page = 3"> Back </UIButton>
       </div>
     </div>
   </div>
