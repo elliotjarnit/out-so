@@ -1,7 +1,6 @@
-import { task } from "@trigger.dev/sdk/v3";
+import { task, metadata } from "@trigger.dev/sdk/v3";
 import { google } from "googleapis";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { metadata } from "@trigger.dev/sdk/dist/esm/v3";
 
 const S3 = new S3Client({
   region: "auto",

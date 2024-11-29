@@ -1,7 +1,6 @@
-import { task, logger } from "@trigger.dev/sdk/v3";
+import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { tiktokVideoImportTask } from "./import-video";
 import { removeExistingIds } from "~/trigger/utils";
-import { metadata } from "@trigger.dev/sdk/dist/esm/v3";
 
 export const tiktokImportTask = task({
   id: "tiktok-import-channel",

@@ -1,10 +1,8 @@
 import ytdl from "@distube/ytdl-core";
-import { task, logger } from "@trigger.dev/sdk/v3";
+import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { S3Client } from "@aws-sdk/client-s3";
-
 import { Upload } from "@aws-sdk/lib-storage";
 import { parse } from "../utils";
-import { metadata } from "@trigger.dev/sdk/dist/esm/v3";
 
 const S3 = new S3Client({
   region: "auto",
