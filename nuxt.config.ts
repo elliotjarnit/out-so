@@ -12,12 +12,13 @@ export default defineNuxtConfig({
     "@nuxt/eslint",
   ],
 
+  imports: {
+    dirs: ["types"],
+  },
+
   nitro: {
     // Uncomment part below to debug builds locally
-    minify: false,
-    rollupConfig: {
-      external: ["cloudflare:sockets"],
-    },
+    // minify: false,
   },
 
   app: {

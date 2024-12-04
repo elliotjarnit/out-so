@@ -2,9 +2,10 @@
 import { DateTime } from "luxon";
 
 defineProps<{
-  status: "queued" | "running" | "paused" | "killed" | "error" | "finished";
+  status: TaskStatus;
   createdAt: DateTime;
   finishedAt?: DateTime;
+  accounts: string[];
 }>();
 
 const progress = ref(0.3);
@@ -29,24 +30,36 @@ function formatDate(date: DateTime) {
       </div>
     </div>
     <div class="task-accounts">
-      <!--      <SelectedAccountsDisplay :accounts-->
+      <SelectedAccountsDisplay :accounts="accounts" />
     </div>
     <div class="task-videos"></div>
     <div class="task-actions">
-      <UIButton v-if="status === 'queued'" class="status-button queued">
+      <UIButton
+        v-if="status === TaskStatus.QUEUED"
+        class="status-button queued"
+      >
         Queued
       </UIButton>
-      <UIButton v-else-if="status === 'running'" class="status-button running">
+      <UIButton
+        v-else-if="status === TaskStatus.RUNNING"
+        class="status-button running"
+      >
         Running
       </UIButton>
-      <UIButton v-else-if="status === 'paused'" class="status-button paused">
+      <UIButton
+        v-else-if="status === TaskStatus.PAUSED"
+        class="status-button paused"
+      >
         Paused
       </UIButton>
-      <UIButton v-else-if="status === 'killed'" class="status-button killed">
+      <UIButton
+        v-else-if="status === TaskStatus.KILLED"
+        class="status-button killed"
+      >
         Killed
       </UIButton>
       <UIButton
-        v-else-if="status === 'finished'"
+        v-else-if="status === TaskStatus.FINISHED"
         class="status-button finished"
       >
         Finished

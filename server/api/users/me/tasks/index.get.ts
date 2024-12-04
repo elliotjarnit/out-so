@@ -8,7 +8,47 @@ export default defineEventHandler(async (event) => {
     tag: [`user:${user?.id}`],
   });
 
+  const tasks: Task[] = [];
+
+  for (const run of runsData.data) {
+    tasks.push({
+      id: run.id,
+      status: adjustStatus(run.status),
+      taskIdentifier: run.taskIdentifier,
+      createdAt: new Date(run.createdAt),
+      updatedAt: new Date(run.updatedAt),
+      finishedAt: new Date(run.finishedAt),
+      delayedUntil: new Date(run.delayedUntil),
+      tags: run.tags,
+    });
+  }
+
   return {
-    runs: runsData.data,
+    tasks,
   };
 });
+
+function adjustStatus(status: string): TaskStatus {
+  switch (status) {
+    case "QUEUED":
+    case "WAITING_FOR_DEPLOY":
+      return "QUEUED";
+    case "EXECUTING":
+    case "REATTEMPTING":
+    case "DELAYED":
+      return "RUNNING";
+    case "FROZEN":
+      return "PAUSED";
+    case "COMPLETED":
+      return "FINISHED";
+    case "CANCELED":
+      return "KILLED";
+    case "FAILED":
+    case "CRASHED":
+    case "INTERRUPTED":
+    case "SYSTEM_FAILURE":
+    case "EXPIRED":
+    default:
+      return "ERROR";
+  }
+}
