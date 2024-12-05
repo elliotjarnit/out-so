@@ -45,6 +45,7 @@ export const tiktokVideoImportTask = task({
           trigger_secret: process.env.API_SECRET,
           payload: {
             user: payload.user,
+            providerId: payload.providerId,
             title: payload.videoInfo.title,
             description: payload.videoInfo.description,
             thumbnail: payload.videoInfo.thumbnailURL,

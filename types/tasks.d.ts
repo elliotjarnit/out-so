@@ -7,8 +7,14 @@ declare const enum TaskStatus {
   ERROR = "ERROR",
 }
 
+declare const enum TaskType {
+  IMPORT = "IMPORT",
+  UPLOAD = "UPLOAD",
+}
+
 declare interface Task {
   id: string;
+  type: TaskType;
   status: TaskStatus;
   taskIdentifier: string;
   createdAt: Date;

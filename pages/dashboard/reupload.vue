@@ -235,22 +235,43 @@ const timeSelectionDialogueOpen = ref(false);
 const timeSelectionDialogueVideoId = ref("");
 
 async function createScheduleTask() {
+  const schedule: {
+    [date: string]: [
+      {
+        videoId: string;
+        providerId: number;
+        to: string[];
+      },
+    ];
+  } = {};
+
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
       const dateObj = DateTime.fromISO(date, { setZone: true }).set({
         hour: videoTimes.value[videoId].hour,
         minute: videoTimes.value[videoId].minute,
       });
-      await fetchWithAuth("/api/tasks/upload", {
-        method: "POST",
-        body: {
+
+      const video = videosToReupload.value.find((v) => v.id === videoId);
+
+      const providerId = video.originalProviderId;
+
+      schedule[dateObj.toISO()] = [
+        {
           videoId,
-          date: dateObj.toISO(),
-          providerIds: selectedAccounts.value.map((account: any) => account.id),
+          providerId,
+          to: selectedAccounts.value.map((account: any) => account.id),
         },
-      });
+      ];
     }
   }
+
+  await fetchWithAuth("/api/tasks/upload", {
+    method: "POST",
+    body: {
+      schedule,
+    },
+  });
 }
 </script>
 

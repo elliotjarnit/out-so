@@ -27,26 +27,35 @@ model User {
 }
 
 model Provider {
-  id           Int      @id @default(autoincrement())
+  id           Int          @id @default(autoincrement())
   userId       Int
-  user         User     @relation(fields: [userId], references: [id])
-  type         String
-  platformId   String   @unique
+  user         User         @relation(fields: [userId], references: [id])
+  type         ProviderType
+  platformId   String       @unique
   refreshToken String
   data         Json
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  Video        Video[]
 }
 
 model Video {
-  id           Int      @id @default(autoincrement())
-  userId       Int
-  user         User     @relation(fields: [userId], references: [id])
-  title        String
-  description  String
-  thumbnail    String
-  uploadedTo   Json
-  blobLocation String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                 Int      @id @default(autoincrement())
+  userId             Int
+  user               User     @relation(fields: [userId], references: [id])
+  title              String
+  description        String
+  thumbnail          String
+  originalProviderId Int
+  originalProvider   Provider @relation(fields: [originalProviderId], references: [id])
+  uploadedTo         Json
+  blobLocation       String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+enum ProviderType {
+  YOUTUBE
+  TIKTOK
+  INSTAGRAM
 }

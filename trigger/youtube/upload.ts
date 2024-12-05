@@ -14,7 +14,7 @@ const S3 = new S3Client({
 export const youtubeUploadTask = task({
   id: "youtube-upload",
   queue: {
-    concurrencyLimit: 1,
+    concurrencyLimit: 10,
   },
   retry: {
     maxAttempts: 0,

@@ -1,96 +1,60 @@
-import { youtubeUploadTask } from "~/trigger/youtube/upload";
 import { getUser } from "~/server/utils/auth";
-import { PrismaClient } from "@prisma/client";
 import { DateTime } from "luxon";
-
-const prisma = new PrismaClient();
+import { uploadTask } from "~/trigger/upload";
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
 
-  // Temp
-  // const user = {
-  //   id: 'oimz2gvfz6rfqbzz'
-  // }
-
-  if (!body?.videoId) {
+  if (!body?.schedule) {
     throw createError({
       statusCode: 400,
-      statusMessage: "ID of video to upload is required",
+      statusMessage: "Schedule is required",
     });
   }
 
-  if (!body?.providerIds) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "IDs of providers to upload to are required",
-    });
+  // Get all providers and remove duplicates
+  let providers = [];
+
+  for (const date in body.schedule) {
+    for (const { to } of body.schedule[date]) {
+      providers = providers.concat(to);
+    }
   }
 
-  if (!body?.date) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "Date is required",
-    });
-  }
+  const uniqueProviders = [...new Set(providers)];
 
-  const date = DateTime.fromISO(body.date, { setZone: true });
+  const fromProviders = [];
 
-  console.log(date.hour);
-  console.log(date.diffNow());
-
-  if (date.diffNow().milliseconds < 0) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "Date must be in future",
-    });
-  }
-
-  for (const providerId of body.providerIds) {
-    const provider = await prisma.provider.findUnique({
-      where: {
-        id: providerId,
-      },
-    });
-
-    if (!provider) {
+  for (const date in body.schedule) {
+    const dateObj = DateTime.fromISO(date);
+    if (!dateObj.isValid || dateObj.diffNow().milliseconds < 0) {
       throw createError({
-        statusCode: 404,
-        statusMessage: "Provider not found",
+        statusCode: 400,
+        statusMessage: "Invalid date",
       });
     }
 
-    if (provider.userId !== user?.id) {
-      throw createError({
-        statusCode: 403,
-        statusMessage: "Forbidden",
-      });
-    }
-
-    const tokenData = await getAccessAndRefreshToken(provider.id.toString());
-
-    switch (provider.type) {
-      case "youtube":
-        await youtubeUploadTask.trigger(
-          {
-            providerId: provider.id.toString(),
-            providerAuth: {
-              access_token: tokenData?.access_token ?? "",
-              refresh_token: tokenData?.refresh_token ?? "",
-            },
-            videoId: body.videoId,
-            user: user.id,
-          },
-          {
-            tags: [`user:${user?.id}`, `provider:${provider.id}`],
-            concurrencyKey: user?.id.toString(),
-            delay: date.toJSDate(),
-          },
-        );
-        break;
+    for (const { providerId } of body.schedule[date]) {
+      fromProviders.push(providerId);
     }
   }
+
+  const uniqueFromProviders = [...new Set(fromProviders)];
+
+  await uploadTask.trigger(
+    {
+      schedule: body.schedule,
+    },
+    {
+      tags: [
+        `user:${user?.id}`,
+        ...uniqueFromProviders.map((provider) => `from-provider:${provider}`),
+        ...uniqueProviders.map((provider) => `to-provider:${provider}`),
+      ],
+      concurrencyKey: user?.id.toString(),
+    },
+  );
 
   setResponseStatus(event, 204);
   return;

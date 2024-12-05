@@ -11,8 +11,15 @@ export default defineEventHandler(async (event) => {
   const tasks: Task[] = [];
 
   for (const run of runsData.data) {
+    let type = "IMPORT";
+
+    if (run.taskIdentifier === "upload") {
+      type = "UPLOAD";
+    }
+
     tasks.push({
       id: run.id,
+      type: type,
       status: adjustStatus(run.status),
       taskIdentifier: run.taskIdentifier,
       createdAt: new Date(run.createdAt),

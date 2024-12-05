@@ -1,13 +1,13 @@
 // Route for linking an external account to the current user's account
-import {getUser} from "~/server/utils/auth";
-import { PrismaClient } from '@prisma/client'
+import { getUser } from "~/server/utils/auth";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
-  const host = event.headers.get('host')
+  const host = event.headers.get("host");
 
   // const user = {
   //   id: "sbdrf6h76mpqebyz"
@@ -16,14 +16,14 @@ export default defineEventHandler(async (event) => {
   if (!body?.token) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Token is required',
+      statusMessage: "Token is required",
     });
   }
 
   if (!body?.provider) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Provider is required',
+      statusMessage: "Provider is required",
     });
   }
 
@@ -35,30 +35,36 @@ export default defineEventHandler(async (event) => {
         code: body.token,
         grant_type: "authorization_code",
         redirect_uri: `https://${host}/link/done`,
-      }
+      };
 
-      const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+      const response = await fetch(
+        "https://www.googleapis.com/oauth2/v4/token",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams(reqBody),
         },
-        body: new URLSearchParams(reqBody),
-      });
+      );
       const tokenData: any = await response.json();
 
       // Get YouTube channel info
-      const ytInfo = await fetch(`https://www.googleapis.com/youtube/v3/channels?mine=true&part=id,snippet`, {
-        headers: {
-          Authorization: `Bearer ${tokenData.access_token}`,
+      const ytInfo = await fetch(
+        `https://www.googleapis.com/youtube/v3/channels?mine=true&part=id,snippet`,
+        {
+          headers: {
+            Authorization: `Bearer ${tokenData.access_token}`,
+          },
         },
-      });
+      );
 
       if (!ytInfo.ok) {
         console.error(await ytInfo.json());
 
         throw createError({
           statusCode: 400,
-          statusMessage: 'Invalid token',
+          statusMessage: "Invalid token",
         });
       }
 
@@ -66,8 +72,8 @@ export default defineEventHandler(async (event) => {
 
       const data: any = {
         name: ytInfoData.items[0].snippet.title,
-        picture: ytInfoData.items[0].snippet.thumbnails.default.url
-      }
+        picture: ytInfoData.items[0].snippet.thumbnails.default.url,
+      };
 
       // Link account to user
       const provider = await prisma.provider.upsert({
@@ -76,7 +82,7 @@ export default defineEventHandler(async (event) => {
         },
         create: {
           userId: user.id,
-          type: "youtube",
+          type: "YOUTUBE",
           refreshToken: tokenData.refresh_token,
           platformId: ytInfoData.items[0].id,
           data: data,
@@ -84,11 +90,15 @@ export default defineEventHandler(async (event) => {
         update: {
           refreshToken: tokenData.refresh_token,
           data: data,
-        }
+        },
       });
 
       // Add token to cache
-      await addAccessToken(provider.id.toString(), tokenData.access_token, tokenData.expires_in);
+      await addAccessToken(
+        provider.id.toString(),
+        tokenData.access_token,
+        tokenData.expires_in,
+      );
       data.videoCount = await getVideoCount(provider);
 
       provider.data = data;
@@ -96,35 +106,41 @@ export default defineEventHandler(async (event) => {
     }
     case "tiktok": {
       const reqBody = {
-        "client_key": process.env.OAUTH_TIKTOK_CLIENT_ID || "",
-        "client_secret": process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
-        "code": decodeURI(body.token),
-        "grant_type": "authorization_code",
-        "redirect_uri": `https://prod.out.so/link/done`,
-      }
+        client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
+        client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
+        code: decodeURI(body.token),
+        grant_type: "authorization_code",
+        redirect_uri: `https://prod.out.so/link/done`,
+      };
 
-      const response = await fetch("https://open.tiktokapis.com/v2/oauth/token/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
+      const response = await fetch(
+        "https://open.tiktokapis.com/v2/oauth/token/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams(reqBody),
         },
-        body: new URLSearchParams(reqBody),
-      });
+      );
       const tokenData: any = await response.json();
 
       // Get TikTok user info
-      const ttInfo = await fetch(`https://open.tiktokapis.com/v2/user/info/?fields=display_name,avatar_url`, {
-        headers: {
-          Authorization: `Bearer ${tokenData.access_token}`,
+      const ttInfo = await fetch(
+        `https://open.tiktokapis.com/v2/user/info/?fields=display_name,avatar_url`,
+        {
+          headers: {
+            Authorization: `Bearer ${tokenData.access_token}`,
+          },
         },
-      });
+      );
 
       if (!ttInfo.ok) {
         console.error(await ttInfo.json());
 
         throw createError({
           statusCode: 400,
-          statusMessage: 'Invalid token',
+          statusMessage: "Invalid token",
         });
       }
 
@@ -132,8 +148,8 @@ export default defineEventHandler(async (event) => {
 
       const data = {
         name: ttInfoData.data.user.display_name,
-        picture: ttInfoData.data.user.avatar_url
-      }
+        picture: ttInfoData.data.user.avatar_url,
+      };
 
       const provider = await prisma.provider.upsert({
         where: {
@@ -141,7 +157,7 @@ export default defineEventHandler(async (event) => {
         },
         create: {
           userId: user.id,
-          type: "tiktok",
+          type: "TIKTOK",
           refreshToken: tokenData.refresh_token,
           platformId: tokenData.open_id,
           data: data,
@@ -149,10 +165,14 @@ export default defineEventHandler(async (event) => {
         update: {
           refreshToken: tokenData.refresh_token,
           data: data,
-        }
+        },
       });
 
-      await addAccessToken(provider.id.toString(), tokenData.access_token, tokenData.expires_in);
+      await addAccessToken(
+        provider.id.toString(),
+        tokenData.access_token,
+        tokenData.expires_in,
+      );
 
       provider.data = data;
       return provider;
@@ -160,7 +180,7 @@ export default defineEventHandler(async (event) => {
     default: {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Invalid provider',
+        statusMessage: "Invalid provider",
       });
     }
   }
