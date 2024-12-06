@@ -210,6 +210,11 @@ onMounted(() => {
   gap: 3rem;
   flex-direction: column;
   min-height: 120vh;
+
+  @media screen and (max-width: 768px) {
+    min-height: calc(90vh + calc(90vw * 0.5625));
+  }
+
   #slogan {
     display: flex;
     justify-content: center;
@@ -376,6 +381,11 @@ onMounted(() => {
     align-items: center;
     border-radius: 1rem;
     box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+
+    @media screen and (max-width: 768px) {
+      width: 90vw;
+      height: calc(90vw * 0.5625);
+    }
 
     video {
       width: 100%;
