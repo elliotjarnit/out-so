@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
 
-  let changes = {};
+  const changes: any = {};
   if (body.setupCompleted) {
     changes.setupCompleted = body.setupCompleted;
   }
@@ -25,10 +25,11 @@ export default defineEventHandler(async (event) => {
     id: newUser.id,
     email: newUser.email,
     username: newUser.username,
-    setupCompleted: newUser.setupCompleted
+    setupCompleted: newUser.setupCompleted,
+    emailVerified: newUser.emailVerified
   }
 
-  await setUserSession(event, {
+  await replaceUserSession(event, {
     user: safeUser
   })
 

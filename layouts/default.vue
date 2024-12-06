@@ -54,8 +54,7 @@ const { loggedIn } = useUserSession();
   width: 100%;
 
   .content {
-    display: flex;
-    flex-direction: column;
+    align-items: center;
     padding: 0;
     width: 100%;
     min-height: 100vh;

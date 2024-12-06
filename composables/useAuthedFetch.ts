@@ -1,13 +1,12 @@
-import type {UseFetchOptions} from "#app";
-import type {KeysOf} from "#app/composables/asyncData";
+type fetchOptions = Parameters<typeof useFetch>;
 
-export default async function (url: string, options: UseFetchOptions<any, any, KeysOf<any>, null, any, "get"> = {}) {
-  const headers = useRequestHeaders(['cookie']) as HeadersInit
-  return await useFetch(url, {
-    ...options,
+export default async function (...parameters: fetchOptions) {
+  const headers = useRequestHeaders(['cookie'])
+  return useFetch(parameters[0], {
+    ...parameters[1],
     headers: {
+      ...parameters[1]?.headers,
       ...headers,
-      ...options.headers,
     },
   })
 }

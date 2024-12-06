@@ -4,6 +4,7 @@ declare module "#auth-utils" {
     username: string;
     email: string;
     setupCompleted: boolean;
+    emailVerified: boolean;
   }
 
   // interface UserSession {}

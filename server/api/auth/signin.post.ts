@@ -81,6 +81,7 @@ export default eventHandler(async (event) => {
     username: existingUser.username,
     email: existingUser.email,
     setupCompleted: existingUser.setupCompleted,
+    emailVerified: existingUser.emailVerified,
   };
 
   await replaceUserSession(event, {

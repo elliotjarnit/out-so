@@ -50,6 +50,7 @@ export default eventHandler(async (event) => {
       username: true,
       email: true,
       setupCompleted: true,
+      emailVerified: true,
     },
   });
 
@@ -57,6 +58,8 @@ export default eventHandler(async (event) => {
     user,
     loggedInAt: DateTime.now(),
   });
+
+  await sendVerificationEmail(body?.email, user.id);
 
   return user;
 });
