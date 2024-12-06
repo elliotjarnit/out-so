@@ -78,6 +78,7 @@ onMounted(() => {
           loop
           muted
           playsinline
+          disablePictureInPicture
           src="~/assets/landing/video.mp4"
         />
       </div>
