@@ -10,6 +10,7 @@ export default defineNuxtConfig({
     "@vueuse/motion/nuxt",
     "nuxt-auth-utils",
     "@nuxt/eslint",
+    "nuxt-resend",
   ],
 
   imports: {
