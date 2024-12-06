@@ -1,4 +1,14 @@
 import type { H3Event } from "h3";
+import { base32 } from "oslo/encoding";
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+export function sendVerificationEmail(email: string) {
+  const token = generateRandomString(32);
+
+  await prisma.
+}
 
 export function validatePassword(password: any) {
   return (
@@ -38,4 +48,10 @@ export function validateEmail(email: any) {
 export async function getUser(event: H3Event<Request>) {
   const session = await requireUserSession(event);
   return session.user;
+}
+
+const customEncoding = base32.NewEncoding("0123456789ABCDEFGHJKMNPQRSTVWXYZ");
+
+export function generateRandomString(length: number) {
+  return customEncoding.encode(crypto.randomBytes(length));
 }

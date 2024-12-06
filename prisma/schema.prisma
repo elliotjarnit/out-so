@@ -15,15 +15,26 @@ datasource db {
 }
 
 model User {
-  id             Int        @id @default(autoincrement())
-  email          String     @unique @db.Citext
-  passwordHash   String
-  username       String     @unique @db.Citext
-  setupCompleted Boolean    @default(false)
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
-  providers      Provider[]
-  videos         Video[]
+  id                Int                 @id @default(autoincrement())
+  email             String              @unique @db.Citext
+  passwordHash      String
+  username          String              @unique @db.Citext
+  emailVerified     Boolean             @default(false)
+  setupCompleted    Boolean             @default(false)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  providers         Provider[]
+  videos            Video[]
+  VerificationToken VerificationToken[]
+}
+
+model VerificationToken {
+  token      String                  @id
+  type       VerificationRequestType
+  identifier String?
+  userId     Int
+  user       User                    @relation(fields: [userId], references: [id])
+  expires    DateTime
 }
 
 model Provider {
@@ -58,4 +69,8 @@ enum ProviderType {
   YOUTUBE
   TIKTOK
   INSTAGRAM
+}
+
+enum VerificationRequestType {
+  EMAIL
 }
