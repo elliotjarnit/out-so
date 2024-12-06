@@ -43,6 +43,9 @@ export default defineNuxtConfig({
         },
         { rel: "manifest", href: "/site.webmanifest" },
       ],
+      htmlAttrs: {
+        lang: "en",
+      },
     },
   },
 

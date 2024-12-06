@@ -1,9 +1,9 @@
 <script setup lang="ts">
-const { loggedIn } = useUserSession()
+const { loggedIn } = useUserSession();
 </script>
 
 <template>
-  <div class="main">
+  <div class="page">
     <div class="header">
       <div class="nav">
         <NuxtLink class="home-link" to="/">
@@ -12,20 +12,14 @@ const { loggedIn } = useUserSession()
         <NuxtLink class="nav-link"></NuxtLink>
       </div>
       <div class="auth">
-        <div class="unauthed" v-if="!loggedIn">
+        <div v-if="!loggedIn" class="unauthed">
           <NuxtLink to="/login" class="nav-link">Log in</NuxtLink>
-          <UIButton
-            color="dark"
-            @click="$router.push('/get-started')"
-          >
+          <UIButton color="dark" @click="$router.push('/get-started')">
             Get Started
           </UIButton>
         </div>
-        <div class="authed" v-else>
-          <UIButton
-            color="dark"
-            @click="$router.push('/dashboard')"
-          >
+        <div v-else class="authed">
+          <UIButton color="dark" @click="$router.push('/dashboard')">
             Dashboard
           </UIButton>
         </div>
@@ -34,29 +28,44 @@ const { loggedIn } = useUserSession()
     <div class="content">
       <slot />
     </div>
+    <div class="footer">
+      <div class="footer-content">
+        <div class="out-logo">
+          <img src="~/assets/logo/full-light.png" alt="Logo" />
+          <UIButton
+            color="light"
+            size="medium"
+            @click="navigateTo('/get-started')"
+          >
+            Get Started
+          </UIButton>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.main {
+.page {
   display: flex;
   flex-direction: column;
+  gap: 0;
+  margin: 0;
   width: 100%;
-  height: 100vh;
-}
 
-.content {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  width: 100%;
-  min-height: calc(100vh - 70px);
-  overflow: hidden;
-  position: relative;
-  height: 1px; // Fix
+  .content {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
 }
 
 .header {
+  position: fixed;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -65,6 +74,8 @@ const { loggedIn } = useUserSession()
   width: 100%;
   height: 70px;
   box-shadow: 0px 2px 2px -2px rgba(0, 0, 0, 0.25);
+  background-color: #ffffff;
+  z-index: 1000;
 
   img {
     height: 25px;
@@ -90,8 +101,32 @@ const { loggedIn } = useUserSession()
   }
 }
 
+.footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 8rem;
+  width: 100%;
+  height: 200px;
+  background-color: #000000;
+  color: #ffffff;
+
+  img {
+    height: 25px;
+  }
+
+  .out-logo {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-direction: column;
+    width: 200px;
+  }
+}
+
 .nav-link {
-  color: #39393A;
+  color: #39393a;
   text-align: center;
   font-family: Inter, sans-serif;
   font-size: 1rem;
@@ -100,7 +135,7 @@ const { loggedIn } = useUserSession()
   line-height: normal;
 
   a {
-    color: #39393A;
+    color: #39393a;
     text-decoration: none;
   }
 
