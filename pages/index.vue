@@ -214,7 +214,6 @@ onMounted(() => {
 
   @media screen and (max-width: 768px) {
     min-height: calc(100vh + calc(90vw * 0.5625));
-    width: 90vw;
   }
 
   #slogan {
