@@ -15,7 +15,7 @@ async function refreshToken(id: string) {
   let token: string;
   let expiresIn: number;
   switch (provider.type) {
-    case "youtube": {
+    case "YOUTUBE": {
       const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
         method: "POST",
         headers: {
@@ -33,7 +33,7 @@ async function refreshToken(id: string) {
       expiresIn = tokenData.expires_in;
       break;
     }
-    case "tiktok": {
+    case "TIKTOK": {
       const response = await fetch("https://open-api.tiktok.com/oauth/refresh_token", {
         method: "POST",
         headers: {
