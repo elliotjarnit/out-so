@@ -92,6 +92,11 @@ export default defineEventHandler(async (event) => {
           data: data,
         },
         update: {
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
           refreshToken: tokenData.refresh_token,
           data: data,
         },
@@ -160,13 +165,22 @@ export default defineEventHandler(async (event) => {
           platformId: tokenData.open_id,
         },
         create: {
-          userId: user.id,
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
           type: "TIKTOK",
           refreshToken: tokenData.refresh_token,
           platformId: tokenData.open_id,
           data: data,
         },
         update: {
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
           refreshToken: tokenData.refresh_token,
           data: data,
         },
