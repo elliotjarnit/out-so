@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{
   picture: string;
-  type: 'tiktok' | 'youtube' | 'instagram';
+  type: ProviderType;
   size?: number | string;
 }>();
 
@@ -12,13 +12,13 @@ const sizeCss = computed(() => {
   return '70px';
 });
 
-const getIconForPlatform = (platform: 'tiktok' | 'youtube' | 'instagram') => {
+const getIconForPlatform = (platform: ProviderType) => {
   switch (platform) {
-    case 'youtube':
+    case 'YOUTUBE':
       return 'logos:youtube-icon';
-    case 'tiktok':
+    case 'TIKTOK':
       return 'logos:tiktok-icon';
-    case 'instagram':
+    case 'INSTAGRAM':
       return 'skill-icons:instagram';
   }
 }

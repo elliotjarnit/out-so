@@ -1,22 +1,16 @@
 <script setup lang="ts">
-const props = defineProps<{
-  accounts: {
-    type: string;
-    data: {
-      picture: string;
-      name: string;
-    };
-  }[];
+defineProps<{
+  accounts?: Provider[];
   label?: string;
 }>();
 </script>
 
 <template>
-  <div class="connected-accounts" v-if="accounts?.length > 0">
+  <div v-if="accounts?.length || 0 > 0" class="connected-accounts">
     <span>{{ label ? label : 'Selected Accounts' }}</span>
     <div class="connected-accounts-list">
       <div v-for="account in accounts" :key="account.type" class="connected-account">
-        <img :src="account.data.picture" alt="account.data.name" />
+        <img :src="account.data?.picture" alt="account.data.name" />
       </div>
     </div>
   </div>

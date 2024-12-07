@@ -14,7 +14,7 @@ const importLoading = ref(false);
 
 const { fetch } = useUserSession();
 
-const { data: accounts } = await useFetch<any[]>('/api/users/me/linked-accounts?videoCount=true', {
+const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
     if (data.length > 0) {
       return data;
@@ -35,7 +35,9 @@ onMounted(() => {
         type: data.provider,
         data: data.data,
         id: data.id,
-        import: false
+        import: false,
+        createdAt: new Date(),
+        updatedAt: new Date()
       })
     }
   });
@@ -76,7 +78,10 @@ const nextDisabled = computed(() => {
 });
 
 async function startImport() {
-  const selectedAccounts = importAccounts.value.map((account: any) => account.id);
+  const selectedAccounts = importAccounts.value?.map((account: any) => account.id);
+  if (!selectedAccounts) {
+    return;
+  }
   const tasks = [];
 
   for (const account of selectedAccounts) {
@@ -88,7 +93,8 @@ async function startImport() {
         })
       });
       tasks.push(importTask);
-    } catch (e: any) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (e) {
       console.error('Failed to start import task');
       throw new Error('Failed to start import task');
     }
@@ -120,7 +126,8 @@ async function next() {
           setupCompleted: true
         }
       });
-    } catch (e: any) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (e) {
       console.error('Failed to update setup completed status');
       importLoading.value = false;
       return;
@@ -141,7 +148,7 @@ async function next() {
 <template>
   <div class="setup">
     <transition mode="out-in">
-      <div class="main" key=1 v-if="stage === 1">
+      <div v-if="stage === 1" key=1 class="main">
         <div class="info">
           <div class="welcome">
             <span>Welcome to Out.</span>
@@ -152,13 +159,13 @@ async function next() {
           </div>
         </div>
         <div class="platforms">
-          <UISelect label="Youtube" icon="logos:youtube-icon" class="platform" v-model="youtubeSelected" />
-          <UISelect label="Instagram" icon="skill-icons:instagram" class="platform" v-model="instagramSelected" />
-          <UISelect label="TikTok" icon="logos:tiktok-icon" class="platform" v-model="tiktokSelected" />
+          <UISelect v-model="youtubeSelected" label="Youtube" icon="logos:youtube-icon" class="platform" />
+          <UISelect v-model="instagramSelected" label="Instagram" icon="skill-icons:instagram" class="platform" />
+          <UISelect v-model="tiktokSelected" label="TikTok" icon="logos:tiktok-icon" class="platform" />
         </div>
       </div>
 
-      <div class="main" key=2 v-else-if="stage === 2">
+      <div v-else-if="stage === 2" key=2 class="main">
         <div class="info">
           <div class="welcome">
             <span>Great!</span>
@@ -172,17 +179,17 @@ async function next() {
           </div>
         </div>
         <div class="platforms">
-          <div class="connect-button" @click="connect('youtube')" v-if="youtubeSelected">
+          <div v-if="youtubeSelected" class="connect-button" @click="connect('youtube')">
             <span v-if="!hasAccountType('youtube')">Connect Youtube</span>
             <span v-else>Connect Another</span>
             <Icon name="logos:youtube-icon" class="icon" dynamic />
           </div>
-          <div class="connect-button" @click="connect('instagram')" v-if="instagramSelected">
+          <div v-if="instagramSelected" class="connect-button" @click="connect('instagram')">
             <span v-if="!hasAccountType('instagram')">Connect Instagram</span>
             <span v-else>Connect Another</span>
             <Icon name="skill-icons:instagram" class="icon" dynamic />
           </div>
-          <div class="connect-button" @click="connect('tiktok')"  v-if="tiktokSelected">
+          <div v-if="tiktokSelected" class="connect-button"  @click="connect('tiktok')">
             <span v-if="!hasAccountType('tiktok')">Connect TikTok</span>
             <span v-else>Connect Another</span>
             <Icon name="logos:tiktok-icon" class="icon" dynamic />
@@ -190,7 +197,7 @@ async function next() {
         </div>
       </div>
 
-      <div class="main" key=3 v-else-if="stage === 3">
+      <div v-else-if="stage === 3" key=3 class="main">
         <div class="info">
           <div class="welcome">
             <span>Since it’s your first time!</span>
@@ -204,17 +211,17 @@ async function next() {
         <div class="platforms">
           <template v-for="platform in ['youtube', 'instagram', 'tiktok']" :key="platform">
             <div v-if="hasAccountType(platform)" class="platform-column">
-              <UISelect v-for="account in getAccountsForPlatform(platform)" v-model="account.import" blank>
+              <UISelect v-for="account in getAccountsForPlatform(platform)" :key="account?.id" v-model="account.import" blank>
                 <div class="import-select">
-                  <img :src="account.data.picture" alt="account.data.name" class="pfp" />
+                  <img :src="account.data?.picture" alt="account.data.name" class="pfp" />
                   <div class="connect-info">
-                    <span>{{ account.data.name }}</span>
-                    <span>{{ account.data.videoCount + ' ' + decidePlural(account.data.videoCount, 'Video', 'Videos') }}</span>
+                    <span>{{ account.data?.name }}</span>
+                    <span>{{ account.data?.videoCount + ' ' + decidePlural(account.data?.videoCount, 'Video', 'Videos') }}</span>
                   </div>
                   <div class="overlay">
-                    <Icon name="logos:youtube-icon" class="icon" dynamic v-if="account.type === 'youtube'" />
-                    <Icon name="skill-icons:instagram" class="icon" dynamic v-if="account.type === 'instagram'" />
-                    <Icon name="logos:tiktok-icon" class="icon" dynamic v-if="account.type === 'tiktok'" />
+                    <Icon v-if="account?.type === 'YOUTUBE'" name="logos:youtube-icon" class="icon" dynamic />
+                    <Icon v-if="account?.type === 'INSTAGRAM'" name="skill-icons:instagram" class="icon" dynamic />
+                    <Icon v-if="account?.type === 'TIKTOK'" name="logos:tiktok-icon" class="icon" dynamic />
                   </div>
                 </div>
               </UISelect>
@@ -222,7 +229,7 @@ async function next() {
           </template>
         </div>
       </div>
-      <div class="main" key=4 v-else-if="stage === 4">
+      <div v-else-if="stage === 4" key=4 class="main">
         <div class="info">
           <div class="welcome">
             <span>Great! Is this correct?</span>
@@ -235,15 +242,15 @@ async function next() {
     </transition>
 
     <div class="actions">
-      <SelectedAccountsDisplay v-if="stage < 3" :accounts="accounts" label="Connected Accounts" />
+      <SelectedAccountsDisplay v-if="stage < 3" :accounts="accounts || []" label="Connected Accounts" />
       <SelectedAccountsDisplay v-if="stage === 3" :accounts="importAccounts" label="Selected Accounts" />
       <div class="continue-actions">
         <UIButton
           color="dark"
           class="next-button"
-          @click="next"
           :disabled="nextDisabled"
           :loading="importLoading"
+          @click="next"
         >
           {{ stage === 4 ? 'Finish' : 'Next' }}
         </UIButton>

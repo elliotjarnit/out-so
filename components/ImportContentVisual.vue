@@ -1,17 +1,10 @@
 <script setup lang="ts">
 const props = defineProps<{
-  accounts: {
-    type: 'tiktok' | 'youtube' | 'instagram';
-    data: {
-      name: string;
-      picture: string;
-      videoCount: number;
-    }
-  }[];
+  accounts?: Provider[];
 }>();
 
-const totalVideos = computed(() => props.accounts.reduce((acc, account) => acc + account.data.videoCount, 0));
-const totalAccounts = computed(() => props.accounts.length);
+const totalVideos = computed(() => props.accounts?.reduce((acc, account) => acc + account.data.videoCount, 0) || 0);
+const totalAccounts = computed(() => props.accounts?.length || 0);
 </script>
 
 <template>
@@ -19,11 +12,11 @@ const totalAccounts = computed(() => props.accounts.length);
     <div class="dot-array top-left" />
     <div class="content">
       <div class="import-from">
-        <PlatformCircle class="account" v-for="account in props.accounts" :key="account.data.name" :picture="account.data.picture" :type="account.type" />
+        <PlatformCircle v-for="account in props.accounts" :key="account.data.name" class="account" :picture="account.data.picture" :type="account.type" />
       </div>
       <div class="lines">
         <div class="lines-down">
-          <div class="line" :class="{'long': (totalAccounts % 2) !== 0 && (index + 1) === Math.ceil(totalAccounts / 2)}" v-for="(account, index) in props.accounts" :key="account.data.name">
+          <div v-for="(account, index) in props.accounts" class="line" :class="{'long': (totalAccounts % 2) !== 0 && (index + 1) === Math.ceil(totalAccounts / 2)}" :key="account.data.name">
             <div class="line-down" />
           </div>
         </div>
