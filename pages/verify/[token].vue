@@ -1,14 +1,21 @@
 <script setup lang="ts">
 const route = useRoute();
-
-// const { status } = await useLazyFetch('/api/auth/verify-email/verify', {
-//   method: "post",
-//   body: JSON.stringify({
-//     token: route.params.token
-//   })
-// });
+const router = useRouter();
 
 onMounted(async () => {
+  if (!route.params.token) {
+    await router.push({
+      query: {
+        redirect: 'failure'
+      }
+    });
+    window.location.reload()
+  }
+
+  if (route.query.redirect) {
+    await router.push(route.query.redirect === 'success' ? '/dashboard' : '/verify-email');
+  }
+
   await fetchWithAuth('/api/auth/verify-email/verify', {
     method: 'POST',
     body: JSON.stringify({
@@ -16,10 +23,20 @@ onMounted(async () => {
     })
   })
     .then(async () => {
-      await navigateTo('/dashboard')
+      await router.push({
+        query: {
+          redirect: 'success'
+        }
+      });
+      window.location.reload()
     })
     .catch(async () => {
-      await navigateTo('/verify-email')
+      await router.push({
+        query: {
+          redirect: 'failure'
+        }
+      });
+      window.location.reload()
     });
 });
 </script>
