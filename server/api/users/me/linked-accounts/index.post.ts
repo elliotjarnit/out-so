@@ -81,7 +81,11 @@ export default defineEventHandler(async (event) => {
           platformId: ytInfoData.items[0].id,
         },
         create: {
-          userId: user.id,
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
           type: "YOUTUBE",
           refreshToken: tokenData.refresh_token,
           platformId: ytInfoData.items[0].id,
@@ -110,7 +114,7 @@ export default defineEventHandler(async (event) => {
         client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
         code: decodeURI(body.token),
         grant_type: "authorization_code",
-        redirect_uri: `https://prod.out.so/link/done`,
+        redirect_uri: `https://${host}/link/done`,
       };
 
       const response = await fetch(
