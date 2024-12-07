@@ -35,31 +35,31 @@ function formatDate(date: DateTime) {
     <div class="task-videos"></div>
     <div class="task-actions">
       <UIButton
-        v-if="status === TaskStatus.QUEUED"
+        v-if="status === 'QUEUED'"
         class="status-button queued"
       >
         Queued
       </UIButton>
       <UIButton
-        v-else-if="status === TaskStatus.RUNNING"
+        v-else-if="status === 'RUNNING'"
         class="status-button running"
       >
         Running
       </UIButton>
       <UIButton
-        v-else-if="status === TaskStatus.PAUSED"
+        v-else-if="status === 'PAUSED'"
         class="status-button paused"
       >
         Paused
       </UIButton>
       <UIButton
-        v-else-if="status === TaskStatus.KILLED"
+        v-else-if="status === 'KILLED'"
         class="status-button killed"
       >
         Killed
       </UIButton>
       <UIButton
-        v-else-if="status === TaskStatus.FINISHED"
+        v-else-if="status === 'FINISHED'"
         class="status-button finished"
       >
         Finished

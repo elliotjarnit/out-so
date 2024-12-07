@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { DateTime } from "luxon";
 
-const { data } = await useLazyFetch("/api/users/me/tasks");
+const { data } = await useLazyFetch<any>("/api/users/me/tasks");
 </script>
 
 <template>
   <div class="task-list">
     <TaskItem
-      v-for="task in data?.runs || []"
+      v-for="task in (data?.tasks || [])"
       :key="task.id"
       :status="task.status"
       :created-at="DateTime.fromISO(task.createdAt, { setZone: true })"

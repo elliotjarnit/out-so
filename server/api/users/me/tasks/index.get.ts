@@ -11,6 +11,7 @@ export default defineEventHandler(async (event) => {
   const tasks: Task[] = [];
 
   for (const run of runsData.data) {
+    console.log(run)
     let type = "IMPORT";
 
     if (run.taskIdentifier === "upload") {
