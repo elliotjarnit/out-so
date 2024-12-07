@@ -209,7 +209,7 @@ async function next() {
           </div>
         </div>
         <div class="platforms">
-          <template v-for="platform in ['youtube', 'instagram', 'tiktok']" :key="platform">
+          <template v-for="platform in ['YOUTUBE', 'INSTAGRAM', 'TIKTOK']" :key="platform">
             <div v-if="hasAccountType(platform)" class="platform-column">
               <UISelect v-for="account in getAccountsForPlatform(platform)" :key="account?.id" v-model="account.import" blank>
                 <div class="import-select">
