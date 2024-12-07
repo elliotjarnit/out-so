@@ -6,7 +6,7 @@ const nuxtApp = useNuxtApp();
 
 const page = ref(1);
 
-const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
+const { data: videos } = await useLazyFetch<any>("/api/users/me/videos", {
   getCachedData(key) {
     return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
   },
@@ -21,10 +21,9 @@ const { data: videos } = await useAuthedFetch("/api/users/me/videos", {
     }
     return [];
   },
-  lazy: true,
 });
 
-const { data: accounts } = await useAuthedFetch(
+const { data: accounts } = await useLazyFetch<Provider[]>(
   "/api/users/me/linked-accounts?videoCount=true",
   {
     transform: (data) => {
@@ -33,7 +32,6 @@ const { data: accounts } = await useAuthedFetch(
       }
       return [];
     },
-    lazy: true,
   },
 );
 

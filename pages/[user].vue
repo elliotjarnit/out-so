@@ -57,10 +57,10 @@ const router = useRouter();
 
 const user = (route.params.user as string).replace("@", "");
 
-const { data: userData, error } = await useAuthedFetch(`/api/users/${user}`);
-const { data: accountsData } = await useAuthedFetch(
-  `/api/users/${user}/linked-accounts`,
-);
+const { data: userData, error } = await useFetch<any>(`/api/users/${user}`);
+// const { data: accountsData } = await useFetch<any>(
+//   `/api/users/${user}/linked-accounts`,
+// );
 
 if (error.value) {
   if (error.value.message?.includes("404 User not found")) {

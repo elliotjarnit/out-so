@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { DateTime } from "luxon";
 
-const { data } = await useAuthedFetch("/api/users/me/tasks", {
-  lazy: true,
-});
+const { data } = await useLazyFetch("/api/users/me/tasks");
 </script>
 
 <template>

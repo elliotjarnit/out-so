@@ -14,7 +14,7 @@ const importLoading = ref(false);
 
 const { fetch } = useUserSession();
 
-const { data: accounts } = await useAuthedFetch('/api/users/me/linked-accounts?videoCount=true', {
+const { data: accounts } = await useFetch<any[]>('/api/users/me/linked-accounts?videoCount=true', {
   transform: (data) => {
     if (data.length > 0) {
       return data;
@@ -31,7 +31,7 @@ onMounted(() => {
     if (data?.type === 'account-linked') {
       popup?.close();
 
-      accounts.value.push({
+      accounts.value?.push({
         type: data.provider,
         data: data.data,
         id: data.id,
@@ -88,7 +88,7 @@ async function startImport() {
         })
       });
       tasks.push(importTask);
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to start import task');
       throw new Error('Failed to start import task');
     }
@@ -120,7 +120,7 @@ async function next() {
           setupCompleted: true
         }
       });
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to update setup completed status');
       importLoading.value = false;
       return;
@@ -202,8 +202,8 @@ async function next() {
           </div>
         </div>
         <div class="platforms">
-          <template v-for="platform in ['youtube', 'instagram', 'tiktok']">
-            <div class="platform-column" v-if="hasAccountType(platform)">
+          <template v-for="platform in ['youtube', 'instagram', 'tiktok']" :key="platform">
+            <div v-if="hasAccountType(platform)" class="platform-column">
               <UISelect v-for="account in getAccountsForPlatform(platform)" v-model="account.import" blank>
                 <div class="import-select">
                   <img :src="account.data.picture" alt="account.data.name" class="pfp" />
