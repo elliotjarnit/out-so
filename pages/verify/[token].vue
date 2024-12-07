@@ -1,20 +1,35 @@
 <script setup lang="ts">
 const route = useRoute();
 
-const { error } = await useAuthedFetch('/api/auth/verify-email/verify', {
+const { error, pending } = await useAuthedFetch('/api/auth/verify-email/verify', {
   method: "post",
   body: JSON.stringify({
     token: route.params.token
-  })
+  }),
+  lazy: true
+});
+
+const router = useRouter();
+
+watch(() => pending, (pending) => {
+  if (!pending) {
+    setTimeout(async () => {
+      await router.push({ path: '/dashboard' })
+      router.go(0)
+    }, 2000);
+  }
 });
 </script>
 
 <template>
-  <div v-if="!error" id="page">
-    Email verified!
+  <div v-if="pending" id="page">
+    Verifying email...
+  </div>
+  <div v-else-if="error" id="page">
+    Invalid token.
   </div>
   <div v-else id="page">
-    Invalid token.
+    Email verified!
   </div>
 </template>
 

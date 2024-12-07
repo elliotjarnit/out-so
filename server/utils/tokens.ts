@@ -29,7 +29,6 @@ async function refreshToken(id: string) {
         }),
       });
       const tokenData: any = await response.json();
-      console.log(tokenData)
       token = tokenData.access_token;
       expiresIn = tokenData.expires_in;
       break;

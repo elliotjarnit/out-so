@@ -61,6 +61,8 @@ export default eventHandler(async (event) => {
   const newUser = structuredClone(user);
   newUser.emailVerified = true;
 
+  console.log('newUser', newUser);
+
   return await replaceUserSession(event, {
     user: newUser
   })
