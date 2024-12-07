@@ -238,7 +238,7 @@ async function createScheduleTask() {
       {
         videoId: string;
         providerId: number;
-        to: string[];
+        to: number[];
       },
     ];
   } = {};
@@ -254,7 +254,7 @@ async function createScheduleTask() {
 
       const providerId = video.originalProviderId;
 
-      schedule[dateObj.toISO()] = [
+      schedule[dateObj.toISO() || ''] = [
         {
           videoId,
           providerId,

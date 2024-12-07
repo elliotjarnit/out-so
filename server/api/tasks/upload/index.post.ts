@@ -44,6 +44,7 @@ export default defineEventHandler(async (event) => {
 
   await uploadTask.trigger(
     {
+      user: user?.id,
       schedule: body.schedule,
     },
     {

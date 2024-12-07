@@ -1,6 +1,9 @@
 import { metadata, task } from "@trigger.dev/sdk/v3";
 import { youtubeUploadTask } from "~/trigger/youtube/upload";
 import { DateTime } from "luxon";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
 
 export const uploadTask = task({
   id: "upload",
@@ -11,11 +14,12 @@ export const uploadTask = task({
     maxAttempts: 0,
   },
   run: async (payload: {
+    user: number;
     schedule: {
       [date: string]: [
         {
           videoId: string;
-          to: string[];
+          to: number[];
         },
       ];
     };
@@ -40,7 +44,7 @@ export const uploadTask = task({
         }
 
         for (const provider of providers) {
-          if (provider.userId !== user?.id) {
+          if (provider.userId !== payload.user) {
             throw createError({
               statusCode: 403,
               statusMessage: "Forbidden",
@@ -52,7 +56,7 @@ export const uploadTask = task({
           );
 
           switch (provider.type) {
-            case "youtube":
+            case "YOUTUBE":
               await youtubeUploadTask.trigger(
                 {
                   providerId: provider.id.toString(),
@@ -61,11 +65,11 @@ export const uploadTask = task({
                     refresh_token: tokenData?.refresh_token ?? "",
                   },
                   videoId: videoId,
-                  user: user?.id,
+                  user: payload.user
                 },
                 {
-                  tags: [`user:${user?.id}`, `provider:${provider.id}`],
-                  concurrencyKey: user?.id.toString(),
+                  tags: [`user:${payload.user}`, `provider:${provider.id}`],
+                  concurrencyKey: payload.user.toString(),
                   delay: DateTime.fromISO(date).toJSDate(),
                 },
               );
