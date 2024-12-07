@@ -40,7 +40,6 @@ h5,
 h6 {
   margin: 0;
   font-family: "Inter", sans-serif;
-  background-color: #fff;
   color: #000000;
   box-sizing: border-box;
   line-height: inherit;

@@ -2,7 +2,7 @@
 export async function getVideoCount(provider: any) {
   const token = await getAccessToken(provider.id.toString())
   switch (provider.type) {
-    case "youtube":
+    case "YOUTUBE": {
       const videoPlaylistRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${provider.platformId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -30,5 +30,6 @@ export async function getVideoCount(provider: any) {
       }
 
       return videoCount
+    }
   }
 }
