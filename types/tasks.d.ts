@@ -19,7 +19,7 @@ declare interface Task {
   taskIdentifier: string;
   createdAt: Date;
   updatedAt: Date;
-  finishedAt: Date;
-  delayedUntil: Date;
+  finishedAt?: Date;
+  delayedUntil?: Date;
   tags: string[];
 }

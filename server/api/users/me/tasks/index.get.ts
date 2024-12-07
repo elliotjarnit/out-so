@@ -11,8 +11,7 @@ export default defineEventHandler(async (event) => {
   const tasks: Task[] = [];
 
   for (const run of runsData.data) {
-    console.log(run)
-    let type = "IMPORT";
+    let type: string = "IMPORT";
 
     if (run.taskIdentifier === "upload") {
       type = "UPLOAD";
@@ -20,13 +19,13 @@ export default defineEventHandler(async (event) => {
 
     tasks.push({
       id: run.id,
-      type: type,
+      type: type as TaskType,
       status: adjustStatus(run.status),
       taskIdentifier: run.taskIdentifier,
       createdAt: new Date(run.createdAt),
       updatedAt: new Date(run.updatedAt),
-      finishedAt: new Date(run.finishedAt),
-      delayedUntil: new Date(run.delayedUntil),
+      finishedAt: run.finishedAt ? new Date(run.finishedAt) : undefined,
+      delayedUntil: run.delayedUntil ? new Date(run.delayedUntil) : undefined,
       tags: run.tags,
     });
   }
@@ -40,23 +39,23 @@ function adjustStatus(status: string): TaskStatus {
   switch (status) {
     case "QUEUED":
     case "WAITING_FOR_DEPLOY":
-      return "QUEUED";
+      return "QUEUED" as TaskStatus;
     case "EXECUTING":
     case "REATTEMPTING":
     case "DELAYED":
-      return "RUNNING";
+      return "RUNNING" as TaskStatus;
     case "FROZEN":
-      return "PAUSED";
+      return "PAUSED" as TaskStatus;
     case "COMPLETED":
-      return "FINISHED";
+      return "FINISHED" as TaskStatus;
     case "CANCELED":
-      return "KILLED";
+      return "KILLED" as TaskStatus;
     case "FAILED":
     case "CRASHED":
     case "INTERRUPTED":
     case "SYSTEM_FAILURE":
     case "EXPIRED":
     default:
-      return "ERROR";
+      return "ERROR" as TaskStatus;
   }
 }
