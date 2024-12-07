@@ -46,7 +46,7 @@ export default defineEventHandler(async (event) => {
   const token = await getAccessToken(provider.id.toString())
 
   switch (provider.type) {
-    case "youtube":
+    case "YOUTUBE":
       return await tasks.trigger('youtube-import-channel', {
         youtubeChannelId: provider.platformId,
         user: user?.id,
@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
         tags: [`user:${user?.id}`, `provider:${provider.id}`],
         concurrencyKey: user?.id.toString()
       })
-    case "tiktok":
+    case "TIKTOK":
       return await tasks.trigger('tiktok-import-channel', {
         user: user?.id,
         providerId: provider.id,
