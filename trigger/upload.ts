@@ -24,7 +24,7 @@ export const uploadTask = task({
       ];
     };
   }) => {
-    await metadata.set("progress", 0);
+    metadata.set("progress", 0);
 
     for (const date in payload.schedule) {
       for (const { videoId, to } of payload.schedule[date]) {
@@ -79,6 +79,6 @@ export const uploadTask = task({
       }
     }
 
-    await metadata.set("progress", 1);
+    metadata.set("progress", 1);
   },
 });

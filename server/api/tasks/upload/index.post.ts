@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
 
-  if (!body?.schedule) {
+  if (!body?.schedule || Object.keys(body.schedule).length === 0) {
     throw createError({
       statusCode: 400,
       statusMessage: "Schedule is required",
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // Get all providers and remove duplicates
-  let providers = [];
+  let providers: any[] = [];
 
   for (const date in body.schedule) {
     for (const { to } of body.schedule[date]) {

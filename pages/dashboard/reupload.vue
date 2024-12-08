@@ -6,7 +6,7 @@ const nuxtApp = useNuxtApp();
 
 const page = ref(1);
 
-const { data: videos } = await useLazyFetch<any>("/api/users/me/videos", {
+const { data: videos } = await useLazyFetch<any[]>("/api/users/me/videos", {
   getCachedData(key) {
     return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
   },
@@ -23,7 +23,10 @@ const { data: videos } = await useLazyFetch<any>("/api/users/me/videos", {
   },
 });
 
-const { data: accounts } = await useLazyFetch<Provider[]>(
+const { data: accounts } = await useLazyFetch<(Provider & {
+  selected: boolean;
+  videoCount: number;
+})[]>(
   "/api/users/me/linked-accounts?videoCount=true",
   {
     transform: (data) => {
@@ -44,6 +47,7 @@ function dragEnd(event: any) {
     (video) => video.id === event.clonedData.id,
   );
   videosToReupload.value.splice(index, 1);
+  if (!videos.value) return;
   videos.value.find((video: any) => video.id === event.clonedData.id).selected =
     false;
 }
@@ -53,6 +57,7 @@ function dragAdd(event: any) {
   let index = list.findIndex((video) => video.id === event.clonedData.id);
   list.splice(index, 1);
   index = list.findIndex((video) => video.id === event.clonedData.id);
+  if (!videos.value) return;
   if (index !== -1) {
     videosToReupload.value.splice(index, 1);
   } else {
@@ -85,8 +90,8 @@ onMounted(() => {
 
 // Update videosToReupload when video selected status changes
 watch(
-  videos.value,
-  (newVideos) => {
+  () => videos.value,
+  (newVideos: any) => {
     if (page.value === 1) {
       videosToReupload.value = newVideos.filter((video: any) => video.selected);
     }
@@ -233,7 +238,7 @@ const timeSelectionDialogueOpen = ref(false);
 const timeSelectionDialogueVideoId = ref("");
 
 async function createScheduleTask() {
-  const schedule: {
+  const scheduleToUpload: {
     [date: string]: [
       {
         videoId: string;
@@ -243,8 +248,12 @@ async function createScheduleTask() {
     ];
   } = {};
 
+
+
+  console.log(schedule.value);
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
+      console.log(videoId);
       const dateObj = DateTime.fromISO(date, { setZone: true }).set({
         hour: videoTimes.value[videoId].hour,
         minute: videoTimes.value[videoId].minute,
@@ -254,7 +263,7 @@ async function createScheduleTask() {
 
       const providerId = video.originalProviderId;
 
-      schedule[dateObj.toISO() || ''] = [
+      scheduleToUpload[dateObj.toISO() || ''] = [
         {
           videoId,
           providerId,
@@ -267,7 +276,7 @@ async function createScheduleTask() {
   await fetchWithAuth("/api/tasks/upload", {
     method: "POST",
     body: {
-      schedule,
+      schedule: scheduleToUpload,
     },
   });
 }
@@ -328,11 +337,11 @@ async function createScheduleTask() {
               <div class="import-select">
                 <PlatformCircle
                   :type="account.type"
-                  :picture="account.data.picture"
+                  :picture="account.data?.picture"
                   size="33"
                 />
                 <div class="connect-info">
-                  <span>{{ account.data.name }}</span>
+                  <span>{{ account.data?.name }}</span>
                 </div>
               </div>
             </UISelect>
