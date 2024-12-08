@@ -33,16 +33,7 @@ export function parse(object: any) {
   return JSON.parse(JSON.stringify(object));
 }
 
-export async function refreshToken(id: string) {
-  const provider = await prisma.provider.findFirst({
-    where: {
-      id: Number(id),
-    },
-  });
-  if (!provider) {
-    return undefined;
-  }
-
+export async function refreshToken(provider: any) {
   let token: string;
   let expiresIn: number;
   switch (provider.type) {
@@ -87,7 +78,6 @@ export async function refreshToken(id: string) {
       return undefined;
   }
 
-  await addAccessToken(id, token, expiresIn)
   return {
     access_token: token,
     refresh_token: provider.refreshToken,

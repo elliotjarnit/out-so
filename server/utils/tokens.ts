@@ -2,7 +2,16 @@ import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient();
 
-async function refreshToken(provider: any) {
+async function refreshToken(id: string) {
+  const provider = await prisma.provider.findFirst({
+    where: {
+      id: Number(id),
+    },
+  });
+  if (!provider) {
+    return undefined;
+  }
+
   let token: string;
   let expiresIn: number;
   switch (provider.type) {
@@ -47,6 +56,8 @@ async function refreshToken(provider: any) {
       return undefined;
   }
 
+
+  await addAccessToken(id, token, expiresIn)
   return {
     access_token: token,
     refresh_token: provider.refreshToken,
