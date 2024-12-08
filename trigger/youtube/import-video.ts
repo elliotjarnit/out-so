@@ -59,7 +59,6 @@ export const youtubeVideoImportTask = task({
           trigger_secret: process.env.API_SECRET,
           payload: {
             user: payload.user,
-            providerId: payload.providerId,
             title: videoInfo.videoDetails.title,
             description: videoInfo.videoDetails.description,
             thumbnail:

@@ -60,7 +60,11 @@ export default defineEventHandler(async (event) => {
       description: body?.payload?.description,
       thumbnail: body?.payload?.thumbnail,
       uploadedTo: body?.payload?.uploadedTo,
-      originalProvider: body?.payload?.providerId,
+      originalProvider: {
+        connect: {
+          id: body?.payload?.uploadedTo[0].id,
+        },
+      }
     },
   });
 });

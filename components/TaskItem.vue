@@ -5,7 +5,7 @@ defineProps<{
   status: TaskStatus;
   createdAt: DateTime;
   finishedAt?: DateTime;
-  accounts: string[];
+  accounts: Provider[];
 }>();
 
 const progress = ref(0.3);
