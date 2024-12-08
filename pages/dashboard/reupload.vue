@@ -216,7 +216,7 @@ const videoTimes = ref<{
 function populateVideoTimes() {
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
-      if (!videoTimes.value[videoId]) {
+      if (!videoTimes.value[videoId] || videoTimes.value[videoId].startOf("day") !== DateTime.fromISO(date, { setZone: true }).startOf("day")) {
         videoTimes.value[videoId] = DateTime.fromISO(date, {
           setZone: true,
         }).set({
@@ -225,7 +225,7 @@ function populateVideoTimes() {
         });
 
         if (
-          DateTime.now().diff(videoTimes.value[videoId], "minutes").minutes < 30
+          videoTimes.value[videoId].diff(DateTime.now(), "minutes").minutes < -30
         ) {
           videoTimes.value[videoId] = DateTime.now().plus({ minutes: 30 });
         }
@@ -248,12 +248,8 @@ async function createScheduleTask() {
     ];
   } = {};
 
-
-
-  console.log(schedule.value);
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
-      console.log(videoId);
       const dateObj = DateTime.fromISO(date, { setZone: true }).set({
         hour: videoTimes.value[videoId].hour,
         minute: videoTimes.value[videoId].minute,
