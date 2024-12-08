@@ -60,7 +60,7 @@ export default defineEventHandler(async (event) => {
       description: body?.payload?.description,
       thumbnail: body?.payload?.thumbnail,
       uploadedTo: body?.payload?.uploadedTo,
-      originalProviderId: body?.payload?.providerId,
+      originalProvider: body?.payload?.providerId,
     },
   });
 });
