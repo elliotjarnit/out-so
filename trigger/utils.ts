@@ -1,5 +1,6 @@
 import type {Prisma} from "@prisma/client";
 import { PrismaClient} from "@prisma/client";
+import { addAccessToken } from "~/server/utils/tokens";
 
 const prisma = new PrismaClient();
 
@@ -30,4 +31,66 @@ export async function removeExistingIds(ids: string[]) {
 
 export function parse(object: any) {
   return JSON.parse(JSON.stringify(object));
+}
+
+export async function refreshToken(id: string) {
+  const provider = await prisma.provider.findFirst({
+    where: {
+      id: Number(id),
+    },
+  });
+  if (!provider) {
+    return undefined;
+  }
+
+  let token: string;
+  let expiresIn: number;
+  switch (provider.type) {
+    case "YOUTUBE": {
+      const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
+          client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
+          refresh_token: provider.refreshToken,
+          grant_type: "refresh_token",
+        }),
+      });
+      const tokenData: any = await response.json();
+      token = tokenData.access_token;
+      expiresIn = tokenData.expires_in;
+      break;
+    }
+    case "TIKTOK": {
+      const response = await fetch("https://open-api.tiktok.com/oauth/refresh_token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
+          client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
+          refresh_token: provider.refreshToken,
+          grant_type: "refresh_token",
+        }),
+      });
+      const tokenData: any = await response.json();
+
+      token = tokenData.data.access_token;
+      expiresIn = tokenData.data.expires_in;
+      break;
+    }
+    default:
+      return undefined;
+  }
+
+  await addAccessToken(id, token, expiresIn)
+  return {
+    access_token: token,
+    refresh_token: provider.refreshToken,
+    expires_in: expiresIn,
+  }
 }

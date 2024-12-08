@@ -2,6 +2,7 @@ import { metadata, task } from "@trigger.dev/sdk/v3";
 import { youtubeUploadTask } from "~/trigger/youtube/upload";
 import { DateTime } from "luxon";
 import { PrismaClient } from "@prisma/client";
+import { refreshToken } from "~/trigger/utils";
 
 const prisma = new PrismaClient();
 
@@ -51,9 +52,7 @@ export const uploadTask = task({
             });
           }
 
-          const tokenData = await getAccessAndRefreshToken(
-            provider.id.toString(),
-          );
+          const tokenData = await refreshToken(provider)
 
           switch (provider.type) {
             case "YOUTUBE":
