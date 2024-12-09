@@ -1,4 +1,8 @@
 import { runs } from "@trigger.dev/sdk/v3";
+import type { Prisma} from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
@@ -10,6 +14,12 @@ export default defineEventHandler(async (event) => {
 
   const tasks: Task[] = [];
 
+  const userProviders = await prisma.provider.findMany({
+    where: {
+      userId: user?.id,
+    },
+  });
+
   for (const run of runsData.data) {
     let type: string = "IMPORT";
 
@@ -17,8 +27,46 @@ export default defineEventHandler(async (event) => {
       type = "UPLOAD";
     }
 
+    const providerTags = run.tags.filter((tag) => tag.startsWith(type === 'IMPORT' ? "provider:" : "from-provider:"));
+    const providerIds = providerTags.map((tag) => parseInt(tag.split(":")[1]));
+
+    const fromProviders: Provider[] = [];
+
+    for (const id of providerIds) {
+      const provider = userProviders.find((provider) => provider.id === id);
+      if (!provider) continue;
+      fromProviders.push({
+        id: provider.id,
+        type: provider.type as ProviderType,
+        platformId: provider.platformId,
+        data: provider.data as Prisma.JsonObject,
+        createdAt: new Date(provider.createdAt),
+        updatedAt: new Date(provider.updatedAt),
+      });
+    }
+
+    const toProviders: Provider[] = [];
+
+    if (type === "UPLOAD") {
+      const toProviderTags = run.tags.filter((tag) => tag.startsWith("to-provider:"));
+      const toProviderIds = toProviderTags.map((tag) => parseInt(tag.split(":")[1]));
+
+      for (const id of toProviderIds) {
+        const provider = userProviders.find((provider) => provider.id === id);
+        if (!provider) continue;
+        toProviders.push({
+          id: provider.id,
+          type: provider.type as ProviderType,
+          platformId: provider.platformId,
+          data: provider.data as Prisma.JsonObject,
+          createdAt: new Date(provider.createdAt),
+          updatedAt: new Date(provider.updatedAt),
+        });
+      }
+    }
+
     tasks.push({
-      id: run.id,
+      id: run.id.replace("run_", ""),
       type: type as TaskType,
       status: adjustStatus(run.status),
       taskIdentifier: run.taskIdentifier,
@@ -27,6 +75,8 @@ export default defineEventHandler(async (event) => {
       finishedAt: run.finishedAt ? new Date(run.finishedAt) : undefined,
       delayedUntil: run.delayedUntil ? new Date(run.delayedUntil) : undefined,
       tags: run.tags,
+      fromAccounts: fromProviders,
+      toAccounts: toProviders ? toProviders : undefined,
     });
   }
 

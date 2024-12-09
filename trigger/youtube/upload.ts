@@ -28,7 +28,7 @@ export const youtubeUploadTask = task({
     videoId: string;
     user: number;
   }) => {
-    await metadata.set("progress", 0);
+    metadata.set("progress", 0);
     const oauth2Client = new google.auth.OAuth2(
       "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
       process.env.YOUTUBE_SECRET ?? "",
@@ -50,7 +50,7 @@ export const youtubeUploadTask = task({
 
     const response = await S3.send(command);
 
-    await metadata.set("progress", 1);
+    metadata.set("progress", 1);
     return await youtube.videos.insert({
       part: ["snippet", "status"],
       requestBody: {
@@ -60,6 +60,7 @@ export const youtubeUploadTask = task({
         },
         status: {
           privacyStatus: "public",
+          selfDeclaredMadeForKids: false,
         },
       },
       media: {

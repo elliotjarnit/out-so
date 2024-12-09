@@ -11,11 +11,10 @@ const { data: videos } = await useLazyFetch<any>("/api/users/me/videos", {
   }
 });
 
-const search = ref('');
-
-
+const search = useState("search", () => "");
 
 const filteredVideos = computed(() => {
+  if (!search.value) return videos.value;
   return videos.value?.filter((video: any) => video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()));
 });
 </script>

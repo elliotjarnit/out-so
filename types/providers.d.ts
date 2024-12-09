@@ -5,7 +5,7 @@ declare const enum ProviderType {
 }
 
 declare interface Provider {
-  id: string;
+  id: number;
   type: ProviderType;
   platformId?: string;
   data?: Record<any, any>;

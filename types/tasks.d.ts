@@ -22,4 +22,7 @@ declare interface Task {
   finishedAt?: Date;
   delayedUntil?: Date;
   tags: string[];
+  fromAccounts: Provider[];
+  toAccounts?: Provider[];
+  videos?: any[];
 }

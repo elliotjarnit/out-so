@@ -1,16 +1,25 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   accounts?: Provider[];
-  label?: string;
+  label?: string | boolean;
+  platformType?: boolean;
+  size?: 'small' | 'medium' | 'large';
 }>();
+
+const size = ref(props.size || 'medium');
 </script>
 
 <template>
   <div v-if="accounts?.length || 0 > 0" class="connected-accounts">
-    <span>{{ label ? label : 'Selected Accounts' }}</span>
-    <div class="connected-accounts-list">
-      <div v-for="account in accounts" :key="account.type" class="connected-account">
+    <span v-if="label !== false">{{ label ? label : 'Selected Accounts' }}</span>
+    <div v-if="!platformType" class="connected-accounts-list">
+      <div v-for="account in accounts" :key="account.type" class="connected-account" :class="size">
         <img :src="account.data?.picture" alt="account.data.name" />
+      </div>
+    </div>
+    <div v-else class="connected-accounts-list">
+      <div v-for="account in accounts" :key="account.type" class="connected-account-platform" :class="size">
+        <PlatformCircle :type="account.type" :picture="account.data?.picture" size="40px" />
       </div>
     </div>
   </div>
@@ -44,6 +53,16 @@ defineProps<{
       overflow: hidden;
       border: 3px solid rgb(255, 255, 255);
 
+      &.large {
+        width: 50px;
+        height: 50px;
+      }
+
+      &.small {
+        width: 30px;
+        height: 30px;
+      }
+
       &:not(:first-child) {
         margin-left: -1rem;
       }
@@ -52,6 +71,24 @@ defineProps<{
         width: 100%;
         height: 100%;
         object-fit: cover;
+      }
+    }
+
+    .connected-account-platform {
+      width: 40px;
+      height: 40px;
+      &:not(:first-child) {
+        margin-left: -1rem;
+      }
+
+      &.large {
+        width: 50px;
+        height: 50px;
+      }
+
+      &.small {
+        width: 30px;
+        height: 30px;
       }
     }
   }

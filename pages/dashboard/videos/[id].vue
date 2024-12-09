@@ -11,10 +11,11 @@ const { data: videos } = await useLazyFetch<any>("/api/users/me/videos", {
   }
 });
 
-const search = ref('');
+const search = useState("search", () => "");
 
 const filteredVideos = computed(() => {
-  return videos.value.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()));
+  if (!search.value) return videos.value;
+  return videos.value?.filter((video: any) => video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()));
 });
 </script>
 
@@ -25,7 +26,7 @@ const filteredVideos = computed(() => {
       <UIInput label="Search by title" class="search" v-model="search" />
     </div>
     <div class="split">
-     <VideoGrid :videos="filteredVideos" class="video-grid" />
+     <VideoGrid v-model="filteredVideos" class="video-grid" />
       <div class="video-preview">
         <h1>Video Preview</h1>
       </div>

@@ -5,13 +5,14 @@ defineProps<{
   status: TaskStatus;
   createdAt: DateTime;
   finishedAt?: DateTime;
-  accounts: Provider[];
+  fromAccounts?: Provider[];
+  toAccounts?: Provider[];
 }>();
 
 const progress = ref(0.3);
 
 function formatDate(date: DateTime) {
-  return date.toLocaleString(DateTime.DATE_SHORT);
+  return date.toLocaleString(DateTime.DATE_MED);
 }
 </script>
 
@@ -30,7 +31,18 @@ function formatDate(date: DateTime) {
       </div>
     </div>
     <div class="task-accounts">
-      <SelectedAccountsDisplay :accounts="accounts" />
+      <template v-if="fromAccounts && fromAccounts.length > 0">
+        <div class="from-accounts">
+          <SelectedAccountsDisplay :accounts="fromAccounts" :label="false" platform-type size="large" />
+        </div>
+        <IconArrowRight class="right-arrow" />
+        <div v-if="!toAccounts" class="to-accounts">
+          <img class="out-logo" src="~/assets/logo/small-dark.png" alt="Out Logo" />
+        </div>
+        <div v-else class="to-accounts">
+          <SelectedAccountsDisplay :accounts="toAccounts" :label="false" platform-type size="large" />
+        </div>
+      </template>
     </div>
     <div class="task-videos"></div>
     <div class="task-actions">
@@ -71,12 +83,18 @@ function formatDate(date: DateTime) {
 
 <style scoped lang="scss">
 .task-item {
-  border: 2px solid #000000;
+  border: 2px solid #E1E1E1;
   border-radius: 1rem;
   padding: 1.5rem;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
   gap: 1rem;
+  cursor: pointer;
+  user-select: none;
+
+  &.selected {
+    border: 2px solid #000000;
+  }
 }
 
 .task-details {
@@ -114,6 +132,29 @@ function formatDate(date: DateTime) {
       left: 50%;
       transform: translate(-50%, -50%);
       color: #000000;
+    }
+  }
+}
+
+.task-accounts {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+
+  .right-arrow {
+    width: 2.5rem;
+  }
+
+  .to-accounts {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+
+    .out-logo {
+      width: 35px;
+      height: 35px;
     }
   }
 }

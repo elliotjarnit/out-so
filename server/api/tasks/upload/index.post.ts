@@ -42,6 +42,14 @@ export default defineEventHandler(async (event) => {
 
   const uniqueFromProviders = [...new Set(fromProviders)];
 
+  const videoIds = [];
+
+  for (const date in body.schedule) {
+    for (const { videoId } of body.schedule[date]) {
+      videoIds.push(videoId);
+    }
+  }
+
   await uploadTask.trigger(
     {
       user: user?.id,
@@ -51,7 +59,7 @@ export default defineEventHandler(async (event) => {
       tags: [
         `user:${user?.id}`,
         ...uniqueFromProviders.map((provider) => `from-provider:${provider}`),
-        ...uniqueProviders.map((provider) => `to-provider:${provider}`),
+        ...uniqueProviders.map((provider) => `to-provider:${provider}`)
       ],
       concurrencyKey: user?.id.toString(),
     },

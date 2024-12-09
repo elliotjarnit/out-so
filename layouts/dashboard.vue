@@ -48,7 +48,7 @@ const { user } = useUserSession();
         </NuxtLink>
         <NuxtLink
           class="link"
-          :class="{ selected: route.path == '/dashboard/tasks' }"
+          :class="{ selected: route.path?.startsWith('/dashboard/tasks') }"
           to="/dashboard/tasks"
         >
           <Icon name="iconoir:hourglass" />
