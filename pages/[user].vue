@@ -97,6 +97,14 @@ function openSocialLink(account: any) {
     window.open(`https://instagram.com/${account.platformId}`, "_blank");
   }
 }
+
+useSeoMeta({
+  title: `Out.so - ${user}`,
+  ogTitle: `Out.so - ${user}`,
+  description: `Out.so profile for ${user}`,
+  ogDescription: `Out.so profile for ${user}`,
+  url: `https://out.so/@${user}`,
+});
 </script>
 
 <template>
