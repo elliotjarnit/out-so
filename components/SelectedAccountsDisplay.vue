@@ -1,17 +1,19 @@
 <script setup lang="ts">
 const props = defineProps<{
   accounts?: Provider[];
-  label?: string | boolean;
+  label?: string;
   platformType?: boolean;
   size?: 'small' | 'medium' | 'large';
+  noLabel?: boolean;
 }>();
 
 const size = ref(props.size || 'medium');
+console.log(props.label);
 </script>
 
 <template>
   <div v-if="accounts?.length || 0 > 0" class="connected-accounts">
-    <span v-if="label !== false">{{ label ? label : 'Selected Accounts' }}</span>
+    <span v-if="!noLabel">{{ label ? label : 'Selected Accounts' }}</span>
     <div v-if="!platformType" class="connected-accounts-list">
       <div v-for="account in accounts" :key="account.type" class="connected-account" :class="size">
         <img :src="account.data?.picture" alt="account.data.name" />

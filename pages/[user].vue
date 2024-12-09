@@ -38,7 +38,11 @@ onMounted(() => {
   variant.value = "start";
 });
 
-const clickEvent = () => {
+const clickEvent = (event: MouseEvent) => {
+  const target = event.target as HTMLElement;
+  if (target?.classList.contains("social")) return;
+  if (target?.classList.contains("social-bg")) return;
+  if (target?.classList.contains("social-icon")) return;
   if (side.value === "front") {
     setTimeout(() => {
       side.value = "back";
@@ -58,13 +62,39 @@ const router = useRouter();
 const user = (route.params.user as string).replace("@", "");
 
 const { data: userData, error } = await useFetch<any>(`/api/users/${user}`);
-// const { data: accountsData } = await useFetch<any>(
-//   `/api/users/${user}/linked-accounts`,
-// );
+const { data: accountsData } = await useFetch<any>(
+  `/api/users/${user}/linked-accounts`,
+);
 
 if (error.value) {
   if (error.value.message?.includes("404 User not found")) {
     router.push("/");
+  }
+}
+
+const firstHalfAccounts = accountsData.value?.slice(
+  0,
+  Math.ceil(accountsData.value?.length / 2),
+);
+
+const secondHalfAccounts = accountsData.value?.slice(
+  Math.ceil(accountsData.value?.length / 2),
+);
+
+function getIconName(type: string) {
+  if (type === "YOUTUBE") return "logos:youtube-icon";
+  if (type === "TIKTOK") return "logos:tiktok-icon";
+  if (type === "INSTAGRAM") return "logos:instagram-icon";
+  return "logos:youtube-icon";
+}
+
+function openSocialLink(account: any) {
+  if (account.type === "YOUTUBE") {
+    window.open(`https://youtube.com/channel/${account.platformId}`, "_blank");
+  } else if (account.type === "TIKTOK") {
+    window.open(`https://tiktok.com/@${account.platformId}`, "_blank");
+  } else if (account.type === "INSTAGRAM") {
+    window.open(`https://instagram.com/${account.platformId}`, "_blank");
   }
 }
 </script>
@@ -105,26 +135,16 @@ if (error.value) {
               </div>
               <div class="socials">
                 <div class="group">
-                  <div class="social">
+                  <div v-for="account in firstHalfAccounts" :key="account.id" class="social" @click="openSocialLink(account)">
                     <div class="social-bg">
-                      <Icon name="logos:youtube-icon" class="social-icon" />
-                    </div>
-                  </div>
-                  <div class="social">
-                    <div class="social-bg">
-                      <Icon name="logos:youtube-icon" class="social-icon" />
+                      <Icon :name="getIconName(account.type)" class="social-icon" />
                     </div>
                   </div>
                 </div>
                 <div class="group">
-                  <div class="social">
+                  <div v-for="account in secondHalfAccounts" :key="account.id" class="social" @click="openSocialLink(account)">
                     <div class="social-bg">
-                      <Icon name="logos:youtube-icon" class="social-icon" />
-                    </div>
-                  </div>
-                  <div class="social">
-                    <div class="social-bg">
-                      <Icon name="logos:youtube-icon" class="social-icon" />
+                      <Icon :name="getIconName(account.type)" class="social-icon" />
                     </div>
                   </div>
                 </div>
@@ -157,8 +177,7 @@ if (error.value) {
               <div class="user-container">
                 <h3>{{ user }}</h3>
                 <p>
-                  Lorem Ipsum test test placeholder text 1234 test test test
-                  test 123.
+                  is using Out to share their content with the world.
                 </p>
               </div>
             </div>
@@ -173,27 +192,17 @@ if (error.value) {
               <p class="barcode">@{{ user.toLowerCase() }}</p>
             </div>
             <div class="footer">
-              <div class="socials">
-                <div class="social">
-                  <div class="social-bg">
-                    <Icon name="logos:youtube-icon" class="social-icon" />
-                  </div>
-                </div>
-                <div class="social">
-                  <div class="social-bg">
-                    <Icon name="logos:youtube-icon" class="social-icon" />
-                  </div>
-                </div>
-                <div class="social">
-                  <div class="social-bg">
-                    <Icon name="logos:youtube-icon" class="social-icon" />
-                  </div>
-                </div>
-              </div>
               <img
                 src="~/assets/logo/small-dashed-dark.png"
                 alt="Out.so logo"
               />
+              <div class="socials">
+                <div v-for="account in accountsData" :key="account.id" class="social">
+                  <div class="social-bg">
+                    <Icon :name="getIconName(account.type)" class="social-icon" />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -331,11 +340,15 @@ main {
             padding-left: 1.5rem;
             padding-right: 1.5rem;
             margin-bottom: -4rem;
+            gap: 150px;
 
             .group {
               display: flex;
               flex-direction: row;
+              justify-content: space-around;
               gap: 1rem;
+              width: 100%;
+              height: 63px;
 
               .social {
                 display: flex;
@@ -344,6 +357,7 @@ main {
                 height: 5rem;
                 border: 2px dotted #000;
                 border-radius: 100%;
+                cursor: pointer;
 
                 .social-bg {
                   margin: auto;
@@ -380,6 +394,11 @@ main {
             justify-content: space-between;
             align-items: center;
             margin-top: 0.5rem;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 0.5rem 0.8rem;
 
             p {
               font-family: "Libre Barcode 128 Text", sans-serif;
@@ -396,6 +415,8 @@ main {
 
       .back {
         transform: rotateY(180deg);
+        position: relative;
+        height: 100%;
 
         .dots {
           display: flex;
@@ -540,12 +561,13 @@ main {
 
         .footer {
           display: flex;
-          position: relative;
+          position: absolute;
           align-items: center;
           justify-content: space-between;
           margin-top: 2rem;
-          padding-left: 0.75rem;
-          padding-right: 0.75rem;
+          padding: 0.5rem;
+          bottom: 0;
+          width: 100%;
 
           .socials {
             display: flex;

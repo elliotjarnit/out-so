@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DateTime } from "luxon";
 
-defineProps<{
+const props = defineProps<{
   status: TaskStatus;
   createdAt: DateTime;
   finishedAt?: DateTime;
@@ -9,7 +9,10 @@ defineProps<{
   toAccounts?: Provider[];
 }>();
 
-const progress = ref(0.3);
+const progress = computed(() => {
+  if (props?.finishedAt) return 1;
+  return 0;
+});
 
 function formatDate(date: DateTime) {
   return date.toLocaleString(DateTime.DATE_MED);
@@ -33,14 +36,14 @@ function formatDate(date: DateTime) {
     <div class="task-accounts">
       <template v-if="fromAccounts && fromAccounts.length > 0">
         <div class="from-accounts">
-          <SelectedAccountsDisplay :accounts="fromAccounts" :label="false" platform-type size="large" />
+          <SelectedAccountsDisplay :accounts="fromAccounts" no-label platform-type size="large" />
         </div>
         <IconArrowRight class="right-arrow" />
         <div v-if="!toAccounts" class="to-accounts">
           <img class="out-logo" src="~/assets/logo/small-dark.png" alt="Out Logo" />
         </div>
         <div v-else class="to-accounts">
-          <SelectedAccountsDisplay :accounts="toAccounts" :label="false" platform-type size="large" />
+          <SelectedAccountsDisplay :accounts="toAccounts" no-label platform-type size="large" />
         </div>
       </template>
     </div>
@@ -131,7 +134,8 @@ function formatDate(date: DateTime) {
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      color: #000000;
+      mix-blend-mode: difference;
+      filter: invert(1);
     }
   }
 }

@@ -74,7 +74,7 @@ async function killTask() {
             {{ selectedTask?.finishedAt ? `- ${DateTime.fromISO(selectedTask?.finishedAt, { setZone: true }).toLocaleString(DateTime.DATE_MED)}` : "" }}
           </div>
           <div class="task-platforms">
-            <SelectedAccountsDisplay :accounts="selectedTask?.fromAccounts" :label="false" platform-type size="large" />
+            <SelectedAccountsDisplay :accounts="selectedTask?.fromAccounts" no-label platform-type size="large" />
             <IconArrowRight class="right-arrow" />
             <div v-if="selectedTask?.toAccounts && selectedTask?.toAccounts.length > 1" class="to-accounts">
               <div v-for="account in selectedTask?.toAccounts" :key="account.id" class="to-account">
@@ -87,7 +87,7 @@ async function killTask() {
             </div>
           </div>
           <div class="task-actions">
-            <UIButton color="dark" :disabled="selectedTask?.status === 'KILLED'" @click="killTask">Kill</UIButton>
+            <UIButton color="dark" :disabled="selectedTask?.status !== 'RUNNING'" @click="killTask">Kill</UIButton>
           </div>
         </div>
         <div class="task-videos">
