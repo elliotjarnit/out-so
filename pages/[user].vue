@@ -103,14 +103,13 @@ useSeoMeta({
   ogTitle: `Out.so - ${user}`,
   description: `Out.so profile for ${user}`,
   ogDescription: `Out.so profile for ${user}`,
-  url: `https://out.so/@${user}`,
 });
 </script>
 
 <template>
   <div class="container">
     <header>
-      <img src="~/assets/logo/small-dark.png" alt="Out.so logo" />
+      <img src="~/assets/logo/small-dark.png" alt="Out.so logo" @click="navigateTo('/')" />
       <h1 class="path">
         <span>/</span>
         {{ user.toLowerCase() }}
@@ -241,6 +240,7 @@ header {
   img {
     width: 2rem;
     height: 2rem;
+    cursor: pointer;
   }
 
   .path {
