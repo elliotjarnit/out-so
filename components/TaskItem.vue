@@ -120,6 +120,7 @@ function formatDate(date: DateTime) {
     border-radius: 1rem;
     border: 2px solid #000000;
     overflow: hidden;
+    background-color: #ffffff;
 
     .task-progress {
       position: absolute;

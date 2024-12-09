@@ -21,6 +21,7 @@ export const uploadTask = task({
         {
           videoId: string;
           to: number[];
+          tags?: string[];
         },
       ];
     };
@@ -28,7 +29,7 @@ export const uploadTask = task({
     metadata.set("progress", 0);
 
     for (const date in payload.schedule) {
-      for (const { videoId, to } of payload.schedule[date]) {
+      for (const { videoId, to, tags } of payload.schedule[date]) {
         const providers = await prisma.provider.findMany({
           where: {
             id: {
@@ -64,7 +65,13 @@ export const uploadTask = task({
                     refresh_token: tokenData?.refresh_token ?? "",
                   },
                   videoId: videoId,
-                  user: payload.user
+                  user: payload.user,
+                  videoInfo: {
+                    title: "New Video",
+                    description: "New Video",
+                    thumbnailURL: "",
+                    tags: tags,
+                  }
                 },
                 {
                   tags: [`user:${payload.user}`, `provider:${provider.id}`],

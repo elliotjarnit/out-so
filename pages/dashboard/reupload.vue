@@ -180,6 +180,7 @@ function nextDetailPage() {
     }
   }
   dateDetailsMonth.value = dateDetailsPage.value.month;
+  selectedVideoId.value = getVideosFromDate(dateDetailsPage.value)[0]?.id || '';
   console.log(dateDetailsPage.value);
 }
 
@@ -244,6 +245,7 @@ async function createScheduleTask() {
         videoId: string;
         providerId: number;
         to: number[];
+        tags: string[];
       },
     ];
   } = {};
@@ -259,13 +261,23 @@ async function createScheduleTask() {
 
       const providerId = video.originalProviderId;
 
-      scheduleToUpload[dateObj.toISO() || ''] = [
-        {
+      if (!scheduleToUpload[dateObj.toISO() || '']) {
+        scheduleToUpload[dateObj.toISO() || ''] = [
+          {
+            videoId,
+            providerId,
+            to: selectedAccounts.value.map((account: any) => account.id),
+            tags: videoTags.value[videoId.toString()] || [],
+          },
+        ];
+      } else {
+        scheduleToUpload[dateObj.toISO() || ''].push({
           videoId,
           providerId,
           to: selectedAccounts.value.map((account: any) => account.id),
-        },
-      ];
+          tags: videoTags.value[videoId.toString()] || [],
+        })
+      }
     }
   }
 
@@ -275,6 +287,69 @@ async function createScheduleTask() {
       schedule: scheduleToUpload,
     },
   });
+}
+
+const filteredVideos = computed<any[]>(() => {
+  if (!search.value) return videos.value as any[];
+  return ((videos.value?.filter((video: any) => video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()))) || []) as any[];
+});
+
+const selectedVideoId = ref<string>('');
+
+// { videoId: string[] }
+const videoTags = ref<{ [key: string]: string[] }>({});
+const creatingTag = ref(false);
+const tagInput = ref("");
+
+function populateVideoTags() {
+  for (const date in schedule.value) {
+    for (const videoId of schedule.value[date]) {
+      videoTags.value[videoId] = ['fyp'];
+    }
+  }
+}
+
+function showTagInput(event: MouseEvent) {
+  const target = event.target as HTMLElement;
+  if (target.classList.contains("tag")) return;
+  if (target.classList.contains("tag-remove")) return;
+  if (target.classList.contains("tag-input")) return;
+  if (target.classList.contains("tag-text")) return;
+  if (target.classList.contains("tag-remove-icon")) return;
+
+  creatingTag.value = true;
+  tagInput.value = "";
+  setTimeout(() => {
+    const input = document.querySelector(".tag-input") as HTMLInputElement;
+    input.focus();
+    input.select();
+  }, 100);
+}
+
+function removeTag(index: number) {
+  videoTags.value[selectedVideoId.value].splice(index, 1);
+
+  setTimeout(() => {
+    creatingTag.value = false;
+  }, 20);
+}
+
+function addTag() {
+  if (tagInput.value.trim() === "") {
+    creatingTag.value = false;
+    return;
+  }
+  videoTags.value[selectedVideoId.value].push(tagInput.value.trim());
+  creatingTag.value = false;
+  tagInput.value = "";
+}
+
+function hideTagInput() {
+  creatingTag.value = false;
+
+  setTimeout(() => {
+    creatingTag.value = false;
+  }, 20);
 }
 </script>
 
@@ -290,7 +365,7 @@ async function createScheduleTask() {
       />
     </div>
     <div v-if="page === 1" class="page-1">
-      <VideoGrid v-model="videos" class="video-grid" drag-drop selectable />
+      <VideoGrid v-model="filteredVideos" class="video-grid" drag-drop selectable />
       <div class="reupload">
         <Card class="drag-drop">
           <ClientOnly>
@@ -378,6 +453,7 @@ async function createScheduleTask() {
             @click="
               () => {
                 populateVideoTimes();
+                populateVideoTags();
                 nextDetailPage();
                 page = 3;
               }
@@ -407,15 +483,16 @@ async function createScheduleTask() {
           >
           <Card class="details">
             <div class="video-preview">
-              <img :src="getVideosFromDate(dateDetailsPage)[0]?.thumbnail" />
+              <img :src="getVideosFromDate(dateDetailsPage).find((video) => video.id === selectedVideoId)?.thumbnail" alt="Video Thumbnail" />
             </div>
             <div class="videos">
               <div
                 v-for="video in getVideosFromDate(dateDetailsPage)"
                 :key="video.id"
                 class="video"
+                @click="selectedVideoId = video.id"
               >
-                <div class="video-details">
+                <div class="video-details" :class="{selected: selectedVideoId === video.id}">
                   <span class="video-title">{{ video.title }}</span>
                   <span class="video-subtitle"
                     >Scheduled for
@@ -449,7 +526,35 @@ async function createScheduleTask() {
           </Card>
         </div>
         <div class="more-details">
-          <div class="video-tags"></div>
+          <div class="video-tags">
+            <span class="title">Video Tags</span>
+            <Card class="tags" @click="showTagInput">
+              <div v-for="(tag, index) in videoTags[selectedVideoId]" :key="index" class="tag">
+                <span class="tag-text">#{{ tag }}</span>
+                <div class="tag-remove" @click="removeTag(index)">
+                  <Icon name="material-symbols:cancel-outline" />
+                </div>
+              </div>
+              <div v-if="creatingTag" class="tag">
+                <span class="tag-text">
+                  #
+                  <input
+                    v-model="tagInput"
+                    class="tag-input"
+                    size="1"
+                    @input="(event) => {
+                      // @ts-ignore
+                      event.target.size = event.target.value.length > 0 ? event.target.value.length : 1;
+                    }"
+                    @keydown.enter="addTag"
+                  />
+                </span>
+                <div class="tag-remove" @click="hideTagInput">
+                  <Icon class="tag-remove-icon" name="material-symbols:cancel-outline" />
+                </div>
+              </div>
+            </Card>
+          </div>
           <div class="actions">
             <UIButton color="dark" @click="nextDetailPage"> Next </UIButton>
             <UIButton color="light" @click="previousDetailPage">
@@ -643,7 +748,6 @@ async function createScheduleTask() {
   gap: 2rem;
   height: 100%;
   align-items: center;
-  padding: 3rem 0;
 
   .schedule-calender {
     display: flex;
@@ -696,10 +800,18 @@ async function createScheduleTask() {
             display: flex;
             gap: 1.5rem;
             align-items: center;
+            cursor: pointer;
 
             .video-details {
               display: flex;
               flex-direction: column;
+              padding: 12px 0;
+              border-bottom: 2px solid transparent;
+              user-select: none;
+
+              &.selected {
+                border-bottom: 2px solid #C0C0C0;
+              }
 
               .video-title {
                 font-size: 1.1rem;
@@ -720,6 +832,81 @@ async function createScheduleTask() {
             }
           }
         }
+      }
+    }
+  }
+
+  .more-details {
+    display: flex;
+
+    .video-tags {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      width: 100%;
+
+      .title {
+        font-size: 1.7rem;
+        font-weight: 500;
+      }
+
+      .tags {
+        padding: 0.75rem;
+        height: 100%;
+        width: 100%;
+
+        .tag {
+          margin: 0.25rem;
+          padding: 4px 10px;
+          background-color: #000000;
+          color: #ffffff;
+          border-radius: 1rem;
+          text-align: center;
+          line-height: 24px;
+          user-select: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 1px;
+
+          .tag-text {
+            font-size: 0.9rem;
+            font-weight: 400;
+
+            input {
+              border: none;
+              outline: none;
+              background-color: transparent;
+              color: #ffffff;
+              font-size: 0.9rem;
+              font-weight: 400;
+              font-family: monospace;
+            }
+          }
+
+          .tag-remove {
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 1.5rem;
+            height: 1.5rem;
+          }
+        }
+      }
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      width: 40%;
+
+      button {
+        width: 100%;
       }
     }
   }
