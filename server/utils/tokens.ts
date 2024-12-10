@@ -1,6 +1,7 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
+const runtimeConfig = useRuntimeConfig();
 
 async function refreshToken(id: string) {
   const provider = await prisma.provider.findFirst({
@@ -16,36 +17,42 @@ async function refreshToken(id: string) {
   let expiresIn: number;
   switch (provider.type) {
     case "YOUTUBE": {
-      const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+      const response = await fetch(
+        "https://www.googleapis.com/oauth2/v4/token",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
+            client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
+            refresh_token: provider.refreshToken,
+            grant_type: "refresh_token",
+          }),
         },
-        body: new URLSearchParams({
-          client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
-          client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
-          refresh_token: provider.refreshToken,
-          grant_type: "refresh_token",
-        }),
-      });
+      );
       const tokenData: any = await response.json();
       token = tokenData.access_token;
       expiresIn = tokenData.expires_in;
       break;
     }
     case "TIKTOK": {
-      const response = await fetch("https://open-api.tiktok.com/oauth/refresh_token", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+      const response = await fetch(
+        "https://open-api.tiktok.com/oauth/refresh_token",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
+            client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
+            refresh_token: provider.refreshToken,
+            grant_type: "refresh_token",
+          }),
         },
-        body: new URLSearchParams({
-          client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
-          client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
-          refresh_token: provider.refreshToken,
-          grant_type: "refresh_token",
-        }),
-      });
+      );
       const tokenData: any = await response.json();
 
       token = tokenData.data.access_token;
@@ -56,33 +63,42 @@ async function refreshToken(id: string) {
       return undefined;
   }
 
-
-  await addAccessToken(id, token, expiresIn)
+  await addAccessToken(id, token, expiresIn);
   return {
     access_token: token,
     refresh_token: provider.refreshToken,
     expires_in: expiresIn,
-  }
+  };
 }
 
-export async function addAccessToken(id: string, token: string, expiresIn: number) {
-  const now = Date.now() - 60000
-  await useStorage<{token: string, expires: string}>('pat').setItem(id, {
-    token,
+export async function addAccessToken(
+  id: string,
+  token: string,
+  expiresIn: number,
+) {
+  const now = Date.now() - 60000;
+  const encrypted = await encryptToken(token);
+  await useStorage<{ token: string; expires: string }>("pat").setItem(id, {
+    token: encrypted,
     expires: new Date(now + expiresIn * 1000).toISOString(),
-  })
+  });
   return token;
 }
 
 export async function getAccessToken(id: string) {
   // Get from KV and check if expired
-  const now = Date.now()
-  const tokenData = await useStorage<{token: string, expires: string}>('pat').getItem(id)
-  let token = tokenData?.token
+  const now = Date.now();
+  const tokenData = await useStorage<{ token: string; expires: string }>(
+    "pat",
+  ).getItem(id);
+  let token: string | undefined = "";
+  if (tokenData) {
+    token = await decryptToken(tokenData.token);
+  }
 
   if (!token || new Date(tokenData?.expires ?? 0) < new Date(now)) {
-    const refreshData = await refreshToken(id)
-    token = refreshData?.access_token
+    const refreshData = await refreshToken(id);
+    token = refreshData?.access_token;
   }
   return token;
 }
@@ -97,13 +113,72 @@ export async function getAccessAndRefreshToken(id: string) {
     return undefined;
   }
 
-  const token = await getAccessToken(id)
+  const token = await getAccessToken(id);
   return {
     access_token: token,
     refresh_token: provider.refreshToken,
-  }
+  };
 }
 
 export async function removeAccessToken(id: string) {
-  return await useStorage<{token: string, expires: string}>('pat').removeItem(`${id}`)
+  return await useStorage<{ token: string; expires: string }>("pat").removeItem(
+    `${id}`,
+  );
+}
+
+async function encryptToken(token: string) {
+  const key = runtimeConfig.private.oauthEncryptionKey;
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(key),
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"],
+  );
+
+  const iv = crypto.getRandomValues(new Uint8Array(12)); // Generate a random initialization vector
+  const encrypted = await crypto.subtle.encrypt(
+    {
+      name: "AES-GCM",
+      iv: iv,
+    },
+    cryptoKey,
+    new TextEncoder().encode(token), // Encode the token string to Uint8Array
+  );
+
+  // Combine IV and encrypted data into one buffer
+  const combined = new Uint8Array(iv.length + encrypted.byteLength);
+  combined.set(iv);
+  combined.set(new Uint8Array(encrypted), iv.length);
+
+  return btoa(String.fromCharCode(...combined));
+}
+
+async function decryptToken(encryptedToken: string) {
+  const key = runtimeConfig.private.oauthEncryptionKey;
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(key),
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"],
+  );
+
+  const combinedBuffer = Uint8Array.from(atob(encryptedToken), (c) =>
+    c.charCodeAt(0),
+  );
+
+  const iv = combinedBuffer.slice(0, 12);
+  const encryptedData = combinedBuffer.slice(12);
+
+  const decrypted = await crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv: iv,
+    },
+    cryptoKey,
+    encryptedData,
+  );
+
+  return new TextDecoder().decode(decrypted);
 }

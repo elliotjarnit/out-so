@@ -91,6 +91,7 @@ export default defineNuxtConfig({
     },
     private: {
       pepper: process.env.NUXT_SESSION_PASSWORD,
+      oauthEncryptionKey: process.env.OAUTH_ENCRYPTION_KEY,
     },
   },
 
