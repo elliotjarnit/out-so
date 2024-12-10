@@ -131,9 +131,8 @@ function adjustStatus(status: string): TaskStatus {
     case "EXECUTING":
     case "REATTEMPTING":
     case "DELAYED":
-      return "RUNNING" as TaskStatus;
     case "FROZEN":
-      return "PAUSED" as TaskStatus;
+      return "RUNNING" as TaskStatus;
     case "COMPLETED":
       return "FINISHED" as TaskStatus;
     case "CANCELED":
