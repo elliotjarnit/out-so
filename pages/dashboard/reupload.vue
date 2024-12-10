@@ -23,20 +23,19 @@ const { data: videos } = await useLazyFetch<any[]>("/api/users/me/videos", {
   },
 });
 
-const { data: accounts } = await useLazyFetch<(Provider & {
-  selected: boolean;
-  videoCount: number;
-})[]>(
-  "/api/users/me/linked-accounts?videoCount=true",
-  {
-    transform: (data) => {
-      if (data.length > 0) {
-        return data;
-      }
-      return [];
-    },
+const { data: accounts } = await useLazyFetch<
+  (Provider & {
+    selected: boolean;
+    videoCount: number;
+  })[]
+>("/api/users/me/linked-accounts?videoCount=true", {
+  transform: (data) => {
+    if (data.length > 0) {
+      return data;
+    }
+    return [];
   },
-);
+});
 
 const search = ref("");
 
@@ -180,7 +179,7 @@ function nextDetailPage() {
     }
   }
   dateDetailsMonth.value = dateDetailsPage.value.month;
-  selectedVideoId.value = getVideosFromDate(dateDetailsPage.value)[0]?.id || '';
+  selectedVideoId.value = getVideosFromDate(dateDetailsPage.value)[0]?.id || "";
   console.log(dateDetailsPage.value);
 }
 
@@ -217,7 +216,11 @@ const videoTimes = ref<{
 function populateVideoTimes() {
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
-      if (!videoTimes.value[videoId] || videoTimes.value[videoId].startOf("day") !== DateTime.fromISO(date, { setZone: true }).startOf("day")) {
+      if (
+        !videoTimes.value[videoId] ||
+        videoTimes.value[videoId].startOf("day") !==
+          DateTime.fromISO(date, { setZone: true }).startOf("day")
+      ) {
         videoTimes.value[videoId] = DateTime.fromISO(date, {
           setZone: true,
         }).set({
@@ -226,7 +229,8 @@ function populateVideoTimes() {
         });
 
         if (
-          videoTimes.value[videoId].diff(DateTime.now(), "minutes").minutes < -30
+          videoTimes.value[videoId].diff(DateTime.now(), "minutes").minutes <
+          -30
         ) {
           videoTimes.value[videoId] = DateTime.now().plus({ minutes: 30 });
         }
@@ -238,7 +242,7 @@ function populateVideoTimes() {
 const timeSelectionDialogueOpen = ref(false);
 const timeSelectionDialogueVideoId = ref("");
 
-async function createScheduleTask() {
+const finalSchedule = computed(() => {
   const scheduleToUpload: {
     [date: string]: [
       {
@@ -261,8 +265,8 @@ async function createScheduleTask() {
 
       const providerId = video.originalProviderId;
 
-      if (!scheduleToUpload[dateObj.toISO() || '']) {
-        scheduleToUpload[dateObj.toISO() || ''] = [
+      if (!scheduleToUpload[dateObj.toISO() || ""]) {
+        scheduleToUpload[dateObj.toISO() || ""] = [
           {
             videoId,
             providerId,
@@ -271,30 +275,36 @@ async function createScheduleTask() {
           },
         ];
       } else {
-        scheduleToUpload[dateObj.toISO() || ''].push({
+        scheduleToUpload[dateObj.toISO() || ""].push({
           videoId,
           providerId,
           to: selectedAccounts.value.map((account: any) => account.id),
           tags: videoTags.value[videoId.toString()] || [],
-        })
+        });
       }
     }
   }
 
+  return scheduleToUpload;
+});
+
+async function createScheduleTask() {
   await fetchWithAuth("/api/tasks/upload", {
     method: "POST",
     body: {
-      schedule: scheduleToUpload,
+      schedule: finalSchedule.value,
     },
   });
 }
 
 const filteredVideos = computed<any[]>(() => {
   if (!search.value) return videos.value as any[];
-  return ((videos.value?.filter((video: any) => video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()))) || []) as any[];
+  return (videos.value?.filter((video: any) =>
+    video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()),
+  ) || []) as any[];
 });
 
-const selectedVideoId = ref<string>('');
+const selectedVideoId = ref<string>("");
 
 // { videoId: string[] }
 const videoTags = ref<{ [key: string]: string[] }>({});
@@ -304,7 +314,7 @@ const tagInput = ref("");
 function populateVideoTags() {
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
-      videoTags.value[videoId] = ['fyp'];
+      videoTags.value[videoId] = ["fyp"];
     }
   }
 }
@@ -365,7 +375,12 @@ function hideTagInput() {
       />
     </div>
     <div v-if="page === 1" class="page-1">
-      <VideoGrid v-model="filteredVideos" class="video-grid" drag-drop selectable />
+      <VideoGrid
+        v-model="filteredVideos"
+        class="video-grid"
+        drag-drop
+        selectable
+      />
       <div class="reupload">
         <Card class="drag-drop">
           <ClientOnly>
@@ -483,7 +498,14 @@ function hideTagInput() {
           >
           <Card class="details">
             <div class="video-preview">
-              <img :src="getVideosFromDate(dateDetailsPage).find((video) => video.id === selectedVideoId)?.thumbnail" alt="Video Thumbnail" />
+              <img
+                :src="
+                  getVideosFromDate(dateDetailsPage).find(
+                    (video) => video.id === selectedVideoId,
+                  )?.thumbnail
+                "
+                alt="Video Thumbnail"
+              />
             </div>
             <div class="videos">
               <div
@@ -492,7 +514,10 @@ function hideTagInput() {
                 class="video"
                 @click="selectedVideoId = video.id"
               >
-                <div class="video-details" :class="{selected: selectedVideoId === video.id}">
+                <div
+                  class="video-details"
+                  :class="{ selected: selectedVideoId === video.id }"
+                >
                   <span class="video-title">{{ video.title }}</span>
                   <span class="video-subtitle"
                     >Scheduled for
@@ -529,7 +554,11 @@ function hideTagInput() {
           <div class="video-tags">
             <span class="title">Video Tags</span>
             <Card class="tags" @click="showTagInput">
-              <div v-for="(tag, index) in videoTags[selectedVideoId]" :key="index" class="tag">
+              <div
+                v-for="(tag, index) in videoTags[selectedVideoId]"
+                :key="index"
+                class="tag"
+              >
                 <span class="tag-text">#{{ tag }}</span>
                 <div class="tag-remove" @click="removeTag(index)">
                   <Icon name="material-symbols:cancel-outline" />
@@ -542,15 +571,23 @@ function hideTagInput() {
                     v-model="tagInput"
                     class="tag-input"
                     size="1"
-                    @input="(event) => {
-                      // @ts-ignore
-                      event.target.size = event.target.value.length > 0 ? event.target.value.length : 1;
-                    }"
+                    @input="
+                      (event) => {
+                        // @ts-ignore
+                        event.target.size =
+                          event.target.value.length > 0
+                            ? event.target.value.length
+                            : 1;
+                      }
+                    "
                     @keydown.enter="addTag"
                   />
                 </span>
                 <div class="tag-remove" @click="hideTagInput">
-                  <Icon class="tag-remove-icon" name="material-symbols:cancel-outline" />
+                  <Icon
+                    class="tag-remove-icon"
+                    name="material-symbols:cancel-outline"
+                  />
                 </div>
               </div>
             </Card>
@@ -566,6 +603,7 @@ function hideTagInput() {
     </div>
     <div v-else-if="page === 4" class="page-4">
       <span class="title">Finalize</span>
+      <ScheduleVisual :schedule="finalSchedule" />
       <div class="actions">
         <UIButton color="dark" @click="createScheduleTask"> Finish </UIButton>
         <UIButton color="light" @click="page = 3"> Back </UIButton>
@@ -810,7 +848,7 @@ function hideTagInput() {
               user-select: none;
 
               &.selected {
-                border-bottom: 2px solid #C0C0C0;
+                border-bottom: 2px solid #c0c0c0;
               }
 
               .video-title {

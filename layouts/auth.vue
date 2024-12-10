@@ -101,10 +101,6 @@ onMounted(() => {
     }
   });
 });
-
-function loginWithGoogle() {
-  window.open("/auth/google");
-}
 </script>
 
 <template>
@@ -119,7 +115,7 @@ function loginWithGoogle() {
           color="light"
           icon="logos:google-icon"
           class="google-button"
-          @click="loginWithGoogle"
+          @click="navigateTo('/auth/google')"
         >
           Continue with Google
         </UIButton>
