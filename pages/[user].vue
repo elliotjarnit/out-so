@@ -142,7 +142,7 @@ useSeoMeta({
                 <div class="img-container">
                   <div class="gradient" />
                   <img
-                    :src="user?.profilePicture || '/defaultpfp.png'"
+                    :src="userData?.profilePicture || '/defaultpfp.png'"
                     alt="Profile Picture"
                   />
                 </div>
