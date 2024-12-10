@@ -48,10 +48,10 @@ async function killTask() {
           :class="{ selected: isSelected(task.id) }"
           :key="task.id"
           :status="task.status"
-          :created-at="DateTime.fromISO(task.createdAt)"
+          :created-at="DateTime.fromISO(task.createdAt, {setZone: true})"
           :finished-at="
           task.finishedAt
-            ? DateTime?.fromISO(task?.finishedAt)
+            ? DateTime?.fromISO(task?.finishedAt, {setZone: true})
             : undefined
         "
           :from-accounts="task.fromAccounts"
@@ -70,8 +70,8 @@ async function killTask() {
         </div>
         <div class="task-info">
           <div class="task-date">
-            {{ DateTime.fromISO(selectedTask?.createdAt).toLocaleString(DateTime.DATE_MED) }}
-            {{ selectedTask?.finishedAt ? `- ${DateTime.fromISO(selectedTask?.finishedAt).toLocaleString(DateTime.DATE_MED)}` : "" }}
+            {{ DateTime.fromISO(selectedTask?.createdAt, {setZone: true}).toLocaleString(DateTime.DATE_MED) }}
+            {{ selectedTask?.finishedAt ? `- ${DateTime.fromISO(selectedTask?.finishedAt, {setZone: true}).toLocaleString(DateTime.DATE_MED)}` : "" }}
           </div>
           <div class="task-platforms">
             <SelectedAccountsDisplay :accounts="selectedTask?.fromAccounts" no-label platform-type size="large" />
@@ -97,8 +97,8 @@ async function killTask() {
               <span class="video-title">{{ video.title }}</span>
             </div>
             <div class="video-status">
-              <span class="scheduled-for">{{ DateTime.fromISO(video.scheduledFor).toLocaleString(DateTime.DATE_MED) }}</span>
-              <span class="scheduled-time">At {{ DateTime.fromISO(video.scheduledFor).toLocaleString(DateTime.TIME_SIMPLE) }}</span>
+              <span class="scheduled-for">{{ DateTime.fromISO(video.scheduledFor, {setZone: true}).toLocaleString(DateTime.DATE_MED) }}</span>
+              <span class="scheduled-time">At {{ DateTime.fromISO(video.scheduledFor, {setZone: true}).toLocaleString(DateTime.TIME_SIMPLE) }}</span>
               <div
                 v-if="new Date() > new Date(video.scheduledFor)"
                 class="status"
