@@ -16,7 +16,7 @@ export async function createOrConnectOAuth(
     profilePicture?: string;
   },
 ) {
-  const existingUser = await prisma.user.findUnique({
+  let existingUser = await prisma.user.findUnique({
     where: {
       email: email,
     },
@@ -37,6 +37,17 @@ export async function createOrConnectOAuth(
         accountId: data.accountId,
       },
     });
+
+    if (!existingUser.profilePicture && data.profilePicture) {
+      existingUser = await prisma.user.update({
+        where: {
+          id: existingUser.id,
+        },
+        data: {
+          profilePicture: data.profilePicture,
+        },
+      });
+    }
 
     return existingUser;
   } else if (!existingUser) {
