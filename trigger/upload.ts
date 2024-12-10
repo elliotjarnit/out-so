@@ -74,7 +74,6 @@ export const uploadTask = task({
                   }
                 },
                 {
-                  tags: [`user:${payload.user}`, `provider:${provider.id}`],
                   concurrencyKey: payload.user.toString(),
                   delay: DateTime.fromISO(date).toJSDate(),
                 },
