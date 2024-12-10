@@ -1,4 +1,4 @@
-import { metadata, task } from "@trigger.dev/sdk/v3";
+import { batch, metadata, task } from "@trigger.dev/sdk/v3";
 import { youtubeUploadTask } from "~/trigger/youtube/upload";
 import { DateTime } from "luxon";
 import { PrismaClient } from "@prisma/client";
@@ -27,6 +27,8 @@ export const uploadTask = task({
     };
   }) => {
     metadata.set("progress", 0);
+
+    let tasks = [];
 
     for (const date in payload.schedule) {
       for (const { videoId, to, tags } of payload.schedule[date]) {
@@ -61,8 +63,9 @@ export const uploadTask = task({
 
           switch (provider.type) {
             case "YOUTUBE":
-              await youtubeUploadTask.triggerAndWait(
-                {
+              tasks.push({
+                task: youtubeUploadTask,
+                payload: {
                   providerId: provider.id.toString(),
                   videoId: videoId,
                   user: payload.user,
@@ -73,15 +76,27 @@ export const uploadTask = task({
                     tags: tags,
                   }
                 },
-                {
-                  concurrencyKey: payload.user.toString(),
+                options: {
                   delay: DateTime.fromISO(date).toJSDate(),
-                },
-              );
+                }
+              })
               break;
           }
         }
       }
+    }
+
+    const { runs } = await batch.triggerByTaskAndWait(tasks);
+
+    const failed: string[] = [];
+    for (const result of runs) {
+      if (!result.ok) {
+        failed.push(result.id);
+      }
+    }
+
+    if (failed.length > 0) {
+      throw new Error("Failed to upload videos: " + failed.join(", "));
     }
 
     metadata.set("progress", 1);

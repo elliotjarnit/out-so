@@ -1,7 +1,8 @@
-import { task, metadata, logger } from "@trigger.dev/sdk/v3";
+import { task, metadata } from "@trigger.dev/sdk/v3";
 import { google } from "googleapis";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { refreshToken } from "~/trigger/utils";
+import { PrismaClient } from "@prisma/client";
 
 const S3 = new S3Client({
   region: "auto",
@@ -11,6 +12,8 @@ const S3 = new S3Client({
     secretAccessKey: process.env.AWS_SECRET ?? "",
   },
 });
+
+const prisma = new PrismaClient();
 
 export const youtubeUploadTask = task({
   id: "youtube-upload",
@@ -32,14 +35,23 @@ export const youtubeUploadTask = task({
     }
   }) => {
     metadata.set("progress", 0);
+    const provider = await prisma.provider.findUnique({
+      where: {
+        id: parseInt(payload.providerId),
+      },
+    })
+
+    if (!provider) {
+      throw new Error("Provider not found");
+    }
+
     const tokenData = await refreshToken({
-      id: payload.providerId,
       type: "YOUTUBE",
+      refreshToken: provider.refreshToken
     })
 
     if (!tokenData) {
-      logger.error("Failed to refresh token");
-      return;
+      throw new Error("Failed to refresh token");
     }
 
     const oauth2Client = new google.auth.OAuth2(
