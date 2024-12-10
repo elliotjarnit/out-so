@@ -53,23 +53,23 @@ export const uploadTask = task({
             });
           }
 
-          const tokenData = await refreshToken(provider)
+          const video = await prisma.video.findUnique({
+            where: {
+              id: parseInt(videoId),
+            },
+          })
 
           switch (provider.type) {
             case "YOUTUBE":
               await youtubeUploadTask.trigger(
                 {
                   providerId: provider.id.toString(),
-                  providerAuth: {
-                    access_token: tokenData?.access_token ?? "",
-                    refresh_token: tokenData?.refresh_token ?? "",
-                  },
                   videoId: videoId,
                   user: payload.user,
                   videoInfo: {
-                    title: "New Video",
-                    description: "New Video",
-                    thumbnailURL: "",
+                    title: video?.title || 'New Video',
+                    description: video?.description || 'Uploaded with Out',
+                    thumbnailURL: video?.thumbnail || '',
                     tags: tags,
                   }
                 },

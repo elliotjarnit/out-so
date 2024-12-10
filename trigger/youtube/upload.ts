@@ -1,6 +1,7 @@
-import { task, metadata } from "@trigger.dev/sdk/v3";
+import { task, metadata, logger } from "@trigger.dev/sdk/v3";
 import { google } from "googleapis";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { refreshToken } from "~/trigger/utils";
 
 const S3 = new S3Client({
   region: "auto",
@@ -21,10 +22,6 @@ export const youtubeUploadTask = task({
   },
   run: async (payload: {
     providerId: string;
-    providerAuth: {
-      access_token: string;
-      refresh_token: string;
-    };
     videoId: string;
     user: number;
     videoInfo: {
@@ -35,12 +32,22 @@ export const youtubeUploadTask = task({
     }
   }) => {
     metadata.set("progress", 0);
+    const tokenData = await refreshToken({
+      id: payload.providerId,
+      type: "YOUTUBE",
+    })
+
+    if (!tokenData) {
+      logger.error("Failed to refresh token");
+      return;
+    }
+
     const oauth2Client = new google.auth.OAuth2(
       "224277048314-i797n4jb657dqahih6ldnmp37llsnqug.apps.googleusercontent.com",
       process.env.YOUTUBE_SECRET ?? "",
       process.env.BASE_URL + "/link/done",
     );
-    oauth2Client.setCredentials(payload.providerAuth);
+    oauth2Client.setCredentials(tokenData);
 
     const youtube = google.youtube({
       version: "v3",
