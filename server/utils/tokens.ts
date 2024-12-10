@@ -127,15 +127,15 @@ export async function removeAccessToken(id: string) {
 }
 
 const key = runtimeConfig.private.oauthEncryptionKey;
-const cryptoKey = await crypto.subtle.importKey(
-  "raw",
-  Buffer.from(key, "base64"),
-  { name: "AES-GCM" },
-  false,
-  ["encrypt", "decrypt"],
-);
 
 async function encryptToken(token: string) {
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    Buffer.from(key, "base64"),
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"],
+  );
   const iv = crypto.getRandomValues(new Uint8Array(12)); // Generate a random initialization vector
   const encrypted = await crypto.subtle.encrypt(
     {
@@ -155,6 +155,13 @@ async function encryptToken(token: string) {
 }
 
 async function decryptToken(encryptedToken: string) {
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    Buffer.from(key, "base64"),
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"],
+  );
   const combinedBuffer = Uint8Array.from(atob(encryptedToken), (c) =>
     c.charCodeAt(0),
   );
