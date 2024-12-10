@@ -61,7 +61,7 @@ export const uploadTask = task({
 
           switch (provider.type) {
             case "YOUTUBE":
-              await youtubeUploadTask.trigger(
+              await youtubeUploadTask.triggerAndWait(
                 {
                   providerId: provider.id.toString(),
                   videoId: videoId,
