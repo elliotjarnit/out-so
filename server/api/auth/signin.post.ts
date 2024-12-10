@@ -33,14 +33,14 @@ export default eventHandler(async (event) => {
       where: {
         username,
       },
+      include: {
+        credentials: {
+          where: {
+            type: EMAIL_PASSWORD,
+          },
+        },
+      },
     });
-
-    if (!existingUser) {
-      throw createError({
-        message: "User not found",
-        statusCode: 404,
-      });
-    }
   } else if (email) {
     if (!validateEmail(email)) {
       throw createError({
@@ -53,20 +53,34 @@ export default eventHandler(async (event) => {
       where: {
         email,
       },
+      include: {
+        credentials: {
+          where: {
+            type: EMAIL_PASSWORD,
+          },
+        },
+      },
     });
+  }
 
-    if (!existingUser) {
-      throw createError({
-        message: "User not found",
-        statusCode: 404,
-      });
-    }
+  if (!existingUser) {
+    throw createError({
+      message: "User not found",
+      statusCode: 404,
+    });
+  }
+
+  if (!existingUser.credentials || existingUser.credentials.length !== 1) {
+    throw createError({
+      message: "Invalid password",
+      statusCode: 400,
+    });
   }
 
   const argon = new Argon2id();
 
   const validPassword = argon.verify(
-    existingUser.passwordHash,
+    existingUser.credentials[0].hashedPassword,
     password + runtimeConfig.private.pepper,
   );
   if (!validPassword) {

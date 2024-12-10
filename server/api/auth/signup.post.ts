@@ -43,7 +43,14 @@ export default eventHandler(async (event) => {
     data: {
       username: body?.username,
       email: body?.email,
-      passwordHash: passwordHash,
+      credentials: {
+        create: [
+          {
+            type: "EMAIL_PASSWORD",
+            hashedPassword: passwordHash,
+          },
+        ],
+      },
     },
     select: {
       id: true,

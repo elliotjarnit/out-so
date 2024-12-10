@@ -1,10 +1,82 @@
 import type { H3Event } from "h3";
-import { PrismaClient } from '@prisma/client';
-import { randomBytes } from 'crypto';
+import { PrismaClient } from "@prisma/client";
+import { randomBytes } from "crypto";
 
 const prisma = new PrismaClient();
 const resend = useResend();
 const runtimeConfig = useRuntimeConfig();
+
+export async function createOrConnectOAuth(
+  account: "GOOGLE",
+  email: string,
+  emailVerified: boolean,
+  data: {
+    accountId: string;
+    accessToken: string;
+    refreshToken: string;
+    accessTokenExpires: Date;
+    refreshTokenExpires: Date;
+    scope: string;
+    username: string;
+    profilePicture?: string;
+  },
+) {
+  const existingUser = await prisma.user.findUnique({
+    where: {
+      email: email,
+    },
+  });
+
+  if (existingUser && !emailVerified) {
+    throw createError({
+      statusMessage: "Could not link existing account successfully",
+      statusCode: 401,
+    });
+  }
+
+  if (existingUser && emailVerified) {
+    await prisma.userCredential.create({
+      data: {
+        type: account,
+        userId: existingUser.id,
+        accountId: data.accountId,
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+        accessTokenExpiresAt: data.accessTokenExpires,
+        refreshTokenExpiresAt: data.refreshTokenExpires,
+      },
+    });
+
+    return existingUser;
+  } else if (!existingUser) {
+    return await prisma.user.create({
+      data: {
+        username: data.username,
+        email: email,
+        emailVerified: emailVerified,
+        profilePicture: data.profilePicture ? data.profilePicture : undefined,
+        credentials: {
+          create: [
+            {
+              type: account,
+              accountId: data.accountId,
+              accessToken: data.accessToken,
+              refreshToken: data.refreshToken,
+              accessTokenExpiresAt: data.refreshTokenExpires,
+              refreshTokenExpiresAt: data.refreshTokenExpires,
+              scope: data.scope,
+            },
+          ],
+        },
+      },
+    });
+  }
+
+  throw createError({
+    statusMessage: "Unknown Error",
+    statusCode: 401,
+  });
+}
 
 export async function sendVerificationEmail(email: string, userId: number) {
   const token = generateRandomString(32);
@@ -20,14 +92,14 @@ export async function sendVerificationEmail(email: string, userId: number) {
       userId,
       expires: date,
     },
-  })
+  });
 
   const emailData = await resend.emails.send({
-    from: 'Out.so <noreply@out.so>',
+    from: "Out.so <noreply@out.so>",
     to: [email],
-    subject: 'Verify your email',
+    subject: "Verify your email",
     text: `Click this link to verify your email: ${runtimeConfig.public.baseURL}/verify/${tokenData.token}`,
-  })
+  });
 
   if (emailData.error) {
     console.error(emailData.error);

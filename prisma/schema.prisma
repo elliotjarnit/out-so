@@ -15,17 +15,39 @@ datasource db {
 }
 
 model User {
-  id                Int                 @id @default(autoincrement())
-  email             String              @unique @db.Citext
-  passwordHash      String
-  username          String              @unique @db.Citext
-  emailVerified     Boolean             @default(false)
-  setupCompleted    Boolean             @default(false)
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
-  providers         Provider[]
-  videos            Video[]
-  VerificationToken VerificationToken[]
+  id                 Int                 @id @default(autoincrement())
+  email              String              @unique @db.Citext
+  username           String              @unique @db.Citext
+  profilePicture     String?
+  emailVerified      Boolean             @default(false)
+  setupCompleted     Boolean             @default(false)
+  providers          Provider[]
+  videos             Video[]
+  verificationTokens VerificationToken[]
+  credentials        UserCredential[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model UserCredential {
+  id                    Int            @id @default(autoincrement())
+  type                  CredentialType
+  userId                Int
+  user                  User           @relation(fields: [userId], references: [id])
+  accountId             String?
+  hashedPassword        String?
+  accessToken           String?
+  refreshToken          String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+}
+
+enum CredentialType {
+  EMAIL_PASSWORD
+  GOOGLE
 }
 
 model VerificationToken {
@@ -47,7 +69,7 @@ model Provider {
   data         Json
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
-  Video        Video[]
+  videos       Video[]
 }
 
 model Video {
