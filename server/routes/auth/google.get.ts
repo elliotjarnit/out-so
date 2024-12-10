@@ -17,7 +17,7 @@ export default defineOAuthGoogleEventHandler({
       },
     );
 
-    await setUserSession(event, {
+    await replaceUserSession(event, {
       user: {
         id: newUser.id,
         username: newUser.username,
