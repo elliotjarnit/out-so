@@ -76,7 +76,7 @@ async function killTask() {
           <div class="task-platforms">
             <SelectedAccountsDisplay :accounts="selectedTask?.fromAccounts" no-label platform-type size="large" />
             <IconArrowRight class="right-arrow" />
-            <div v-if="selectedTask?.toAccounts && selectedTask?.toAccounts.length > 1" class="to-accounts">
+            <div v-if="selectedTask?.toAccounts && selectedTask?.toAccounts.length > 0" class="to-accounts">
               <div v-for="account in selectedTask?.toAccounts" :key="account.id" class="to-account">
                 <PlatformCircle :type="account.type" :picture="account.data.picture" size="50" />
                 <span class="complete">{{ completeVideos.length }} / {{ selectedTask?.videos?.length }} Complete</span>
@@ -153,6 +153,7 @@ async function killTask() {
     .task-date {
       font-size: 1.2rem;
       font-weight: 400;
+      text-align: center;
     }
 
     .task-platforms {
