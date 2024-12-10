@@ -105,7 +105,7 @@ export const youtubeVideoImportTask = task({
     const upload = new Upload({
       client: S3,
       params: {
-        Bucket: process.env.CF_BUCKET ?? "nuxt-blob",
+        Bucket: process.env.CF_BUCKET ?? "out-videos",
         Key: blobLocation,
         Body: video,
       },

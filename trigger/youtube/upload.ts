@@ -69,7 +69,7 @@ export const youtubeUploadTask = task({
     const blobLocation = `${payload.user}/${payload.videoId}.mp4`;
 
     const command = new GetObjectCommand({
-      Bucket: process.env.CF_BUCKET ?? "nuxt-blob",
+      Bucket: process.env.CF_BUCKET ?? "out-videos",
       Key: blobLocation,
     });
 

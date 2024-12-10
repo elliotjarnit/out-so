@@ -2,7 +2,6 @@ import { batch, metadata, task } from "@trigger.dev/sdk/v3";
 import { youtubeUploadTask } from "~/trigger/youtube/upload";
 import { DateTime } from "luxon";
 import { PrismaClient } from "@prisma/client";
-import { refreshToken } from "~/trigger/utils";
 
 const prisma = new PrismaClient();
 
@@ -28,7 +27,7 @@ export const uploadTask = task({
   }) => {
     metadata.set("progress", 0);
 
-    let tasks = [];
+    const tasks = [];
 
     for (const date in payload.schedule) {
       for (const { videoId, to, tags } of payload.schedule[date]) {
