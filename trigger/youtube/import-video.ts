@@ -27,7 +27,7 @@ export const youtubeVideoImportTask = task({
     user: number;
     accessToken: string;
   }) => {
-    await metadata.set("progress", 0);
+    metadata.set("progress", 0);
     logger.info("Importing video " + payload.videoId);
 
     const options = {
@@ -137,6 +137,6 @@ export const youtubeVideoImportTask = task({
     logger.info("Blob location updated in database", parse(blobUpdate));
 
     logger.info("Video imported successfully");
-    await metadata.set("progress", 1);
+    metadata.set("progress", 1);
   },
 });

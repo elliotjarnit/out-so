@@ -74,7 +74,7 @@ function formatDate(date: DateTime) {
         Killed
       </UIButton>
       <UIButton
-        v-else-if="status === 'FINISHED'"
+        v-else-if="status === 'COMPLETED'"
         class="status-button finished"
       >
         Finished

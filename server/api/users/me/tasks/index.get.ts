@@ -96,7 +96,7 @@ function adjustStatus(status: string): TaskStatus {
     case "FROZEN":
       return "RUNNING" as TaskStatus;
     case "COMPLETED":
-      return "FINISHED" as TaskStatus;
+      return "COMPLETED" as TaskStatus;
     case "CANCELED":
       return "KILLED" as TaskStatus;
     case "FAILED":

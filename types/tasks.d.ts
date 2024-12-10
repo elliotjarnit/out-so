@@ -2,7 +2,7 @@ declare const enum TaskStatus {
   QUEUED = "QUEUED",
   RUNNING = "RUNNING",
   PAUSED = "PAUSED",
-  FINISHED = "FINISHED",
+  COMPLETED = "COMPLETED",
   KILLED = "KILLED",
   ERROR = "ERROR",
 }
