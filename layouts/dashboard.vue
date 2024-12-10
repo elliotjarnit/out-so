@@ -9,7 +9,11 @@ const { user } = useUserSession();
     <div class="sidebar-header">
       <div class="user-info" @click="navigateTo(`/@${user?.username}`)">
         <!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
-        <img class="pfp" src="~/assets/defaultpfp.png" alt="Profile Picture" />
+        <img
+          class="pfp"
+          :src="user?.profilePicture || '/defaultpfp.png'"
+          alt="Profile Picture"
+        />
         <span class="username">{{ user?.username ?? "User" }}</span>
       </div>
       <NuxtLink id="notification-link" to="/dashboard/notifications">

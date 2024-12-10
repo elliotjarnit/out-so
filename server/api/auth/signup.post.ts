@@ -52,17 +52,17 @@ export default eventHandler(async (event) => {
         ],
       },
     },
-    select: {
-      id: true,
-      username: true,
-      email: true,
-      setupCompleted: true,
-      emailVerified: true,
-    },
   });
 
   await replaceUserSession(event, {
-    user,
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      setupCompleted: user.setupCompleted,
+      emailVerified: user.emailVerified,
+      profilePicture: user.profilePicture || undefined,
+    },
     loggedInAt: DateTime.now(),
   });
 

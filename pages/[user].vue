@@ -109,7 +109,11 @@ useSeoMeta({
 <template>
   <div class="container">
     <header>
-      <img src="~/assets/logo/small-dark.png" alt="Out.so logo" @click="navigateTo('/')" />
+      <img
+        src="~/assets/logo/small-dark.png"
+        alt="Out.so logo"
+        @click="navigateTo('/')"
+      />
       <h1 class="path">
         <span>/</span>
         {{ user.toLowerCase() }}
@@ -137,21 +141,40 @@ useSeoMeta({
               <div class="main-social">
                 <div class="img-container">
                   <div class="gradient" />
-                  <img src="~/assets/defaultpfp.png" alt="" />
+                  <img
+                    :src="user?.profilePicture || '/defaultpfp.png'"
+                    alt="Profile Picture"
+                  />
                 </div>
               </div>
               <div class="socials">
                 <div class="group">
-                  <div v-for="account in firstHalfAccounts" :key="account.id" class="social" @click="openSocialLink(account)">
+                  <div
+                    v-for="account in firstHalfAccounts"
+                    :key="account.id"
+                    class="social"
+                    @click="openSocialLink(account)"
+                  >
                     <div class="social-bg">
-                      <Icon :name="getIconName(account.type)" class="social-icon" />
+                      <Icon
+                        :name="getIconName(account.type)"
+                        class="social-icon"
+                      />
                     </div>
                   </div>
                 </div>
                 <div class="group">
-                  <div v-for="account in secondHalfAccounts" :key="account.id" class="social" @click="openSocialLink(account)">
+                  <div
+                    v-for="account in secondHalfAccounts"
+                    :key="account.id"
+                    class="social"
+                    @click="openSocialLink(account)"
+                  >
                     <div class="social-bg">
-                      <Icon :name="getIconName(account.type)" class="social-icon" />
+                      <Icon
+                        :name="getIconName(account.type)"
+                        class="social-icon"
+                      />
                     </div>
                   </div>
                 </div>
@@ -183,9 +206,7 @@ useSeoMeta({
               </div>
               <div class="user-container">
                 <h3>{{ user }}</h3>
-                <p>
-                  is using Out to share their content with the world.
-                </p>
+                <p>is using Out to share their content with the world.</p>
               </div>
             </div>
             <div class="black-bar">
@@ -204,9 +225,16 @@ useSeoMeta({
                 alt="Out.so logo"
               />
               <div class="socials">
-                <div v-for="account in accountsData" :key="account.id" class="social">
+                <div
+                  v-for="account in accountsData"
+                  :key="account.id"
+                  class="social"
+                >
                   <div class="social-bg">
-                    <Icon :name="getIconName(account.type)" class="social-icon" />
+                    <Icon
+                      :name="getIconName(account.type)"
+                      class="social-icon"
+                    />
                   </div>
                 </div>
               </div>

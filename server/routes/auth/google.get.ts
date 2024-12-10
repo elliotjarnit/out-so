@@ -24,6 +24,7 @@ export default defineOAuthGoogleEventHandler({
         email: newUser.email,
         setupCompleted: newUser.setupCompleted,
         emailVerified: newUser.emailVerified,
+        profilePicture: newUser.profilePicture || undefined,
       },
       loggedInAt: DateTime.now(),
     });

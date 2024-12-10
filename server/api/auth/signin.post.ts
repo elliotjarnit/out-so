@@ -36,7 +36,7 @@ export default eventHandler(async (event) => {
       include: {
         credentials: {
           where: {
-            type: EMAIL_PASSWORD,
+            type: "EMAIL_PASSWORD",
           },
         },
       },
@@ -56,7 +56,7 @@ export default eventHandler(async (event) => {
       include: {
         credentials: {
           where: {
-            type: EMAIL_PASSWORD,
+            type: "EMAIL_PASSWORD",
           },
         },
       },
@@ -96,6 +96,7 @@ export default eventHandler(async (event) => {
     email: existingUser.email,
     setupCompleted: existingUser.setupCompleted,
     emailVerified: existingUser.emailVerified,
+    profilePicture: existingUser.profilePicture || undefined,
   };
 
   await replaceUserSession(event, {
