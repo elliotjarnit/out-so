@@ -12,11 +12,6 @@ export async function createOrConnectOAuth(
   emailVerified: boolean,
   data: {
     accountId: string;
-    accessToken: string;
-    refreshToken: string;
-    accessTokenExpires: Date;
-    refreshTokenExpires: Date;
-    scope: string;
     username: string;
     profilePicture?: string;
   },
@@ -40,10 +35,6 @@ export async function createOrConnectOAuth(
         type: account,
         userId: existingUser.id,
         accountId: data.accountId,
-        accessToken: data.accessToken,
-        refreshToken: data.refreshToken,
-        accessTokenExpiresAt: data.accessTokenExpires,
-        refreshTokenExpiresAt: data.refreshTokenExpires,
       },
     });
 
@@ -60,11 +51,6 @@ export async function createOrConnectOAuth(
             {
               type: account,
               accountId: data.accountId,
-              accessToken: data.accessToken,
-              refreshToken: data.refreshToken,
-              accessTokenExpiresAt: data.refreshTokenExpires,
-              refreshTokenExpiresAt: data.refreshTokenExpires,
-              scope: data.scope,
             },
           ],
         },
