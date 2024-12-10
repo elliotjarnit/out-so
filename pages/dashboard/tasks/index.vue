@@ -28,10 +28,10 @@ const filteredTasks = computed(() => {
         v-for="task in filteredTasks"
         :key="task.id"
         :status="task.status"
-        :created-at="DateTime.fromISO(task.createdAt, {setZone: true})"
+        :created-at="DateTime.fromISO(task.createdAt)"
         :finished-at="
         task.finishedAt
-          ? DateTime?.fromISO(task?.finishedAt, {setZone: true})
+          ? DateTime?.fromISO(task?.finishedAt)
           : undefined
       "
         :from-accounts="task.fromAccounts"
