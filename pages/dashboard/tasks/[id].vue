@@ -98,6 +98,7 @@ async function killTask() {
             </div>
             <div class="video-status">
               <span class="scheduled-for">{{ DateTime.fromISO(video.scheduledFor).toLocaleString(DateTime.DATE_MED) }}</span>
+              <span class="scheduled-time">At {{ DateTime.fromISO(video.scheduledFor).toLocaleString(DateTime.TIME_SIMPLE) }}</span>
               <div
                 v-if="new Date() > new Date(video.scheduledFor)"
                 class="status"
@@ -244,7 +245,7 @@ async function killTask() {
       .video-status {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 2px;
 
         .scheduled-for {
           font-size: 0.8rem;
@@ -257,6 +258,12 @@ async function killTask() {
           border-radius: 50vh;
           border: 2px solid #000000;
           padding: 4px 16px;
+          margin-top: 8px;
+        }
+
+        .scheduled-time {
+          font-size: 0.65rem;
+          font-weight: 400;
         }
       }
     }
