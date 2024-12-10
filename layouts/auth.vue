@@ -1,36 +1,35 @@
 <script setup lang="ts">
 // Shared layout for auth pages which allows smooth transition between login and register fields
-import signIn from "~/utils/signIn";
 
 const navigatedTo = ref(false);
-const emailState = useState('auth-email');
-const passwordState = useState('auth-password');
-const usernameState = useState('auth-username');
+const emailState = useState("auth-email");
+const passwordState = useState("auth-password");
+const usernameState = useState("auth-username");
 const router = useRouter();
 const route = useRoute();
 
 const dontRenavigate = ref(false);
 
 async function checkIfEmailExists(email: string) {
-  const data = await $fetch('/api/auth/user-exists', {
-    method: 'POST',
+  const data = await $fetch("/api/auth/user-exists", {
+    method: "POST",
     body: JSON.stringify({ email }),
-  })
+  });
 
   return data?.exists || false;
 }
 
 async function checkIfUsernameExists(username: string) {
-  const data = await $fetch('/api/auth/user-exists', {
-    method: 'POST',
+  const data = await $fetch("/api/auth/user-exists", {
+    method: "POST",
     body: JSON.stringify({ username }),
-  })
+  });
 
   return data?.exists || false;
 }
 
 async function continueAction() {
-  if (route.path === '/get-started') {
+  if (route.path === "/get-started") {
     navigatedTo.value = true;
     let exists: boolean;
     if (isEmail(emailState.value as string)) {
@@ -41,93 +40,101 @@ async function continueAction() {
 
     if (exists) {
       await router.push({
-        path: '/login',
+        path: "/login",
         query: {
-          animate: 'true'
+          animate: "true",
         },
       });
     } else {
       await router.push({
-        path: '/register',
+        path: "/register",
         query: {
-          animate: 'true'
+          animate: "true",
         },
       });
 
       if (!isEmail) {
         usernameState.value = emailState.value as string;
-        emailState.value = '';
+        emailState.value = "";
         dontRenavigate.value = true;
       }
     }
-  } else if (route.path === '/login') {
+  } else if (route.path === "/login") {
     if (isEmail(emailState.value as string)) {
       await signIn({
         email: emailState.value as string,
         password: passwordState.value as string,
-      })
+      });
     } else {
       await signIn({
         username: emailState.value as string,
         password: passwordState.value as string,
-      })
+      });
     }
-  } else if (route.path === '/register') {
+  } else if (route.path === "/register") {
     await signUp({
       email: emailState.value as string,
       password: passwordState.value as string,
       username: usernameState.value as string,
-    })
+    });
   }
 }
 
-
 // Watch email
-watch(emailState, (newEmail) => {
-  if (route.path !== '/get-started' && navigatedTo.value && !dontRenavigate.value) {
-    router.push('/get-started');
-    passwordState.value = '';
-    usernameState.value = '';
+watch(emailState, () => {
+  if (
+    route.path !== "/get-started" &&
+    navigatedTo.value &&
+    !dontRenavigate.value
+  ) {
+    router.push("/get-started");
+    passwordState.value = "";
+    usernameState.value = "";
   }
 });
 
 // Enter key press
 onMounted(() => {
-  document.addEventListener('keyup', (e) => {
-    if (e.key === 'Enter') {
+  document.addEventListener("keyup", (e) => {
+    if (e.key === "Enter") {
       continueAction();
     }
   });
 });
+
+function loginWithGoogle() {
+  window.open("/auth/google");
+}
 </script>
 
 <template>
   <NuxtLayout name="simple">
     <div class="auth">
-      <span class="title" v-if="route.path !== '/register'">Let's start creating.</span>
-      <span class="title" v-else>Register your account</span>
+      <span v-if="route.path !== '/register'" class="title">
+        Let's start creating.
+      </span>
+      <span v-else class="title">Register your account</span>
       <div class="login-options">
         <UIButton
           color="light"
           icon="logos:google-icon"
           class="google-button"
+          @click="loginWithGoogle"
         >
           Continue with Google
         </UIButton>
         <span>OR</span>
         <div class="info-form">
           <UIInput
-            :label="(route.path === '/register' ? '' : 'Username or ') + 'Email'"
             v-model="emailState"
+            :label="
+              (route.path === '/register' ? '' : 'Username or ') + 'Email'
+            "
             @keyup.enter="continueAction"
           />
           <slot />
-          <UIButton
-            color="dark"
-            @click="continueAction"
-            class="continue-btn"
-          >
-            {{ route.path !== '/register' ? 'Continue' : 'Register'}}
+          <UIButton color="dark" class="continue-btn" @click="continueAction">
+            {{ route.path !== "/register" ? "Continue" : "Register" }}
           </UIButton>
         </div>
       </div>
@@ -158,7 +165,7 @@ onMounted(() => {
   }
 
   span {
-    color: #4A4A4A;
+    color: #4a4a4a;
     text-align: center;
     font-family: Inter, sans-serif;
     font-size: 0.8rem;
