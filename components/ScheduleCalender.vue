@@ -10,6 +10,12 @@ const month = ref(today.month);
 
 const model = defineModel<DateTime | null>();
 
+const emit = defineEmits([
+  "click-every-day",
+  "click-every-other-day",
+  "click-custom",
+]);
+
 // Watch for month changes and set model to null
 watch(
   () => month.value,
@@ -26,15 +32,31 @@ watch(
         <div class="quick-options">
           <span class="title">Quick Schedule</span>
           <div class="options">
-            <UIButton icon="iconoir:clock" color="light" size="small"
-              >Every Day</UIButton
+            <UIButton
+              icon="iconoir:clock"
+              color="light"
+              size="small"
+              @click="emit('click-every-day')"
             >
-            <UIButton icon="iconoir:clock" color="light" size="small"
-              >Every 2 Days</UIButton
+              Every Day
+            </UIButton>
+            <UIButton
+              icon="iconoir:clock"
+              color="light"
+              size="small"
+              @click="emit('click-every-other-day')"
             >
-            <UIButton icon="iconoir:clock" color="light" size="small"
-              >Custom</UIButton
+              Every 2 Days
+            </UIButton>
+            <UIButton
+              icon="iconoir:clock"
+              color="light"
+              size="small"
+              disabled
+              @click="emit('click-custom')"
             >
+              Custom
+            </UIButton>
           </div>
         </div>
         <div class="month-options">

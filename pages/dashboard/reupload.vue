@@ -289,14 +289,14 @@ const finalSchedule = computed(() => {
 });
 
 async function createScheduleTask() {
-  const { id } = await fetchWithAuth("/api/tasks/upload", {
+  const run = await fetchWithAuth("/api/tasks/upload", {
     method: "POST",
     body: {
       schedule: finalSchedule.value,
     },
   });
 
-  await navigateTo("/dashboard/tasks/" + id);
+  await navigateTo("/dashboard/tasks/" + run.id);
 }
 
 const filteredVideos = computed<any[]>(() => {
@@ -362,6 +362,22 @@ function hideTagInput() {
   setTimeout(() => {
     creatingTag.value = false;
   }, 20);
+}
+
+function autoSchedule(everyXDays: number) {
+  schedule.value = {};
+
+  for (const video in videosToReupload.value) {
+    videosToReupload.value[video]["schedule-date"] = null;
+  }
+
+  let date = DateTime.now().startOf("day");
+  for (const video in videosToReupload.value) {
+    selectedCalenderDate.value = date;
+    videosToReupload.value[video]["schedule-date"] = date.toISO();
+    schedule.value[date.toISO()] = [videosToReupload.value[video].id];
+    date = date.plus({ days: everyXDays });
+  }
 }
 </script>
 
@@ -454,7 +470,12 @@ function hideTagInput() {
       </div>
     </div>
     <div v-else-if="page === 2" class="page-2">
-      <ScheduleCalender v-model="selectedCalenderDate" :schedule="schedule" />
+      <ScheduleCalender
+        v-model="selectedCalenderDate"
+        :schedule="schedule"
+        @click-every-day="autoSchedule(1)"
+        @click-every-other-day="autoSchedule(2)"
+      />
       <div class="lower">
         <VideoGrid
           v-model="videosToReupload"
