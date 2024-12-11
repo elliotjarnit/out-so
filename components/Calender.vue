@@ -30,15 +30,17 @@ const firstDay = computed(() => {
     year: today.year,
     month: props.month,
     day: 1,
-  }).weekday - 1;
+  }).weekday;
 });
 
 const daysInMonth = computed(() => {
-  return DateTime.fromObject({
-    year: today.year,
-    month: props.month,
-    day: 1,
-  }).daysInMonth || 30;
+  return (
+    DateTime.fromObject({
+      year: today.year,
+      month: props.month,
+      day: 1,
+    }).daysInMonth || 30
+  );
 });
 
 const rowsNeeded = computed(() => {
@@ -60,18 +62,27 @@ function videosForDay(day: number) {
     month: props.month,
     day,
   });
-  return props.schedule[date.toISO() ?? ''] || [];
+  return props.schedule[date.toISO() ?? ""] || [];
 }
 
 const selectedDay = computed(() => {
   if (!model.value) return 0;
   return model.value.day;
 });
+
+const daysNeededBefore = computed(() => {
+  if (firstDay.value === 7) return 0;
+  return firstDay.value;
+});
 </script>
 
 <template>
-  <div class="calender" :class="{'strict': !flexible}">
-    <div v-for="i in firstDay" :key="i" class="calender-box empty"></div>
+  <div class="calender" :class="{ strict: !flexible }">
+    <div
+      v-for="i in daysNeededBefore"
+      :key="i"
+      class="calender-box empty"
+    ></div>
 
     <div
       v-for="day in daysInMonth"
@@ -82,14 +93,15 @@ const selectedDay = computed(() => {
         selectable: selectable,
         selected: selectedDay === day,
       }"
-      @click="() => {
-        if (selectable) {
-          model = DateTime.fromObject({
-            year: today.year,
-            month: props.month,
-            day,
-          })
-         }
+      @click="
+        () => {
+          if (selectable) {
+            model = DateTime.fromObject({
+              year: today.year,
+              month: props.month,
+              day,
+            });
+          }
         }
       "
     >
@@ -135,6 +147,10 @@ const selectedDay = computed(() => {
   &:not(.strict) {
     height: 100%;
   }
+}
+
+.calender-empty {
+  background-color: v-bind(cssBackground);
 }
 
 .calender-box {
