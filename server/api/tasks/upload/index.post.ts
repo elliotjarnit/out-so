@@ -50,7 +50,7 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  await uploadTask.trigger(
+  const run = await uploadTask.trigger(
     {
       user: user?.id,
       schedule: body.schedule,
@@ -59,12 +59,13 @@ export default defineEventHandler(async (event) => {
       tags: [
         `user:${user?.id}`,
         ...uniqueFromProviders.map((provider) => `from-provider:${provider}`),
-        ...uniqueProviders.map((provider) => `to-provider:${provider}`)
+        ...uniqueProviders.map((provider) => `to-provider:${provider}`),
       ],
       concurrencyKey: user?.id.toString(),
     },
   );
 
-  setResponseStatus(event, 204);
-  return;
+  return {
+    id: run.id.replace("run_", ""),
+  };
 });

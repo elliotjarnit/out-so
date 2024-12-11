@@ -289,12 +289,14 @@ const finalSchedule = computed(() => {
 });
 
 async function createScheduleTask() {
-  await fetchWithAuth("/api/tasks/upload", {
+  const { id } = await fetchWithAuth("/api/tasks/upload", {
     method: "POST",
     body: {
       schedule: finalSchedule.value,
     },
   });
+
+  await navigateTo("/dashboard/tasks/" + id);
 }
 
 const filteredVideos = computed<any[]>(() => {
