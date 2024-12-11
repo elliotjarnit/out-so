@@ -384,7 +384,7 @@ function autoSchedule(everyXDays: number) {
 <template>
   <div class="container">
     <div class="header">
-      <span>{{ page === 1 ? "Reupload" : "Schedule" }}</span>
+      <span v-if="page !== 4">{{ page === 1 ? "Reupload" : "Schedule" }}</span>
       <UIInput
         v-if="page === 1"
         v-model="search"

@@ -1,18 +1,26 @@
 <script setup lang="ts">
 const props = defineProps<{
-  color?: 'light' | 'dark';
+  color?: "light" | "dark";
   icon?: string;
   trailing?: boolean;
   disabled?: boolean;
   loading?: boolean;
-  size?: 'x-small' | 'small' | 'medium' | 'large';
+  size?: "x-small" | "small" | "medium" | "large";
 }>();
 
-const size = props.size || 'medium';
+const size = props.size || "medium";
 </script>
 
 <template>
-  <button class="button" :class="{light: color == 'light' || !color, dark: color == 'dark', disabled: disabled, [size]: size}">
+  <button
+    class="button"
+    :class="{
+      light: color == 'light' || !color,
+      dark: color == 'dark',
+      disabled: disabled,
+      [size]: size,
+    }"
+  >
     <Icon v-if="icon && !trailing && !loading" :name="icon" class="icon" />
     <slot v-if="!loading" />
     <LoadingSpinner v-if="loading" class="loading" />
@@ -57,14 +65,14 @@ const size = props.size || 'medium';
   }
 
   &.light {
-    background-color: #FFF;
+    background-color: #fff;
     color: #000;
-    border: 2px solid #EDEDED;
+    border: 2px solid #000000;
   }
 
   &.dark {
     background-color: #000;
-    color: #FFF;
+    color: #fff;
     border: 2px solid #000;
   }
 

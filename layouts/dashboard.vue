@@ -60,6 +60,14 @@ const { user } = useUserSession();
         </NuxtLink>
       </div>
       <div class="sidebar-links-bottom">
+        <NuxtLink
+          class="link"
+          :class="{ selected: route.path == '/dashboard/settings' }"
+          to="/dashboard/settings"
+        >
+          <Icon name="iconoir:settings" />
+          Settings
+        </NuxtLink>
         <a class="link" @click="signOut()">
           <Icon name="iconoir:log-out" />
           Log Out
