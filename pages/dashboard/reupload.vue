@@ -602,11 +602,13 @@ function hideTagInput() {
       </div>
     </div>
     <div v-else-if="page === 4" class="page-4">
-      <span class="title">Finalize</span>
-      <ScheduleVisual :schedule="finalSchedule" />
-      <div class="actions">
-        <UIButton color="dark" @click="createScheduleTask"> Finish </UIButton>
-        <UIButton color="light" @click="page = 3"> Back </UIButton>
+      <div class="visual">
+        <span class="title">Finalize</span>
+        <ScheduleVisual :schedule="finalSchedule" />
+        <div class="actions">
+          <UIButton color="light" @click="page = 3"> Back </UIButton>
+          <UIButton color="dark" @click="createScheduleTask"> Finish </UIButton>
+        </div>
       </div>
     </div>
   </div>
@@ -942,6 +944,41 @@ function hideTagInput() {
       gap: 1rem;
       padding: 1rem;
       width: 40%;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+}
+
+.page-4 {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .visual {
+    width: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 32px;
+
+    .title {
+      font-size: 2.2rem;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 0 48px;
 
       button {
         width: 100%;
