@@ -1,6 +1,5 @@
-import type {Prisma} from "@prisma/client";
-import { PrismaClient} from "@prisma/client";
-import { addAccessToken } from "~/server/utils/tokens";
+import type { Prisma } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -8,25 +7,25 @@ export async function removeExistingIds(ids: string[]) {
   const videoExistsQuery = await prisma.video.findMany({
     where: {
       uploadedTo: {
-        path: ['$[*].platformId'],
-        array_contains: [...ids]
-      }
-    }
+        path: ["$[*].platformId"],
+        array_contains: [...ids],
+      },
+    },
   });
 
-  const existingIds: string[] = []
+  const existingIds: string[] = [];
 
   // If there are any existing videos, add their platformIds to the 'existingIds' array
   videoExistsQuery.forEach((video) => {
     ((video?.uploadedTo ?? []) as Prisma.JsonArray).forEach((platform) => {
       const platformId = (platform as any)?.platformId;
       if (ids.includes(platformId) && !existingIds.includes(platformId)) {
-        existingIds.push(platformId)
+        existingIds.push(platformId);
       }
-    })
-  })
+    });
+  });
 
-  return ids.filter(id => !existingIds.includes(id));
+  return ids.filter((id) => !existingIds.includes(id));
 }
 
 export function parse(object: any) {
@@ -38,36 +37,42 @@ export async function refreshToken(provider: any) {
   let expiresIn: number;
   switch (provider.type) {
     case "YOUTUBE": {
-      const response = await fetch("https://www.googleapis.com/oauth2/v4/token", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+      const response = await fetch(
+        "https://www.googleapis.com/oauth2/v4/token",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
+            client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
+            refresh_token: provider.refreshToken,
+            grant_type: "refresh_token",
+          }),
         },
-        body: new URLSearchParams({
-          client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
-          client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
-          refresh_token: provider.refreshToken,
-          grant_type: "refresh_token",
-        }),
-      });
+      );
       const tokenData: any = await response.json();
       token = tokenData.access_token;
       expiresIn = tokenData.expires_in;
       break;
     }
     case "TIKTOK": {
-      const response = await fetch("https://open-api.tiktok.com/oauth/refresh_token", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
+      const response = await fetch(
+        "https://open-api.tiktok.com/oauth/refresh_token",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
+            client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
+            refresh_token: provider.refreshToken,
+            grant_type: "refresh_token",
+          }),
         },
-        body: new URLSearchParams({
-          client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
-          client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
-          refresh_token: provider.refreshToken,
-          grant_type: "refresh_token",
-        }),
-      });
+      );
       const tokenData: any = await response.json();
 
       token = tokenData.data.access_token;
@@ -82,5 +87,5 @@ export async function refreshToken(provider: any) {
     access_token: token,
     refresh_token: provider.refreshToken,
     expires_in: expiresIn,
-  }
+  };
 }

@@ -15,7 +15,7 @@ export const tiktokImportTask = task({
     user: number;
     accessToken: string;
   }) => {
-    await metadata.set("progress", 0);
+    metadata.set("progress", 0);
     logger.info("Importing TikTok channel");
 
     logger.info("Fetching video details");
@@ -74,6 +74,6 @@ export const tiktokImportTask = task({
         })),
       ]);
     }
-    await metadata.set("progress", 1);
+    metadata.set("progress", 1);
   },
 });

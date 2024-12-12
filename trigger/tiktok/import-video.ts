@@ -30,7 +30,7 @@ export const tiktokVideoImportTask = task({
     user: number;
     accessToken: string;
   }) => {
-    await metadata.set("progress", 0);
+    metadata.set("progress", 0);
     logger.info("Importing video " + payload.videoInfo.id);
 
     logger.info("Creating video in database");
@@ -133,6 +133,6 @@ export const tiktokVideoImportTask = task({
     logger.info("Blob location updated in database", blobUpdate);
 
     logger.info("Video imported successfully");
-    await metadata.set("progress", 1);
+    metadata.set("progress", 1);
   },
 });
