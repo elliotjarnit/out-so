@@ -5,12 +5,12 @@ onMounted(async () => {
   const body: any = {}
 
   if (route.query.state?.startsWith('youtube')) {
-    body.provider = 'youtube';
+    body.provider = 'YOUTUBE';
     body.token = route.query.code;
   } else if (route.query.state?.startsWith('instagram')) {
-    body.provider = 'instagram';
+    body.provider = 'INSTAGRAM';
   } else if (route.query.state?.startsWith('tiktok')) {
-    body.provider = 'tiktok';
+    body.provider = 'TIKTOK';
     body.token = route.query.code;
   }
 
