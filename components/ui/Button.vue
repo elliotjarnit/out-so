@@ -67,7 +67,7 @@ const size = props.size || "medium";
   &.light {
     background-color: #fff;
     color: #000;
-    border: 2px solid #000000;
+    border: 2px solid #ededed;
   }
 
   &.dark {
