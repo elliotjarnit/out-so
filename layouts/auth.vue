@@ -101,6 +101,10 @@ onMounted(() => {
     }
   });
 });
+
+function loginWithGoogle() {
+  window.location.href = "/auth/google";
+}
 </script>
 
 <template>
@@ -115,7 +119,7 @@ onMounted(() => {
           color="light"
           icon="logos:google-icon"
           class="google-button"
-          @click="navigateTo('/auth/google')"
+          @click="loginWithGoogle"
         >
           Continue with Google
         </UIButton>

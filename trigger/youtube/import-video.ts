@@ -68,7 +68,7 @@ export const youtubeVideoImportTask = task({
             uploadedTo: [
               {
                 id: payload.providerId,
-                platform: "youtube",
+                platform: "YOUTUBE",
                 platformId: payload.videoId,
               },
             ],

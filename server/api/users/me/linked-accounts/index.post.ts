@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
   }
 
   switch (body.provider) {
-    case "youtube": {
+    case "YOUTUBE": {
       const reqBody = {
         client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
         client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
@@ -113,7 +113,7 @@ export default defineEventHandler(async (event) => {
       provider.data = data;
       return provider;
     }
-    case "tiktok": {
+    case "TIKTOK": {
       const reqBody = {
         client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
         client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
