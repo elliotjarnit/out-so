@@ -44,7 +44,7 @@ export const youtubeVideoImportTask = task({
     const videoInfo = await ytdl.getInfo(payload?.videoId, options);
     logger.info(
       "Video info fetched",
-      JSON.parse(JSON.stringify(videoInfo.videoDetails)),
+      JSON.parse(JSON.stringify(videoInfo)),
     );
 
     logger.info("Creating video in database");
@@ -97,7 +97,8 @@ export const youtubeVideoImportTask = task({
     logger.info("Video created in database", parse(videoDB));
 
     logger.info("Downloading video");
-    const video = ytdl.downloadFromInfo(videoInfo, options);
+    logger.info(videoInfo.videoDetails.videoId)
+    const video = ytdl(`http://www.youtube.com/watch?v=${videoInfo.videoDetails.videoId}`, options);
     logger.info("Video downloaded successfully");
 
     logger.info("Uploading blob to video storage");
@@ -119,6 +120,7 @@ export const youtubeVideoImportTask = task({
       console.error(videoInfo);
       console.error(options);
       console.error(e);
+      throw e;
     }
     logger.info("Blob uploaded", {
       blobLocation,

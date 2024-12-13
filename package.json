@@ -12,8 +12,8 @@
     "postinstall": "nuxt prepare && prisma generate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "trigger:dev": "pnpm dlx trigger.dev@3.3.0 dev",
-    "trigger:deploy": "pnpm dlx trigger.dev@3.3.0 deploy",
+    "trigger:dev": "pnpm dlx trigger.dev@3.3.6 dev",
+    "trigger:deploy": "pnpm dlx trigger.dev@3.3.6 deploy",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
