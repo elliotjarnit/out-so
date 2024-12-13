@@ -102,15 +102,24 @@ export const youtubeVideoImportTask = task({
 
     logger.info("Uploading blob to video storage");
     const blobLocation = `${payload.user}/${videoDB.id}.mp4`;
-    const upload = new Upload({
-      client: S3,
-      params: {
-        Bucket: process.env.CF_BUCKET ?? "out-videos",
-        Key: blobLocation,
-        Body: video,
-      },
-    });
-    await upload.done();
+    try {
+      const upload = new Upload({
+        client: S3,
+        params: {
+          Bucket: process.env.CF_BUCKET ?? "out-videos",
+          Key: blobLocation,
+          Body: video,
+        },
+      });
+      await upload.done();
+    } catch (e) {
+      console.error("Failed to upload video");
+      console.error(video);
+      console.error(blobLocation);
+      console.error(videoInfo);
+      console.error(options);
+      console.error(e);
+    }
     logger.info("Blob uploaded", {
       blobLocation,
     });
