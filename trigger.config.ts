@@ -14,7 +14,7 @@ export default defineConfig({
       }),
     ],
   },
-  instrumentations: [new PrismaInstrumentation(), new HttpInstrumentation(), new UndiciInstrumentation()],
+  // instrumentations: [new PrismaInstrumentation(), new HttpInstrumentation(), new UndiciInstrumentation()],
   retries: {
     enabledInDev: false,
     default: {
