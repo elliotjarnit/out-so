@@ -89,3 +89,27 @@ export async function refreshToken(provider: any) {
     expires_in: expiresIn,
   };
 }
+
+export function randomMac() {
+  return "XX:XX:XX:XX:XX:XX".replace(/X/g, function () {
+    return "0123456789ABCDEF".charAt(Math.floor(Math.random() * 16));
+  });
+}
+
+export function ip6eui(prefix: string, mac: string) {
+  return "".concat(
+    prefix,
+    ":",
+    String(parseInt(mac.split(":")[0]) ^ 2),
+    mac.split(":")[1],
+    ":",
+    mac.split(":")[2],
+    "ff",
+    ":",
+    "fe",
+    mac.split(":")[3],
+    ":",
+    mac.split(":")[4],
+    mac.split(":")[5],
+  );
+}

@@ -2,7 +2,7 @@ import ytdl from "@distube/ytdl-core";
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { parse } from "../utils";
+import { ip6eui, parse, randomMac } from "../utils";
 
 const S3 = new S3Client({
   region: "auto",
@@ -30,7 +30,15 @@ export const youtubeVideoImportTask = task({
     metadata.set("progress", 0);
     logger.info("Importing video " + payload.videoId);
 
+    const prefix = "2001:db8:";
+    const ip = ip6eui(prefix, randomMac());
+
+    const agent = ytdl.createAgent(undefined, {
+      localAddress: ip,
+    });
+
     const options = {
+      agent,
       requestOptions: {
         headers: {
           "User-Agent":
@@ -42,10 +50,7 @@ export const youtubeVideoImportTask = task({
 
     logger.info("Fetching video info");
     const videoInfo = await ytdl.getInfo(payload?.videoId, options);
-    logger.info(
-      "Video info fetched",
-      JSON.parse(JSON.stringify(videoInfo)),
-    );
+    logger.info("Video info fetched", JSON.parse(JSON.stringify(videoInfo)));
 
     logger.info("Creating video in database");
     let videoDB: any = await fetch(
@@ -97,8 +102,11 @@ export const youtubeVideoImportTask = task({
     logger.info("Video created in database", parse(videoDB));
 
     logger.info("Downloading video");
-    logger.info(videoInfo.videoDetails.videoId)
-    const video = ytdl(`http://www.youtube.com/watch?v=${videoInfo.videoDetails.videoId}`, options);
+    logger.info(videoInfo.videoDetails.videoId);
+    const video = ytdl(
+      `http://www.youtube.com/watch?v=${videoInfo.videoDetails.videoId}`,
+      options,
+    );
     logger.info("Video downloaded successfully");
 
     logger.info("Uploading blob to video storage");
