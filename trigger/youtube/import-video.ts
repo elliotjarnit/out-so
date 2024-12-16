@@ -38,7 +38,7 @@ export const youtubeVideoImportTask = task({
     });
 
     const options = {
-      agent,
+      // agent,
       requestOptions: {
         headers: {
           "User-Agent":
