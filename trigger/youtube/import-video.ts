@@ -45,7 +45,7 @@ export const youtubeVideoImportTask = task({
     const videoInfo = await ytdl.getVideoInfo([
       url,
       "--add-headers",
-      `Authorization:${tokenData?.token_type}${tokenData?.access_token}`,
+      `Authorization:${tokenData?.token_type} ${tokenData?.access_token}`,
       "-vU",
     ]);
     logger.info("Video info fetched", parse(videoInfo));
