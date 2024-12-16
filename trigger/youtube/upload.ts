@@ -32,23 +32,20 @@ export const youtubeUploadTask = task({
       description: string;
       thumbnailURL: string;
       tags?: string[];
-    }
+    };
   }) => {
     metadata.set("progress", 0);
     const provider = await prisma.provider.findUnique({
       where: {
         id: parseInt(payload.providerId),
       },
-    })
+    });
 
     if (!provider) {
       throw new Error("Provider not found");
     }
 
-    const tokenData = await refreshToken({
-      type: "YOUTUBE",
-      refreshToken: provider.refreshToken
-    })
+    const tokenData = await refreshToken("YOUTUBE", provider.refreshToken);
 
     if (!tokenData) {
       throw new Error("Failed to refresh token");

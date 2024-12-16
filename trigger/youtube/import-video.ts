@@ -1,7 +1,7 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { parse } from "../utils";
+import { parse, refreshTokenFromProvider } from "../utils";
 import { platform } from "node:os";
 // @ts-expect-error Package is not typed
 import { BcDLP } from "bc-dlp";
@@ -40,11 +40,12 @@ export const youtubeVideoImportTask = task({
 
     const url = `https://www.youtube.com/watch?v=${payload.videoId}`;
 
+    const tokenData = await refreshTokenFromProvider(payload.providerId);
     logger.info("Fetching video info");
     const videoInfo = await ytdl.getVideoInfo([
       url,
       "--add-headers",
-      `Authorization:${payload.accessToken}`,
+      `Authorization:${tokenData?.token_type}${tokenData?.access_token}`,
       "-vU",
     ]);
     logger.info("Video info fetched", parse(videoInfo));

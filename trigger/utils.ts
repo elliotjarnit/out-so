@@ -32,10 +32,28 @@ export function parse(object: any) {
   return JSON.parse(JSON.stringify(object));
 }
 
-export async function refreshToken(provider: any) {
+export async function refreshTokenFromProvider(providerId: number) {
+  const provider = await prisma.provider.findUnique({
+    where: {
+      id: providerId,
+    },
+  });
+
+  if (!provider) {
+    throw new Error("Provider not found");
+  }
+
+  return refreshToken(provider.type, provider.refreshToken);
+}
+
+export async function refreshToken(
+  type: "YOUTUBE" | "TIKTOK",
+  refreshToken: string,
+) {
   let token: string;
   let expiresIn: number;
-  switch (provider.type) {
+  let type: string;
+  switch (type) {
     case "YOUTUBE": {
       const response = await fetch(
         "https://www.googleapis.com/oauth2/v4/token",
@@ -47,14 +65,16 @@ export async function refreshToken(provider: any) {
           body: new URLSearchParams({
             client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
             client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
-            refresh_token: provider.refreshToken,
+            refresh_token: refreshToken,
             grant_type: "refresh_token",
           }),
         },
       );
       const tokenData: any = await response.json();
+      console.log(tokenData);
       token = tokenData.access_token;
       expiresIn = tokenData.expires_in;
+      type = tokenData.token_type;
       break;
     }
     case "TIKTOK": {
@@ -68,7 +88,7 @@ export async function refreshToken(provider: any) {
           body: new URLSearchParams({
             client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
             client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
-            refresh_token: provider.refreshToken,
+            refresh_token: refreshToken,
             grant_type: "refresh_token",
           }),
         },
@@ -85,8 +105,9 @@ export async function refreshToken(provider: any) {
 
   return {
     access_token: token,
-    refresh_token: provider.refreshToken,
+    refresh_token: refreshToken,
     expires_in: expiresIn,
+    token_type: type,
   };
 }
 
