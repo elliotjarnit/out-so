@@ -1,8 +1,10 @@
-import ytdl from "@distube/ytdl-core";
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { ip6eui, parse, randomMac } from "../utils";
+import { parse } from "../utils";
+import { platform } from "node:os";
+// @ts-expect-error Package is not typed
+import { BcDLP } from "bc-dlp";
 
 const S3 = new S3Client({
   region: "auto",
@@ -12,6 +14,12 @@ const S3 = new S3Client({
     secretAccessKey: process.env.AWS_SECRET ?? "",
   },
 });
+
+let ytPath = "/usr/bin/yt-dlp";
+if (platform() === "darwin") {
+  ytPath = `/opt/homebrew/bin/yt-dlp`;
+}
+const ytdl = new BcDLP(ytPath);
 
 export const youtubeVideoImportTask = task({
   id: "youtube-import-video",
@@ -30,27 +38,11 @@ export const youtubeVideoImportTask = task({
     metadata.set("progress", 0);
     logger.info("Importing video " + payload.videoId);
 
-    const prefix = "2001:db8:";
-    const ip = ip6eui(prefix, randomMac());
-
-    const agent = ytdl.createAgent(undefined, {
-      localAddress: ip,
-    });
-
-    const options = {
-      // agent,
-      requestOptions: {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3",
-          Authorization: "Bearer " + payload.accessToken,
-        },
-      },
-    };
+    const url = `https://www.youtube.com/watch?v=${payload.videoId}`;
 
     logger.info("Fetching video info");
-    const videoInfo = await ytdl.getInfo(payload?.videoId, options);
-    logger.info("Video info fetched", JSON.parse(JSON.stringify(videoInfo)));
+    const videoInfo = await ytdl.getVideoInfo(url);
+    logger.info("Video info fetched", parse(videoInfo));
 
     logger.info("Creating video in database");
     let videoDB: any = await fetch(
@@ -64,12 +56,9 @@ export const youtubeVideoImportTask = task({
           trigger_secret: process.env.API_SECRET,
           payload: {
             user: payload.user,
-            title: videoInfo.videoDetails.title,
-            description: videoInfo.videoDetails.description,
-            thumbnail:
-              videoInfo.videoDetails.thumbnails[
-                videoInfo.videoDetails.thumbnails.length - 1
-              ].url,
+            title: videoInfo.title,
+            description: videoInfo.description,
+            thumbnail: videoInfo.thumbnail,
             uploadedTo: [
               {
                 id: payload.providerId,
@@ -103,10 +92,7 @@ export const youtubeVideoImportTask = task({
 
     logger.info("Downloading video");
     logger.info(videoInfo.videoDetails.videoId);
-    const video = ytdl(
-      `http://www.youtube.com/watch?v=${videoInfo.videoDetails.videoId}`,
-      options,
-    );
+    const video = ytdl.execStream([url]);
     logger.info("Video downloaded successfully");
 
     logger.info("Uploading blob to video storage");
@@ -126,7 +112,6 @@ export const youtubeVideoImportTask = task({
       console.error(video);
       console.error(blobLocation);
       console.error(videoInfo);
-      console.error(options);
       console.error(e);
       throw e;
     }
