@@ -41,7 +41,12 @@ export const youtubeVideoImportTask = task({
     const url = `https://www.youtube.com/watch?v=${payload.videoId}`;
 
     logger.info("Fetching video info");
-    const videoInfo = await ytdl.getVideoInfo(url);
+    const videoInfo = await ytdl.getVideoInfo([
+      url,
+      "--add-headers",
+      `Authorization:${payload.accessToken}`,
+      "-vU",
+    ]);
     logger.info("Video info fetched", parse(videoInfo));
 
     logger.info("Creating video in database");
