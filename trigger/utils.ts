@@ -47,12 +47,12 @@ export async function refreshTokenFromProvider(providerId: number) {
 }
 
 export async function refreshToken(
-  type: "YOUTUBE" | "TIKTOK",
+  type: "YOUTUBE" | "TIKTOK" | "INSTAGRAM",
   refreshToken: string,
 ) {
   let token: string;
   let expiresIn: number;
-  let type: string;
+  let tokenType: string = "";
   switch (type) {
     case "YOUTUBE": {
       const response = await fetch(
@@ -74,7 +74,7 @@ export async function refreshToken(
       console.log(tokenData);
       token = tokenData.access_token;
       expiresIn = tokenData.expires_in;
-      type = tokenData.token_type;
+      tokenType = tokenData.token_type;
       break;
     }
     case "TIKTOK": {
@@ -107,7 +107,7 @@ export async function refreshToken(
     access_token: token,
     refresh_token: refreshToken,
     expires_in: expiresIn,
-    token_type: type,
+    token_type: tokenType,
   };
 }
 
