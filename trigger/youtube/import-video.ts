@@ -45,8 +45,7 @@ export const youtubeVideoImportTask = task({
     const videoInfo = await ytdl.getVideoInfo([
       url,
       "--add-headers",
-      `Authorization:${tokenData?.token_type} ${tokenData?.access_token}`,
-      "-vU",
+      `Authorization:"${tokenData?.token_type} ${tokenData?.access_token}"`,
     ]);
     logger.info("Video info fetched", parse(videoInfo));
 
@@ -97,7 +96,6 @@ export const youtubeVideoImportTask = task({
     logger.info("Video created in database", parse(videoDB));
 
     logger.info("Downloading video");
-    logger.info(videoInfo.videoDetails.videoId);
     const video = ytdl.execStream([url]);
     logger.info("Video downloaded successfully");
 

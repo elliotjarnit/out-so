@@ -71,7 +71,6 @@ export async function refreshToken(
         },
       );
       const tokenData: any = await response.json();
-      console.log(tokenData);
       token = tokenData.access_token;
       expiresIn = tokenData.expires_in;
       tokenType = tokenData.token_type;
@@ -94,9 +93,9 @@ export async function refreshToken(
         },
       );
       const tokenData: any = await response.json();
-
       token = tokenData.data.access_token;
       expiresIn = tokenData.data.expires_in;
+      tokenType = tokenData.data.token_type;
       break;
     }
     default:
