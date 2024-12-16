@@ -48,6 +48,7 @@ export function ytdlp(): BuildExtension {
         image: {
           pkgs: ["yt-dlp"],
         },
+        commands: ["yt-dlp --update-to nightly"],
         deploy: {
           env: {
             YOUTUBE_DL_DIR: "/usr/bin",
