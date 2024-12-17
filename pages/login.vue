@@ -5,6 +5,7 @@ definePageMeta({
 })
 
 const password = useState('auth-password');
+const passwordError = useState('auth-password-error');
 const route = useRoute();
 const router = useRouter();
 
@@ -26,9 +27,10 @@ onMounted(() => {
   <div class="expand-container">
     <div class="expanding-view">
       <UIInput
-        label="Password"
         v-model="password"
+        label="Password"
         type="password"
+        :error="passwordError"
       />
     </div>
   </div>

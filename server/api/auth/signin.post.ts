@@ -14,7 +14,7 @@ export default eventHandler(async (event) => {
 
   if (!validatePassword(password)) {
     throw createError({
-      message: "Invalid password",
+      statusMessage: "Invalid password",
       statusCode: 400,
     });
   }
@@ -24,7 +24,7 @@ export default eventHandler(async (event) => {
   if (username) {
     if (!validateUsername(username)) {
       throw createError({
-        message: "Invalid username",
+        statusMessage: "Invalid username",
         statusCode: 400,
       });
     }
@@ -44,7 +44,7 @@ export default eventHandler(async (event) => {
   } else if (email) {
     if (!validateEmail(email)) {
       throw createError({
-        message: "Invalid email",
+        statusMessage: "Invalid email",
         statusCode: 400,
       });
     }
@@ -65,14 +65,14 @@ export default eventHandler(async (event) => {
 
   if (!existingUser) {
     throw createError({
-      message: "User not found",
+      statusMessage: username ? "Invalid username" : "Invalid email",
       statusCode: 404,
     });
   }
 
   if (!existingUser.credentials || existingUser.credentials.length !== 1) {
     throw createError({
-      message: "Invalid password",
+      statusMessage: "Invalid password",
       statusCode: 400,
     });
   }
@@ -85,7 +85,7 @@ export default eventHandler(async (event) => {
   );
   if (!validPassword) {
     throw createError({
-      message: "Invalid password",
+      statusMessage: "Invalid password",
       statusCode: 400,
     });
   }

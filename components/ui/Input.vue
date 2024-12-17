@@ -1,24 +1,39 @@
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   label: string;
   color?: 'light' | 'dark';
   type?: string;
+  error?: string;
 }>();
 
-const model = defineModel()
+const model = defineModel<string>()
 </script>
 
 <template>
-  <input
-    class="input"
-    :class="{light: color == 'light' || !color, dark: color == 'dark'}"
-    v-model="model"
-    :placeholder="label"
-    :type="type || 'text'"
-  />
+  <div class="input-cont">
+    <input
+      v-model="model"
+      class="input"
+      :class="{light: color == 'light' || !color, dark: color == 'dark'}"
+      :placeholder="label"
+      :type="type || 'text'"
+      :label="label"
+    />
+    <p v-if="error" class="error">
+      {{ error }}
+    </p>
+  </div>
 </template>
 
 <style scoped lang="scss">
+
+.input-cont {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+}
+
 .input {
   height: 50px;
   width: 100%;
@@ -49,5 +64,16 @@ const model = defineModel()
   &::placeholder {
     color: #C6C6C6;
   }
+}
+
+.error {
+  color: #FF0000;
+  font-size: 0.75rem;
+  font-weight: 600;
+  width: 100%;
+  text-align: left;
+  display: block;
+  margin-left: 6px;
+  margin-top: 4px;
 }
 </style>

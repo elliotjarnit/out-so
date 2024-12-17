@@ -2,11 +2,13 @@
 // Shared layout for auth pages which allows smooth transition between login and register fields
 
 const navigatedTo = ref(false);
-const emailState = useState("auth-email");
-const passwordState = useState("auth-password");
-const usernameState = useState("auth-username");
+const emailState = useState<string>("auth-email");
+const passwordState = useState<string>("auth-password");
+const usernameState = useState<string>("auth-username");
 const router = useRouter();
 const route = useRoute();
+const emailError = ref("");
+const passwordError = useState<string>("auth-password-error")
 
 const dontRenavigate = ref(false);
 
@@ -29,6 +31,9 @@ async function checkIfUsernameExists(username: string) {
 }
 
 async function continueAction() {
+  emailError.value = "";
+  passwordError.value = "";
+
   if (route.path === "/get-started") {
     navigatedTo.value = true;
     let exists: boolean;
@@ -59,24 +64,35 @@ async function continueAction() {
         dontRenavigate.value = true;
       }
     }
-  } else if (route.path === "/login") {
-    if (isEmail(emailState.value as string)) {
-      await signIn({
+  } else {
+    let error;
+    if (route.path === "/login") {
+      if (isEmail(emailState.value as string)) {
+        error = await signIn({
+          email: emailState.value as string,
+          password: passwordState.value as string,
+        });
+      } else {
+        error = await signIn({
+          username: emailState.value as string,
+          password: passwordState.value as string,
+        });
+      }
+    } else if (route.path === "/register") {
+      error = await signUp({
         email: emailState.value as string,
         password: passwordState.value as string,
-      });
-    } else {
-      await signIn({
-        username: emailState.value as string,
-        password: passwordState.value as string,
+        username: usernameState.value as string,
       });
     }
-  } else if (route.path === "/register") {
-    await signUp({
-      email: emailState.value as string,
-      password: passwordState.value as string,
-      username: usernameState.value as string,
-    });
+
+    if (error === 'Invalid email') {
+      emailError.value = 'Invalid email';
+    } else if (error === 'Invalid username') {
+      emailError.value = "Invalid username"
+    } else if (error === 'Invalid password') {
+      passwordError.value = 'Invalid password';
+    }
   }
 }
 
@@ -130,6 +146,7 @@ function loginWithGoogle() {
             :label="
               (route.path === '/register' ? '' : 'Username or ') + 'Email'
             "
+            :error="emailError"
             @keyup.enter="continueAction"
           />
           <slot />
