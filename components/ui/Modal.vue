@@ -1,0 +1,84 @@
+<script setup lang="ts">
+const model = defineModel<boolean>({
+  default: true,
+});
+
+function closeIfBackground(e: MouseEvent) {
+  if (e.target === e.currentTarget) {
+    model.value = false;
+  }
+}
+</script>
+
+<template>
+  <Transition>
+    <div v-if="model" class="popup-dialogue" @click="closeIfBackground">
+      <Card class="modal">
+        <button class="close-button" @click="model = false">
+          <Icon name="iconoir:xmark" />
+        </button>
+        <slot />
+      </Card>
+    </div>
+  </Transition>
+</template>
+
+<style scoped lang="scss">
+.popup-dialogue {
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(2px);
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+
+  .modal {
+    width: 70vh;
+    height: 70vh;
+    background-color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+
+    .close-button {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background-color: transparent;
+      cursor: pointer;
+      color: #d9d9d9;
+      transition: color 0.3s ease;
+
+      &:hover {
+        color: #000;
+      }
+
+      .icon {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      width: 90%;
+      height: 90%;
+    }
+  }
+}
+
+.v-enter-active,
+.v-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.v-enter-from,
+.v-leave-to {
+  opacity: 0;
+}
+</style>

@@ -564,13 +564,13 @@ function autoSchedule(everyXDays: number) {
                 </div>
               </div>
             </div>
-            <PopupDialogue v-model="timeSelectionDialogueOpen">
+            <UIModal v-model="timeSelectionDialogueOpen">
               <TimePicker
                 v-model="videoTimes[timeSelectionDialogueVideoId]"
                 :oldest-date="DateTime.now().plus({ minutes: 15 })"
                 @close="timeSelectionDialogueOpen = false"
               />
-            </PopupDialogue>
+            </UIModal>
           </Card>
         </div>
         <div class="more-details">
