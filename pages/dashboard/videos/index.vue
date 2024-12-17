@@ -1,29 +1,36 @@
 <script setup lang="ts">
 definePageMeta({
-  layout: 'dashboard'
+  layout: "dashboard",
 });
 
 const nuxtApp = useNuxtApp();
 
 const { data: videos } = await useLazyFetch<any>("/api/users/me/videos", {
   getCachedData(key) {
-    return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
-  }
+    return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+  },
 });
 
 const search = useState("search", () => "");
 
 const filteredVideos = computed(() => {
   if (!search.value) return videos.value;
-  return videos.value?.filter((video: any) => video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()));
+  return videos.value?.filter((video: any) =>
+    video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()),
+  );
 });
 </script>
 
 <template>
   <div class="container">
     <div class="header">
-      <span>All Videos</span>
-      <UIInput label="Search by title" class="search" v-model="search" />
+      <div class="section vertical">
+        <span>All Videos</span>
+        <UIInput v-model="search" label="Search by title" class="search" />
+      </div>
+      <div class="section">
+        <UIButton icon="iconoir:plus">Upload</UIButton>
+      </div>
     </div>
     <VideoGrid v-model="filteredVideos" />
   </div>
@@ -46,8 +53,25 @@ const filteredVideos = computed(() => {
   justify-content: space-between;
   align-items: center;
 
-  .search {
-    width: 300px;
+  .section {
+    display: flex;
+    gap: 6px;
+    height: 100%;
+    align-items: center;
+
+    &.vertical {
+      flex-direction: column;
+      align-items: start;
+    }
+
+    .search {
+      width: 250px;
+      height: 40px;
+    }
+
+    button {
+      height: 70%;
+    }
   }
 }
 </style>
