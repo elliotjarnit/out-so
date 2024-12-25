@@ -19,6 +19,12 @@ function closeIfBackground(e: MouseEvent) {
         </button>
         <slot />
       </Card>
+      <Card v-if="$slots.second" class="modal smaller">
+        <button class="close-button" @click="model = false">
+          <Icon name="iconoir:xmark" />
+        </button>
+        <slot name="second" />
+      </Card>
     </div>
   </Transition>
 </template>
@@ -36,6 +42,7 @@ function closeIfBackground(e: MouseEvent) {
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  gap: 16px;
 
   .modal {
     width: 70vh;
@@ -45,6 +52,10 @@ function closeIfBackground(e: MouseEvent) {
     justify-content: center;
     align-items: center;
     position: relative;
+
+    &.smaller {
+      width: 35vh;
+    }
 
     .close-button {
       position: absolute;

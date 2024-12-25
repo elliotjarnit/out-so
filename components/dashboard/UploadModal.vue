@@ -1,0 +1,362 @@
+<script setup lang="ts">
+import getVideoThumbnail from "~/utils/getVideoThumbnail";
+
+const defaultDescription = `This is your Out video description. Currently it’s empty. Edit it so the world can hear your thoughts!`
+const defaultTags = ["out.so"]
+
+const model = defineModel<boolean>();
+const videos = ref<any[]>([]);
+const finished = ref(false);
+const selectedVideoIndex = ref<number>(0);
+
+const stage = computed(() => {
+  if (videos.value.length === 0) return 0;
+  if (notLoadedCount.value > 0) return 1;
+  if (!finished.value) return 2;
+  return 3;
+});
+const draggingOver = ref(false);
+
+function promptVideoSelection() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "video/*";
+  input.multiple = true;
+  input.onchange = async (e) => {
+    const target = e.target as HTMLInputElement;
+    const files = target.files;
+    if (!target || !files) return;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      let name = file.name;
+      name = name.split(".")[0];
+      name = name.replace('_', ' ').replace('-', ' ');
+      name = name.charAt(0).toUpperCase() + name.slice(1);
+      let thumbnail = '';
+      try {
+        thumbnail = await getVideoThumbnail(file, 1);
+      } catch (e) {
+        console.error(e);
+      }
+      const id = videos.value.length;
+      videos.value.push({
+        id,
+        name,
+        description: defaultDescription,
+        tags: defaultTags,
+        thumbnail: thumbnail,
+        loaded: true,
+        file: file,
+      });
+    }
+  };
+  input.click();
+}
+
+const notLoadedCount = computed(() => {
+  return videos.value.filter((video) => !video.loaded).length;
+});
+
+const selectedVideo = computed(() => {
+  return videos.value.find((video) => video.id === selectedVideoIndex.value);
+});
+</script>
+
+<template>
+  <UIModal v-model="model">
+    <div v-if="stage === 0" class="modal-content">
+      <div class="dashed">
+        <div class="instructions">
+          <img src="~/assets/upload.png" alt="upload" />
+          <div class="text">
+            <h1>Drag and Drop Videos</h1>
+            <p>Out will automatically import them directly to your panel.</p>
+          </div>
+          <button class="pill" @click="promptVideoSelection">
+            Select Files
+          </button>
+        </div>
+        <div class="disclaimer">
+          By uploading to Out, you agree to the Terms & Conditions and Privacy
+          Policy
+        </div>
+      </div>
+    </div>
+    <div v-else class="modal-content">
+      <div class="dashed" :class="{ hidden: !draggingOver }">
+        <div class="actions">
+          <div class="stage-display">
+            <span v-if="stage === 1" class="stage cur">1</span>
+            <span v-else class="stage"></span>
+            <span v-if="stage === 2" class="stage cur">2</span>
+            <span v-else class="stage"></span>
+            <span v-if="stage === 3" class="stage cur">3</span>
+            <span v-else class="stage"></span>
+          </div>
+          <UIButton
+            v-if="stage !== 3"
+            icon="iconoir:plus"
+            @click="promptVideoSelection"
+          />
+          <div v-if="stage !== 3" class="right">
+            <UIButton disabled pill color="dark">Finish</UIButton>
+          </div>
+        </div>
+        <div class="videos">
+          <template v-for="video in videos" :key="video.id">
+            <div
+              v-if="video.loaded"
+              class="video"
+              :class="{selected: selectedVideoIndex === video.id}"
+              @click="selectedVideoIndex = video.id"
+            >
+              <img :src="video.thumbnail" alt="thumbnail" class="thumbnail" />
+              <div class="details">
+                <span class="name">{{ video.name }}</span>
+                <span class="description">{{ video.description }}</span>
+              </div>
+            </div>
+            <div v-else class="video">
+              <UISkeleton class="thumbnail" />
+              <div class="details">
+                <UISkeleton type="text" :lines="4" />
+              </div>
+            </div>
+          </template>
+        </div>
+        <div v-if="stage === 1" class="disclaimer">
+          We are currently still uploading <strong>{{notLoadedCount}}</strong> videos.
+        </div>
+        <div v-else-if="stage === 2" class="disclaimer">
+          <strong>{{ videos.length }}</strong> videos have been successfully uploaded to Out. You can now make changes.
+        </div>
+      </div>
+    </div>
+    <template v-if="stage === 2 && selectedVideo" #second>
+      <div class="video-details">
+        <span class="video-title">{{ selectedVideo.name }}</span>
+        <img class="video-thumbnail" :src="selectedVideo.thumbnail" alt="thumbnail" />
+        <Card class="video-description">
+
+        </Card>
+        <Card class="video-tags">
+
+        </Card>
+        <div class="video-actions">
+          <UIButton color="dark">Next Video</UIButton>
+        </div>
+      </div>
+    </template>
+  </UIModal>
+</template>
+
+<style scoped lang="scss">
+.modal-content {
+  padding: 20px;
+  width: 100%;
+  height: 100%;
+  .dashed {
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    position: relative;
+    padding: 16px;
+
+    --b: 2px;
+    --s: 17px;
+    --c1: #c0c0c0;
+    --c2: transparent;
+
+    &:not(.hidden) {
+      &:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: var(--b);
+        background: repeating-conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%) 0
+          0 / var(--s) var(--s) round;
+        mask:
+          linear-gradient(#000000 0px, #000000 0px) content-box,
+          linear-gradient(#000000 0px, #000000 0px);
+        mask-composite: exclude;
+
+        border-radius: 15px;
+      }
+    }
+  }
+}
+
+.instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  text-align: center;
+  z-index: 1111;
+
+  img {
+    width: 130px;
+    height: 130px;
+    background-color: #efefef;
+    padding: 25px;
+    border-radius: 50%;
+    z-index: 1111;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 1111;
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      z-index: 1111;
+    }
+
+    p {
+      font-size: 0.65rem;
+      font-weight: 300;
+      color: #bababa;
+      z-index: 1111;
+    }
+  }
+
+  .pill {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    background-color: #000000;
+    color: #ffffff;
+    cursor: pointer;
+    z-index: 1111;
+  }
+}
+
+.disclaimer {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.5rem;
+  width: 100%;
+  text-align: center;
+  font-weight: 300;
+  z-index: 100;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  height: 34px;
+  margin-top: 30px;
+  margin-bottom: 55px;
+
+  .right {
+    position: absolute;
+    right: 0;
+
+    button {
+      padding-left: 32px;
+      padding-right: 32px;
+    }
+  }
+
+  button {
+    height: 100%;
+  }
+}
+
+.stage-display {
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  background-color: #000000;
+  border-radius: 100vh;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  .stage {
+    &.cur {
+      width: 18px;
+      height: 18px;
+      background-color: #ffffff;
+      border-radius: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.6rem;
+      font-weight: 600;
+      border: none;
+    }
+
+    width: 11px;
+    height: 11px;
+    border-radius: 100%;
+    border: 2px solid #4B4B4B;
+  }
+}
+
+.videos {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.video {
+  display: flex;
+  gap: 8px;
+  border-radius: 8px;
+  position: relative;
+  height: 200px;
+  width: 100%;
+  border: 1px solid transparent;
+  cursor: pointer;
+  padding: 4px;
+  user-select: none;
+
+  &.selected {
+    border: 1px solid #000000;
+  }
+
+  .thumbnail {
+    width: 50%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 50%;
+
+    .name {
+      font-size: 0.75rem;
+      font-weight: 500;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .description {
+      font-size: 0.5rem;
+      font-weight: 400;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
+      -webkit-box-orient: vertical;
+    }
+  }
+}
+</style>

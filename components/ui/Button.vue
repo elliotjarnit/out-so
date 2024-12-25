@@ -6,6 +6,7 @@ const props = defineProps<{
   disabled?: boolean;
   loading?: boolean;
   size?: "x-small" | "small" | "medium" | "large";
+  pill?: boolean;
 }>();
 
 const size = props.size || "medium";
@@ -19,10 +20,11 @@ const size = props.size || "medium";
       dark: color == 'dark',
       disabled: disabled,
       [size]: size,
+      pill: pill,
     }"
   >
     <Icon v-if="icon && !trailing && !loading" :name="icon" class="icon" />
-    <slot v-if="!loading" />
+    <slot class="button-content" v-if="!loading" />
     <LoadingSpinner v-if="loading" class="loading" />
     <Icon v-if="icon && trailing && !loading" :name="icon" class="icon" />
   </button>
@@ -74,6 +76,10 @@ const size = props.size || "medium";
     background-color: #000;
     color: #fff;
     border: 2px solid #000;
+  }
+
+  &.pill {
+    border-radius: 100vh;
   }
 
   .icon {
