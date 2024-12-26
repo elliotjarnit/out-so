@@ -101,6 +101,7 @@ const model = defineModel<any[]>();
 .videos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-rows: repeat(auto-fill, 150px);
   gap: 1rem;
   flex: 1 1 auto;
   overflow-y: auto !important;
@@ -120,6 +121,7 @@ const model = defineModel<any[]>();
   .draggable {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-rows: repeat(auto-fill, 150px);
     gap: 1rem;
     user-select: none;
   }

@@ -96,7 +96,7 @@ export const youtubeVideoImportTask = task({
     logger.info("Video created in database", parse(videoDB));
 
     logger.info("Downloading video");
-    const video = ytdl.execStream([url]);
+    const { readStream: video } = ytdl.execStream([url]);
     logger.info("Video downloaded successfully");
 
     logger.info("Uploading blob to video storage");
