@@ -17,6 +17,38 @@ const stage = computed(() => {
 });
 const draggingOver = ref(false);
 
+async function handleFile(file: File) {
+  let name = file.name;
+  name = name.split(".")[0];
+  name = name.replace('_', ' ').replace('-', ' ');
+  name = name.charAt(0).toUpperCase() + name.slice(1);
+  let thumbnail = '';
+  try {
+    thumbnail = await getVideoThumbnail(file, 1);
+  } catch (e) {
+    console.error(e);
+  }
+  const id = videos.value.length;
+  videos.value.push({
+    id,
+    name,
+    description: defaultDescription,
+    tags: defaultTags,
+    thumbnail: thumbnail,
+    loaded: true,
+    file: file,
+  });
+}
+
+function onDrop(e: DragEvent) {
+  draggingOver.value = false;
+  const files = e.dataTransfer?.files;
+  if (!files) return;
+  for (let i = 0; i < files.length; i++) {
+    handleFile(files[i]);
+  }
+}
+
 function promptVideoSelection() {
   const input = document.createElement("input");
   input.type = "file";
@@ -27,27 +59,7 @@ function promptVideoSelection() {
     const files = target.files;
     if (!target || !files) return;
     for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      let name = file.name;
-      name = name.split(".")[0];
-      name = name.replace('_', ' ').replace('-', ' ');
-      name = name.charAt(0).toUpperCase() + name.slice(1);
-      let thumbnail = '';
-      try {
-        thumbnail = await getVideoThumbnail(file, 1);
-      } catch (e) {
-        console.error(e);
-      }
-      const id = videos.value.length;
-      videos.value.push({
-        id,
-        name,
-        description: defaultDescription,
-        tags: defaultTags,
-        thumbnail: thumbnail,
-        loaded: true,
-        file: file,
-      });
+      await handleFile(files[i]);
     }
   };
   input.click();
@@ -65,7 +77,7 @@ const selectedVideo = computed(() => {
 <template>
   <UIModal v-model="model">
     <div v-if="stage === 0" class="modal-content">
-      <div class="dashed">
+      <div class="dashed" @drop.prevent="onDrop" @dragover.prevent="draggingOver = true" @dragleave.prevent="draggingOver = false">
         <div class="instructions">
           <img src="~/assets/upload.png" alt="upload" />
           <div class="text">
@@ -83,7 +95,7 @@ const selectedVideo = computed(() => {
       </div>
     </div>
     <div v-else class="modal-content">
-      <div class="dashed" :class="{ hidden: !draggingOver }">
+      <div class="dashed" :class="{ hidden: !draggingOver }" @drop.prevent="onDrop" @dragover.prevent="draggingOver = true" @dragleave.prevent="draggingOver = false">
         <div class="actions">
           <div class="stage-display">
             <span v-if="stage === 1" class="stage cur">1</span>
