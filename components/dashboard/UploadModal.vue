@@ -90,15 +90,20 @@ async function handleFile(file: File) {
     loaded: false,
     file: file,
   });
-  await uploadVideo(id);
+  return id;
 }
 
-function onDrop(e: DragEvent) {
+async function onDrop(e: DragEvent) {
   draggingOver.value = false;
   const files = e.dataTransfer?.files;
   if (!files) return;
+  const ids = [];
   for (let i = 0; i < files.length; i++) {
-    handleFile(files[i]);
+    ids.push(await handleFile(files[i]));
+  }
+
+  for (const id of ids) {
+    await uploadVideo(id);
   }
 }
 
@@ -111,8 +116,13 @@ function promptVideoSelection() {
     const target = e.target as HTMLInputElement;
     const files = target.files;
     if (!target || !files) return;
+    const ids = [];
     for (let i = 0; i < files.length; i++) {
-      await handleFile(files[i]);
+      ids.push(await handleFile(files[i]));
+    }
+
+    for (const id of ids) {
+      await uploadVideo(id);
     }
   };
   input.click();
