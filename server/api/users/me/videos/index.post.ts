@@ -1,5 +1,7 @@
 import { Upload } from "@aws-sdk/lib-storage";
 
+const runtimeConfig = useRuntimeConfig();
+
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const form = await readMultipartFormData(event);
@@ -7,13 +9,29 @@ export default defineEventHandler(async (event) => {
   const data: any = {};
   let file: any;
 
-  for (const item of form) {
+  for (const item of form || []) {
     if (item.name === "title") {
       data.title = item.data.toString();
     } else if (item.name === "description") {
       data.description = item.data.toString();
     } else if (item.name === "thumbnail") {
-      data.thumbnail = item.data.toString();
+      if (item.type?.startsWith("text")) {
+        data.thumbnail = item.data.toString();
+      } else {
+        const formData = new FormData();
+        formData.append("type", "thumbnail");
+        const blob = new Blob([item.data], { type: item.type });
+        formData.append("file", blob, "thumbnail.jpg");
+        const thumbnailInfo = await $fetch("/api/images", {
+          method: "POST",
+          body: formData,
+          headers: {
+            Cookie: event.headers.get("Cookie") || "",
+            "Content-Type": "multipart/form-data",
+          },
+        });
+        data.thumbnail = thumbnailInfo.link;
+      }
     } else if (item.name === "tags") {
       data.tags = JSON.parse(item.data.toString());
     } else if (item.name === "file") {

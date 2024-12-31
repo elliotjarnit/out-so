@@ -31,10 +31,11 @@ const draggingOver = ref(false);
 async function uploadVideo(id: number) {
   const videoIndex = videos.value.findIndex((vid) => vid.id === id);
   const video = videos.value[videoIndex];
+
   const formData = new FormData();
   formData.append("title", video.name);
   formData.append("description", video.description);
-  formData.append("thumbnail", video.thumbnail);
+  formData.append("thumbnail", video.thumbnailBlob, "image.png");
   formData.append("tags", JSON.stringify(video.tags));
   formData.append("file", video.file);
 
@@ -74,9 +75,12 @@ async function handleFile(file: File) {
   name = name.split(".")[0];
   name = name.replace("_", " ").replace("-", " ");
   name = name.charAt(0).toUpperCase() + name.slice(1);
-  let thumbnail = "";
+  let thumbnailBlob;
+  let thumbnail;
   try {
-    thumbnail = await getVideoThumbnail(file, 1);
+    const urlCreator = window.URL || window.webkitURL;
+    thumbnailBlob = await getVideoThumbnail(file, 1);
+    thumbnail = urlCreator.createObjectURL(thumbnailBlob);
   } catch (e) {
     console.error(e);
   }
@@ -87,6 +91,7 @@ async function handleFile(file: File) {
     description: defaultDescription,
     tags: defaultTags,
     thumbnail: thumbnail,
+    thumbnailBlob: thumbnailBlob,
     loaded: false,
     file: file,
   });
