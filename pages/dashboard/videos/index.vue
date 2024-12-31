@@ -20,7 +20,7 @@ const filteredVideos = computed(() => {
   );
 });
 
-const uploadModal = ref(true);
+const uploadModal = ref(false);
 </script>
 
 <template>

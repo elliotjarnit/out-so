@@ -92,6 +92,9 @@ export default defineNuxtConfig({
     private: {
       pepper: process.env.NUXT_SESSION_PASSWORD,
       oauthEncryptionKey: process.env.OAUTH_ENCRYPTION_KEY,
+      awsKey: process.env.AWS_KEY,
+      awsSecret: process.env.AWS_SECRET,
+      cfBucket: process.env.CF_BUCKET,
     },
   },
 

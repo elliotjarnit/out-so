@@ -39,6 +39,8 @@ export const youtubeImportTask = task({
     );
     const videosData: any = await videosRes.json();
 
+    logger.log("Fetched videos", videosData);
+
     while (videosData.nextPageToken) {
       const nextPageRes = await fetch(
         `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`,

@@ -1,13 +1,24 @@
 <script setup lang="ts">
 import getVideoThumbnail from "~/utils/getVideoThumbnail";
 
-const defaultDescription = `This is your Out video description. Currently it’s empty. Edit it so the world can hear your thoughts!`
-const defaultTags = ["out.so"]
+const defaultDescription = `This is your Out video description. Currently it’s empty. Edit it so the world can hear your thoughts!`;
+const defaultTags = ["out.so"];
 
 const model = defineModel<boolean>();
 const videos = ref<any[]>([]);
 const finished = ref(false);
+
 const selectedVideoIndex = ref<number>(0);
+
+const editingTitle = ref(false);
+
+function editTitle() {
+  editingTitle.value = true;
+  setTimeout(() => {
+    const editing = document.getElementById("video-title-input") as any;
+    editing.focus();
+  }, 100);
+}
 
 const stage = computed(() => {
   if (videos.value.length === 0) return 0;
@@ -17,12 +28,52 @@ const stage = computed(() => {
 });
 const draggingOver = ref(false);
 
+async function uploadVideo(id: number) {
+  const videoIndex = videos.value.findIndex((vid) => vid.id === id);
+  const video = videos.value[videoIndex];
+  const formData = new FormData();
+  formData.append("title", video.name);
+  formData.append("description", video.description);
+  formData.append("thumbnail", video.thumbnail);
+  formData.append("tags", JSON.stringify(video.tags));
+  formData.append("file", video.file);
+
+  const videoDb = await $fetch("/api/users/me/videos", {
+    method: "POST",
+    body: formData,
+  });
+
+  videos.value[videoIndex].dbId = videoDb.id;
+}
+
+async function updateVideo(id: number) {
+  const video = videos.value.find((vid) => vid.id === id);
+
+  await $fetch("/api/users/me/videos/" + video.dbId, {
+    method: "PATCH",
+    body: {
+      title: video.name,
+      description: video.description,
+      thumbnail: video.thumbnail,
+      tags: video.tags,
+    },
+  });
+}
+
+async function finish() {
+  finished.value = true;
+  selectedVideoIndex.value = -1;
+  for (const video of videos.value) {
+    await updateVideo(video.id);
+  }
+}
+
 async function handleFile(file: File) {
   let name = file.name;
   name = name.split(".")[0];
-  name = name.replace('_', ' ').replace('-', ' ');
+  name = name.replace("_", " ").replace("-", " ");
   name = name.charAt(0).toUpperCase() + name.slice(1);
-  let thumbnail = '';
+  let thumbnail = "";
   try {
     thumbnail = await getVideoThumbnail(file, 1);
   } catch (e) {
@@ -38,6 +89,7 @@ async function handleFile(file: File) {
     loaded: true,
     file: file,
   });
+  await uploadVideo(id);
 }
 
 function onDrop(e: DragEvent) {
@@ -75,9 +127,14 @@ const selectedVideo = computed(() => {
 </script>
 
 <template>
-  <UIModal v-model="model">
+  <UIModal v-model="model" :no-background-close="stage !== 3 && stage !== 0">
     <div v-if="stage === 0" class="modal-content">
-      <div class="dashed" @drop.prevent="onDrop" @dragover.prevent="draggingOver = true" @dragleave.prevent="draggingOver = false">
+      <div
+        class="dashed"
+        @drop.prevent="onDrop"
+        @dragover.prevent="draggingOver = true"
+        @dragleave.prevent="draggingOver = false"
+      >
         <div class="instructions">
           <img src="~/assets/upload.png" alt="upload" />
           <div class="text">
@@ -95,7 +152,13 @@ const selectedVideo = computed(() => {
       </div>
     </div>
     <div v-else class="modal-content">
-      <div class="dashed" :class="{ hidden: !draggingOver }" @drop.prevent="onDrop" @dragover.prevent="draggingOver = true" @dragleave.prevent="draggingOver = false">
+      <div
+        class="dashed"
+        :class="{ hidden: !draggingOver }"
+        @drop.prevent="onDrop"
+        @dragover.prevent="draggingOver = true"
+        @dragleave.prevent="draggingOver = false"
+      >
         <div class="actions">
           <div class="stage-display">
             <span v-if="stage === 1" class="stage cur">1</span>
@@ -111,16 +174,21 @@ const selectedVideo = computed(() => {
             @click="promptVideoSelection"
           />
           <div v-if="stage !== 3" class="right">
-            <UIButton disabled pill color="dark">Finish</UIButton>
+            <UIButton pill color="dark" @click="finish"> Finish </UIButton>
           </div>
         </div>
         <div class="videos">
           <template v-for="video in videos" :key="video.id">
+            <div v-if="stage === 3" class="blurred"></div>
             <div
               v-if="video.loaded"
               class="video"
-              :class="{selected: selectedVideoIndex === video.id}"
-              @click="selectedVideoIndex = video.id"
+              :class="{ selected: selectedVideoIndex === video.id }"
+              @click="
+                () => {
+                  if (stage === 2) selectedVideoIndex = video.id;
+                }
+              "
             >
               <img :src="video.thumbnail" alt="thumbnail" class="thumbnail" />
               <div class="details">
@@ -137,23 +205,40 @@ const selectedVideo = computed(() => {
           </template>
         </div>
         <div v-if="stage === 1" class="disclaimer">
-          We are currently still uploading <strong>{{notLoadedCount}}</strong> videos.
+          We are currently still uploading
+          <strong>{{ notLoadedCount }}</strong> videos.
         </div>
         <div v-else-if="stage === 2" class="disclaimer">
-          <strong>{{ videos.length }}</strong> videos have been successfully uploaded to Out. You can now make changes.
+          <strong>{{ videos.length }}</strong> videos have been successfully
+          uploaded to Out. You can now make changes.
+        </div>
+        <div v-else-if="stage === 3" class="disclaimer">
+          <strong>{{ videos.length }}</strong> videos have now been finalized.
+          To make changes, edit them in your Out dashboard.
         </div>
       </div>
     </div>
     <template v-if="stage === 2 && selectedVideo" #second>
       <div class="video-details">
-        <span class="video-title">{{ selectedVideo.name }}</span>
-        <img class="video-thumbnail" :src="selectedVideo.thumbnail" alt="thumbnail" />
+        <span v-if="!editingTitle" class="video-title" @click="editTitle">
+          {{ selectedVideo.name }}
+          <Icon name="iconoir:edit-pencil" />
+        </span>
+        <span v-else class="video-title-editing">
+          <input
+            id="video-title-input"
+            v-model="selectedVideo.name"
+            @focusout="editingTitle = false"
+            @keydown.enter="editingTitle = false"
+          />
+        </span>
+        <div class="video-thumbnail">
+          <img :src="selectedVideo.thumbnail" alt="thumbnail" />
+        </div>
         <Card class="video-description">
-
+          <textarea v-model="selectedVideo.description" />
         </Card>
-        <Card class="video-tags">
-
-        </Card>
+        <Card class="video-tags"> </Card>
         <div class="video-actions">
           <UIButton color="dark">Next Video</UIButton>
         </div>
@@ -208,6 +293,7 @@ const selectedVideo = computed(() => {
   width: 100%;
   text-align: center;
   z-index: 1111;
+  user-select: none;
 
   img {
     width: 130px;
@@ -269,6 +355,7 @@ const selectedVideo = computed(() => {
   height: 34px;
   margin-top: 30px;
   margin-bottom: 55px;
+  user-select: none;
 
   .right {
     position: absolute;
@@ -311,7 +398,7 @@ const selectedVideo = computed(() => {
     width: 11px;
     height: 11px;
     border-radius: 100%;
-    border: 2px solid #4B4B4B;
+    border: 2px solid #4b4b4b;
   }
 }
 
@@ -319,6 +406,17 @@ const selectedVideo = computed(() => {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 16px;
+  position: relative;
+
+  .blurred {
+    backdrop-filter: blur(2px);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+  }
 }
 
 .video {
@@ -369,6 +467,65 @@ const selectedVideo = computed(() => {
       line-clamp: 5;
       -webkit-box-orient: vertical;
     }
+  }
+}
+
+.video-details {
+  height: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-rows: 1fr 5fr 4fr 2fr 1fr;
+  grid-template-columns: 1fr;
+  gap: 12px;
+
+  .video-title {
+    user-select: none;
+    cursor: pointer;
+    font-weight: 500;
+
+    .icon {
+      opacity: 0;
+    }
+
+    &:hover {
+      .icon {
+        opacity: 1;
+      }
+    }
+  }
+
+  .video-thumbnail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+
+    img {
+      height: 100%;
+      width: 40%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+  }
+
+  .video-description {
+    padding: 8px;
+    textarea {
+      width: 100%;
+      height: 100%;
+      background: none;
+      resize: none;
+      font-size: 8px;
+
+      &:focus {
+        outline: none;
+      }
+    }
+  }
+
+  .video-actions {
+    display: flex;
+    justify-content: end;
   }
 }
 </style>

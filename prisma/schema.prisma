@@ -68,18 +68,19 @@ model Provider {
 }
 
 model Video {
-  id                 Int      @id @default(autoincrement())
+  id                 Int       @id @default(autoincrement())
   userId             Int
-  user               User     @relation(fields: [userId], references: [id])
+  user               User      @relation(fields: [userId], references: [id])
   title              String
   description        String
   thumbnail          String
-  originalProviderId Int
-  originalProvider   Provider @relation(fields: [originalProviderId], references: [id])
+  tags               String[]
+  originalProviderId Int?
+  originalProvider   Provider? @relation(fields: [originalProviderId], references: [id])
   uploadedTo         Json
   blobLocation       String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 enum ProviderType {

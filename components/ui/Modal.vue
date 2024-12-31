@@ -1,10 +1,14 @@
 <script setup lang="ts">
+const props = defineProps<{
+  noBackgroundClose?: boolean;
+}>();
+
 const model = defineModel<boolean>({
   default: true,
 });
 
 function closeIfBackground(e: MouseEvent) {
-  if (e.target === e.currentTarget) {
+  if (e.target === e.currentTarget && !props.noBackgroundClose) {
     model.value = false;
   }
 }
@@ -59,7 +63,7 @@ function closeIfBackground(e: MouseEvent) {
 
     .close-button {
       position: absolute;
-      top: 8px;
+      top: 12px;
       right: 8px;
       background-color: transparent;
       cursor: pointer;
