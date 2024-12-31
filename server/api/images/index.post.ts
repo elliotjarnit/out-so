@@ -4,7 +4,6 @@ import * as imageSize from "image-size";
 export default eventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readMultipartFormData(event);
-  console.log(body);
 
   let type;
   let file;

@@ -28,6 +28,19 @@ const stage = computed(() => {
 });
 const draggingOver = ref(false);
 
+async function uploadImage(blob: Blob) {
+  const formData = new FormData();
+  formData.append("type", "thumbnail");
+  formData.append("file", blob, "image.png");
+
+  const res = await $fetch<any>("/api/images", {
+    method: "POST",
+    body: formData,
+  });
+
+  return res.link;
+}
+
 async function uploadVideo(id: number) {
   const videoIndex = videos.value.findIndex((vid) => vid.id === id);
   const video = videos.value[videoIndex];
@@ -35,7 +48,7 @@ async function uploadVideo(id: number) {
   const formData = new FormData();
   formData.append("title", video.name);
   formData.append("description", video.description);
-  formData.append("thumbnail", video.thumbnailBlob, "image.png");
+  formData.append("thumbnail", video.thumbnail);
   formData.append("tags", JSON.stringify(video.tags));
   formData.append("file", video.file);
 
@@ -75,15 +88,14 @@ async function handleFile(file: File) {
   name = name.split(".")[0];
   name = name.replace("_", " ").replace("-", " ");
   name = name.charAt(0).toUpperCase() + name.slice(1);
-  let thumbnailBlob;
   let thumbnail;
   try {
-    const urlCreator = window.URL || window.webkitURL;
-    thumbnailBlob = await getVideoThumbnail(file, 1);
-    thumbnail = urlCreator.createObjectURL(thumbnailBlob);
+    const blob = await getVideoThumbnail(file, 1);
+    thumbnail = await uploadImage(blob);
   } catch (e) {
     console.error(e);
   }
+
   const id = videos.value.length;
   videos.value.push({
     id,
@@ -91,7 +103,6 @@ async function handleFile(file: File) {
     description: defaultDescription,
     tags: defaultTags,
     thumbnail: thumbnail,
-    thumbnailBlob: thumbnailBlob,
     loaded: false,
     file: file,
   });
