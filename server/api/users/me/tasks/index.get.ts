@@ -1,8 +1,5 @@
 import { runs } from "@trigger.dev/sdk/v3";
-import type { Prisma} from "@prisma/client";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import type { Prisma } from "@prisma/client";
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
@@ -27,7 +24,9 @@ export default defineEventHandler(async (event) => {
       type = "UPLOAD";
     }
 
-    const providerTags = run.tags.filter((tag) => tag.startsWith(type === 'IMPORT' ? "provider:" : "from-provider:"));
+    const providerTags = run.tags.filter((tag) =>
+      tag.startsWith(type === "IMPORT" ? "provider:" : "from-provider:"),
+    );
     const providerIds = providerTags.map((tag) => parseInt(tag.split(":")[1]));
 
     const fromProviders: Provider[] = [];
@@ -48,8 +47,12 @@ export default defineEventHandler(async (event) => {
     const toProviders: Provider[] = [];
 
     if (type === "UPLOAD") {
-      const toProviderTags = run.tags.filter((tag) => tag.startsWith("to-provider:"));
-      const toProviderIds = toProviderTags.map((tag) => parseInt(tag.split(":")[1]));
+      const toProviderTags = run.tags.filter((tag) =>
+        tag.startsWith("to-provider:"),
+      );
+      const toProviderIds = toProviderTags.map((tag) =>
+        parseInt(tag.split(":")[1]),
+      );
 
       for (const id of toProviderIds) {
         const provider = userProviders.find((provider) => provider.id === id);

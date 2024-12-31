@@ -1,18 +1,4 @@
-import { PrismaClient } from "@prisma/client";
-import { S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
-
-const prisma = new PrismaClient();
-const runtimeConfig = useRuntimeConfig();
-
-const S3 = new S3Client({
-  region: "auto",
-  endpoint: `https://0e3f711f1998a9ce7b9e3467d088988f.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: runtimeConfig.private.awsKey,
-    secretAccessKey: runtimeConfig.private.awsSecret,
-  },
-});
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);

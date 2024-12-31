@@ -1,6 +1,3 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
 const runtimeConfig = useRuntimeConfig();
 
 async function refreshToken(id: string) {

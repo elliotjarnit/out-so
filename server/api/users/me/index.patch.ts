@@ -1,8 +1,3 @@
-import {getUser} from "~/server/utils/auth";
-import {PrismaClient} from "@prisma/client";
-
-const prisma = new PrismaClient();
-
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
@@ -14,11 +9,11 @@ export default defineEventHandler(async (event) => {
 
   const newUser = await prisma.user.update({
     where: {
-      id: user.id
+      id: user.id,
     },
     data: {
-      ...changes
-    }
+      ...changes,
+    },
   });
 
   const safeUser = {
@@ -26,12 +21,12 @@ export default defineEventHandler(async (event) => {
     email: newUser.email,
     username: newUser.username,
     setupCompleted: newUser.setupCompleted,
-    emailVerified: newUser.emailVerified
-  }
+    emailVerified: newUser.emailVerified,
+  };
 
   await replaceUserSession(event, {
-    user: safeUser
-  })
+    user: safeUser,
+  });
 
   return safeUser;
 });

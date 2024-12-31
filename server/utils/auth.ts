@@ -1,8 +1,6 @@
 import type { H3Event } from "h3";
-import { PrismaClient } from "@prisma/client";
 import { randomBytes } from "crypto";
 
-const prisma = new PrismaClient();
 const resend = useResend();
 const runtimeConfig = useRuntimeConfig();
 

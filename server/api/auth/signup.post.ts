@@ -1,13 +1,5 @@
-import {
-  validateEmail,
-  validatePassword,
-  validateUsername,
-} from "~/server/utils/auth";
 import { Argon2id } from "oslo/password";
-import { PrismaClient } from "@prisma/client";
 import { DateTime } from "luxon";
-
-const prisma = new PrismaClient();
 
 export default eventHandler(async (event) => {
   const body = await readBody(event);
