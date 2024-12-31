@@ -38,12 +38,13 @@ async function uploadVideo(id: number) {
   formData.append("tags", JSON.stringify(video.tags));
   formData.append("file", video.file);
 
-  const videoDb = await $fetch("/api/users/me/videos", {
+  const videoDb = await $fetch<any>("/api/users/me/videos", {
     method: "POST",
     body: formData,
   });
 
   videos.value[videoIndex].dbId = videoDb.id;
+  videos.value[videoIndex].loaded = true;
 }
 
 async function updateVideo(id: number) {
@@ -86,7 +87,7 @@ async function handleFile(file: File) {
     description: defaultDescription,
     tags: defaultTags,
     thumbnail: thumbnail,
-    loaded: true,
+    loaded: false,
     file: file,
   });
   await uploadVideo(id);
