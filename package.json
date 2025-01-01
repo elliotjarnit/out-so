@@ -42,7 +42,7 @@
     "oslo": "^1.2.1",
     "pinia": "^2.2.4",
     "trigger.dev": "^3.3.6",
-    "vue": "^3.5.12",
+    "vue": "^3.5.13",
     "vue-draggable-plus": "^0.5.4",
     "wrangler": "^3.81.0",
     "yup": "^1.4.0"
