@@ -69,6 +69,7 @@ async function finish() {
 }
 
 async function handleFile(file: File) {
+  if (!file.type.includes("video")) return;
   let name = file.name;
   name = name.split(".")[0];
   name = name.replace("_", " ").replace("-", " ");
