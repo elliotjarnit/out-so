@@ -1,9 +1,5 @@
 // Start importing videos from platform
-import { PrismaClient } from "@prisma/client";
-import {tasks} from "@trigger.dev/sdk/v3";
-import {getUser} from "~/server/utils/auth";
-
-const prisma = new PrismaClient()
+import { tasks } from "@trigger.dev/sdk/v3";
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
@@ -17,53 +13,61 @@ export default defineEventHandler(async (event) => {
   if (!body?.id) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'ID is required',
+      statusMessage: "ID is required",
     });
   }
 
   const providerQuery = await prisma.provider.findMany({
     where: {
-      id: body.id
-    }
+      id: body.id,
+    },
   });
 
   if (providerQuery.length === 0) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Provider not found',
+      statusMessage: "Provider not found",
     });
   }
 
-  const provider = providerQuery[0]
+  const provider = providerQuery[0];
 
   if (provider.userId !== user?.id) {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden',
+      statusMessage: "Forbidden",
     });
   }
 
-  const token = await getAccessToken(provider.id.toString())
+  const token = await getAccessToken(provider.id.toString());
 
   switch (provider.type) {
     case "YOUTUBE":
-      return await tasks.trigger('youtube-import-channel', {
-        youtubeChannelId: provider.platformId,
-        user: user?.id,
-        providerId: provider.id,
-        accessToken: token,
-      }, {
-        tags: [`user:${user?.id}`, `provider:${provider.id}`],
-        concurrencyKey: user?.id.toString()
-      })
+      return await tasks.trigger(
+        "youtube-import-channel",
+        {
+          youtubeChannelId: provider.platformId,
+          user: user?.id,
+          providerId: provider.id,
+          accessToken: token,
+        },
+        {
+          tags: [`user:${user?.id}`, `provider:${provider.id}`],
+          concurrencyKey: user?.id.toString(),
+        },
+      );
     case "TIKTOK":
-      return await tasks.trigger('tiktok-import-channel', {
-        user: user?.id,
-        providerId: provider.id,
-        accessToken: token,
-      }, {
-        tags: [`user:${user?.id}`, `provider:${provider.id}`],
-        concurrencyKey: user?.id.toString()
-      })
+      return await tasks.trigger(
+        "tiktok-import-channel",
+        {
+          user: user?.id,
+          providerId: provider.id,
+          accessToken: token,
+        },
+        {
+          tags: [`user:${user?.id}`, `provider:${provider.id}`],
+          concurrencyKey: user?.id.toString(),
+        },
+      );
   }
-})
+});

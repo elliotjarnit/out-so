@@ -1,7 +1,3 @@
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
-
 export default eventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
@@ -32,7 +28,7 @@ export default eventHandler(async (event) => {
         userId: user.id,
       },
     }),
-  ])
+  ]);
 
   if (!tokenData) {
     throw createError({
@@ -61,9 +57,9 @@ export default eventHandler(async (event) => {
   const newUser = structuredClone(user);
   newUser.emailVerified = true;
 
-  console.log('newUser', newUser);
+  console.log("newUser", newUser);
 
   return await replaceUserSession(event, {
-    user: newUser
-  })
+    user: newUser,
+  });
 });

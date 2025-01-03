@@ -28,9 +28,23 @@ const stage = computed(() => {
 });
 const draggingOver = ref(false);
 
+async function uploadImage(blob: Blob) {
+  const formData = new FormData();
+  formData.append("type", "thumbnail");
+  formData.append("file", blob, "image.png");
+
+  const res = await $fetch<any>("/api/images", {
+    method: "POST",
+    body: formData,
+  });
+
+  return res.link;
+}
+
 async function uploadVideo(id: number) {
   const videoIndex = videos.value.findIndex((vid) => vid.id === id);
   const video = videos.value[videoIndex];
+
   const formData = new FormData();
   formData.append("title", video.name);
   formData.append("description", video.description);
@@ -38,12 +52,13 @@ async function uploadVideo(id: number) {
   formData.append("tags", JSON.stringify(video.tags));
   formData.append("file", video.file);
 
-  const videoDb = await $fetch("/api/users/me/videos", {
+  const videoDb = await $fetch<any>("/api/users/me/videos", {
     method: "POST",
     body: formData,
   });
 
   videos.value[videoIndex].dbId = videoDb.id;
+  videos.value[videoIndex].loaded = true;
 }
 
 async function updateVideo(id: number) {
@@ -74,12 +89,14 @@ async function handleFile(file: File) {
   name = name.split(".")[0];
   name = name.replace("_", " ").replace("-", " ");
   name = name.charAt(0).toUpperCase() + name.slice(1);
-  let thumbnail = "";
+  let thumbnail;
   try {
-    thumbnail = await getVideoThumbnail(file, 1);
+    const blob = await getVideoThumbnail(file, 1);
+    thumbnail = await uploadImage(blob);
   } catch (e) {
     console.error(e);
   }
+
   const id = videos.value.length;
   videos.value.push({
     id,
@@ -87,18 +104,23 @@ async function handleFile(file: File) {
     description: defaultDescription,
     tags: defaultTags,
     thumbnail: thumbnail,
-    loaded: true,
+    loaded: false,
     file: file,
   });
-  await uploadVideo(id);
+  return id;
 }
 
-function onDrop(e: DragEvent) {
+async function onDrop(e: DragEvent) {
   draggingOver.value = false;
   const files = e.dataTransfer?.files;
   if (!files) return;
+  const ids = [];
   for (let i = 0; i < files.length; i++) {
-    handleFile(files[i]);
+    ids.push(await handleFile(files[i]));
+  }
+
+  for (const id of ids) {
+    await uploadVideo(id);
   }
 }
 
@@ -111,8 +133,13 @@ function promptVideoSelection() {
     const target = e.target as HTMLInputElement;
     const files = target.files;
     if (!target || !files) return;
+    const ids = [];
     for (let i = 0; i < files.length; i++) {
-      await handleFile(files[i]);
+      ids.push(await handleFile(files[i]));
+    }
+
+    for (const id of ids) {
+      await uploadVideo(id);
     }
   };
   input.click();

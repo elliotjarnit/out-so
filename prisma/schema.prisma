@@ -25,6 +25,7 @@ model User {
   videos             Video[]
   verificationTokens VerificationToken[]
   credentials        UserCredential[]
+  images             Image[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 }
@@ -62,9 +63,9 @@ model Provider {
   platformId   String       @unique
   refreshToken String
   data         Json
+  videos       Video[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
-  videos       Video[]
 }
 
 model Video {
@@ -81,6 +82,25 @@ model Video {
   blobLocation       String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
+}
+
+model Image {
+  id        String    @id @default(nanoid(32))
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id])
+  type      ImageType
+  size      Float
+  width     Int
+  height    Int
+  link      String?   @unique
+  uploaded  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+enum ImageType {
+  THUMBNAIL
+  PFP
 }
 
 enum ProviderType {

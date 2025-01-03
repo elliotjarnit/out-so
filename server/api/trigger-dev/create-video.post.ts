@@ -1,7 +1,4 @@
 import type { Prisma } from "@prisma/client";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -64,7 +61,7 @@ export default defineEventHandler(async (event) => {
         connect: {
           id: body?.payload?.uploadedTo[0].id,
         },
-      }
+      },
     },
   });
 });

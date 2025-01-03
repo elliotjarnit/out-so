@@ -1,8 +1,5 @@
-import { PrismaClient } from "@prisma/client";
 import { Argon2id } from "oslo/password";
 import { DateTime } from "luxon";
-
-const prisma = new PrismaClient();
 
 export default eventHandler(async (event) => {
   const runtimeConfig = useRuntimeConfig();

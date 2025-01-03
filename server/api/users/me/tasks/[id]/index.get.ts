@@ -1,26 +1,23 @@
 import { runs } from "@trigger.dev/sdk/v3";
-import type { Prisma} from "@prisma/client";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import type { Prisma } from "@prisma/client";
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, "id");
   const user = await getUser(event);
 
-  const run = await runs.retrieve('run_' + id);
+  const run = await runs.retrieve("run_" + id);
 
   if (!run) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Run not found',
+      statusMessage: "Run not found",
     });
   }
 
   if (!run.tags.includes(`user:${user?.id}`)) {
     throw createError({
       statusCode: 403,
-      statusMessage: 'Forbidden',
+      statusMessage: "Forbidden",
     });
   }
 
@@ -30,7 +27,9 @@ export default defineEventHandler(async (event) => {
     type = "UPLOAD";
   }
 
-  const providerTags = run.tags.filter((tag) => tag.startsWith(type === 'IMPORT' ? "provider:" : "from-provider:"));
+  const providerTags = run.tags.filter((tag) =>
+    tag.startsWith(type === "IMPORT" ? "provider:" : "from-provider:"),
+  );
   const providerIds = providerTags.map((tag) => parseInt(tag.split(":")[1]));
 
   const fromProviders: Provider[] = [];
@@ -58,8 +57,12 @@ export default defineEventHandler(async (event) => {
   const videos: any[] = [];
 
   if (type === "UPLOAD") {
-    const toProviderTags = run.tags.filter((tag) => tag.startsWith("to-provider:"));
-    const toProviderIds = toProviderTags.map((tag) => parseInt(tag.split(":")[1]));
+    const toProviderTags = run.tags.filter((tag) =>
+      tag.startsWith("to-provider:"),
+    );
+    const toProviderIds = toProviderTags.map((tag) =>
+      parseInt(tag.split(":")[1]),
+    );
 
     const toProviderQuery = await prisma.provider.findMany({
       where: {
