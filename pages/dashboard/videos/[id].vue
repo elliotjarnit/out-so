@@ -1,73 +1,183 @@
 <script setup lang="ts">
-definePageMeta({
-  layout: 'dashboard'
+const route = useRoute();
+const videoId = parseInt(route.params.id as string);
+const videos = useState<any>("videos", () => ([]));
+const filteredVideos = useState<any>("filteredVideos", () => ([]));
+
+const video = computed(() => {
+  return videos.value?.find((video: any) => video.id === videoId);
 });
 
-const nuxtApp = useNuxtApp();
+const videoToEdit = useState<any>("videoToEdit", () => ({}));
 
-const { data: videos } = await useLazyFetch<any>("/api/users/me/videos", {
-  getCachedData(key) {
-    return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
+onMounted(() => {
+  videoToEdit.value = { ...video.value };
+});
+
+function getLink(platform: string, id: string) {
+  switch (platform) {
+    case "TIKTOK":
+      return `https://tiktok.com/${id}`;
+    case "INSTAGRAM":
+      return `https://instagram.com/p/${id}`;
+    case "YOUTUBE":
+      return `https://youtube.com/watch?v=${id}`;
+    default:
+      return "Unknown platform";
   }
-});
-
-const search = useState("search", () => "");
-
-const filteredVideos = computed(() => {
-  if (!search.value) return videos.value;
-  return videos.value?.filter((video: any) => video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()));
-});
+}
 </script>
 
 <template>
-  <div class="container">
-    <div class="header">
-      <span>All Videos</span>
-      <UIInput label="Search by title" class="search" v-model="search" />
-    </div>
-    <div class="split">
-     <VideoGrid v-model="filteredVideos" class="video-grid" />
-      <div class="video-preview">
-        <h1>Video Preview</h1>
+  <div class="split">
+    <VideoGrid v-model="filteredVideos" class="video-grid" />
+    <div class="video-preview">
+      <div class="title section">
+        <span class="section-title">Title</span>
+        <input v-model="videoToEdit.title" type="text" />
+      </div>
+      <div class="description section">
+        <span class="section-title">Description</span>
+        <textarea v-model="videoToEdit.description" />
+      </div>
+      <div class="tags section">
+        <span class="section-title">Tags</span>
+        <div class="tag-editor-cont">
+          <TagEditor class="tag-editor" v-model="videoToEdit.tags" />
+        </div>
+      </div>
+      <div class="thumbnail section">
+        <img :src="video?.thumbnail" alt="Thumbnail" />
+      </div>
+      <div class="accounts section">
+        <span class="section-title">Accounts Already Uploaded On</span>
+        <div class="accounts-list">
+          <div class="account" v-for="account in video?.uploadedTo" :key="account.id">
+            <PlatformCircle :picture="account.picture" :type="account.platform" size="40" />
+            <a
+              :href="getLink(account.platform, account.platformId)" target="_blank"
+            >
+              {{ getLink(account.platform, account.platformId) }}
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.container {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.header {
-  font-size: 2rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  .search {
-    width: 300px;
-  }
-}
-
-
 .split {
   display: grid;
-  grid-template-columns: 6fr 4fr;
+  grid-template-columns: 260px 1fr;
   flex-grow: 1;
   gap: 1rem;
   overflow: hidden;
 
   .video-preview {
-    background-color: #F1F1F1;
-    border: 2px solid #EDEDED;
-    border-radius: 15px;
+    display: grid;
+    grid-template-areas:
+      "title thumbnail"
+      "description thumbnail"
+      "tags accounts";
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 1fr 6fr 2.3fr;
+    gap: 17px;
+
+    .section {
+      border: 2px solid #EDEDED;
+      border-radius: 8px;
+      padding: 8px;
+      position: relative;
+
+      .section-title {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #D9D9D9;
+        position: absolute;
+      }
+
+      input {
+        width: 100%;
+        height: 100%;
+        border: none;
+        outline: none;
+        font-size: 1.7rem;
+        font-weight: 500;
+        padding-top: 13px;
+      }
+
+      textarea {
+        width: 100%;
+        height: 100%;
+        border: none;
+        outline: none;
+        font-size: 0.8rem;
+        font-weight: 400;
+        padding-top: 22px;
+        background: none;
+        resize: none;
+      }
+    }
+  }
+}
+
+.title {
+  grid-area: title;
+}
+
+.description {
+  grid-area: description;
+}
+
+.tags {
+  grid-area: tags;
+}
+
+.thumbnail {
+  grid-area: thumbnail;
+  padding: 0 !important;
+  border: none !important;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+}
+
+.accounts {
+  grid-area: accounts;
+}
+
+.accounts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 26px 8px 8px 8px;
+
+  .account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    a {
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: #2B8EEF;
+    }
+  }
+}
+
+.tag-editor-cont {
+  padding-top: 20px;
+  width: 100%;
+  height: 100%;
+
+  .tag-editor {
+    width: 100%;
+    height: 100%;
   }
 }
 </style>

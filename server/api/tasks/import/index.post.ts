@@ -49,7 +49,7 @@ export default defineEventHandler(async (event) => {
           youtubeChannelId: provider.platformId,
           user: user?.id,
           providerId: provider.id,
-          providerPicture: provider.data.picture,
+          providerPicture: (provider?.data as PrismaJson)?.picture,
           accessToken: token,
         },
         {
