@@ -84,8 +84,16 @@ const settingsPage = ref<'account' | 'notifications' | 'security' | 'billing'>('
     </div>
     <UIModal v-model="settingsPopupOpen" no-close-on-sides>
       <div v-if="settingsPage === 'account'">
-        <h1>Account Settings</h1>
-        <p>Change your account settings here.</p>
+        <p>Coming Soonish</p>
+      </div>
+      <div v-else-if="settingsPage === 'notifications'">
+        <p>Coming Soonish</p>
+      </div>
+      <div v-else-if="settingsPage === 'security'">
+        <p>Coming Soonish</p>
+      </div>
+      <div v-else-if="settingsPage === 'billing'">
+        <p>Coming Soonish</p>
       </div>
       <template #left>
         <div class="settings-sidebar">
