@@ -5,6 +5,7 @@ import { parse, refreshTokenFromProvider } from "../utils";
 import { platform } from "node:os";
 // @ts-expect-error Package is not typed
 import { BcDLP } from "bc-dlp";
+import { PrismaClient } from "@prisma/client";
 
 const S3 = new S3Client({
   region: "auto",
@@ -21,6 +22,8 @@ if (platform() === "darwin") {
 }
 const ytdl = new BcDLP(ytPath);
 
+const prisma = new PrismaClient();
+
 export const youtubeVideoImportTask = task({
   id: "youtube-import-video",
   queue: {
@@ -31,7 +34,14 @@ export const youtubeVideoImportTask = task({
   },
   run: async (payload: {
     providerId: number;
+    providerPicture: string;
     videoId: string;
+    videoDetails: {
+      title: string;
+      description: string;
+      thumbnail: string;
+      tags: string[];
+    };
     user: number;
     accessToken: string;
   }) => {
@@ -39,64 +49,44 @@ export const youtubeVideoImportTask = task({
     logger.info("Importing video " + payload.videoId);
 
     const url = `https://www.youtube.com/watch?v=${payload.videoId}`;
-
     const tokenData = await refreshTokenFromProvider(payload.providerId);
-    logger.info("Fetching video info");
-    const videoInfo = await ytdl.getVideoInfo([
+
+    logger.info("Creating video in database");
+    const videoDB = await prisma.video.create({
+      data: {
+        user: {
+          connect: {
+            id: payload.user,
+          },
+        },
+        title: payload.videoDetails.title,
+        description: payload.videoDetails.description,
+        thumbnail: payload.videoDetails.thumbnail,
+        tags: payload.videoDetails.tags,
+        uploadedTo: [
+          {
+            id: payload.providerId,
+            platform: "YOUTUBE",
+            platformId: payload.videoId,
+            picture: payload.providerPicture,
+          },
+        ],
+        platformIds: [payload.videoId],
+        originalProvider: {
+          connect: {
+            id: payload.providerId,
+          },
+        },
+      }
+    });
+    logger.info("Video created in database", parse(videoDB));
+
+    logger.info("Downloading video");
+    const { readStream: video } = ytdl.execStream([
       url,
       "--add-headers",
       `Authorization:"${tokenData?.token_type} ${tokenData?.access_token}"`,
     ]);
-    logger.info("Video info fetched", parse(videoInfo));
-
-    logger.info("Creating video in database");
-    let videoDB: any = await fetch(
-      process.env.API_BASE_URL + "/trigger-dev/create-video",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          trigger_secret: process.env.API_SECRET,
-          payload: {
-            user: payload.user,
-            title: videoInfo.title,
-            description: videoInfo.description,
-            thumbnail: videoInfo.thumbnail,
-            uploadedTo: [
-              {
-                id: payload.providerId,
-                platform: "YOUTUBE",
-                platformId: payload.videoId,
-              },
-            ],
-          },
-        }),
-      },
-    );
-
-    if (!videoDB.ok) {
-      const json = await videoDB.json();
-      if (json.message == "Video already exists") {
-        logger.error("Video already exists");
-        return;
-      }
-
-      console.error(
-        "URL",
-        process.env.API_BASE_URL + "/trigger-dev/create-video",
-      );
-      console.error("Status", videoDB.status);
-      console.error("Error", json);
-      throw new Error("Failed to create video");
-    }
-
-    videoDB = await videoDB.json();
-    logger.info("Video created in database", parse(videoDB));
-
-    logger.info("Downloading video");
-    const { readStream: video } = ytdl.execStream([url]);
     logger.info("Video downloaded successfully");
 
     logger.info("Uploading blob to video storage");
@@ -115,7 +105,6 @@ export const youtubeVideoImportTask = task({
       console.error("Failed to upload video");
       console.error(video);
       console.error(blobLocation);
-      console.error(videoInfo);
       console.error(e);
       throw e;
     }
@@ -124,25 +113,15 @@ export const youtubeVideoImportTask = task({
     });
 
     logger.info("Updating blob location in database");
-    let blobUpdate: any = await fetch(
-      process.env.API_BASE_URL + "/trigger-dev/update-blob-location",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          trigger_secret: process.env.API_SECRET,
-          payload: {
-            blobLocation,
-            videoId: videoDB?.id,
-          },
-        }),
+    await prisma.video.update({
+      where: {
+        id: videoDB.id,
       },
-    );
-
-    blobUpdate = await blobUpdate.json();
-    logger.info("Blob location updated in database", parse(blobUpdate));
+      data: {
+        blobLocation,
+      },
+    });
+    logger.info("Blob location updated in database");
 
     logger.info("Video imported successfully");
     metadata.set("progress", 1);

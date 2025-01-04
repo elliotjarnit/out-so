@@ -31,8 +31,8 @@ const uploadModal = ref(false);
         <UIInput v-model="search" label="Search by title" class="search" />
       </div>
       <div class="section">
-        <UIButton icon="iconoir:plus" @click="uploadModal = true">
-          Upload
+        <UIButton style="padding: 5px;" @click="uploadModal = true">
+          <Icon name="iconoir:plus" size="45px" style="color: #C6C6C6;" />
         </UIButton>
       </div>
     </div>
@@ -62,7 +62,7 @@ const uploadModal = ref(false);
     display: flex;
     gap: 6px;
     height: 100%;
-    align-items: center;
+    align-items: end;
 
     &.vertical {
       flex-direction: column;

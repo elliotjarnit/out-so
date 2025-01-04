@@ -33,6 +33,7 @@ async function checkIfUsernameExists(username: string) {
 async function continueAction() {
   emailError.value = "";
   passwordError.value = "";
+  dontRenavigate.value = false;
 
   if (route.path === "/get-started") {
     navigatedTo.value = true;
@@ -51,18 +52,18 @@ async function continueAction() {
         },
       });
     } else {
+      if (!isEmail(emailState.value as string)) {
+        usernameState.value = emailState.value as string;
+        emailState.value = "";
+        dontRenavigate.value = true;
+      }
+
       await router.push({
         path: "/register",
         query: {
           animate: "true",
         },
       });
-
-      if (!isEmail) {
-        usernameState.value = emailState.value as string;
-        emailState.value = "";
-        dontRenavigate.value = true;
-      }
     }
   } else {
     let error;

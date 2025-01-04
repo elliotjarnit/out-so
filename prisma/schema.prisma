@@ -27,7 +27,7 @@ model User {
   credentials        UserCredential[]
   images             Image[]
   createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  updatedAt          DateTime            @default(now()) @updatedAt
 }
 
 model UserCredential {
@@ -38,7 +38,7 @@ model UserCredential {
   accountId      String?
   hashedPassword String?
   createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  updatedAt      DateTime       @default(now()) @updatedAt
 }
 
 enum CredentialType {
@@ -65,7 +65,7 @@ model Provider {
   data         Json
   videos       Video[]
   createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  updatedAt    DateTime     @default(now()) @updatedAt
 }
 
 model Video {
@@ -79,9 +79,10 @@ model Video {
   originalProviderId Int?
   originalProvider   Provider? @relation(fields: [originalProviderId], references: [id])
   uploadedTo         Json
+  platformIds        String[]
   blobLocation       String?
   createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  updatedAt          DateTime  @default(now()) @updatedAt
 }
 
 model Image {
@@ -95,7 +96,7 @@ model Image {
   link      String?   @unique
   uploaded  Boolean   @default(false)
   createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  updatedAt DateTime  @default(now()) @updatedAt
 }
 
 enum ImageType {

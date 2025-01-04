@@ -12,6 +12,7 @@ export const youtubeImportTask = task({
   },
   run: async (payload: {
     providerId: number;
+    providerPicture: string;
     youtubeChannelId: string;
     user: number;
     accessToken: string;
@@ -30,7 +31,7 @@ export const youtubeImportTask = task({
       videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads;
 
     const videosRes = await fetch(
-      `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50`,
+      `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50`,
       {
         headers: {
           Authorization: `Bearer ${payload?.accessToken}`,
@@ -43,7 +44,7 @@ export const youtubeImportTask = task({
 
     while (videosData.nextPageToken) {
       const nextPageRes = await fetch(
-        `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`,
+        `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`,
         {
           headers: {
             Authorization: `Bearer ${payload?.accessToken}`,
@@ -67,7 +68,7 @@ export const youtubeImportTask = task({
       (item: any) => item.snippet.resourceId.videoId,
     );
 
-    const batch = 100;
+    const batch = 500;
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds: string[] = ids.slice(i, i + batch);
 
@@ -81,16 +82,45 @@ export const youtubeImportTask = task({
         ids: batchIds,
       });
 
-      await youtubeVideoImportTask.batchTriggerAndWait([
-        ...batchIds.map((id: string) => ({
-          payload: {
-            providerId: payload.providerId,
-            videoId: id,
-            user: payload.user,
-            accessToken: payload.accessToken,
-          },
-        })),
+      const videoDetailQuery = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${batchIds.join(',')}&fields=items(id,snippet(title,description,tags,thumbnails))`, {
+        headers: {
+          Authorization: `Bearer ${payload.accessToken}`,
+        },
+      });
+      const videoDetails = await videoDetailQuery.json();
+
+      const result = await youtubeVideoImportTask.batchTriggerAndWait([
+        ...batchIds.map((id: string) => {
+          const video = videoDetails.items.find((item: any) => item.id === id);
+          const lastThumbnail = video.snippet.thumbnails[Object.keys(video.snippet.thumbnails)[Object.keys(video.snippet.thumbnails).length - 1]];
+          return {
+            payload: {
+              providerId: payload.providerId,
+              providerPicture: payload.providerPicture,
+              videoId: id,
+              videoDetails: {
+                title: video.snippet.title,
+                description: video.snippet.description,
+                thumbnail: lastThumbnail.url,
+                tags: video.snippet.tags || ['out.so'],
+              },
+              user: payload.user,
+              accessToken: payload.accessToken,
+            },
+        }}),
       ]);
+
+      const failed: string[] = [];
+      for (const run of result.runs) {
+        if (!run.ok) {
+          failed.push(run.id);
+        }
+      }
+
+      // Check if all runs failed
+      if (failed.length === batchIds.length) {
+        throw new Error("Something went very wrong, aborting...");
+      }
     }
 
     logger.log("Imported all videos");

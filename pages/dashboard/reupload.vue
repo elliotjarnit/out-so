@@ -316,7 +316,9 @@ const tagInput = ref("");
 function populateVideoTags() {
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
-      videoTags.value[videoId] = ["fyp"];
+      videoTags.value[videoId] = videosToReupload.value.find(
+        (video) => video.id === videoId,
+      ).tags || ['out.so'];
     }
   }
 }
@@ -917,6 +919,7 @@ function autoSchedule(everyXDays: number) {
         padding: 0.75rem;
         height: 100%;
         width: 100%;
+        cursor: pointer;
 
         .tag {
           margin: 0.25rem;

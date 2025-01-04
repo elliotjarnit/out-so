@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import getVideoThumbnail from "~/utils/getVideoThumbnail";
-
 const defaultDescription = `This is your Out video description. Currently it’s empty. Edit it so the world can hear your thoughts!`;
 const defaultTags = ["out.so"];
 
@@ -83,8 +81,8 @@ async function finish() {
   }
 }
 
-async function handleFile(file: File) {
-  if (!file.type.includes("video")) return;
+async function handleFile(file: File): Promise<number> {
+  if (!file.type.includes("video")) return -1;
   let name = file.name;
   name = name.split(".")[0];
   name = name.replace("_", " ").replace("-", " ");
@@ -107,14 +105,14 @@ async function handleFile(file: File) {
     loaded: false,
     file: file,
   });
-  return id;
+  return id || 0;
 }
 
 async function onDrop(e: DragEvent) {
   draggingOver.value = false;
   const files = e.dataTransfer?.files;
   if (!files) return;
-  const ids = [];
+  const ids: number[] = [];
   for (let i = 0; i < files.length; i++) {
     ids.push(await handleFile(files[i]));
   }
@@ -133,7 +131,7 @@ function promptVideoSelection() {
     const target = e.target as HTMLInputElement;
     const files = target.files;
     if (!target || !files) return;
-    const ids = [];
+    const ids: number[] = [];
     for (let i = 0; i < files.length; i++) {
       ids.push(await handleFile(files[i]));
     }
@@ -246,7 +244,7 @@ const selectedVideo = computed(() => {
         </div>
       </div>
     </div>
-    <template v-if="stage === 2 && selectedVideo" #second>
+    <template v-if="stage === 2 && selectedVideo" #right>
       <div class="video-details">
         <span v-if="!editingTitle" class="video-title" @click="editTitle">
           {{ selectedVideo.name }}

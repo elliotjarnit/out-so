@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{
   noBackgroundClose?: boolean;
+  noCloseOnSides?: boolean;
 }>();
 
 const model = defineModel<boolean>({
@@ -17,17 +18,23 @@ function closeIfBackground(e: MouseEvent) {
 <template>
   <Transition>
     <div v-if="model" class="popup-dialogue" @click="closeIfBackground">
+      <Card v-if="$slots.left" class="modal smaller">
+        <button v-if="!noCloseOnSides" class="close-button" @click="model = false">
+          <Icon name="iconoir:xmark" />
+        </button>
+        <slot name="left" />
+      </Card>
       <Card class="modal">
         <button class="close-button" @click="model = false">
           <Icon name="iconoir:xmark" />
         </button>
         <slot />
       </Card>
-      <Card v-if="$slots.second" class="modal smaller">
-        <button class="close-button" @click="model = false">
+      <Card v-if="$slots.right" class="modal smaller">
+        <button v-if="!noCloseOnSides" class="close-button" @click="model = false">
           <Icon name="iconoir:xmark" />
         </button>
-        <slot name="second" />
+        <slot name="right" />
       </Card>
     </div>
   </Transition>

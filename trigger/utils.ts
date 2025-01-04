@@ -6,11 +6,10 @@ const prisma = new PrismaClient();
 export async function removeExistingIds(ids: string[]) {
   const videoExistsQuery = await prisma.video.findMany({
     where: {
-      uploadedTo: {
-        path: ["$[*].platformId"],
-        array_contains: [...ids],
-      },
-    },
+      platformIds: {
+        hasSome: ids,
+      }
+    }
   });
 
   const existingIds: string[] = [];

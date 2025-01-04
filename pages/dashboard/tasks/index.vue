@@ -31,7 +31,7 @@ const filteredTasks = computed(() => {
         :created-at="DateTime.fromISO(task.createdAt)"
         :finished-at="
         task.finishedAt
-          ? DateTime?.fromISO(task?.finishedAt)
+          ? DateTime.fromISO(task?.finishedAt)
           : undefined
       "
         :from-accounts="task.fromAccounts"

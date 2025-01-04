@@ -16,6 +16,8 @@ useSeoMeta({
     <title>Out</title>
   </Head>
   <div class="page">
+    <div id="popup-container">
+    </div>
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
@@ -23,6 +25,52 @@ useSeoMeta({
 </template>
 
 <style lang="scss">
+#popup-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  align-items: center;
+  pointer-events: none;
+
+  .popup {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.25);
+    margin-top: 10px;
+    min-width: 150px;
+    max-width: 450px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    animation: shakeOnAppear 0.5s ease;
+  }
+}
+
+@keyframes shakeOnAppear {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
 .page {
   display: flex;
   gap: 0;
