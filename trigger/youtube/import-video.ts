@@ -41,6 +41,7 @@ export const youtubeVideoImportTask = task({
       description: string;
       thumbnail: string;
       tags: string[];
+      shortForm: boolean;
     };
     user: number;
     accessToken: string;
@@ -63,6 +64,7 @@ export const youtubeVideoImportTask = task({
         description: payload.videoDetails.description,
         thumbnail: payload.videoDetails.thumbnail,
         tags: payload.videoDetails.tags,
+        form: payload.videoDetails.shortForm ? "SHORT" : "LONG",
         uploadedTo: [
           {
             id: payload.providerId,

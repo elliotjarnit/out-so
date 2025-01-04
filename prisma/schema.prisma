@@ -76,6 +76,7 @@ model Video {
   description        String
   thumbnail          String
   tags               String[]
+  form               VideoForm @default(LONG)
   originalProviderId Int?
   originalProvider   Provider? @relation(fields: [originalProviderId], references: [id])
   uploadedTo         Json
@@ -83,6 +84,11 @@ model Video {
   blobLocation       String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @default(now()) @updatedAt
+}
+
+enum VideoForm {
+  SHORT
+  LONG
 }
 
 model Image {

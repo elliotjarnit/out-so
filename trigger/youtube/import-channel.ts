@@ -29,6 +29,7 @@ export const youtubeImportTask = task({
     const videoPlaylistData: any = await videoPlaylistRes.json();
     const playlistId =
       videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads;
+    const shortsId = 'UUSH' + videoPlaylistData?.items[0]?.id.substring(2);
 
     const videosRes = await fetch(
       `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50`,
@@ -55,6 +56,34 @@ export const youtubeImportTask = task({
       videosData.items.push(...nextPageData.items);
       videosData.nextPageToken = nextPageData.nextPageToken;
     }
+
+    const shortsRes = await fetch(
+      `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId))),nextPageToken&part=snippet&playlistId=${'UUSH' + playlistId.substring(2)}&maxResults=50`,
+      {
+        headers: {
+          Authorization: `Bearer ${payload.accessToken}`,
+        }
+      }
+    )
+    const shortsData: any = await shortsRes.json();
+
+    while (shortsData.nextPageToken) {
+      const nextPageRes = await fetch(
+        `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${shortsId}&maxResults=50&pageToken=${shortsData.nextPageToken}`,
+        {
+          headers: {
+            Authorization: `Bearer ${payload.accessToken}`,
+          },
+        },
+      );
+      const nextPageData: any = await nextPageRes.json();
+      shortsData.items.push(...nextPageData.items);
+      shortsData.nextPageToken = nextPageData.nextPageToken;
+    }
+
+    const shortIds = shortsData.items.map(
+      (item: any) => item.snippet.resourceId.videoId,
+    );
 
     // Remove all private videos
     for (let i = 0; i < videosData.items.length; i++) {
@@ -103,6 +132,7 @@ export const youtubeImportTask = task({
                 description: video.snippet.description,
                 thumbnail: lastThumbnail.url,
                 tags: video.snippet.tags || ['out.so'],
+                shortForm: shortIds.includes(id),
               },
               user: payload.user,
               accessToken: payload.accessToken,
