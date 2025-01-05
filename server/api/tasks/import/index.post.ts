@@ -63,6 +63,7 @@ export default defineEventHandler(async (event) => {
         {
           user: user?.id,
           providerId: provider.id,
+          providerPicture: (provider?.data as PrismaJson)?.picture,
           accessToken: token,
         },
         {

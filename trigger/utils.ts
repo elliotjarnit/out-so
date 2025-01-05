@@ -1,7 +1,26 @@
 import type { Prisma } from "@prisma/client";
 import { PrismaClient } from "@prisma/client";
+import { S3Client } from "@aws-sdk/client-s3";
+import { platform } from "node:os";
+// @ts-expect-error Package is not typed
+import { BcDLP } from "bc-dlp";
 
-const prisma = new PrismaClient();
+let ytPath = "/usr/bin/yt-dlp";
+if (platform() === "darwin") {
+  ytPath = `/opt/homebrew/bin/yt-dlp`;
+}
+export const ytdl = new BcDLP(ytPath);
+
+export const prisma = new PrismaClient();
+
+export const S3 = new S3Client({
+  region: "auto",
+  endpoint: `https://0e3f711f1998a9ce7b9e3467d088988f.r2.cloudflarestorage.com`,
+  credentials: {
+    accessKeyId: process.env.AWS_KEY ?? "",
+    secretAccessKey: process.env.AWS_SECRET ?? "",
+  },
+});
 
 export async function removeExistingIds(ids: string[]) {
   const videoExistsQuery = await prisma.video.findMany({

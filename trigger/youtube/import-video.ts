@@ -1,28 +1,6 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
-import { S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { parse, refreshTokenFromProvider } from "../utils";
-import { platform } from "node:os";
-// @ts-expect-error Package is not typed
-import { BcDLP } from "bc-dlp";
-import { PrismaClient } from "@prisma/client";
-
-const S3 = new S3Client({
-  region: "auto",
-  endpoint: `https://0e3f711f1998a9ce7b9e3467d088988f.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: process.env.AWS_KEY ?? "",
-    secretAccessKey: process.env.AWS_SECRET ?? "",
-  },
-});
-
-let ytPath = "/usr/bin/yt-dlp";
-if (platform() === "darwin") {
-  ytPath = `/opt/homebrew/bin/yt-dlp`;
-}
-const ytdl = new BcDLP(ytPath);
-
-const prisma = new PrismaClient();
+import { parse, refreshTokenFromProvider, prisma, S3, ytdl } from "../utils";
 
 export const youtubeVideoImportTask = task({
   id: "youtube-import-video",
@@ -35,21 +13,22 @@ export const youtubeVideoImportTask = task({
   run: async (payload: {
     providerId: number;
     providerPicture: string;
-    videoId: string;
     videoDetails: {
+      id: string;
       title: string;
       description: string;
       thumbnail: string;
       tags: string[];
       shortForm: boolean;
+      url: string;
     };
     user: number;
     accessToken: string;
   }) => {
     metadata.set("progress", 0);
-    logger.info("Importing video " + payload.videoId);
+    logger.info("Importing video " + payload.videoDetails.id);
 
-    const url = `https://www.youtube.com/watch?v=${payload.videoId}`;
+    const url = `https://www.youtube.com/watch?v=${payload.videoDetails.id}`;
     const tokenData = await refreshTokenFromProvider(payload.providerId);
 
     logger.info("Creating video in database");
@@ -69,11 +48,11 @@ export const youtubeVideoImportTask = task({
           {
             id: payload.providerId,
             platform: "YOUTUBE",
-            platformId: payload.videoId,
+            platformId: payload.videoDetails.id,
             picture: payload.providerPicture,
           },
         ],
-        platformIds: [payload.videoId],
+        platformIds: [payload.videoDetails.id],
         originalProvider: {
           connect: {
             id: payload.providerId,
