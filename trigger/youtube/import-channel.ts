@@ -81,9 +81,12 @@ export const youtubeImportTask = task({
       shortsData.nextPageToken = nextPageData.nextPageToken;
     }
 
-    const shortIds = shortsData.items.map(
-      (item: any) => item.snippet.resourceId.videoId,
-    );
+    let shortIds = [];
+    if (shortsData.items) {
+      shortIds = shortsData.items.map(
+        (item: any) => item.snippet.resourceId.videoId,
+      );
+    }
 
     // Remove all private videos
     for (let i = 0; i < videosData.items.length; i++) {

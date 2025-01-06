@@ -444,6 +444,12 @@ async function next() {
   }
 }
 
+.platform-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .v-enter-active,
 .v-leave-active {
   transition: opacity 0.5s ease;
