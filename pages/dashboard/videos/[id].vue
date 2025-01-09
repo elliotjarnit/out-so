@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const route = useRoute();
 const videoId = parseInt(route.params.id as string);
-const videos = useState<any>("videos", () => ([]));
-const filteredVideos = useState<any>("filteredVideos", () => ([]));
+const videos = useState<any>("videos", () => []);
+const filteredVideos = useState<any>("filteredVideos", () => []);
 
 const video = computed(() => {
   return videos.value?.find((video: any) => video.id === videoId);
@@ -43,7 +43,7 @@ function getLink(platform: string, id: string) {
       <div class="tags section">
         <span class="section-title">Tags</span>
         <div class="tag-editor-cont">
-          <TagEditor class="tag-editor" v-model="videoToEdit.tags" />
+          <TagEditor v-model="videoToEdit.tags" class="tag-editor" />
         </div>
       </div>
       <div class="thumbnail section">
@@ -52,10 +52,19 @@ function getLink(platform: string, id: string) {
       <div class="accounts section">
         <span class="section-title">Accounts Already Uploaded On</span>
         <div class="accounts-list">
-          <div class="account" v-for="account in video?.uploadedTo" :key="account.id">
-            <PlatformCircle :picture="account.picture" :type="account.platform" size="40" />
+          <div
+            v-for="account in video?.uploadedTo"
+            :key="account.id"
+            class="account"
+          >
+            <PlatformCircle
+              :picture="account.picture"
+              :type="account.platform"
+              size="40"
+            />
             <a
-              :href="getLink(account.platform, account.platformId)" target="_blank"
+              :href="getLink(account.platform, account.platformId)"
+              target="_blank"
             >
               {{ getLink(account.platform, account.platformId) }}
             </a>
@@ -73,6 +82,8 @@ function getLink(platform: string, id: string) {
   flex-grow: 1;
   gap: 1rem;
   overflow: hidden;
+  height: 100%;
+  width: 100%;
 
   .video-preview {
     display: grid;
@@ -83,9 +94,11 @@ function getLink(platform: string, id: string) {
     grid-template-columns: 2fr 1fr;
     grid-template-rows: 1fr 6fr 2.3fr;
     gap: 17px;
+    height: 100%;
+    width: 100%;
 
     .section {
-      border: 2px solid #EDEDED;
+      border: 2px solid #ededed;
       border-radius: 8px;
       padding: 8px;
       position: relative;
@@ -93,7 +106,7 @@ function getLink(platform: string, id: string) {
       .section-title {
         font-size: 0.8rem;
         font-weight: 500;
-        color: #D9D9D9;
+        color: #d9d9d9;
         position: absolute;
       }
 
@@ -165,7 +178,7 @@ function getLink(platform: string, id: string) {
     a {
       font-size: 0.7rem;
       font-weight: 400;
-      color: #2B8EEF;
+      color: #2b8eef;
     }
   }
 }
