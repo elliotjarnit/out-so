@@ -91,11 +91,12 @@ function getLink(platform: string, id: string) {
       "title thumbnail"
       "description thumbnail"
       "tags accounts";
-    grid-template-columns: 2fr 1fr;
-    grid-template-rows: 1fr 6fr 2.3fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 6fr) minmax(0, 2.3fr);
     gap: 17px;
     height: 100%;
     width: 100%;
+    overflow-y: auto;
 
     .section {
       border: 2px solid #ededed;
@@ -191,6 +192,7 @@ function getLink(platform: string, id: string) {
   .tag-editor {
     width: 100%;
     height: 100%;
+    overflow-y: auto;
   }
 }
 </style>
