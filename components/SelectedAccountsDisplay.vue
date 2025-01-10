@@ -3,25 +3,39 @@ const props = defineProps<{
   accounts?: Provider[];
   label?: string;
   platformType?: boolean;
-  size?: 'small' | 'medium' | 'large';
+  size?: "small" | "medium" | "large";
   noLabel?: boolean;
 }>();
 
-const size = ref(props.size || 'medium');
+const size = ref(props.size || "medium");
 console.log(props.label);
 </script>
 
 <template>
   <div v-if="accounts?.length || 0 > 0" class="connected-accounts">
-    <span v-if="!noLabel">{{ label ? label : 'Selected Accounts' }}</span>
+    <span v-if="!noLabel">{{ label ? label : "Selected Accounts" }}</span>
     <div v-if="!platformType" class="connected-accounts-list">
-      <div v-for="account in accounts" :key="account.type" class="connected-account" :class="size">
+      <div
+        v-for="account in accounts"
+        :key="account.type"
+        class="connected-account"
+        :class="size"
+      >
         <img :src="account.data?.picture" alt="account.data.name" />
       </div>
     </div>
     <div v-else class="connected-accounts-list">
-      <div v-for="account in accounts" :key="account.type" class="connected-account-platform" :class="size">
-        <PlatformCircle :type="account.type" :picture="account.data?.picture" size="40px" />
+      <div
+        v-for="account in accounts"
+        :key="account.type"
+        class="connected-account-platform"
+        :class="size"
+      >
+        <PlatformCircle
+          :type="account.type"
+          :picture="account.data?.picture"
+          :size="40"
+        />
       </div>
     </div>
   </div>
