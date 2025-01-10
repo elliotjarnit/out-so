@@ -1,3 +1,6 @@
+-- CreateExtension
+CREATE EXTENSION IF NOT EXISTS "citext";
+
 -- CreateEnum
 CREATE TYPE "CredentialType" AS ENUM ('EMAIL_PASSWORD', 'GOOGLE');
 
