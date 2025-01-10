@@ -9,24 +9,24 @@ const sizeCss = computed(() => {
   if (props.size) {
     return `${props.size}px`;
   }
-  return '70px';
+  return "70px";
 });
 
 const getIconForPlatform = (platform: ProviderType) => {
   switch (platform) {
-    case 'YOUTUBE':
-      return 'logos:youtube-icon';
-    case 'TIKTOK':
-      return 'logos:tiktok-icon';
-    case 'INSTAGRAM':
-      return 'skill-icons:instagram';
+    case "YOUTUBE":
+      return "logos:youtube-icon";
+    case "TIKTOK":
+      return "logos:tiktok-icon";
+    case "INSTAGRAM":
+      return "skill-icons:instagram";
   }
-}
+};
 </script>
 
 <template>
   <div class="account">
-    <img :src="picture" alt="Profile picture" class="pfp">
+    <img :src="picture" alt="Profile picture" class="pfp" />
     <Icon :name="getIconForPlatform(type)" class="platform-icon" />
   </div>
 </template>
@@ -39,8 +39,8 @@ const getIconForPlatform = (platform: ProviderType) => {
 
   .pfp {
     border-radius: 50%;
-    width: 100%;
-    height: 100%;
+    width: v-bind(sizeCss);
+    height: v-bind(sizeCss);
   }
 
   .platform-icon {
