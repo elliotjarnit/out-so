@@ -1,19 +1,7 @@
 import { task, metadata } from "@trigger.dev/sdk/v3";
 import { google } from "googleapis";
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { refreshToken } from "~/trigger/utils";
-import { PrismaClient } from "@prisma/client";
-
-const S3 = new S3Client({
-  region: "auto",
-  endpoint: `https://0e3f711f1998a9ce7b9e3467d088988f.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: process.env.AWS_KEY ?? "",
-    secretAccessKey: process.env.AWS_SECRET ?? "",
-  },
-});
-
-const prisma = new PrismaClient();
+import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { refreshToken, prisma, S3 } from "~/trigger/utils";
 
 export const youtubeUploadTask = task({
   id: "youtube-upload",
@@ -73,7 +61,7 @@ export const youtubeUploadTask = task({
     const response = await S3.send(command);
 
     metadata.set("progress", 1);
-    return youtube.videos.insert({
+    const ytVid = await youtube.videos.insert({
       part: ["snippet", "status"],
       requestBody: {
         snippet: {
@@ -94,6 +82,26 @@ export const youtubeUploadTask = task({
       },
       media: {
         body: response.Body,
+      },
+    });
+
+    return await prisma.video.update({
+      where: {
+        id: parseInt(payload.videoId),
+      },
+      data: {
+        uploadedTo: {
+          push: {
+            id: parseInt(payload.providerId),
+            platform: "YOUTUBE",
+            platformId: ytVid.data.id as string,
+            // @ts-expect-error Prisma doesn't know the Json structure
+            picture: provider.data.picture,
+          },
+        },
+        platformIds: {
+          push: ytVid.data.id as string,
+        },
       },
     });
   },

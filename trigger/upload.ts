@@ -1,9 +1,8 @@
 import { batch, metadata, task } from "@trigger.dev/sdk/v3";
 import { youtubeUploadTask } from "~/trigger/youtube/upload";
 import { DateTime } from "luxon";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "~/trigger/utils";
+import type { Prisma } from "@prisma/client";
 
 export const uploadTask = task({
   id: "upload",
@@ -58,7 +57,16 @@ export const uploadTask = task({
             where: {
               id: parseInt(videoId),
             },
-          })
+          });
+
+          // Check if video.uploadedTo already contains the provider.id
+          if (
+            (video?.uploadedTo as Prisma.JsonArray).some(
+              (uploadedTo: any) => uploadedTo?.id === provider.id,
+            )
+          ) {
+            continue;
+          }
 
           switch (provider.type) {
             case "YOUTUBE":
@@ -69,16 +77,16 @@ export const uploadTask = task({
                   videoId: videoId,
                   user: payload.user,
                   videoInfo: {
-                    title: video?.title || 'New Video',
-                    description: video?.description || 'Uploaded with Out',
-                    thumbnailURL: video?.thumbnail || '',
+                    title: video?.title || "New Video",
+                    description: video?.description || "Uploaded with Out",
+                    thumbnailURL: video?.thumbnail || "",
                     tags: tags,
-                  }
+                  },
                 },
                 options: {
                   delay: DateTime.fromISO(date).toJSDate(),
-                }
-              })
+                },
+              });
               break;
           }
         }

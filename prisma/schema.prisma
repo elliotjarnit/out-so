@@ -79,7 +79,7 @@ model Video {
   form               VideoForm @default(LONG)
   originalProviderId Int?
   originalProvider   Provider? @relation(fields: [originalProviderId], references: [id])
-  uploadedTo         Json
+  uploadedTo         Json[]
   platformIds        String[]
   blobLocation       String?
   createdAt          DateTime  @default(now())
