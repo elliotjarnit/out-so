@@ -34,43 +34,50 @@ function formatDate(date: DateTime) {
       </div>
     </div>
     <div class="task-accounts">
-      <template v-if="fromAccounts && fromAccounts.length > 0">
-        <div class="from-accounts">
-          <SelectedAccountsDisplay :accounts="fromAccounts" no-label platform-type size="large" />
-        </div>
-        <IconArrowRight class="right-arrow" />
-        <div v-if="!toAccounts" class="to-accounts">
-          <img class="out-logo" src="~/assets/logo/small-dark.png" alt="Out Logo" />
-        </div>
-        <div v-else class="to-accounts">
-          <SelectedAccountsDisplay :accounts="toAccounts" no-label platform-type size="large" />
-        </div>
-      </template>
+      <div v-if="!fromAccounts" class="from-accounts">
+        <img
+          class="out-logo"
+          src="~/assets/logo/small-dark.png"
+          alt="Out Logo"
+        />
+      </div>
+      <div v-else class="from-accounts">
+        <SelectedAccountsDisplay
+          :accounts="fromAccounts"
+          no-label
+          platform-type
+          size="large"
+        />
+      </div>
+      <IconArrowRight class="right-arrow" />
+      <div v-if="!toAccounts" class="to-accounts">
+        <img
+          class="out-logo"
+          src="~/assets/logo/small-dark.png"
+          alt="Out Logo"
+        />
+      </div>
+      <div v-else class="to-accounts">
+        <SelectedAccountsDisplay
+          :accounts="toAccounts"
+          no-label
+          platform-type
+          size="large"
+        />
+      </div>
     </div>
     <div class="task-videos"></div>
     <div class="task-actions">
-      <UIButton
-        v-if="status === 'QUEUED'"
-        class="status-button queued"
-      >
+      <UIButton v-if="status === 'QUEUED'" class="status-button queued">
         Queued
       </UIButton>
-      <UIButton
-        v-else-if="status === 'RUNNING'"
-        class="status-button running"
-      >
+      <UIButton v-else-if="status === 'RUNNING'" class="status-button running">
         Running
       </UIButton>
-      <UIButton
-        v-else-if="status === 'PAUSED'"
-        class="status-button paused"
-      >
+      <UIButton v-else-if="status === 'PAUSED'" class="status-button paused">
         Paused
       </UIButton>
-      <UIButton
-        v-else-if="status === 'KILLED'"
-        class="status-button killed"
-      >
+      <UIButton v-else-if="status === 'KILLED'" class="status-button killed">
         Killed
       </UIButton>
       <UIButton
@@ -86,7 +93,7 @@ function formatDate(date: DateTime) {
 
 <style scoped lang="scss">
 .task-item {
-  border: 2px solid #E1E1E1;
+  border: 2px solid #e1e1e1;
   border-radius: 1rem;
   padding: 1.5rem;
   display: grid;
