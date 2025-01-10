@@ -232,15 +232,22 @@ const selectedVideo = computed(() => {
         </div>
         <div v-if="stage === 1" class="disclaimer">
           We are currently still uploading
-          <strong>{{ notLoadedCount }}</strong> videos.
+          <strong>{{ notLoadedCount }}</strong>
+          {{ decidePlural(notLoadedCount, "video", "videos") }}.
         </div>
         <div v-else-if="stage === 2" class="disclaimer">
-          <strong>{{ videos.length }}</strong> videos have been successfully
+          <strong>{{ videos.length }}</strong>
+          {{ decidePlural(notLoadedCount, "video", "videos") }}
+          {{ decidePlural(notLoadedCount, "has", "have") }} been successfully
           uploaded to Out. You can now make changes.
         </div>
         <div v-else-if="stage === 3" class="disclaimer">
-          <strong>{{ videos.length }}</strong> videos have now been finalized.
-          To make changes, edit them in your Out dashboard.
+          <strong>{{ videos.length }}</strong>
+          {{ decidePlural(notLoadedCount, "video", "videos") }}
+          {{ decidePlural(notLoadedCount, "has", "have") }} now been finalized.
+          To make changes, edit
+          {{ decidePlural(notLoadedCount, "it", "them") }} in your Out
+          dashboard.
         </div>
       </div>
     </div>
