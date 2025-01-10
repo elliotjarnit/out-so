@@ -75,7 +75,12 @@ export default defineEventHandler(async (event) => {
       taskIdentifier: run.taskIdentifier,
       createdAt: new Date(run.createdAt),
       updatedAt: new Date(run.updatedAt),
-      finishedAt: run.finishedAt ? new Date(run.finishedAt) : undefined,
+      finishedAt:
+        type === "IMPORT"
+          ? undefined
+          : run.finishedAt
+            ? new Date(run.finishedAt)
+            : undefined,
       delayedUntil: run.delayedUntil ? new Date(run.delayedUntil) : undefined,
       tags: run.tags,
       fromAccounts: fromProviders,

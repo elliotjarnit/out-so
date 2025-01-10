@@ -34,7 +34,7 @@ console.log(props.label);
         <PlatformCircle
           :type="account.type"
           :picture="account.data?.picture"
-          :size="40"
+          :size="size === 'small' ? 30 : size === 'medium' ? 40 : 50"
         />
       </div>
     </div>
