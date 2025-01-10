@@ -34,7 +34,10 @@ function formatDate(date: DateTime) {
       </div>
     </div>
     <div class="task-accounts">
-      <div v-if="!fromAccounts" class="from-accounts">
+      <div
+        v-if="!fromAccounts || fromAccounts.length === 0"
+        class="from-accounts"
+      >
         <img
           class="out-logo"
           src="~/assets/logo/small-dark.png"
@@ -50,7 +53,7 @@ function formatDate(date: DateTime) {
         />
       </div>
       <IconArrowRight class="right-arrow" />
-      <div v-if="!toAccounts" class="to-accounts">
+      <div v-if="!toAccounts || toAccounts.length === 0" class="to-accounts">
         <img
           class="out-logo"
           src="~/assets/logo/small-dark.png"
@@ -154,6 +157,11 @@ function formatDate(date: DateTime) {
   align-items: center;
   gap: 0.5rem;
 
+  .out-logo {
+    width: 35px;
+    height: 35px;
+  }
+
   .right-arrow {
     width: 2.5rem;
   }
@@ -163,11 +171,6 @@ function formatDate(date: DateTime) {
     justify-content: center;
     align-items: center;
     gap: 0.5rem;
-
-    .out-logo {
-      width: 35px;
-      height: 35px;
-    }
   }
 }
 
