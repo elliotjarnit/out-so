@@ -1,8 +1,8 @@
 <script setup lang="ts">
 definePageMeta({
-  layout: 'simple',
-  middleware: 'auth'
-})
+  layout: "simple",
+  middleware: "auth",
+});
 
 const stage = ref(1);
 // const stage = ref(4);
@@ -14,21 +14,24 @@ const importLoading = ref(false);
 
 const { fetch } = useUserSession();
 
-const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>('/api/users/me/linked-accounts?videoCount=true', {
-  transform: (data) => {
-    if (data.length > 0) {
-      return data;
-    }
-    return [];
-  }
-});
+const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
+  "/api/users/me/linked-accounts?videoCount=true",
+  {
+    transform: (data) => {
+      if (data.length > 0) {
+        return data;
+      }
+      return [];
+    },
+  },
+);
 let popup: Window | null = null;
 
 onMounted(() => {
-  window.addEventListener('message', (event)=> {
-    console.log(event)
+  window.addEventListener("message", (event) => {
+    console.log(event);
     const data = event.data;
-    if (data?.type === 'account-linked') {
+    if (data?.type === "account-linked") {
       popup?.close();
 
       accounts.value?.push({
@@ -37,8 +40,8 @@ onMounted(() => {
         id: data.id,
         import: false,
         createdAt: new Date(),
-        updatedAt: new Date()
-      })
+        updatedAt: new Date(),
+      });
     }
   });
 });
@@ -47,10 +50,10 @@ const importAccounts = computed(() => {
   return accounts.value?.filter((account: any) => account.import);
 });
 
-function connect(platform: 'tiktok' | 'instagram' | 'youtube') {
+function connect(platform: "tiktok" | "instagram" | "youtube") {
   const url = location.origin + `/link/${platform}`;
 
-  popup = window.open(url, 'popUpWindow', 'width=600,height=600');
+  popup = window.open(url, "popUpWindow", "width=600,height=600");
   popup?.focus();
 }
 
@@ -63,12 +66,16 @@ function getAccountsForPlatform(platform: string) {
 }
 
 async function skipOnboarding() {
-  await navigateTo('/dashboard/tasks')
+  await navigateTo("/dashboard/tasks");
 }
 
 const nextDisabled = computed(() => {
   if (stage.value === 1) {
-    return !(youtubeSelected.value || instagramSelected.value || tiktokSelected.value);
+    return !(
+      youtubeSelected.value ||
+      instagramSelected.value ||
+      tiktokSelected.value
+    );
   } else if (stage.value === 2) {
     return accounts.value?.length === 0;
   } else if (stage.value === 3) {
@@ -78,7 +85,9 @@ const nextDisabled = computed(() => {
 });
 
 async function startImport() {
-  const selectedAccounts = importAccounts.value?.map((account: any) => account.id);
+  const selectedAccounts = importAccounts.value?.map(
+    (account: any) => account.id,
+  );
   if (!selectedAccounts) {
     return;
   }
@@ -86,21 +95,21 @@ async function startImport() {
 
   for (const account of selectedAccounts) {
     try {
-      const importTask: any = await fetchWithAuth('/api/tasks/import', {
-        method: 'POST',
+      const importTask: any = await fetchWithAuth("/api/tasks/import", {
+        method: "POST",
         body: JSON.stringify({
-          id: account
-        })
+          id: account,
+        }),
       });
       tasks.push(importTask);
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
-      console.error('Failed to start import task');
-      throw new Error('Failed to start import task');
+      console.error("Failed to start import task");
+      throw new Error("Failed to start import task");
     }
   }
 
-  return tasks
+  return tasks;
 }
 
 async function next() {
@@ -120,15 +129,15 @@ async function next() {
 
     // Change setup completed status
     try {
-      await fetchWithAuth('/api/users/me', {
-        method: 'PATCH',
+      await fetchWithAuth("/api/users/me", {
+        method: "PATCH",
         body: {
-          setupCompleted: true
-        }
+          setupCompleted: true,
+        },
       });
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
-      console.error('Failed to update setup completed status');
+      console.error("Failed to update setup completed status");
       importLoading.value = false;
       return;
     }
@@ -136,19 +145,18 @@ async function next() {
     await fetch();
 
     importLoading.value = false;
-    await navigateTo('/dashboard/tasks');
+    await navigateTo("/dashboard/tasks");
     return;
   }
 
   stage.value++;
 }
-
 </script>
 
 <template>
   <div class="setup">
     <transition mode="out-in">
-      <div v-if="stage === 1" key=1 class="main">
+      <div v-if="stage === 1" key="1" class="main">
         <div class="info">
           <div class="welcome">
             <span>Welcome to Out.</span>
@@ -159,37 +167,65 @@ async function next() {
           </div>
         </div>
         <div class="platforms">
-          <UISelect v-model="youtubeSelected" label="Youtube" icon="logos:youtube-icon" class="platform" />
-          <UISelect v-model="instagramSelected" label="Instagram" icon="skill-icons:instagram" class="platform" />
-          <UISelect v-model="tiktokSelected" label="TikTok" icon="logos:tiktok-icon" class="platform" />
+          <UISelect
+            v-model="youtubeSelected"
+            label="Youtube"
+            icon="logos:youtube-icon"
+            class="platform"
+          />
+          <UISelect
+            v-model="instagramSelected"
+            label="Instagram"
+            icon="skill-icons:instagram"
+            class="platform"
+          />
+          <UISelect
+            v-model="tiktokSelected"
+            label="TikTok"
+            icon="logos:tiktok-icon"
+            class="platform"
+          />
         </div>
       </div>
 
-      <div v-else-if="stage === 2" key=2 class="main">
+      <div v-else-if="stage === 2" key="2" class="main">
         <div class="info">
           <div class="welcome">
             <span>Great!</span>
-            <span>In order for Out to work, you’ll need to connect your accounts.</span>
+            <span
+              >In order for Out to work, you’ll need to connect your
+              accounts.</span
+            >
           </div>
           <div class="instructions">
-            <span>
-              Is this safe?
-            </span>
-            <Icon name="material-symbols:info" style="color: #E4E4E4;" />
+            <span> Is this safe? </span>
+            <Icon name="material-symbols:info" style="color: #e4e4e4" />
           </div>
         </div>
         <div class="platforms">
-          <div v-if="youtubeSelected" class="connect-button" @click="connect('youtube')">
+          <div
+            v-if="youtubeSelected"
+            class="connect-button"
+            @click="connect('youtube')"
+          >
             <span v-if="!hasAccountType('youtube')">Connect Youtube</span>
             <span v-else>Connect Another</span>
             <Icon name="logos:youtube-icon" class="icon" dynamic />
           </div>
-          <div v-if="instagramSelected" class="connect-button" @click="connect('instagram')">
+          <div
+            v-if="instagramSelected"
+            class="connect-button"
+            @click="connect('instagram')"
+          >
             <span v-if="!hasAccountType('instagram')">Connect Instagram</span>
             <span v-else>Connect Another</span>
             <Icon name="skill-icons:instagram" class="icon" dynamic />
           </div>
-          <div v-if="tiktokSelected" class="connect-button"  @click="connect('tiktok')">
+          <div
+            v-if="tiktokSelected"
+            class="connect-button"
+            @click="connect('tiktok')"
+          >
             <span v-if="!hasAccountType('tiktok')">Connect TikTok</span>
             <span v-else>Connect Another</span>
             <Icon name="logos:tiktok-icon" class="icon" dynamic />
@@ -197,31 +233,63 @@ async function next() {
         </div>
       </div>
 
-      <div v-else-if="stage === 3" key=3 class="main">
+      <div v-else-if="stage === 3" key="3" class="main">
         <div class="info">
           <div class="welcome">
             <span>Since it’s your first time!</span>
           </div>
           <div class="instructions">
             <span>
-              Choose the account(s) that you want to <strong>import</strong> content from.
+              Choose the account(s) that you want to
+              <strong>import</strong> content from.
             </span>
           </div>
         </div>
         <div class="platforms">
-          <template v-for="platform in ['YOUTUBE', 'INSTAGRAM', 'TIKTOK']" :key="platform">
+          <template
+            v-for="platform in ['YOUTUBE', 'INSTAGRAM', 'TIKTOK']"
+            :key="platform"
+          >
             <div v-if="hasAccountType(platform)" class="platform-column">
-              <UISelect v-for="account in getAccountsForPlatform(platform)" :key="account?.id" v-model="account.import" blank>
+              <UISelect
+                v-for="account in getAccountsForPlatform(platform)"
+                :key="account?.id"
+                v-model="account.import"
+                blank
+              >
                 <div class="import-select">
-                  <img :src="account.data?.picture" alt="account.data.name" class="pfp" />
+                  <img
+                    :src="account.data?.picture"
+                    alt="account.data.name"
+                    class="pfp"
+                  />
                   <div class="connect-info">
                     <span>{{ account.data?.name }}</span>
-                    <span>{{ account.data?.videoCount + ' ' + decidePlural(account.data?.videoCount, 'Video', 'Videos') }}</span>
+                    <span>{{
+                      account.data?.videoCount +
+                      " " +
+                      decidePlural(account.data?.videoCount, "Video", "Videos")
+                    }}</span>
                   </div>
                   <div class="overlay">
-                    <Icon v-if="account?.type === 'YOUTUBE'" name="logos:youtube-icon" class="icon" dynamic />
-                    <Icon v-if="account?.type === 'INSTAGRAM'" name="skill-icons:instagram" class="icon" dynamic />
-                    <Icon v-if="account?.type === 'TIKTOK'" name="logos:tiktok-icon" class="icon" dynamic />
+                    <Icon
+                      v-if="account?.type === 'YOUTUBE'"
+                      name="logos:youtube-icon"
+                      class="icon"
+                      dynamic
+                    />
+                    <Icon
+                      v-if="account?.type === 'INSTAGRAM'"
+                      name="skill-icons:instagram"
+                      class="icon"
+                      dynamic
+                    />
+                    <Icon
+                      v-if="account?.type === 'TIKTOK'"
+                      name="logos:tiktok-icon"
+                      class="icon"
+                      dynamic
+                    />
                   </div>
                 </div>
               </UISelect>
@@ -229,21 +297,32 @@ async function next() {
           </template>
         </div>
       </div>
-      <div v-else-if="stage === 4" key=4 class="main">
+      <div v-else-if="stage === 4" key="4" class="main">
         <div class="info">
           <div class="welcome">
             <span>Great! Is this correct?</span>
           </div>
         </div>
         <div class="summary">
-          <ImportContentVisual :accounts="importAccounts" class="import-content-visual" />
+          <ImportContentVisual
+            :accounts="importAccounts"
+            class="import-content-visual"
+          />
         </div>
       </div>
     </transition>
 
     <div class="actions">
-      <SelectedAccountsDisplay v-if="stage < 3" :accounts="accounts || []" label="Connected Accounts" />
-      <SelectedAccountsDisplay v-if="stage === 3" :accounts="importAccounts" label="Selected Accounts" />
+      <SelectedAccountsDisplay
+        v-if="stage < 3"
+        :accounts="accounts || []"
+        label="Connected Accounts"
+      />
+      <SelectedAccountsDisplay
+        v-if="stage === 3"
+        :accounts="importAccounts"
+        label="Selected Accounts"
+      />
       <div class="continue-actions">
         <UIButton
           color="dark"
@@ -252,18 +331,15 @@ async function next() {
           :loading="importLoading"
           @click="next"
         >
-          {{ stage === 4 ? 'Finish' : 'Next' }}
+          {{ stage === 4 ? "Finish" : "Next" }}
         </UIButton>
-        <span class="skip" @click="skipOnboarding">
-          Skip Onboarding
-        </span>
+        <span class="skip" @click="skipOnboarding"> Skip Onboarding </span>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-
 .setup {
   padding: 0 8rem;
   display: flex;
@@ -384,12 +460,13 @@ async function next() {
 
 .import-select {
   display: flex;
-  justify-content: center;
+  justify-content: start;
   align-items: center;
   flex-direction: row;
   gap: 1rem;
   position: relative;
   padding: 1.5rem 1.5rem;
+  width: 100%;
 
   .pfp {
     width: 50px;
@@ -405,7 +482,7 @@ async function next() {
 
     span {
       color: #000;
-      font-family: Inter,sans-serif;
+      font-family: Inter, sans-serif;
       font-size: 0.8rem;
       font-weight: 500;
     }
@@ -425,14 +502,14 @@ async function next() {
   padding: 1.5rem 3rem;
   cursor: pointer;
   border-radius: 15px;
-  border: 2px solid #EDEDED;
-  background: #FFF;
+  border: 2px solid #ededed;
+  background: #fff;
   gap: 0.5rem;
   position: relative;
 
   span {
     color: #000;
-    font-family: Inter,sans-serif;
+    font-family: Inter, sans-serif;
     font-size: 0.8rem;
     font-weight: 500;
   }
