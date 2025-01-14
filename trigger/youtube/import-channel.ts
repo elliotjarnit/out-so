@@ -149,10 +149,10 @@ export const youtubeImportTask = task({
               providerPicture: payload.providerPicture,
               videoDetails: {
                 id: id,
-                title: video.snippet.title,
-                description: video.snippet.description,
+                title: video?.snippet?.title,
+                description: video?.snippet?.description,
                 thumbnail: lastThumbnail.url,
-                tags: video.snippet.tags || ["out.so"],
+                tags: video?.snippet?.tags || ["out.so"],
                 shortForm: shortIds.includes(id),
                 url: `https://www.youtube.com/watch?v=${id}`,
               },
