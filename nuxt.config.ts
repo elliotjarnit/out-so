@@ -17,6 +17,10 @@ export default defineNuxtConfig({
     dirs: ["types"],
   },
 
+  icon: {
+    class: "icon",
+  },
+
   nitro: {
     // Uncomment part below to debug builds locally
     // minify: false,

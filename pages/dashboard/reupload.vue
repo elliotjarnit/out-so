@@ -316,7 +316,7 @@ function populateVideoTags() {
     for (const videoId of schedule.value[date]) {
       videoTags.value[videoId] = videosToReupload.value.find(
         (video) => video.id === videoId,
-      ).tags || ['out.so'];
+      ).tags || ["out.so"];
     }
   }
 }
@@ -533,7 +533,7 @@ function autoSchedule(everyXDays: number) {
         <div class="more-details">
           <div class="video-tags">
             <span class="title">Video Tags</span>
-            <Card style="padding: 0.75rem;">
+            <Card style="padding: 0.75rem">
               <TagEditor v-model="videoTags[selectedVideoId]" />
             </Card>
           </div>

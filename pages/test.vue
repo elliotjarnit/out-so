@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import { DateTime } from "luxon";
-const now = ref(DateTime.now());
+const email = ref("elliot@out.so");
 </script>
 
 <template>
   <div class="main">
-    <div class="calender">
-      <UIModal>
-        <TimePicker v-model="now" />
-      </UIModal>
-    </div>
+    <div class="calender"></div>
   </div>
 </template>
 
