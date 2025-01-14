@@ -116,21 +116,23 @@ export const youtubeImportTask = task({
 
       logger.log("Fetching video details");
       const videoDetailItems: any[] = [];
-      let pageToken = "";
-      do {
-        const videoDetailQuery = await fetch(
-          `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${batchIds.join(",")}&fields=items(id,snippet(title,description,tags,thumbnails)),nextPageToken&maxResults=50&pageToken=${pageToken}`,
-          {
-            headers: {
-              Authorization: `Bearer ${payload.accessToken}`,
-            },
+      let nextPageToken = "";
+      for (let j = 0; j < batchIds.length; j += 50) {
+        const ids = batchIds.slice(j, j + 50);
+        let url = `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${ids.join(",")}&fields=items(id,snippet(title,description,tags,thumbnails)),nextPageToken&maxResults=50`;
+        if (nextPageToken) {
+          url += `&pageToken=${nextPageToken}`;
+        }
+        const videoDetailQuery = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${payload.accessToken}`,
           },
-        );
+        });
         const videoDetails = await videoDetailQuery.json();
         logger.log("Fetched video details", videoDetails);
         videoDetailItems.push(...videoDetails.items);
-        pageToken = videoDetails.nextPageToken;
-      } while (pageToken);
+        nextPageToken = videoDetails.nextPageToken;
+      }
 
       const result = await youtubeVideoImportTask.batchTriggerAndWait([
         ...batchIds.map((id: string) => {
