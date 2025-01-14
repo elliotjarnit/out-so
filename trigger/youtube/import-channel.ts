@@ -29,7 +29,7 @@ export const youtubeImportTask = task({
     const videoPlaylistData: any = await videoPlaylistRes.json();
     const playlistId =
       videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads;
-    const shortsId = 'UUSH' + videoPlaylistData?.items[0]?.id.substring(2);
+    const shortsId = "UUSH" + videoPlaylistData?.items[0]?.id.substring(2);
 
     const videosRes = await fetch(
       `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50`,
@@ -58,13 +58,13 @@ export const youtubeImportTask = task({
     }
 
     const shortsRes = await fetch(
-      `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId))),nextPageToken&part=snippet&playlistId=${'UUSH' + playlistId.substring(2)}&maxResults=50`,
+      `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId))),nextPageToken&part=snippet&playlistId=${"UUSH" + playlistId.substring(2)}&maxResults=50`,
       {
         headers: {
           Authorization: `Bearer ${payload.accessToken}`,
-        }
-      }
-    )
+        },
+      },
+    );
     const shortsData: any = await shortsRes.json();
 
     while (shortsData.nextPageToken) {
@@ -114,17 +114,28 @@ export const youtubeImportTask = task({
         ids: batchIds,
       });
 
-      const videoDetailQuery = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${batchIds.join(',')}&fields=items(id,snippet(title,description,tags,thumbnails))`, {
-        headers: {
-          Authorization: `Bearer ${payload.accessToken}`,
+      logger.log("Fetching video details");
+      const videoDetailQuery = await fetch(
+        `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${batchIds.join(",")}&fields=items(id,snippet(title,description,tags,thumbnails))`,
+        {
+          headers: {
+            Authorization: `Bearer ${payload.accessToken}`,
+          },
         },
-      });
+      );
       const videoDetails = await videoDetailQuery.json();
+      logger.log("Fetched video details", videoDetails);
+      const videoDetailItems = videoDetails.items || [];
 
       const result = await youtubeVideoImportTask.batchTriggerAndWait([
         ...batchIds.map((id: string) => {
-          const video = videoDetails.items.find((item: any) => item.id === id);
-          const lastThumbnail = video.snippet.thumbnails[Object.keys(video.snippet.thumbnails)[Object.keys(video.snippet.thumbnails).length - 1]];
+          const video = videoDetailItems.find((item: any) => item.id === id);
+          const lastThumbnail =
+            video.snippet.thumbnails[
+              Object.keys(video.snippet.thumbnails)[
+                Object.keys(video.snippet.thumbnails).length - 1
+              ]
+            ];
           return {
             payload: {
               providerId: payload.providerId,
@@ -134,14 +145,15 @@ export const youtubeImportTask = task({
                 title: video.snippet.title,
                 description: video.snippet.description,
                 thumbnail: lastThumbnail.url,
-                tags: video.snippet.tags || ['out.so'],
+                tags: video.snippet.tags || ["out.so"],
                 shortForm: shortIds.includes(id),
                 url: `https://www.youtube.com/watch?v=${id}`,
               },
               user: payload.user,
               accessToken: payload.accessToken,
             },
-        }}),
+          };
+        }),
       ]);
 
       const failed: string[] = [];
