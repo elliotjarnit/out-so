@@ -115,17 +115,22 @@ export const youtubeImportTask = task({
       });
 
       logger.log("Fetching video details");
-      const videoDetailQuery = await fetch(
-        `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${batchIds.join(",")}&fields=items(id,snippet(title,description,tags,thumbnails))`,
-        {
-          headers: {
-            Authorization: `Bearer ${payload.accessToken}`,
+      const videoDetailItems: any[] = [];
+      let pageToken = "";
+      do {
+        const videoDetailQuery = await fetch(
+          `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${batchIds.join(",")}&fields=items(id,snippet(title,description,tags,thumbnails)),nextPageToken&maxResults=50&pageToken=${pageToken}`,
+          {
+            headers: {
+              Authorization: `Bearer ${payload.accessToken}`,
+            },
           },
-        },
-      );
-      const videoDetails = await videoDetailQuery.json();
-      logger.log("Fetched video details", videoDetails);
-      const videoDetailItems = videoDetails.items || [];
+        );
+        const videoDetails = await videoDetailQuery.json();
+        logger.log("Fetched video details", videoDetails);
+        videoDetailItems.push(...videoDetails.items);
+        pageToken = videoDetails.nextPageToken;
+      } while (pageToken);
 
       const result = await youtubeVideoImportTask.batchTriggerAndWait([
         ...batchIds.map((id: string) => {
