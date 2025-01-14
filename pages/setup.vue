@@ -178,12 +178,14 @@ async function next() {
             label="Instagram"
             icon="skill-icons:instagram"
             class="platform"
+            disabled
           />
           <UISelect
             v-model="tiktokSelected"
             label="TikTok"
             icon="logos:tiktok-icon"
             class="platform"
+            disabled
           />
         </div>
       </div>
