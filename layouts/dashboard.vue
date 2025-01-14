@@ -4,7 +4,6 @@ const route = useRoute();
 const { user } = useUserSession();
 
 const settingsPopupOpen = ref(false);
-const settingsPage = ref<'account' | 'notifications' | 'security' | 'billing'>('account');
 </script>
 
 <template>
@@ -82,56 +81,10 @@ const settingsPage = ref<'account' | 'notifications' | 'security' | 'billing'>('
     <div class="content">
       <slot />
     </div>
-    <UIModal v-model="settingsPopupOpen" no-close-on-sides>
-      <div v-if="settingsPage === 'account'">
-        <p>Coming Soonish</p>
-      </div>
-      <div v-else-if="settingsPage === 'notifications'">
-        <p>Coming Soonish</p>
-      </div>
-      <div v-else-if="settingsPage === 'security'">
-        <p>Coming Soonish</p>
-      </div>
-      <div v-else-if="settingsPage === 'billing'">
-        <p>Coming Soonish</p>
-      </div>
-      <template #left>
-        <div class="settings-sidebar">
-          <div
-            class="settings-sidebar-item"
-            @click="settingsPage = 'account'"
-            :class="{ selected: settingsPage === 'account' }"
-          >
-            <Icon name="iconoir:profile-circle" />
-            My Account
-          </div>
-          <div
-            class="settings-sidebar-item"
-            @click="settingsPage = 'notifications'"
-            :class="{ selected: settingsPage === 'notifications' }"
-          >
-            <Icon name="iconoir:bell" />
-            Notifications
-          </div>
-          <div
-            class="settings-sidebar-item"
-            @click="settingsPage = 'security'"
-            :class="{ selected: settingsPage === 'security' }"
-          >
-            <Icon name="iconoir:shield-check" />
-            Security
-          </div>
-          <div
-            class="settings-sidebar-item"
-            @click="settingsPage = 'billing'"
-            :class="{ selected: settingsPage === 'billing' }"
-          >
-            <Icon name="iconoir:credit-card" />
-            Billing
-          </div>
-        </div>
-      </template>
-    </UIModal>
+    <DashboardSettingsModal
+      v-model="settingsPopupOpen"
+      @close="settingsPopupOpen = false"
+    />
   </div>
 </template>
 
@@ -246,42 +199,5 @@ const settingsPage = ref<'account' | 'notifications' | 'security' | 'billing'>('
   height: 100vh;
   overflow-y: auto;
   width: calc(100% - 15rem);
-}
-
-.settings-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  height: 100%;
-  width: 100%;
-  position: relative;
-
-  .settings-sidebar-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px;
-    cursor: pointer;
-    transition: all 0.3s;
-    font-size: 15px;
-    font-weight: 500;
-    color: black;
-    border-radius: 12px;
-
-    .icon {
-      width: 22px;
-      height: 22px;
-    }
-
-    &.selected {
-      background-color: black;
-      color: white;
-    }
-
-    &:hover {
-      background-color: #ededed;
-    }
-  }
 }
 </style>

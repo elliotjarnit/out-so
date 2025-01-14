@@ -1,0 +1,247 @@
+<script setup lang="ts">
+const { user } = useUserSession();
+
+const model = defineModel<boolean>();
+
+const settingsPage = ref<"account" | "notifications" | "security" | "billing">(
+  "account",
+);
+
+const editing = ref(false);
+const editingField = ref<"username" | "email">();
+
+async function saveUsername(username: string) {
+  try {
+    await $fetch("/api/users/me", {
+      method: "PATCH",
+      body: {
+        username,
+      },
+    });
+    showPopup("Username saved successfully");
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (e) {
+    showPopup("Failed to save username");
+  }
+}
+
+async function saveEmail(email: string) {
+  try {
+    await $fetch("/api/users/me", {
+      method: "PATCH",
+      body: {
+        email,
+      },
+    });
+    showPopup("Email saved successfully");
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (e) {
+    showPopup("Failed to save email");
+  }
+}
+
+function getValueForField(field: "username" | "email" | undefined): string {
+  if (!field) return "";
+  if (field === "username") {
+    return user.value?.username || "";
+  } else if (field === "email") {
+    return user.value?.email || "";
+  }
+  return "";
+}
+
+function saveForField(field: "username" | "email" | undefined, value: string) {
+  if (!field) return;
+  if (field === "username") {
+    saveUsername(value);
+  } else if (field === "email") {
+    saveEmail(value);
+  }
+}
+</script>
+
+<template>
+  <div>
+    <UIModal v-model="model" no-close-on-sides>
+      <div v-if="settingsPage === 'account'" class="settings-page">
+        <div class="setting-pfp">
+          <img
+            :src="user?.profilePicture || '/defaultpfp.png'"
+            alt="Profile Picture"
+          />
+        </div>
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-title">Username</span>
+            <span class="setting-value">{{ user?.username }}</span>
+          </div>
+          <UIButton
+            class="setting-button"
+            color="dark"
+            @click="
+              editing = true;
+              editingField = 'username';
+            "
+          >
+            Edit
+          </UIButton>
+        </div>
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-title">Email Address</span>
+            <span class="setting-value">{{ user?.email }}</span>
+          </div>
+          <UIButton
+            class="setting-button"
+            color="dark"
+            @click="
+              editing = true;
+              editingField = 'email';
+            "
+          >
+            Edit
+          </UIButton>
+        </div>
+      </div>
+      <div v-else-if="settingsPage === 'notifications'">
+        <p>Coming Soonish</p>
+      </div>
+      <div v-else-if="settingsPage === 'security'">
+        <p>Coming Soonish</p>
+      </div>
+      <div v-else-if="settingsPage === 'billing'">
+        <p>Coming Soonish</p>
+      </div>
+      <template #left>
+        <div class="settings-sidebar">
+          <div
+            class="settings-sidebar-item"
+            :class="{ selected: settingsPage === 'account' }"
+            @click="settingsPage = 'account'"
+          >
+            <Icon name="iconoir:profile-circle" />
+            My Account
+          </div>
+          <div
+            class="settings-sidebar-item"
+            :class="{ selected: settingsPage === 'notifications' }"
+            @click="settingsPage = 'notifications'"
+          >
+            <Icon name="iconoir:bell" />
+            Notifications
+          </div>
+          <div
+            class="settings-sidebar-item"
+            :class="{ selected: settingsPage === 'security' }"
+            @click="settingsPage = 'security'"
+          >
+            <Icon name="iconoir:shield-check" />
+            Security
+          </div>
+          <div
+            class="settings-sidebar-item"
+            :class="{ selected: settingsPage === 'billing' }"
+            @click="settingsPage = 'billing'"
+          >
+            <Icon name="iconoir:credit-card" />
+            Billing
+          </div>
+        </div>
+      </template>
+    </UIModal>
+    <FieldEditorModal
+      v-model="editing"
+      :value="getValueForField(editingField)"
+      @save="(value) => saveForField(editingField, value)"
+    />
+  </div>
+</template>
+
+<style scoped lang="scss">
+.settings-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  height: 100%;
+  width: 100%;
+  position: relative;
+
+  .settings-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 15px;
+    font-weight: 500;
+    color: black;
+    border-radius: 12px;
+
+    .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    &.selected {
+      background-color: black;
+      color: white;
+    }
+
+    &:hover {
+      background-color: #ededed;
+    }
+  }
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 16px;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+
+  .setting-pfp {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .setting-item {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+
+    .setting-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .setting-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .setting-value {
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .setting-button {
+      padding-left: 32px;
+      padding-right: 32px;
+    }
+  }
+}
+</style>

@@ -9,25 +9,32 @@ const uploadModal = ref(false);
 const route = useRoute();
 const videoToEdit = useState<any>("videoToEdit", () => ({}));
 
-const { data: videosFetch, refresh } = await useLazyFetch<any>("/api/users/me/videos", {
-  getCachedData(key) {
-    return nuxtApp.payload.data[key] || nuxtApp.static.data[key]
-  }
-});
+const { data: videosFetch, refresh } = await useLazyFetch<any>(
+  "/api/users/me/videos",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
 
-const videos = useState("videos", () => ([]));
-const filteredVideos = useState("filteredVideos", () => ([]));
+const videos = useState("videos", () => []);
+const filteredVideos = useState("filteredVideos", () => []);
 
-watch([videosFetch, search], () => {
-  videos.value = videosFetch.value;
-  if (!search.value) {
-    filteredVideos.value = videosFetch.value;
-  } else {
-    filteredVideos.value = videosFetch.value?.filter((video: any) =>
-      video?.title?.toLowerCase()?.includes(search.value?.toLowerCase())
-    );
-  }
-}, { immediate: true });
+watch(
+  [videosFetch, search],
+  () => {
+    videos.value = videosFetch.value;
+    if (!search.value) {
+      filteredVideos.value = videosFetch.value;
+    } else {
+      filteredVideos.value = videosFetch.value?.filter((video: any) =>
+        video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()),
+      );
+    }
+  },
+  { immediate: true },
+);
 
 async function save() {
   await $fetch(`/api/users/me/videos/${videoToEdit.value.id}`, {
@@ -36,10 +43,10 @@ async function save() {
       title: videoToEdit.value.title,
       description: videoToEdit.value.description,
       tags: videoToEdit.value.tags,
-    }
+    },
   });
 
-  showPopup('Video details saved successfully');
+  showPopup("Video details saved successfully");
   await refresh();
 }
 </script>
@@ -52,10 +59,14 @@ async function save() {
         <UIInput v-model="search" label="Search by title" class="search" />
       </div>
       <div class="section">
-        <UIButton v-if="route.path.endsWith('/videos')" style="padding: 5px;" @click="uploadModal = true">
-          <Icon name="iconoir:plus" size="45px" style="color: #C6C6C6;" />
+        <UIButton
+          v-if="route.path.endsWith('/videos')"
+          style="padding: 5px"
+          @click="uploadModal = true"
+        >
+          <Icon name="iconoir:plus" size="45px" style="color: #c6c6c6" />
         </UIButton>
-        <UIButton v-else style="padding: 20px 40px;" color="dark" @click="save">
+        <UIButton v-else style="padding: 20px 40px" color="dark" @click="save">
           Save
         </UIButton>
       </div>

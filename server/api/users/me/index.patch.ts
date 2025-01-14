@@ -3,8 +3,18 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event);
 
   const changes: any = {};
+
   if (body.setupCompleted) {
     changes.setupCompleted = body.setupCompleted;
+  }
+
+  if (body.username) {
+    changes.username = body.username;
+  }
+
+  if (body.email) {
+    changes.email = body.email;
+    changes.emailVerified = false;
   }
 
   const newUser = await prisma.user.update({
@@ -15,6 +25,10 @@ export default defineEventHandler(async (event) => {
       ...changes,
     },
   });
+
+  if (!newUser.emailVerified) {
+    await sendVerificationEmail(newUser.email, newUser.id);
+  }
 
   const safeUser = {
     id: newUser.id,
