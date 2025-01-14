@@ -26,6 +26,10 @@ export default defineEventHandler(async (event) => {
     },
   });
 
+  if (!newUser.emailVerified) {
+    await sendVerificationEmail(newUser.email, newUser.id);
+  }
+
   const safeUser = {
     id: newUser.id,
     email: newUser.email,
