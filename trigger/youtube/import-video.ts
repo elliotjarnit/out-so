@@ -67,6 +67,8 @@ export const youtubeVideoImportTask = task({
       url,
       "--add-headers",
       `Authorization:"${tokenData?.token_type} ${tokenData?.access_token}"`,
+      '--proxy',
+      process.env.PROXY_ENDPOINT
     ]);
     logger.info("Video downloaded successfully");
 
