@@ -166,6 +166,7 @@ function loginWithGoogle() {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background-color: var(--background);
   gap: 1rem;
   height: 100%;
   width: 100%;

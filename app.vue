@@ -39,7 +39,7 @@ useSeoMeta({
   pointer-events: none;
 
   .popup {
-    background-color: var(--main);
+    background-color: var(--background);
     padding: 20px;
     border-radius: 8px;
     box-shadow: 1px 1px 10px var(--opposite)40;
@@ -79,6 +79,7 @@ useSeoMeta({
 }
 
 body,
+span,
 p,
 h1,
 h2,
@@ -88,7 +89,7 @@ h5,
 h6 {
   margin: 0;
   font-family: "Inter", sans-serif;
-  color: var(--opposite);
+  color: var(--text);
   box-sizing: border-box;
   line-height: inherit;
   -webkit-font-smoothing: antialiased;
@@ -97,20 +98,37 @@ h6 {
 }
 
 :root {
-  --main: #ffffff;
-  --main2: #f7f7f7;
-  --main3: #D9D9D9;
-  --main4: #a0a0a0;
-  --mid: #616161;
-  --opposite3: #4b4b4b;
+  --background: #ffffff;
+  --primary: #f1f1f1;
+  --secondary: #D9D9D9;
+  --border: #d3d3d3;
+  --secondary-border: #a0a0a0;
+  --mid: #999999;
   --opposite2: #39393A;
   --opposite: #000000;
+  --text: #000000;
+  --ltext: #a7a7a7;
+  --text2: #ffffff;
+}
+
+.dark-mode body {
+  --background: #080808;
+  --primary: #0a0a0a;
+  --secondary: #131313;
+  --border: #1b1b1b;
+  --secondary-border: #2b2b2b;
+  --mid: #363636;
+  --opposite2: #a0a0a0;
+  --opposite: #c4c4c4;
+  --text: #ffffff;
+  --ltext: #3d3d3d;
+  --text2: #000000;
 }
 
 *,
 :after,
 :before {
-  border-color: var(--main3);
+  border-color: var(--border);
   border-style: solid;
   border-width: 0;
   box-sizing: border-box;

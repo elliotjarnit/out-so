@@ -99,7 +99,7 @@ function getLink(platform: string, id: string) {
     overflow-y: auto;
 
     .section {
-      border: 2px solid var(--main3);
+      border: 2px solid var(--secondary);
       border-radius: 8px;
       padding: 8px;
       position: relative;
@@ -107,7 +107,7 @@ function getLink(platform: string, id: string) {
       .section-title {
         font-size: 0.8rem;
         font-weight: 500;
-        color: var(--main3);
+        color: var(--text);
         position: absolute;
       }
 
@@ -116,9 +116,12 @@ function getLink(platform: string, id: string) {
         height: 100%;
         border: none;
         outline: none;
-        font-size: 1.7rem;
+        font-size: 1.2rem;
         font-weight: 500;
         padding-top: 13px;
+        color: var(--text);
+        color-scheme: dark;
+        background-color: transparent;
       }
 
       textarea {
@@ -131,6 +134,7 @@ function getLink(platform: string, id: string) {
         padding-top: 22px;
         background: none;
         resize: none;
+        color: var(--text);
       }
     }
   }

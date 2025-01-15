@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const colorMode = useColorMode()
+
 const slogan = ref();
 const soText = ref();
 
@@ -141,7 +143,8 @@ onMounted(() => {
             <div class="try">
               <div @click="navigateTo('/get-started')">
                 <span> Try it now </span>
-                <IconArrowRight />
+                <IconArrowRight v-if="colorMode.value === 'light'"/>
+                <IconArrowRightDark v-else />
               </div>
             </div>
           </div>
@@ -154,7 +157,8 @@ onMounted(() => {
             <div class="try">
               <div @click="navigateTo('/get-started')">
                 <span> Try it now </span>
-                <IconArrowRight />
+                <IconArrowRight v-if="colorMode.value === 'light'"/>
+                <IconArrowRightDark v-else />
               </div>
             </div>
           </div>
@@ -169,7 +173,8 @@ onMounted(() => {
             <div class="try">
               <div @click="navigateTo('/get-started')">
                 <span> Try it now </span>
-                <IconArrowRight />
+                <IconArrowRight v-if="colorMode.value === 'light'"/>
+                <IconArrowRightDark v-else />
               </div>
             </div>
           </div>
@@ -179,7 +184,9 @@ onMounted(() => {
     <div id="landing-footer">
       <span class="text-large">
         Keep creating, with
-        <img src="~/assets/logo/small-dark.png" alt="Out Logo" /> the struggle.
+        <img v-if="colorMode.value === 'light'" src="~/assets/logo/small-dark.png" alt="Out Logo" />
+        <img v-else src="~/assets/logo/small-light.png" alt="Out Logo" />
+        the struggle.
       </span>
       <IconLandingThree />
       <UIButton color="dark" size="large" @click="navigateTo('/get-started')">
@@ -224,7 +231,7 @@ onMounted(() => {
     flex-direction: column;
 
     .slogan-text {
-      color: var(--opposite);
+      color: var(--text);
       text-align: center;
       font-family: Inter, sans-serif;
       font-size: 70px;
@@ -338,7 +345,7 @@ onMounted(() => {
       }
 
       span:nth-child(3) {
-        color: var(--opposite);
+        color: var(--text);
         z-index: 3;
         position: relative;
       }
@@ -422,7 +429,7 @@ onMounted(() => {
 
 .text-large {
   font-size: 2.5rem;
-  color: var(--opposite);
+  color: var(--text);
   text-align: center;
   font-family: Inter, sans-serif;
   font-style: normal;
@@ -432,7 +439,7 @@ onMounted(() => {
 
 .text-medium {
   font-size: 2rem;
-  color: var(--opposite);
+  color: var(--text);
   text-align: center;
   font-family: Inter, sans-serif;
   font-style: normal;
@@ -507,7 +514,7 @@ onMounted(() => {
       margin: 2.5vw;
       font-family: "Libre Barcode 128 Text", sans-serif;
       font-size: 2vw;
-      color: var(--opposite);
+      color: var(--text);
     }
   }
 
@@ -554,7 +561,7 @@ onMounted(() => {
       gap: 1vw;
 
       span {
-        color: black;
+        color: var(--text);
         font-weight: 500;
       }
 

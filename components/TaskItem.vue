@@ -9,6 +9,8 @@ const props = defineProps<{
   toAccounts?: Provider[];
 }>();
 
+const colorMode = useColorMode()
+
 const progress = computed(() => {
   if (props?.finishedAt) return 1;
   return 0;
@@ -39,8 +41,15 @@ function formatDate(date: DateTime) {
         class="from-accounts"
       >
         <img
+          v-if="colorMode.value === 'light'"
           class="out-logo"
           src="~/assets/logo/small-dark.png"
+          alt="Out Logo"
+        />
+        <img
+          v-else
+          class="out-logo"
+          src="~/assets/logo/small-light.png"
           alt="Out Logo"
         />
       </div>
@@ -52,11 +61,19 @@ function formatDate(date: DateTime) {
           size="large"
         />
       </div>
-      <IconArrowRight class="right-arrow" />
+      <IconArrowRight v-if="colorMode.value === 'light'" class="right-arrow" />
+      <IconArrowRightDark v-else class="right-arrow" />
       <div v-if="!toAccounts || toAccounts.length === 0" class="to-accounts">
         <img
+          v-if="colorMode.value === 'light'"
           class="out-logo"
           src="~/assets/logo/small-dark.png"
+          alt="Out Logo"
+        />
+        <img
+          v-else
+          class="out-logo"
+          src="~/assets/logo/small-light.png"
           alt="Out Logo"
         />
       </div>
@@ -96,7 +113,7 @@ function formatDate(date: DateTime) {
 
 <style scoped lang="scss">
 .task-item {
-  border: 2px solid var(--main3);
+  border: 2px solid var(--secondary);
   border-radius: 1rem;
   padding: 1.5rem;
   display: grid;
@@ -116,7 +133,7 @@ function formatDate(date: DateTime) {
   gap: 0.5rem;
 
   .task-date {
-    color: var(--opposite);
+    color: var(--text);
     font-weight: 500;
     font-size: 0.85rem;
     width: 100%;
@@ -130,7 +147,7 @@ function formatDate(date: DateTime) {
     border-radius: 1rem;
     border: 2px solid var(--opposite);
     overflow: hidden;
-    background-color: var(--main);
+    background-color: var(--background);
 
     .task-progress {
       position: absolute;
@@ -145,8 +162,6 @@ function formatDate(date: DateTime) {
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      mix-blend-mode: difference;
-      filter: invert(1);
     }
   }
 }
@@ -190,20 +205,20 @@ function formatDate(date: DateTime) {
     border: none;
 
     &.queued {
-      background-color: var(--main);
+      background-color: var(--background);
       border: 2px solid #f3c125;
-      color: var(--opposite);
+      color: var(--text);
     }
 
     &.running {
       background-color: var(--opposite);
-      color: var(--main);
+      color: var(--background);
     }
 
     &.paused {
-      background-color: var(--main);
+      background-color: var(--background);
       border: 2px solid var(--opposite);
-      color: var(--opposite);
+      color: var(--text);
     }
 
     &.killed {
@@ -220,7 +235,7 @@ function formatDate(date: DateTime) {
 
     &.error {
       background-color: #ff0000;
-      color: var(--main);
+      color: var(--background);
     }
 
     &:hover {

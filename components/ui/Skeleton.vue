@@ -49,7 +49,7 @@ const skeletonCount = computed<number>(() => {
 .skeleton {
   width: v-bind(widthCss);
   height: v-bind(heightCss);
-  background-color: var(--main3);
+  background-color: var(--secondary);
   border-radius: 8px;
   overflow: hidden;
   position: relative;
@@ -62,7 +62,7 @@ const skeletonCount = computed<number>(() => {
   .skeleton-content {
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, var(--main3) 25%, var(--main4) 50%, var(--main3) 75%);
+    background: linear-gradient(90deg, var(--secondary) 25%, var(--mid) 50%, var(--secondary) 75%);
     background-size: 200% 100%;
     animation: skeleton-loading 1.5s infinite linear;
   }

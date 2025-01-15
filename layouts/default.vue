@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const colorMode = useColorMode()
+
 const { loggedIn } = useUserSession();
 </script>
 
@@ -7,7 +9,8 @@ const { loggedIn } = useUserSession();
     <div class="header">
       <div class="nav">
         <NuxtLink class="home-link" to="/">
-          <img src="~/assets/logo/full-dark.png" alt="Logo" />
+          <img v-if="colorMode.value === 'light'" src="~/assets/logo/full-dark.png" alt="Logo" />
+          <img v-else src="~/assets/logo/full-light.png" alt="Logo" />
         </NuxtLink>
         <NuxtLink class="nav-link"></NuxtLink>
       </div>
@@ -52,7 +55,7 @@ const { loggedIn } = useUserSession();
   gap: 0;
   margin: 0;
   width: 100%;
-  background-color: var(--main);
+  background-color: var(--background);
 
   .content {
     align-items: center;
@@ -74,7 +77,7 @@ const { loggedIn } = useUserSession();
   width: 100%;
   height: 70px;
   box-shadow: 0px 2px 2px -2px var(--opposite)40;
-  background-color: var(--main);
+  background-color: var(--background);
   z-index: 1000;
 
   img {
@@ -110,7 +113,7 @@ const { loggedIn } = useUserSession();
   width: 100%;
   height: 200px;
   background-color: var(--opposite);
-  color: var(--main);
+  color: var(--background);
 
   img {
     height: 25px;

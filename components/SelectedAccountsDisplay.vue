@@ -50,7 +50,7 @@ console.log(props.label);
   gap: 0.5rem;
 
   span {
-    color: var(--opposite);
+    color: var(--text);
     font-size: 0.9rem;
     font-weight: 500;
   }
@@ -67,7 +67,7 @@ console.log(props.label);
       height: 40px;
       border-radius: 50%;
       overflow: hidden;
-      border: 3px solid var(--main);
+      border: 3px solid var(--background);
 
       &.large {
         width: 50px;

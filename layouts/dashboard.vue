@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const colorMode = useColorMode()
+
 const route = useRoute();
 
 const { user } = useUserSession();
@@ -30,18 +32,34 @@ const settingsPopupOpen = ref(false);
             :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
             to="/dashboard/videos"
           >
-            <img
-              v-if="route.path?.startsWith('/dashboard/videos')"
-              src="~/assets/logo/small-light.png"
-              class="icon"
-              alt="Out Logo"
-            />
-            <img
-              v-else
-              src="~/assets/logo/small-dark.png"
-              class="icon"
-              alt="Out Logo"
-            />
+            <div v-if="colorMode.value === 'light'" class="icon">
+              <img
+                v-if="route.path?.startsWith('/dashboard/videos')"
+                src="~/assets/logo/small-light.png"
+                class="icon"
+                alt="Out Logo"
+              />
+              <img
+                v-else
+                src="~/assets/logo/small-dark.png"
+                class="icon"
+                alt="Out Logo"
+              />
+            </div>
+            <div v-else class="icon">
+              <img
+                v-if="route.path?.startsWith('/dashboard/videos')"
+                src="~/assets/logo/small-dark.png"
+                class="icon"
+                alt="Out Logo"
+              />
+              <img
+                v-else
+                src="~/assets/logo/small-light.png"
+                class="icon"
+                alt="Out Logo"
+              />
+            </div>
             All Videos
           </NuxtLink>
           <div class="separator" />
@@ -100,7 +118,8 @@ const settingsPopupOpen = ref(false);
   flex-direction: column;
   width: 15rem;
   height: 100vh;
-  border-right: 2px solid var(--main3);
+  background-color: var(--primary);
+  border-right: 2px solid var(--secondary);
   position: relative;
 }
 
@@ -134,7 +153,7 @@ const settingsPopupOpen = ref(false);
     justify-content: center;
     width: 19px;
     height: 19px;
-    color: black;
+    color: var(--text);
 
     .icon {
       width: 100%;
@@ -165,23 +184,30 @@ const settingsPopupOpen = ref(false);
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 500;
-    color: black;
+    color: var(--text);
 
     &:hover {
-      background-color: var(--main3);
+      background-color: var(--secondary);
     }
 
     .icon {
       width: 24px;
       height: 24px;
+      color: var(--text);
     }
 
     &.selected {
-      background-color: black;
-      color: white;
+      background-color: var(--opposite);
+      color: var(--text2);
 
       a {
-        color: white;
+        color: var(--text2);
+      }
+
+      .icon {
+        width: 24px;
+        height: 24px;
+        color: var(--text2);
       }
     }
   }
@@ -190,7 +216,7 @@ const settingsPopupOpen = ref(false);
 .separator {
   width: 100%;
   height: 2px;
-  background-color: var(--main3);
+  background-color: var(--secondary);
   margin: 0.5rem 0;
 }
 
@@ -199,5 +225,6 @@ const settingsPopupOpen = ref(false);
   height: 100vh;
   overflow-y: auto;
   width: calc(100% - 15rem);
+  background-color: var(--background);
 }
 </style>

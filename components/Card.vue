@@ -12,8 +12,8 @@ const props = defineProps<{
 
 <style scoped lang="scss">
 .card {
-  background-color: #F1F1F1;
-  border: 2px solid var(--main3);
+  background-color: var(--primary);
+  border: 2px solid var(--border);
   padding: 1rem;
   border-radius: 15px;
   position: relative;

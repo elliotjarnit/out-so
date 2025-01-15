@@ -48,7 +48,7 @@ const rowsNeeded = computed(() => {
 });
 
 const cssBackground = computed(() => {
-  return props.backgroundColor || "#F1F1F1";
+  return props.backgroundColor || "#f7f7f7";
 });
 
 const aspectRatio = computed(() => {
@@ -138,7 +138,9 @@ const daysNeededBefore = computed(() => {
   width: 100%;
   height: auto;
   grid-gap: 2px;
-  background-color: var(--main4);
+  background-color: var(--mid);
+  border-color: var(--mid);
+  border-width: 2px;
 
   &.strict {
     aspect-ratio: v-bind(aspectRatio);
@@ -150,16 +152,16 @@ const daysNeededBefore = computed(() => {
 }
 
 .calender-empty {
-  background-color: v-bind(cssBackground);
+  background-color: var(--mid);
 }
 
 .calender-box {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: v-bind(cssBackground);
+  background-color: var(--secondary);
   position: relative;
-  box-shadow: -2px 0 0 var(--main4);
+  box-shadow: -2px 0 0 var(--mid);
   transition: transform 0.2s;
 
   &.selectable {
@@ -167,23 +169,23 @@ const daysNeededBefore = computed(() => {
 
     &:hover {
       box-shadow: none;
-      //border: 2px solid var(--main4);
+      //border: 2px solid var(--secondary-border);
       transform: scale(1.1);
       z-index: 100;
     }
   }
 
   &.selected {
-    background-color: var(--main4);
+    background-color: var(--mid);
 
     .videos {
-      background-color: var(--main4);
+      background-color: var(--mid);
     }
 
     .calender-day {
-      background-color: var(--opposite);
+      background-color: var(--text);
       border-radius: 50%;
-      color: var(--main) !important;
+      color: var(--background) !important;
     }
   }
 
@@ -192,7 +194,11 @@ const daysNeededBefore = computed(() => {
   }
 
   &.empty {
-    box-shadow: 2px 0 0 v-bind(cssBackground);
+    box-shadow: 2px 0 0 var(--secondary);
+  }
+
+  &:last-child {
+    box-shadow: none;
   }
 
   .videos {
@@ -201,7 +207,7 @@ const daysNeededBefore = computed(() => {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: var(--main3);
+    background-color: var(--secondary);
 
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -213,7 +219,7 @@ const daysNeededBefore = computed(() => {
     .video {
       width: 100%;
       height: 100%;
-      background-color: var(--main);
+      background-color: var(--background);
       border-radius: 0.2rem;
     }
 
@@ -222,7 +228,7 @@ const daysNeededBefore = computed(() => {
       left: 0;
       bottom: 0;
       margin-left: 0.3rem;
-      color: var(--opposite);
+      color: var(--text);
       user-select: none;
       z-index: 100;
       font-weight: 600;
@@ -238,7 +244,7 @@ const daysNeededBefore = computed(() => {
     position: absolute;
     right: 0;
     bottom: 0;
-    color: var(--main3);
+    color: var(--ltext);
     margin: 0 0.1rem;
     user-select: none;
     z-index: 100;
@@ -249,7 +255,7 @@ const daysNeededBefore = computed(() => {
     align-items: center;
 
     &.today {
-      color: var(--opposite);
+      color: var(--text);
     }
   }
 }

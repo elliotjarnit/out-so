@@ -135,7 +135,7 @@ const model = defineModel<any[]>();
   flex-grow: 1;
   p {
     font-size: 1.5rem;
-    color: var(--opposite);
+    color: var(--text);
   }
 }
 </style>

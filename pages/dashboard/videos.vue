@@ -1,5 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
+  colorMode: 'dark',
   layout: "dashboard",
 });
 
@@ -64,7 +65,7 @@ async function save() {
           style="padding: 5px"
           @click="uploadModal = true"
         >
-          <Icon name="iconoir:plus" size="45px" style="color: var(--main4)" />
+          <Icon name="iconoir:plus" size="45px" style="color: var(--mid)" />
         </UIButton>
         <UIButton v-else style="padding: 20px 40px" color="dark" @click="save">
           Save

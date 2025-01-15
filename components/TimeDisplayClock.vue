@@ -38,7 +38,7 @@ const hour = computed(() => {
   height: v-bind(sizeCss);
   width: v-bind(sizeCss);
   border-radius: 50%;
-  border: 1px solid black;
+  border: 1px solid var(--opposite);
   position: relative;
   display: flex;
   justify-content: center;
@@ -59,7 +59,7 @@ const hour = computed(() => {
     .tick {
       height: 10px;
       width: 2px;
-      background-color: black;
+      background-color: var(--opposite);
       position: absolute;
       transform: rotate(calc(var(--index) * 30deg - 180deg)) translateY(calc(v-bind(sizeCss) / 2 - 13px));
 
@@ -67,7 +67,7 @@ const hour = computed(() => {
         height: 18px;
         width: 18px;
         border-radius: 50%;
-        background-color: black;
+        background-color: var(--opposite);
 
         transform:
           rotate(calc(var(--index) * 30deg - 180deg))

@@ -113,11 +113,11 @@ function closeIfBackground(e: MouseEvent) {
       right: 8px;
       background-color: transparent;
       cursor: pointer;
-      color: var(--main3);
+      color: var(--secondary);
       transition: color 0.3s ease;
 
       &:hover {
-        color: var(--opposite);
+        color: var(--text);
       }
 
       .icon {

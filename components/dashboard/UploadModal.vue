@@ -294,7 +294,7 @@ const selectedVideo = computed(() => {
 
     --b: 2px;
     --s: 17px;
-    --c1: var(--main4);
+    --c1: var(--secondary-border);
     --c2: transparent;
 
     &:not(.hidden) {
@@ -361,7 +361,7 @@ const selectedVideo = computed(() => {
     padding: 0.5rem 1rem;
     border-radius: 20px;
     background-color: var(--opposite);
-    color: var(--main);
+    color: var(--background);
     cursor: pointer;
     z-index: 1111;
   }
@@ -418,7 +418,7 @@ const selectedVideo = computed(() => {
     &.cur {
       width: 18px;
       height: 18px;
-      background-color: var(--main);
+      background-color: var(--background);
       border-radius: 100%;
       display: flex;
       justify-content: center;
@@ -431,7 +431,7 @@ const selectedVideo = computed(() => {
     width: 11px;
     height: 11px;
     border-radius: 100%;
-    border: 2px solid var(--opposite3);
+    border: 2px solid var(--opposite2);
   }
 }
 

@@ -33,7 +33,7 @@ const open = ref(false);
         {{ months[(model ?? 1) - 1] + " " + DateTime.now().year }}
       </div>
       <div class="calender">
-        <Calender :month="model" background-color="var(--main3)" no-numbers />
+        <Calender :month="model" background-color="var(--secondary)" no-numbers />
       </div>
     </div>
     <div class="items" :class="{ selectHide: !open }">
@@ -61,10 +61,10 @@ const open = ref(false);
   line-height: 47px;
 
   .selected {
-    background-color: var(--main3);
+    background-color: var(--secondary);
     border-radius: 6px;
-    border: 2px solid var(--main4);
-    color: var(--opposite);
+    border: 2px solid var(--secondary-border);
+    color: var(--text);
     cursor: pointer;
     user-select: none;
 
@@ -81,7 +81,7 @@ const open = ref(false);
     }
 
     &.open {
-      border: 2px solid var(--main4);
+      border: 2px solid var(--secondary-border);
       border-radius: 6px 6px 0px 0px;
     }
 
@@ -98,14 +98,14 @@ const open = ref(false);
   }
 
   .items {
-    color: var(--opposite);
+    color: var(--text);
     border-radius: 0px 0px 6px 6px;
     overflow: hidden;
-    border-right: 2px solid var(--main4);
-    border-left: 2px solid var(--main4);
-    border-bottom: 2px solid var(--main4);
+    border-right: 2px solid var(--secondary-border);
+    border-left: 2px solid var(--secondary-border);
+    border-bottom: 2px solid var(--secondary-border);
     position: absolute;
-    background-color: var(--main3);
+    background-color: var(--secondary);
     left: 0;
     right: 0;
     top: 42px;
@@ -117,14 +117,14 @@ const open = ref(false);
     flex-direction: column;
 
     div {
-      color: var(--opposite);
+      color: var(--text);
       padding-left: 1em;
       cursor: pointer;
       user-select: none;
       z-index: 100;
 
       &:hover {
-        background-color: var(--main4);
+        background-color: var(--mid);
       }
     }
   }

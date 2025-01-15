@@ -208,8 +208,8 @@ const decreaseMinute = () => {
     outline: none;
 
     &.selected {
-      background-color: var(--main);
-      border: 1px solid black;
+      background-color: var(--background);
+      border: 1px solid var(--opposite);
     }
   }
 }
@@ -222,11 +222,11 @@ const decreaseMinute = () => {
   cursor: pointer;
 
   &.up {
-    border-bottom: 5px solid black;
+    border-bottom: 5px solid var(--opposite);
   }
 
   &.down {
-    border-top: 5px solid black;
+    border-top: 5px solid var(--opposite);
   }
 }
 </style>

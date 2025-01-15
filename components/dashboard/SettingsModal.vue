@@ -176,7 +176,7 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
     transition: all 0.3s;
     font-size: 15px;
     font-weight: 500;
-    color: black;
+    color: var(--text);
     border-radius: 12px;
 
     .icon {
@@ -185,12 +185,12 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
     }
 
     &.selected {
-      background-color: black;
+      background-color: var(--opposite);
       color: white;
     }
 
     &:hover {
-      background-color: var(--main3);
+      background-color: var(--secondary);
     }
   }
 }

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const colorMode = useColorMode()
+
 import { DateTime } from "luxon";
 
 const { data } = await useLazyFetch<any>("/api/users/me/tasks");
@@ -66,7 +68,8 @@ async function killTask() {
       </div>
       <div v-else class="task-details">
         <div class="out-logo">
-          <img src="~/assets/logo/small-dark.png" alt="Out Logo" />
+          <img v-if="colorMode.value === 'light'" src="~/assets/logo/small-dark.png" alt="Out Logo" />
+          <img v-else src="~/assets/logo/small-light.png" alt="Out Logo" />
         </div>
         <div class="task-info">
           <div class="task-date">
@@ -75,7 +78,8 @@ async function killTask() {
           </div>
           <div class="task-platforms">
             <SelectedAccountsDisplay :accounts="selectedTask?.fromAccounts" no-label platform-type size="large" />
-            <IconArrowRight class="right-arrow" />
+            <IconArrowRight v-if="colorMode.value === 'light'" class="right-arrow" />
+            <IconArrowRightDark v-else class="right-arrow" />
             <div v-if="selectedTask?.toAccounts && selectedTask?.toAccounts.length > 0" class="to-accounts">
               <div v-for="account in selectedTask?.toAccounts" :key="account.id" class="to-account">
                 <PlatformCircle :type="account.type" :picture="account.data.picture" size="50" />
@@ -83,7 +87,8 @@ async function killTask() {
               </div>
             </div>
             <div v-else class="to-accounts">
-              <img src="~/assets/logo/small-dark.png" alt="Out Logo" class="out-to" />
+              <img v-if="colorMode.value === 'light'" src="~/assets/logo/small-dark.png" alt="Out Logo" class="out-to" />
+              <img v-else src="~/assets/logo/small-light.png" alt="Out Logo" class="out-to" />
             </div>
           </div>
           <div class="task-actions">
@@ -218,7 +223,7 @@ async function killTask() {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 2px solid var(--main3);
+      border: 2px solid var(--secondary);
       border-radius: 16px;
       padding: 16px;
       text-align: center;

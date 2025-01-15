@@ -1,5 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
+  colorMode: 'dark',
   layout: "simple",
   middleware: "auth",
 });
@@ -377,7 +378,7 @@ async function next() {
       align-items: start;
 
       span {
-        color: var(--opposite);
+        color: var(--text);
         font-family: Inter;
         font-size: 1.8rem;
         font-weight: 600;
@@ -391,7 +392,7 @@ async function next() {
       gap: 0.3rem;
 
       span {
-        color: var(--opposite);
+        color: var(--text);
         font-family: Inter;
         font-size: 1.2rem;
         font-style: normal;
@@ -438,7 +439,7 @@ async function next() {
       }
 
       .skip {
-        color: var(--opposite);
+        color: var(--text);
         text-align: center;
         font-family: Inter;
         font-size: 10px;
@@ -483,7 +484,7 @@ async function next() {
     gap: 0.3rem;
 
     span {
-      color: var(--opposite);
+      color: var(--text);
       font-family: Inter, sans-serif;
       font-size: 0.8rem;
       font-weight: 500;
@@ -504,13 +505,13 @@ async function next() {
   padding: 1.5rem 3rem;
   cursor: pointer;
   border-radius: 15px;
-  border: 2px solid var(--main3);
-  background: var(--main);
+  border: 2px solid var(--secondary);
+  background: var(--background);
   gap: 0.5rem;
   position: relative;
 
   span {
-    color: var(--opposite);
+    color: var(--text);
     font-family: Inter, sans-serif;
     font-size: 0.8rem;
     font-weight: 500;

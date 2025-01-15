@@ -2,9 +2,12 @@
 import { DateTime } from "luxon";
 
 definePageMeta({
+  colorMode: 'dark',
   layout: false,
   middleware: "bio",
 });
+
+const colorMode = useColorMode()
 
 const target = ref<HTMLElement>();
 const side = ref<"front" | "back">("front");
@@ -110,7 +113,14 @@ useSeoMeta({
   <div class="container">
     <header>
       <img
+        v-if="colorMode.value === 'light'"
         src="~/assets/logo/small-dark.png"
+        alt="Out.so logo"
+        @click="navigateTo('/')"
+      />
+      <img
+        v-else
+        src="~/assets/logo/small-light.png"
         alt="Out.so logo"
         @click="navigateTo('/')"
       />
@@ -587,7 +597,7 @@ main {
 
           .barcode {
             text-align: end;
-            color: var(--main);
+            color: var(--background);
             font-size: 5.5rem;
             padding-top: 0.25rem;
             font-family: "Libre Barcode 128 Text", sans-serif;

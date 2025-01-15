@@ -14,6 +14,8 @@ const props = defineProps<{
   };
 }>();
 
+const colorMode = useColorMode();
+
 const { data: providers } = await useLazyFetch<Provider[]>(
   "/api/users/me/linked-accounts",
 );
@@ -98,7 +100,7 @@ const totalDays = computed(() => {
         <Calender
           :month="closestDate.getMonth() + 1"
           no-numbers
-          background-color="var(--main)"
+          background-color="var(--background)"
         />
       </div>
       <span class="schedule-month">{{
@@ -118,7 +120,8 @@ const totalDays = computed(() => {
               size="large"
             />
           </div>
-          <IconArrowRight class="arrow" />
+          <IconArrowRight v-if="colorMode.value === 'light'" class="arrow" />
+          <IconArrowRightDark v-else class="arrow" />
           <div class="to">
             <SelectedAccountsDisplay
               :accounts="[platform]"
@@ -142,7 +145,7 @@ const totalDays = computed(() => {
 <style scoped lang="scss">
 .schedule-visual {
   border-radius: 24px;
-  border: 2px solid var(--main3);
+  border: 2px solid var(--secondary);
   width: 500px;
   height: 400px;
   display: flex;

@@ -6,6 +6,8 @@ const nuxtApp = useNuxtApp();
 
 const page = ref(1);
 
+const colorMode = useColorMode();
+
 const { data: videos } = await useLazyFetch<any[]>("/api/users/me/videos", {
   getCachedData(key) {
     return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
@@ -383,7 +385,8 @@ function autoSchedule(everyXDays: number) {
           </div>
         </Card>
         <div class="arrow">
-          <IconArrowRight />
+          <IconArrowRight v-if="colorMode.value === 'light'"/>
+          <IconArrowRightDark v-else />
         </div>
         <div class="upload-to">
           <Card class="providers">
@@ -635,7 +638,7 @@ function autoSchedule(everyXDays: number) {
 
         --b: 2px;
         --s: 17px;
-        --c1: var(--main4);
+        --c1: var(--secondary-border);
         --c2: transparent;
 
         &:before {
@@ -656,7 +659,7 @@ function autoSchedule(everyXDays: number) {
         span {
           font-size: 1.2rem;
           font-weight: 400;
-          color: var(--main4);
+          color: var(--mid);
         }
       }
     }
@@ -795,7 +798,7 @@ function autoSchedule(everyXDays: number) {
               user-select: none;
 
               &.selected {
-                border-bottom: 2px solid var(--main4);
+                border-bottom: 2px solid var(--secondary-border);
               }
 
               .video-title {
@@ -902,7 +905,7 @@ function autoSchedule(everyXDays: number) {
     flex-direction: column;
 
     span {
-      color: var(--opposite);
+      color: var(--text);
       font-family: Inter, sans-serif;
       font-size: 0.6rem;
       font-weight: 500;

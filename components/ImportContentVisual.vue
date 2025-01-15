@@ -3,6 +3,8 @@ const props = defineProps<{
   accounts?: Provider[];
 }>();
 
+const colorMode = useColorMode()
+
 const totalVideos = computed(() => props.accounts?.reduce((acc, account) => acc + account.data.videoCount, 0) || 0);
 const totalAccounts = computed(() => props.accounts?.length || 0);
 </script>
@@ -30,7 +32,8 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
         </div>
       </div>
       <div class="summary">
-        <img src="~/assets/logo/small-dark.png" alt="Out.so logo" />
+        <img v-if="colorMode.value === 'light'" src="~/assets/logo/small-dark.png" alt="Out.so logo" />
+        <img v-else src="~/assets/logo/small-light.png" alt="Out.so logo" />
         <div class="total">
           <span class="large">{{ totalVideos + ' ' + decidePlural(totalVideos, 'Video', 'Videos')}}</span>
           <span class="large">{{ totalAccounts + ' ' + decidePlural(totalAccounts, 'Account', 'Accounts') }}</span>
@@ -44,7 +47,7 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
 
 <style scoped lang="scss">
 .import-visual {
-  border: 2px solid var(--main3);
+  border: 2px solid var(--secondary);
   border-radius: 36px;
   position: relative;
 
@@ -102,7 +105,7 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
             width: 10px;
             height: 100%;
             border-radius: 5px;
-            border: 2px solid black;
+            border: 2px solid var(--opposite);
             position: absolute;
             bottom: 0;
           }
@@ -124,7 +127,7 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
           width: 100%;
           height: 100%;
           border-radius: 5px;
-          border: 2px solid black;
+          border: 2px solid var(--opposite);
         }
       }
 
