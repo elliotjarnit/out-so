@@ -100,8 +100,8 @@ function hideTagInput() {
   .tag {
     margin: 0.25rem;
     padding: 4px 10px;
-    background-color: #000000;
-    color: #ffffff;
+    background-color: var(--opposite);
+    color: var(--main);
     border-radius: 1rem;
     text-align: center;
     line-height: 24px;
@@ -119,7 +119,7 @@ function hideTagInput() {
         border: none;
         outline: none;
         background-color: transparent;
-        color: #ffffff;
+        color: var(--main);
         font-size: 0.9rem;
         font-weight: 400;
         font-family: monospace;

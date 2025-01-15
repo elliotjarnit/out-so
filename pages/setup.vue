@@ -377,7 +377,7 @@ async function next() {
       align-items: start;
 
       span {
-        color: #000;
+        color: var(--opposite);
         font-family: Inter;
         font-size: 1.8rem;
         font-weight: 600;
@@ -391,7 +391,7 @@ async function next() {
       gap: 0.3rem;
 
       span {
-        color: #000;
+        color: var(--opposite);
         font-family: Inter;
         font-size: 1.2rem;
         font-style: normal;
@@ -438,7 +438,7 @@ async function next() {
       }
 
       .skip {
-        color: #000;
+        color: var(--opposite);
         text-align: center;
         font-family: Inter;
         font-size: 10px;
@@ -483,7 +483,7 @@ async function next() {
     gap: 0.3rem;
 
     span {
-      color: #000;
+      color: var(--opposite);
       font-family: Inter, sans-serif;
       font-size: 0.8rem;
       font-weight: 500;
@@ -504,13 +504,13 @@ async function next() {
   padding: 1.5rem 3rem;
   cursor: pointer;
   border-radius: 15px;
-  border: 2px solid #e9e9e9;
-  background: #fff;
+  border: 2px solid var(--main3);
+  background: var(--main);
   gap: 0.5rem;
   position: relative;
 
   span {
-    color: #000;
+    color: var(--opposite);
     font-family: Inter, sans-serif;
     font-size: 0.8rem;
     font-weight: 500;

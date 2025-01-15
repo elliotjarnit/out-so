@@ -46,15 +46,15 @@ const model = defineModel<string>()
   resize: none;
 
   &.light {
-    background-color: #FFF;
-    color: #000;
-    border: 2px solid #e9e9e9;
+    background-color: var(--main);
+    color: var(--opposite);
+    border: 2px solid var(--main3);
   }
 
   &.dark {
-    background-color: #000;
-    color: #FFF;
-    border: 2px solid #000;
+    background-color: var(--opposite);
+    color: var(--main);
+    border: 2px solid var(--opposite);
   }
 
   &:focus {
@@ -62,7 +62,7 @@ const model = defineModel<string>()
   }
 
   &::placeholder {
-    color: #c0c0c0;
+    color: var(--main4);
   }
 }
 

@@ -295,7 +295,7 @@ main {
     perspective: 1000px;
 
     .creator-card {
-      border: 2px dashed #000;
+      border: 2px dashed var(--opposite);
       border-radius: 0.8rem;
       max-width: 44rem;
       width: 100%;
@@ -340,7 +340,7 @@ main {
               margin-left: auto;
               margin-right: auto;
               border-radius: 100%;
-              border: 2px dotted #000;
+              border: 2px dotted var(--opposite);
               position: relative;
 
               .gradient {
@@ -391,7 +391,7 @@ main {
                 align-items: center;
                 width: 5rem;
                 height: 5rem;
-                border: 2px dotted #000;
+                border: 2px dotted var(--opposite);
                 border-radius: 100%;
                 cursor: pointer;
 
@@ -485,7 +485,7 @@ main {
 
             .img-container {
               border-radius: 100%;
-              border: 2px dotted #000;
+              border: 2px dotted var(--opposite);
               position: relative;
 
               .gradient {
@@ -587,7 +587,7 @@ main {
 
           .barcode {
             text-align: end;
-            color: #fff;
+            color: var(--main);
             font-size: 5.5rem;
             padding-top: 0.25rem;
             font-family: "Libre Barcode 128 Text", sans-serif;
@@ -615,7 +615,7 @@ main {
               align-items: center;
               width: 2rem;
               height: 2rem;
-              border: 2px dotted #000;
+              border: 2px dotted var(--opposite);
               border-radius: 100%;
 
               .social-bg {

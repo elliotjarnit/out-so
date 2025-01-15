@@ -49,8 +49,8 @@ function toggle () {
   justify-content: center;
   align-items: center;
   border-radius: 15px;
-  border: 2px solid #e9e9e9;
-  background: #FFF;
+  border: 2px solid var(--main3);
+  background: var(--main);
   position: relative;
   user-select: none;
 
@@ -78,7 +78,7 @@ function toggle () {
     height: 100%;
 
     .box-label {
-      color: #000;
+      color: var(--opposite);
       text-align: center;
       font-family: Inter,sans-serif;
       font-size: 1.1rem;
@@ -130,17 +130,17 @@ function toggle () {
   }
 
   .selected {
-    background-color: #D9D9D9;
-    border: 2px solid #a0a0a0;
+    background-color: var(--main3);
+    border: 2px solid var(--main4);
   }
 
   .unselected {
-    background-color: #FFFFFF;
-    border: 2px solid #e9e9e9;
+    background-color: var(--main);
+    border: 2px solid var(--main3);
   }
 }
 
 .selectedbox {
-  border: 2px solid #a0a0a0;
+  border: 2px solid var(--main4);
 }
 </style>

@@ -138,7 +138,7 @@ const daysNeededBefore = computed(() => {
   width: 100%;
   height: auto;
   grid-gap: 2px;
-  background-color: #c0c0c0;
+  background-color: var(--main4);
 
   &.strict {
     aspect-ratio: v-bind(aspectRatio);
@@ -159,7 +159,7 @@ const daysNeededBefore = computed(() => {
   align-items: center;
   background-color: v-bind(cssBackground);
   position: relative;
-  box-shadow: -2px 0 0 #c0c0c0;
+  box-shadow: -2px 0 0 var(--main4);
   transition: transform 0.2s;
 
   &.selectable {
@@ -167,23 +167,23 @@ const daysNeededBefore = computed(() => {
 
     &:hover {
       box-shadow: none;
-      //border: 2px solid #c0c0c0;
+      //border: 2px solid var(--main4);
       transform: scale(1.1);
       z-index: 100;
     }
   }
 
   &.selected {
-    background-color: #a0a0a0;
+    background-color: var(--main4);
 
     .videos {
-      background-color: #a0a0a0;
+      background-color: var(--main4);
     }
 
     .calender-day {
-      background-color: #000000;
+      background-color: var(--opposite);
       border-radius: 50%;
-      color: #ffffff !important;
+      color: var(--main) !important;
     }
   }
 
@@ -201,7 +201,7 @@ const daysNeededBefore = computed(() => {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: #e9e9e9;
+    background-color: var(--main3);
 
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -213,7 +213,7 @@ const daysNeededBefore = computed(() => {
     .video {
       width: 100%;
       height: 100%;
-      background-color: #ffffff;
+      background-color: var(--main);
       border-radius: 0.2rem;
     }
 
@@ -222,7 +222,7 @@ const daysNeededBefore = computed(() => {
       left: 0;
       bottom: 0;
       margin-left: 0.3rem;
-      color: #000000;
+      color: var(--opposite);
       user-select: none;
       z-index: 100;
       font-weight: 600;
@@ -238,7 +238,7 @@ const daysNeededBefore = computed(() => {
     position: absolute;
     right: 0;
     bottom: 0;
-    color: #d9d9d9;
+    color: var(--main3);
     margin: 0 0.1rem;
     user-select: none;
     z-index: 100;
@@ -249,7 +249,7 @@ const daysNeededBefore = computed(() => {
     align-items: center;
 
     &.today {
-      color: #000;
+      color: var(--opposite);
     }
   }
 }

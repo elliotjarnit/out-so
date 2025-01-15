@@ -39,10 +39,10 @@ useSeoMeta({
   pointer-events: none;
 
   .popup {
-    background-color: #ffffff;
+    background-color: var(--main);
     padding: 20px;
     border-radius: 8px;
-    box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.25);
+    box-shadow: 1px 1px 10px var(--opposite)40;
     margin-top: 10px;
     min-width: 150px;
     max-width: 450px;
@@ -88,7 +88,7 @@ h5,
 h6 {
   margin: 0;
   font-family: "Inter", sans-serif;
-  color: #000000;
+  color: var(--opposite);
   box-sizing: border-box;
   line-height: inherit;
   -webkit-font-smoothing: antialiased;
@@ -96,10 +96,21 @@ h6 {
   text-rendering: optimizeLegibility;
 }
 
+:root {
+  --main: #ffffff;
+  --main2: #f7f7f7;
+  --main3: #D9D9D9;
+  --main4: #a0a0a0;
+  --mid: #616161;
+  --opposite3: #4b4b4b;
+  --opposite2: #39393A;
+  --opposite: #000000;
+}
+
 *,
 :after,
 :before {
-  border-color: rgb(229 231 235 /1);
+  border-color: var(--main3);
   border-style: solid;
   border-width: 0;
   box-sizing: border-box;

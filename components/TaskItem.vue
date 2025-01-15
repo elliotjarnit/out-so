@@ -96,7 +96,7 @@ function formatDate(date: DateTime) {
 
 <style scoped lang="scss">
 .task-item {
-  border: 2px solid #e9e9e9;
+  border: 2px solid var(--main3);
   border-radius: 1rem;
   padding: 1.5rem;
   display: grid;
@@ -106,7 +106,7 @@ function formatDate(date: DateTime) {
   user-select: none;
 
   &.selected {
-    border: 2px solid #000000;
+    border: 2px solid var(--opposite);
   }
 }
 
@@ -116,7 +116,7 @@ function formatDate(date: DateTime) {
   gap: 0.5rem;
 
   .task-date {
-    color: #000000;
+    color: var(--opposite);
     font-weight: 500;
     font-size: 0.85rem;
     width: 100%;
@@ -128,16 +128,16 @@ function formatDate(date: DateTime) {
     width: 100%;
     height: 2rem;
     border-radius: 1rem;
-    border: 2px solid #000000;
+    border: 2px solid var(--opposite);
     overflow: hidden;
-    background-color: #ffffff;
+    background-color: var(--main);
 
     .task-progress {
       position: absolute;
       top: 0;
       left: 0;
       height: 100%;
-      background-color: #000000;
+      background-color: var(--opposite);
     }
 
     .task-progress-text {
@@ -190,20 +190,20 @@ function formatDate(date: DateTime) {
     border: none;
 
     &.queued {
-      background-color: #ffffff;
+      background-color: var(--main);
       border: 2px solid #f3c125;
-      color: #000000;
+      color: var(--opposite);
     }
 
     &.running {
-      background-color: #000000;
-      color: #ffffff;
+      background-color: var(--opposite);
+      color: var(--main);
     }
 
     &.paused {
-      background-color: #ffffff;
-      border: 2px solid #000000;
-      color: #000000;
+      background-color: var(--main);
+      border: 2px solid var(--opposite);
+      color: var(--opposite);
     }
 
     &.killed {
@@ -220,7 +220,7 @@ function formatDate(date: DateTime) {
 
     &.error {
       background-color: #ff0000;
-      color: #ffffff;
+      color: var(--main);
     }
 
     &:hover {

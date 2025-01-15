@@ -190,7 +190,7 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
     }
 
     &:hover {
-      background-color: #e9e9e9;
+      background-color: var(--main3);
     }
   }
 }

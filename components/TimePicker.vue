@@ -208,7 +208,7 @@ const decreaseMinute = () => {
     outline: none;
 
     &.selected {
-      background-color: #ffffff;
+      background-color: var(--main);
       border: 1px solid black;
     }
   }

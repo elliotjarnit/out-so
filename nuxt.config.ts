@@ -11,6 +11,7 @@ export default defineNuxtConfig({
     "nuxt-auth-utils",
     "@nuxt/eslint",
     "nuxt-resend",
+    "@nuxtjs/color-mode",
   ],
 
   imports: {

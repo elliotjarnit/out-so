@@ -35,7 +35,7 @@ const route = useRoute();
 
 <style scoped lang="scss">
 .video {
-  background-color: #FFF;
+  background-color: var(--main);
   border-radius: 15px;
   height: 150px;
   padding: 1rem;
@@ -54,7 +54,7 @@ const route = useRoute();
 
   &:hover {
     cursor: pointer;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 10px var(--opposite)1a;
 
     .thumbnail {
       filter: blur(0) !important;
@@ -63,7 +63,7 @@ const route = useRoute();
   }
 
   &.selected {
-    border: 2px solid #a0a0a0;
+    border: 2px solid var(--main4);
 
     .thumbnail {
       filter: blur(0) !important;
@@ -95,10 +95,10 @@ const route = useRoute();
     z-index: 2;
 
     color: white;
-    text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 0 5px var(--opposite)80;
 
     &.dark {
-      color: #000;
+      color: var(--opposite);
       text-shadow: none;
     }
   }

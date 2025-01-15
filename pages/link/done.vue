@@ -52,6 +52,6 @@ onMounted(async () => {
   font-family: Inter,sans-serif;
   font-size: 1.8rem;
   font-weight: 600;
-  color: #000;
+  color: var(--opposite);
 }
 </style>

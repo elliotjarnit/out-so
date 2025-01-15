@@ -224,7 +224,7 @@ onMounted(() => {
     flex-direction: column;
 
     .slogan-text {
-      color: #000;
+      color: var(--opposite);
       text-align: center;
       font-family: Inter, sans-serif;
       font-size: 70px;
@@ -338,7 +338,7 @@ onMounted(() => {
       }
 
       span:nth-child(3) {
-        color: #000;
+        color: var(--opposite);
         z-index: 3;
         position: relative;
       }
@@ -381,7 +381,7 @@ onMounted(() => {
     justify-content: center;
     align-items: center;
     border-radius: 1rem;
-    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 4px 4px var(--opposite)40;
 
     @media screen and (max-width: 768px) {
       width: 90vw;
@@ -401,7 +401,7 @@ onMounted(() => {
 }
 
 .text-smaller {
-  color: #39393a;
+  color: var(--opposite2);
   text-align: center;
   font-family: Inter, sans-serif;
   font-size: 1.2rem;
@@ -411,7 +411,7 @@ onMounted(() => {
 }
 
 .text-small {
-  color: #39393a;
+  color: var(--opposite2);
   text-align: center;
   font-family: Inter, sans-serif;
   font-size: 1.4rem;
@@ -422,7 +422,7 @@ onMounted(() => {
 
 .text-large {
   font-size: 2.5rem;
-  color: #000000;
+  color: var(--opposite);
   text-align: center;
   font-family: Inter, sans-serif;
   font-style: normal;
@@ -432,7 +432,7 @@ onMounted(() => {
 
 .text-medium {
   font-size: 2rem;
-  color: #000000;
+  color: var(--opposite);
   text-align: center;
   font-family: Inter, sans-serif;
   font-style: normal;
@@ -474,7 +474,7 @@ onMounted(() => {
     position: absolute;
     border-radius: 3rem;
     border: 2px solid;
-    filter: drop-shadow(2px 3px 3px rgba(0, 0, 0, 0.25));
+    filter: drop-shadow(2px 3px 3px var(--opposite)40);
   }
 
   .text-smaller {
@@ -507,7 +507,7 @@ onMounted(() => {
       margin: 2.5vw;
       font-family: "Libre Barcode 128 Text", sans-serif;
       font-size: 2vw;
-      color: #000000;
+      color: var(--opposite);
     }
   }
 

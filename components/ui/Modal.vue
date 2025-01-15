@@ -75,7 +75,7 @@ function closeIfBackground(e: MouseEvent) {
 .popup-dialogue {
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: var(--opposite)4d;
   backdrop-filter: blur(2px);
   position: fixed;
   top: 0;
@@ -113,11 +113,11 @@ function closeIfBackground(e: MouseEvent) {
       right: 8px;
       background-color: transparent;
       cursor: pointer;
-      color: #d9d9d9;
+      color: var(--main3);
       transition: color 0.3s ease;
 
       &:hover {
-        color: #000;
+        color: var(--opposite);
       }
 
       .icon {

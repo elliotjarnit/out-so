@@ -52,6 +52,7 @@ const { loggedIn } = useUserSession();
   gap: 0;
   margin: 0;
   width: 100%;
+  background-color: var(--main);
 
   .content {
     align-items: center;
@@ -72,8 +73,8 @@ const { loggedIn } = useUserSession();
   padding: 1.5rem;
   width: 100%;
   height: 70px;
-  box-shadow: 0px 2px 2px -2px rgba(0, 0, 0, 0.25);
-  background-color: #ffffff;
+  box-shadow: 0px 2px 2px -2px var(--opposite)40;
+  background-color: var(--main);
   z-index: 1000;
 
   img {
@@ -108,8 +109,8 @@ const { loggedIn } = useUserSession();
   padding: 1.5rem 8rem;
   width: 100%;
   height: 200px;
-  background-color: #000000;
-  color: #ffffff;
+  background-color: var(--opposite);
+  color: var(--main);
 
   img {
     height: 25px;
@@ -125,7 +126,7 @@ const { loggedIn } = useUserSession();
 }
 
 .nav-link {
-  color: #39393a;
+  color: var(--opposite2);
   text-align: center;
   font-family: Inter, sans-serif;
   font-size: 1rem;
@@ -134,7 +135,7 @@ const { loggedIn } = useUserSession();
   line-height: normal;
 
   a {
-    color: #39393a;
+    color: var(--opposite2);
     text-decoration: none;
   }
 

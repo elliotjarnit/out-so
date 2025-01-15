@@ -98,7 +98,7 @@ const totalDays = computed(() => {
         <Calender
           :month="closestDate.getMonth() + 1"
           no-numbers
-          background-color="#ffffff"
+          background-color="var(--main)"
         />
       </div>
       <span class="schedule-month">{{
@@ -142,7 +142,7 @@ const totalDays = computed(() => {
 <style scoped lang="scss">
 .schedule-visual {
   border-radius: 24px;
-  border: 2px solid #D9D9D9;
+  border: 2px solid var(--main3);
   width: 500px;
   height: 400px;
   display: flex;

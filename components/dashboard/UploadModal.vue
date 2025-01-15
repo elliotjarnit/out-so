@@ -294,7 +294,7 @@ const selectedVideo = computed(() => {
 
     --b: 2px;
     --s: 17px;
-    --c1: #c0c0c0;
+    --c1: var(--main4);
     --c2: transparent;
 
     &:not(.hidden) {
@@ -306,8 +306,8 @@ const selectedVideo = computed(() => {
         background: repeating-conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%) 0
           0 / var(--s) var(--s) round;
         mask:
-          linear-gradient(#000000 0px, #000000 0px) content-box,
-          linear-gradient(#000000 0px, #000000 0px);
+          linear-gradient(var(--opposite) 0px, var(--opposite) 0px) content-box,
+          linear-gradient(var(--opposite) 0px, var(--opposite) 0px);
         mask-composite: exclude;
 
         border-radius: 15px;
@@ -360,8 +360,8 @@ const selectedVideo = computed(() => {
   .pill {
     padding: 0.5rem 1rem;
     border-radius: 20px;
-    background-color: #000000;
-    color: #ffffff;
+    background-color: var(--opposite);
+    color: var(--main);
     cursor: pointer;
     z-index: 1111;
   }
@@ -409,7 +409,7 @@ const selectedVideo = computed(() => {
   display: flex;
   gap: 4px;
   padding: 8px;
-  background-color: #000000;
+  background-color: var(--opposite);
   border-radius: 100vh;
   justify-content: center;
   align-items: center;
@@ -418,7 +418,7 @@ const selectedVideo = computed(() => {
     &.cur {
       width: 18px;
       height: 18px;
-      background-color: #ffffff;
+      background-color: var(--main);
       border-radius: 100%;
       display: flex;
       justify-content: center;
@@ -431,7 +431,7 @@ const selectedVideo = computed(() => {
     width: 11px;
     height: 11px;
     border-radius: 100%;
-    border: 2px solid #4b4b4b;
+    border: 2px solid var(--opposite3);
   }
 }
 
@@ -465,7 +465,7 @@ const selectedVideo = computed(() => {
   user-select: none;
 
   &.selected {
-    border: 1px solid #000000;
+    border: 1px solid var(--opposite);
   }
 
   .thumbnail {

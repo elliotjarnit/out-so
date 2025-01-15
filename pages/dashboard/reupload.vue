@@ -635,7 +635,7 @@ function autoSchedule(everyXDays: number) {
 
         --b: 2px;
         --s: 17px;
-        --c1: #c0c0c0;
+        --c1: var(--main4);
         --c2: transparent;
 
         &:before {
@@ -646,8 +646,8 @@ function autoSchedule(everyXDays: number) {
           background: repeating-conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%)
             0 0 / var(--s) var(--s) round;
           mask:
-            linear-gradient(#000000 0px, #000000 0px) content-box,
-            linear-gradient(#000000 0px, #000000 0px);
+            linear-gradient(var(--opposite) 0px, var(--opposite) 0px) content-box,
+            linear-gradient(var(--opposite) 0px, var(--opposite) 0px);
           mask-composite: exclude;
 
           border-radius: 15px;
@@ -656,7 +656,7 @@ function autoSchedule(everyXDays: number) {
         span {
           font-size: 1.2rem;
           font-weight: 400;
-          color: #c0c0c0;
+          color: var(--main4);
         }
       }
     }
@@ -795,7 +795,7 @@ function autoSchedule(everyXDays: number) {
               user-select: none;
 
               &.selected {
-                border-bottom: 2px solid #c0c0c0;
+                border-bottom: 2px solid var(--main4);
               }
 
               .video-title {
@@ -902,7 +902,7 @@ function autoSchedule(everyXDays: number) {
     flex-direction: column;
 
     span {
-      color: #000;
+      color: var(--opposite);
       font-family: Inter, sans-serif;
       font-size: 0.6rem;
       font-weight: 500;

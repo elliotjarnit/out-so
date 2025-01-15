@@ -64,7 +64,7 @@ async function save() {
           style="padding: 5px"
           @click="uploadModal = true"
         >
-          <Icon name="iconoir:plus" size="45px" style="color: #c0c0c0" />
+          <Icon name="iconoir:plus" size="45px" style="color: var(--main4)" />
         </UIButton>
         <UIButton v-else style="padding: 20px 40px" color="dark" @click="save">
           Save

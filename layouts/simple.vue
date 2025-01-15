@@ -55,7 +55,7 @@
 }
 
 .nav-link {
-  color: #39393A;
+  color: var(--opposite2);
   text-align: center;
   font-family: Inter, sans-serif;
   font-size: 1rem;
@@ -64,7 +64,7 @@
   line-height: normal;
 
   a {
-    color: #39393A;
+    color: var(--opposite2);
     text-decoration: none;
   }
 

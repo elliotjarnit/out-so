@@ -129,7 +129,7 @@ async function killTask() {
   align-items: center;
   width: 30%;
   height: calc(100% - 110px);
-  border: 2px solid #000000;
+  border: 2px solid var(--opposite);
   border-radius: 16px;
   padding: 24px;
   position: relative;
@@ -218,7 +218,7 @@ async function killTask() {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 2px solid #e9e9e9;
+      border: 2px solid var(--main3);
       border-radius: 16px;
       padding: 16px;
       text-align: center;
@@ -256,7 +256,7 @@ async function killTask() {
           font-size: 0.5rem;
           font-weight: 500;
           border-radius: 50vh;
-          border: 2px solid #000000;
+          border: 2px solid var(--opposite);
           padding: 4px 16px;
           margin-top: 8px;
         }

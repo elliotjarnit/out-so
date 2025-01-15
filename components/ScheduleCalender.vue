@@ -103,7 +103,7 @@ watch(
         text-align: center;
         font-size: 1rem;
         font-weight: 500;
-        border-bottom: 2px solid #c0c0c0;
+        border-bottom: 2px solid var(--main4);
         padding-bottom: 0.5rem;
       }
 

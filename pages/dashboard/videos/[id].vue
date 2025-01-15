@@ -99,7 +99,7 @@ function getLink(platform: string, id: string) {
     overflow-y: auto;
 
     .section {
-      border: 2px solid #e9e9e9;
+      border: 2px solid var(--main3);
       border-radius: 8px;
       padding: 8px;
       position: relative;
@@ -107,7 +107,7 @@ function getLink(platform: string, id: string) {
       .section-title {
         font-size: 0.8rem;
         font-weight: 500;
-        color: #d9d9d9;
+        color: var(--main3);
         position: absolute;
       }
 
