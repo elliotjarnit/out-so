@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  colorMode: 'dark'
+})
+
 import { VueDraggable } from "vue-draggable-plus";
 import { DateTime } from "luxon";
 
@@ -612,9 +616,9 @@ function autoSchedule(everyXDays: number) {
 
       .videos-draggable {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-        grid-template-rows: repeat(auto-fill, 150px);
-        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, 225px);
+        grid-template-rows: repeat(auto-fill, 160px);
+        gap: 0.5rem;
         flex: 1 1 auto;
         overflow-y: auto;
         user-select: none;

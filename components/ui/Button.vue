@@ -67,15 +67,15 @@ const size = props.size || "medium";
   }
 
   &.light {
-    background-color: var(--background);
+    background-color: var(--primary);
     color: var(--text);
-    border: 2px solid var(--secondary);
+    border: 2px solid var(--border);
   }
 
   &.dark {
     background-color: var(--opposite);
-    color: var(--background);
-    border: 2px solid var(--opposite);
+    color: var(--text2);
+    border: 2px solid var(--border);
   }
 
   &.pill {

@@ -38,6 +38,7 @@ const route = useRoute();
   background-color: var(--background);
   border-radius: 15px;
   height: 150px;
+  width: 100%;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -93,6 +94,8 @@ const route = useRoute();
     font-size: 0.9rem;
     font-weight: 500;
     z-index: 2;
+
+    margin-right: 1.2rem;
 
     color: white;
     text-shadow: 0 0 5px var(--opposite)80;

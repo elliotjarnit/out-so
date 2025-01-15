@@ -1,5 +1,9 @@
 <script setup lang="ts">
 const email = ref("elliot@out.so");
+
+definePageMeta({
+  colorMode: 'dark'
+})
 </script>
 
 <template>

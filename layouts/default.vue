@@ -112,8 +112,8 @@ const { loggedIn } = useUserSession();
   padding: 1.5rem 8rem;
   width: 100%;
   height: 200px;
-  background-color: var(--opposite);
-  color: var(--background);
+  background-color: var(--primary);
+  color: var(--text);
 
   img {
     height: 25px;

@@ -49,7 +49,7 @@ function toggle () {
   justify-content: center;
   align-items: center;
   border-radius: 15px;
-  border: 2px solid var(--secondary);
+  border: 2px solid var(--border);
   background: var(--background);
   position: relative;
   user-select: none;
@@ -130,13 +130,13 @@ function toggle () {
   }
 
   .selected {
-    background-color: var(--secondary);
-    border: 2px solid var(--secondary-border);
+    background-color: var(--mid);
+    border: 2px solid var(--mid);
   }
 
   .unselected {
     background-color: var(--background);
-    border: 2px solid var(--secondary);
+    border: 2px solid var(--border);
   }
 }
 

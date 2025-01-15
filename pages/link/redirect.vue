@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  colorMode: 'dark'
+})
+
 const route = useRoute();
 
 console.log(route.query);

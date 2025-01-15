@@ -89,7 +89,7 @@ function closeIfBackground(e: MouseEvent) {
   .modal {
     width: 70vh;
     height: 70vh;
-    background-color: white;
+    background-color: var(--background);
     display: flex;
     justify-content: center;
     align-items: center;

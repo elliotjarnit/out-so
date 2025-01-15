@@ -2,6 +2,10 @@
 const route = useRoute();
 const router = useRouter();
 
+definePageMeta({
+  colorMode: 'dark'
+})
+
 onMounted(async () => {
   if (!route.params.token) {
     await router.push({

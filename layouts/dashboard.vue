@@ -119,7 +119,7 @@ const settingsPopupOpen = ref(false);
   width: 15rem;
   height: 100vh;
   background-color: var(--primary);
-  border-right: 2px solid var(--secondary);
+  border-right: 2px solid var(--border);
   position: relative;
 }
 
@@ -216,7 +216,7 @@ const settingsPopupOpen = ref(false);
 .separator {
   width: 100%;
   height: 2px;
-  background-color: var(--secondary);
+  background-color: var(--border);
   margin: 0.5rem 0;
 }
 

@@ -505,7 +505,7 @@ async function next() {
   padding: 1.5rem 3rem;
   cursor: pointer;
   border-radius: 15px;
-  border: 2px solid var(--secondary);
+  border: 2px solid var(--border);
   background: var(--background);
   gap: 0.5rem;
   position: relative;

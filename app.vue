@@ -115,11 +115,11 @@ h6 {
   --background: #080808;
   --primary: #0a0a0a;
   --secondary: #131313;
-  --border: #1b1b1b;
-  --secondary-border: #2b2b2b;
-  --mid: #363636;
-  --opposite2: #a0a0a0;
-  --opposite: #c4c4c4;
+  --border: #2b2b2b;
+  --secondary-border: #414141;
+  --mid: #4b4b4b;
+  --opposite2: #cacaca;
+  --opposite: #dbdbdb;
   --text: #ffffff;
   --ltext: #3d3d3d;
   --text2: #000000;

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  colorMode: 'dark'
+})
+
 const route = useRoute();
 const videoId = parseInt(route.params.id as string);
 const videos = useState<any>("videos", () => []);
@@ -99,10 +103,11 @@ function getLink(platform: string, id: string) {
     overflow-y: auto;
 
     .section {
-      border: 2px solid var(--secondary);
+      border: 2px solid var(--border);
       border-radius: 8px;
       padding: 8px;
       position: relative;
+      background-color: var(--primary);
 
       .section-title {
         font-size: 0.8rem;

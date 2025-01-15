@@ -549,6 +549,7 @@ const selectedVideo = computed(() => {
       background: none;
       resize: none;
       font-size: 8px;
+      color: var(--text);
 
       &:focus {
         outline: none;

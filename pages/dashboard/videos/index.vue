@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  colorMode: 'dark'
+})
+
 const filteredVideos = useState("filteredVideos", () => ([]));
 </script>
 

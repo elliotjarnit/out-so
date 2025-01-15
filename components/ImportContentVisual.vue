@@ -47,7 +47,7 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
 
 <style scoped lang="scss">
 .import-visual {
-  border: 2px solid var(--secondary);
+  border: 2px solid var(--border);
   border-radius: 36px;
   position: relative;
 

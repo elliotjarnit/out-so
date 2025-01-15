@@ -179,18 +179,25 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
     color: var(--text);
     border-radius: 12px;
 
+    &:hover {
+      background-color: var(--secondary);
+    }
+
     .icon {
       width: 22px;
       height: 22px;
+      color: var(--text);
     }
 
     &.selected {
       background-color: var(--opposite);
-      color: white;
-    }
+      color: var(--text2);
 
-    &:hover {
-      background-color: var(--secondary);
+      .icon {
+        width: 22px;
+        height: 22px;
+        color: var(--text2);
+      }
     }
   }
 }

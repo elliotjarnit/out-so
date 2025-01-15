@@ -13,6 +13,8 @@ const props = defineProps<{
   flexible?: boolean;
 }>();
 
+const colorMode = useColorMode();
+
 // Date selector
 const model = defineModel<DateTime | null>();
 
@@ -108,7 +110,7 @@ const daysNeededBefore = computed(() => {
       <div v-if="schedule && videosForDay(day).length > 0" class="videos">
         <div v-for="video in videosForDay(day)" :key="video" class="video" />
         <div class="video-count">
-          {{ videosForDay(day).length }} <IconPlay />
+          {{ videosForDay(day).length }} <IconPlay v-if="colorMode.value === 'light'" /> <IconPlayDark v-else />
         </div>
       </div>
       <div

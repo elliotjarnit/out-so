@@ -174,6 +174,7 @@ function loginWithGoogle() {
   .title {
     font-size: 1.3rem;
     font-weight: 600;
+    color: var(--text);
   }
 
   .login-options {

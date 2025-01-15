@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  colorMode: 'dark'
+})
+
 import { DateTime } from "luxon";
 
 const { data } = await useLazyFetch<any>("/api/users/me/tasks");

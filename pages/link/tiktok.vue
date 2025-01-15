@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  colorMode: 'dark'
+})
+
 const runtimeConfig = useRuntimeConfig();
 
 const csrfState = Math.random().toString(36).substring(2);

@@ -4,6 +4,10 @@ async function resendEmail() {
     method: "post",
   });
 }
+
+definePageMeta({
+  colorMode: 'dark'
+})
 </script>
 
 <template>
