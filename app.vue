@@ -39,7 +39,7 @@ useSeoMeta({
   pointer-events: none;
 
   .popup {
-    background-color: #fff;
+    background-color: #ffffff;
     padding: 20px;
     border-radius: 8px;
     box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.25);

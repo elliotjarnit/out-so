@@ -142,7 +142,7 @@ const totalDays = computed(() => {
 <style scoped lang="scss">
 .schedule-visual {
   border-radius: 24px;
-  border: 2px solid #d2d2d2;
+  border: 2px solid #D9D9D9;
   width: 500px;
   height: 400px;
   display: flex;

@@ -218,7 +218,7 @@ async function killTask() {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 2px solid #E1E1E1;
+      border: 2px solid #e9e9e9;
       border-radius: 16px;
       padding: 16px;
       text-align: center;

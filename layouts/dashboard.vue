@@ -100,7 +100,7 @@ const settingsPopupOpen = ref(false);
   flex-direction: column;
   width: 15rem;
   height: 100vh;
-  border-right: 2px solid #ededed;
+  border-right: 2px solid #e9e9e9;
   position: relative;
 }
 
@@ -168,7 +168,7 @@ const settingsPopupOpen = ref(false);
     color: black;
 
     &:hover {
-      background-color: #ededed;
+      background-color: #e9e9e9;
     }
 
     .icon {
@@ -190,7 +190,7 @@ const settingsPopupOpen = ref(false);
 .separator {
   width: 100%;
   height: 2px;
-  background-color: #ededed;
+  background-color: #e9e9e9;
   margin: 0.5rem 0;
 }
 

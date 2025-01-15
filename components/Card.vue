@@ -13,7 +13,7 @@ const props = defineProps<{
 <style scoped lang="scss">
 .card {
   background-color: #F1F1F1;
-  border: 2px solid #EDEDED;
+  border: 2px solid #e9e9e9;
   padding: 1rem;
   border-radius: 15px;
   position: relative;

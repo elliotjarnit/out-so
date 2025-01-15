@@ -62,7 +62,7 @@ const skeletonCount = computed<number>(() => {
   .skeleton-content {
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, #D9D9D9 25%, #c4c4c4 50%, #D9D9D9 75%);
+    background: linear-gradient(90deg, #D9D9D9 25%, #c0c0c0 50%, #D9D9D9 75%);
     background-size: 200% 100%;
     animation: skeleton-loading 1.5s infinite linear;
   }

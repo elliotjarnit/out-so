@@ -63,7 +63,7 @@ const route = useRoute();
   }
 
   &.selected {
-    border: 2px solid #939393;
+    border: 2px solid #a0a0a0;
 
     .thumbnail {
       filter: blur(0) !important;

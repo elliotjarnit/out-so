@@ -99,7 +99,7 @@ function getLink(platform: string, id: string) {
     overflow-y: auto;
 
     .section {
-      border: 2px solid #ededed;
+      border: 2px solid #e9e9e9;
       border-radius: 8px;
       padding: 8px;
       position: relative;

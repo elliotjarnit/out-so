@@ -48,7 +48,7 @@ const model = defineModel<string>()
   &.light {
     background-color: #FFF;
     color: #000;
-    border: 2px solid #EDEDED;
+    border: 2px solid #e9e9e9;
   }
 
   &.dark {
@@ -62,7 +62,7 @@ const model = defineModel<string>()
   }
 
   &::placeholder {
-    color: #C6C6C6;
+    color: #c0c0c0;
   }
 }
 

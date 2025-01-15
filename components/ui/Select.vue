@@ -49,7 +49,7 @@ function toggle () {
   justify-content: center;
   align-items: center;
   border-radius: 15px;
-  border: 2px solid #EDEDED;
+  border: 2px solid #e9e9e9;
   background: #FFF;
   position: relative;
   user-select: none;
@@ -130,17 +130,17 @@ function toggle () {
   }
 
   .selected {
-    background-color: #D7D7D7;
-    border: 2px solid #939393;
+    background-color: #D9D9D9;
+    border: 2px solid #a0a0a0;
   }
 
   .unselected {
     background-color: #FFFFFF;
-    border: 2px solid #EDEDED;
+    border: 2px solid #e9e9e9;
   }
 }
 
 .selectedbox {
-  border: 2px solid #939393;
+  border: 2px solid #a0a0a0;
 }
 </style>

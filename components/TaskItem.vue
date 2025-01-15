@@ -96,7 +96,7 @@ function formatDate(date: DateTime) {
 
 <style scoped lang="scss">
 .task-item {
-  border: 2px solid #e1e1e1;
+  border: 2px solid #e9e9e9;
   border-radius: 1rem;
   padding: 1.5rem;
   display: grid;
