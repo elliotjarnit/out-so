@@ -7,6 +7,7 @@ export default defineEventHandler(async (event) => {
   const runsData = await runs.list({
     limit: 20,
     tag: [`user:${user?.id}`],
+    from: new Date("2025-01-01T00:00:00Z"),
   });
 
   const tasks: Task[] = [];
