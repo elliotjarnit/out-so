@@ -13,11 +13,8 @@ const sidebarExtended = ref(false);
     <div class="topbar">
       <div class="left">
         <Icon @click="sidebarExtended = !sidebarExtended" name="iconoir:menu" class="menu-icon" />
-        <img
-          v-if="$colorMode.value === 'light'"
-          src="~/assets/logo/full-dark.png"
-        />
-        <img v-else src="~/assets/logo/full-light.png" />
+        <img class="light-logo" src="~/assets/logo/full-dark.png" />
+        <img class="dark-logo" src="~/assets/logo/full-light.png" />
       </div>
       <div class="user-container">
         <div class="user-info" @click="navigateTo(`/@${user?.username}`)">
@@ -43,31 +40,29 @@ const sidebarExtended = ref(false);
               :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
               to="/dashboard/videos"
             >
-              <div v-if="$colorMode.value === 'light'" class="icon">
+              <div class="icon">
                 <img
                   v-if="route.path?.startsWith('/dashboard/videos')"
                   src="~/assets/logo/small-light.png"
-                  class="icon"
+                  class="icon light-logo"
                   alt="Out Logo"
                 />
                 <img
                   v-else
                   src="~/assets/logo/small-dark.png"
-                  class="icon"
+                  class="icon light-logo"
                   alt="Out Logo"
                 />
-              </div>
-              <div v-else class="icon">
                 <img
                   v-if="route.path?.startsWith('/dashboard/videos')"
                   src="~/assets/logo/small-dark.png"
-                  class="icon"
+                  class="icon dark-logo"
                   alt="Out Logo"
                 />
                 <img
                   v-else
                   src="~/assets/logo/small-light.png"
-                  class="icon"
+                  class="icon dark-logo"
                   alt="Out Logo"
                 />
               </div>
@@ -140,6 +135,14 @@ const sidebarExtended = ref(false);
     display: flex;
     align-items: center;
     gap: 1rem;
+
+    .light-logo {
+      display: block;
+    }
+
+    .dark-logo {
+      display: none;
+    }
   }
 
   img {
@@ -263,6 +266,14 @@ const sidebarExtended = ref(false);
       width: 24px;
       height: 24px;
       color: var(--text);
+
+      &.dark-logo {
+        display: none;
+      }
+
+      &.light-logo {
+        display: block;
+      }
     }
 
     &.selected {
@@ -300,6 +311,18 @@ const sidebarExtended = ref(false);
 @media screen and (max-width: 800px) {
   .content {
     width: 100%;
+  }
+}
+</style>
+
+<style lang="scss">
+.dark-mode {
+  .light-logo {
+    display: none !important;
+  }
+
+  .dark-logo {
+    display: block !important;
   }
 }
 </style>
