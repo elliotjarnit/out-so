@@ -104,7 +104,7 @@ export const youtubeImportTask = task({
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds: string[] = ids.slice(i, i + batch);
 
-      batchIds = await removeExistingIds(batchIds);
+      batchIds = await removeExistingIds(batchIds, payload.user);
 
       if (batchIds.length === 0) {
         continue;

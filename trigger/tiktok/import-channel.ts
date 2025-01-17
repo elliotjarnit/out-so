@@ -46,7 +46,7 @@ export const tiktokImportTask = task({
     const batch = 100;
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds: string[] = ids.slice(i, i + batch);
-      batchIds = await removeExistingIds(batchIds);
+      batchIds = await removeExistingIds(batchIds, payload.user);
 
       if (batchIds.length === 0) {
         continue;
@@ -58,8 +58,8 @@ export const tiktokImportTask = task({
 
       const result = await tiktokVideoImportTask.batchTriggerAndWait([
         ...batchIds.map((id: string) => {
-          const video = videos.find((video: any) => video.id === id)
-          const url = video.share_url.split('?')[0];
+          const video = videos.find((video: any) => video.id === id);
+          const url = video.share_url.split("?")[0];
           return {
             payload: {
               providerId: payload.providerId,
@@ -74,7 +74,7 @@ export const tiktokImportTask = task({
               user: payload.user,
               accessToken: payload.accessToken,
             },
-          }
+          };
         }),
       ]);
 

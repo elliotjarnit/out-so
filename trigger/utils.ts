@@ -22,13 +22,14 @@ export const S3 = new S3Client({
   },
 });
 
-export async function removeExistingIds(ids: string[]) {
+export async function removeExistingIds(ids: string[], userId: number) {
   const videoExistsQuery = await prisma.video.findMany({
     where: {
+      userId,
       platformIds: {
         hasSome: ids,
-      }
-    }
+      },
+    },
   });
 
   const existingIds: string[] = [];
