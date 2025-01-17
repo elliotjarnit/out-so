@@ -22,6 +22,7 @@ const size = props.size || "medium";
       [size]: size,
       pill: pill,
     }"
+    :disabled="disabled"
   >
     <Icon v-if="icon && !trailing && !loading" :name="icon" class="icon" />
     <slot class="button-content" v-if="!loading" />

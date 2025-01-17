@@ -112,11 +112,11 @@ h6 {
 
 body {
   .light-logo {
-    display: block;
+    display: block !important;
   }
 
   .dark-logo {
-    display: none;
+    display: none !important;
   }
 }
 

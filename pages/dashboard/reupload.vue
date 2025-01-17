@@ -386,7 +386,7 @@ function autoSchedule(everyXDays: number) {
         </Card>
         <div class="arrow">
           <IconArrowRight class="light-logo" />
-          <IconArrowRightDark classs="dark-logo" />
+          <IconArrowRightDark class="dark-logo" />
         </div>
         <div class="upload-to">
           <Card class="providers">
@@ -469,7 +469,7 @@ function autoSchedule(everyXDays: number) {
           v-model="dateDetailsPage"
           :month="dateDetailsMonth || 0"
           :schedule="schedule"
-          :days-in-row="3"
+          :days-in-row="4"
           flexible
         />
       </Card>

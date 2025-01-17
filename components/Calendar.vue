@@ -227,6 +227,9 @@ const daysNeededBefore = computed(() => {
 
     .video-count {
       position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 0.1rem;
       left: 0;
       bottom: 0;
       margin-left: 0.3rem;
