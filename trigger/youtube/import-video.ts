@@ -31,80 +31,101 @@ export const youtubeVideoImportTask = task({
     const url = `https://www.youtube.com/watch?v=${payload.videoDetails.id}`;
     const tokenData = await refreshTokenFromProvider(payload.providerId);
 
-    logger.info("Creating video in database");
-    const videoDB = await prisma.video.create({
-      data: {
-        user: {
-          connect: {
-            id: payload.user,
-          },
-        },
-        title: payload.videoDetails.title,
-        description: payload.videoDetails.description,
-        thumbnail: payload.videoDetails.thumbnail,
-        tags: payload.videoDetails.tags,
-        form: payload.videoDetails.shortForm ? "SHORT" : "LONG",
-        uploadedTo: [
-          {
-            id: payload.providerId,
-            platform: "YOUTUBE",
-            platformId: payload.videoDetails.id,
-            picture: payload.providerPicture,
-          },
-        ],
-        platformIds: [payload.videoDetails.id],
-        originalProvider: {
-          connect: {
-            id: payload.providerId,
-          },
-        },
-      }
-    });
-    logger.info("Video created in database", parse(videoDB));
-
-    logger.info("Downloading video");
-    const { readStream: video } = ytdl.execStream([
-      url,
-      "--add-headers",
-      `Authorization:"${tokenData?.token_type} ${tokenData?.access_token}"`,
-      '--proxy',
-      process.env.PROXY_ENDPOINT
-    ]);
-    logger.info("Video downloaded successfully");
-
-    logger.info("Uploading blob to video storage");
-    const blobLocation = `${payload.user}/${videoDB.id}.mp4`;
     try {
-      const upload = new Upload({
-        client: S3,
-        params: {
-          Bucket: process.env.CF_BUCKET ?? "out-videos",
-          Key: blobLocation,
-          Body: video,
+      metadata.set("stage", 0);
+      logger.info("Creating video in database");
+      const videoDB = await prisma.video.create({
+        data: {
+          user: {
+            connect: {
+              id: payload.user,
+            },
+          },
+          title: payload.videoDetails.title,
+          description: payload.videoDetails.description,
+          thumbnail: payload.videoDetails.thumbnail,
+          tags: payload.videoDetails.tags,
+          form: payload.videoDetails.shortForm ? "SHORT" : "LONG",
+          uploadedTo: [
+            {
+              id: payload.providerId,
+              platform: "YOUTUBE",
+              platformId: payload.videoDetails.id,
+              picture: payload.providerPicture,
+            },
+          ],
+          platformIds: [payload.videoDetails.id],
+          originalProvider: {
+            connect: {
+              id: payload.providerId,
+            },
+          },
         },
       });
-      await upload.done();
+      logger.info("Video created in database", parse(videoDB));
+      metadata.set("videoId", videoDB.id);
+      metadata.set("stage", 1);
+
+      logger.info("Downloading video");
+      const { readStream: video } = ytdl.execStream([
+        url,
+        "--add-headers",
+        `Authorization:"${tokenData?.token_type} ${tokenData?.access_token}"`,
+        "--proxy",
+        process.env.PROXY_ENDPOINT,
+      ]);
+      logger.info("Video downloaded successfully");
+
+      metadata.set("stage", 2);
+
+      logger.info("Uploading blob to video storage");
+      const blobLocation = `${payload.user}/${videoDB.id}.mp4`;
+      try {
+        const upload = new Upload({
+          client: S3,
+          params: {
+            Bucket: process.env.CF_BUCKET ?? "out-videos",
+            Key: blobLocation,
+            Body: video,
+          },
+        });
+        await upload.done();
+      } catch (e) {
+        console.error("Failed to upload video");
+        console.error(video);
+        console.error(blobLocation);
+        console.error(e);
+        throw e;
+      }
+      logger.info("Blob uploaded", {
+        blobLocation,
+      });
+      metadata.set("stage", 3);
+
+      logger.info("Updating blob location in database");
+      await prisma.video.update({
+        where: {
+          id: videoDB.id,
+        },
+        data: {
+          blobLocation,
+        },
+      });
+      logger.info("Blob location updated in database");
+      metadata.set("stage", 4);
     } catch (e) {
-      console.error("Failed to upload video");
-      console.error(video);
-      console.error(blobLocation);
-      console.error(e);
+      logger.error("Failed to import video. Reverting...");
+      const stage = metadata.get("stage") as number;
+      const videoId = metadata.get("videoId") as number;
+      if (stage > 1) {
+        await prisma.video.delete({
+          where: {
+            id: videoId,
+          },
+        });
+      }
       throw e;
     }
-    logger.info("Blob uploaded", {
-      blobLocation,
-    });
-
-    logger.info("Updating blob location in database");
-    await prisma.video.update({
-      where: {
-        id: videoDB.id,
-      },
-      data: {
-        blobLocation,
-      },
-    });
-    logger.info("Blob location updated in database");
 
     logger.info("Video imported successfully");
     metadata.set("progress", 1);
