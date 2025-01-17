@@ -83,7 +83,6 @@ async function save() {
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 .header {
@@ -112,6 +111,22 @@ async function save() {
 
     button {
       height: 70%;
+    }
+  }
+}
+
+@media screen and (max-width: 440px) {
+  .header {
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+
+    .section {
+      width: 100%;
+      button {
+        height: 100%;
+        width: 100%;
+      }
     }
   }
 }

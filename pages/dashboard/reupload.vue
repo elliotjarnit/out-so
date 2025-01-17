@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
-  colorMode: 'dark'
-})
+  colorMode: "dark",
+});
 
 import { VueDraggable } from "vue-draggable-plus";
 import { DateTime } from "luxon";
@@ -389,7 +389,7 @@ function autoSchedule(everyXDays: number) {
           </div>
         </Card>
         <div class="arrow">
-          <IconArrowRight v-if="colorMode.value === 'light'"/>
+          <IconArrowRight v-if="colorMode.value === 'light'" />
           <IconArrowRightDark v-else />
         </div>
         <div class="upload-to">
@@ -473,7 +473,7 @@ function autoSchedule(everyXDays: number) {
           v-model="dateDetailsPage"
           :month="dateDetailsMonth || 0"
           :schedule="schedule"
-          :days-in-row="4"
+          :days-in-row="3"
           flexible
         />
       </Card>
@@ -572,7 +572,6 @@ function autoSchedule(everyXDays: number) {
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   position: relative;
 }
 
@@ -589,6 +588,17 @@ function autoSchedule(everyXDays: number) {
   }
 }
 
+@media screen and (max-width: 540px) {
+  .header {
+    flex-direction: column;
+    gap: 1rem;
+
+    input {
+      width: 100%;
+    }
+  }
+}
+
 .videos-draggable {
   padding: 1rem;
 }
@@ -597,15 +607,15 @@ function autoSchedule(everyXDays: number) {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  height: 100%;
-  overflow: hidden;
+  overflow: visible;
+  height: fit-content;
 
   .video-grid {
-    flex-basis: 65%;
+    height: 50vh;
   }
 
   .reupload {
-    flex-basis: 35%;
+    height: 25vh;
     display: flex;
     width: 100%;
 
@@ -653,7 +663,8 @@ function autoSchedule(everyXDays: number) {
           background: repeating-conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%)
             0 0 / var(--s) var(--s) round;
           mask:
-            linear-gradient(var(--opposite) 0px, var(--opposite) 0px) content-box,
+            linear-gradient(var(--opposite) 0px, var(--opposite) 0px)
+              content-box,
             linear-gradient(var(--opposite) 0px, var(--opposite) 0px);
           mask-composite: exclude;
 
@@ -704,6 +715,46 @@ function autoSchedule(everyXDays: number) {
         align-items: center;
         gap: 1rem;
       }
+    }
+  }
+}
+
+@media screen and (max-width: 1200px) {
+  .page-1 {
+    padding-bottom: 1rem;
+
+    .video-grid {
+      height: 22srem;
+    }
+
+    .reupload {
+      gap: 1rem;
+      height: 30rem;
+
+      .drag-drop {
+        flex-basis: 50%;
+
+        .videos-draggable {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .upload-to {
+        flex-basis: 50%;
+      }
+
+      .arrow {
+        display: none;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 700px) {
+  .page-1 {
+    .reupload {
+      flex-direction: column;
+      gap: 1rem;
     }
   }
 }
@@ -859,6 +910,18 @@ function autoSchedule(everyXDays: number) {
   }
 }
 
+@media screen and (max-width: 1200px) {
+  .page-3 {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1rem;
+
+    .schedule-calender {
+      height: 45rem;
+    }
+  }
+}
+
 .page-4 {
   width: 100%;
   height: 100%;
@@ -911,7 +974,7 @@ function autoSchedule(everyXDays: number) {
     span {
       color: var(--text);
       font-family: Inter, sans-serif;
-      font-size: 0.6rem;
+      font-size: 0.75rem;
       font-weight: 500;
     }
   }

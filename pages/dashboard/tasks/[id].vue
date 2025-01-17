@@ -138,7 +138,7 @@ async function killTask() {
   align-items: center;
   width: 30%;
   height: calc(100% - 110px);
-  border: 2px solid var(--opposite);
+  border: 2px solid var(--secondary-border);
   border-radius: 16px;
   padding: 24px;
   position: relative;

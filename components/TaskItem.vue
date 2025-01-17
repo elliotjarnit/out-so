@@ -124,7 +124,7 @@ function formatDate(date: DateTime) {
   user-select: none;
 
   &.selected {
-    border: 2px solid var(--opposite);
+    border: 2px solid var(--secondary-border);
   }
 }
 
@@ -146,7 +146,7 @@ function formatDate(date: DateTime) {
     width: 100%;
     height: 2rem;
     border-radius: 1rem;
-    border: 2px solid var(--opposite);
+    border: 2px solid var(--secondary-border);
     overflow: hidden;
     background-color: var(--background);
 

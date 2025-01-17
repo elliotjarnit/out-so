@@ -1,17 +1,27 @@
 <script setup lang="ts">
-const colorMode = useColorMode()
+const colorMode = useColorMode();
 
 const route = useRoute();
 
 const { user } = useUserSession();
 
 const settingsPopupOpen = ref(false);
+
+const sidebarExtended = ref(false);
 </script>
 
 <template>
   <div class="dashboard">
-    <div class="sidebar">
-      <div class="sidebar-header">
+    <div class="topbar">
+      <div class="left">
+        <Icon @click="sidebarExtended = !sidebarExtended" name="iconoir:menu" class="menu-icon" />
+        <img
+          v-if="colorMode.value === 'light'"
+          src="~/assets/logo/full-dark.png"
+        />
+        <img v-else src="~/assets/logo/full-light.png" />
+      </div>
+      <div class="user-container">
         <div class="user-info" @click="navigateTo(`/@${user?.username}`)">
           <!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
           <img
@@ -25,114 +35,147 @@ const settingsPopupOpen = ref(false);
           <Icon name="iconoir:bell" />
         </NuxtLink>
       </div>
-      <div class="sidebar-links">
-        <div class="sidebar-links-top">
-          <NuxtLink
-            class="link"
-            :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
-            to="/dashboard/videos"
-          >
-            <div v-if="colorMode.value === 'light'" class="icon">
-              <img
-                v-if="route.path?.startsWith('/dashboard/videos')"
-                src="~/assets/logo/small-light.png"
-                class="icon"
-                alt="Out Logo"
-              />
-              <img
-                v-else
-                src="~/assets/logo/small-dark.png"
-                class="icon"
-                alt="Out Logo"
-              />
-            </div>
-            <div v-else class="icon">
-              <img
-                v-if="route.path?.startsWith('/dashboard/videos')"
-                src="~/assets/logo/small-dark.png"
-                class="icon"
-                alt="Out Logo"
-              />
-              <img
-                v-else
-                src="~/assets/logo/small-light.png"
-                class="icon"
-                alt="Out Logo"
-              />
-            </div>
-            All Videos
-          </NuxtLink>
-          <div class="separator" />
-          <NuxtLink
-            class="link"
-            :class="{ selected: route.path == '/dashboard/reupload' }"
-            to="/dashboard/reupload"
-          >
-            <Icon name="iconoir:upload" />
-            Reupload
-          </NuxtLink>
-          <NuxtLink
-            class="link"
-            :class="{ selected: route.path?.startsWith('/dashboard/tasks') }"
-            to="/dashboard/tasks"
-          >
-            <Icon name="iconoir:hourglass" />
-            Your Tasks
-          </NuxtLink>
-        </div>
-        <div class="sidebar-links-bottom">
-          <a
-            class="link"
-            :class="{ selected: settingsPopupOpen }"
-            @click="settingsPopupOpen = true"
-          >
-            <Icon name="iconoir:settings" />
-            Settings
-          </a>
-          <a class="link" @click="signOut()">
-            <Icon name="iconoir:log-out" />
-            Log Out
-          </a>
+    </div>
+    <div @click="sidebarExtended = false" class="container">
+      <div class="sidebar" :class="{ open: sidebarExtended }">
+        <div class="sidebar-links">
+          <div class="sidebar-links-top">
+            <NuxtLink
+              class="link"
+              :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
+              to="/dashboard/videos"
+            >
+              <div v-if="colorMode.value === 'light'" class="icon">
+                <img
+                  v-if="route.path?.startsWith('/dashboard/videos')"
+                  src="~/assets/logo/small-light.png"
+                  class="icon"
+                  alt="Out Logo"
+                />
+                <img
+                  v-else
+                  src="~/assets/logo/small-dark.png"
+                  class="icon"
+                  alt="Out Logo"
+                />
+              </div>
+              <div v-else class="icon">
+                <img
+                  v-if="route.path?.startsWith('/dashboard/videos')"
+                  src="~/assets/logo/small-dark.png"
+                  class="icon"
+                  alt="Out Logo"
+                />
+                <img
+                  v-else
+                  src="~/assets/logo/small-light.png"
+                  class="icon"
+                  alt="Out Logo"
+                />
+              </div>
+              All Videos
+            </NuxtLink>
+            <NuxtLink
+              class="link"
+              :class="{ selected: route.path == '/dashboard/reupload' }"
+              to="/dashboard/reupload"
+            >
+              <Icon name="iconoir:upload" />
+              Reupload
+            </NuxtLink>
+            <NuxtLink
+              class="link"
+              :class="{ selected: route.path?.startsWith('/dashboard/tasks') }"
+              to="/dashboard/tasks"
+            >
+              <Icon name="iconoir:hourglass" />
+              Your Tasks
+            </NuxtLink>
+          </div>
+          <div class="sidebar-links-bottom">
+            <a
+              class="link"
+              :class="{ selected: settingsPopupOpen }"
+              @click="settingsPopupOpen = true"
+            >
+              <Icon name="iconoir:settings" />
+              Settings
+            </a>
+            <a class="link" @click="signOut()">
+              <Icon name="iconoir:log-out" />
+              Log Out
+            </a>
+          </div>
         </div>
       </div>
+      <div class="content">
+        <slot />
+      </div>
+      <DashboardSettingsModal
+        v-model="settingsPopupOpen"
+        @close="settingsPopupOpen = false"
+      />
     </div>
-    <div class="content">
-      <slot />
-    </div>
-    <DashboardSettingsModal
-      v-model="settingsPopupOpen"
-      @close="settingsPopupOpen = false"
-    />
   </div>
 </template>
 
 <style scoped lang="scss">
 .dashboard {
   display: flex;
+  flex-direction: column;
   width: 100vw;
   height: 100vh;
 }
 
-.sidebar {
+.topbar {
   display: flex;
-  flex-direction: column;
-  width: 15rem;
-  height: 100vh;
+  border-bottom: 2px solid var(--border);
+  width: 100%;
   background-color: var(--primary);
-  border-right: 2px solid var(--border);
-  position: relative;
+  padding: 0.75rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+
+  .left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  img {
+    height: 24px;
+    color: var(--text);
+  }
+
+  .menu-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--text);
+    display: none;
+  }
 }
 
-.sidebar-header {
+@media screen and (max-width: 800px) {
+  .topbar {
+    .menu-icon {
+      display: block;
+    }
+  }
+}
+
+.user-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem;
+  gap: 0.75rem;
+  justify-content: end;
 
   .user-info {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.5rem;
     cursor: pointer;
 
     .pfp {
@@ -142,7 +185,7 @@ const settingsPopupOpen = ref(false);
     }
 
     .username {
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 600;
     }
   }
@@ -151,8 +194,8 @@ const settingsPopupOpen = ref(false);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 19px;
-    height: 19px;
+    width: 22px;
+    height: 22px;
     color: var(--text);
 
     .icon {
@@ -163,6 +206,34 @@ const settingsPopupOpen = ref(false);
       &:hover {
         //transform: scale(1.1);
       }
+    }
+  }
+}
+
+.container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 15rem;
+  height: calc(100vh - 66px);
+  background-color: var(--primary);
+  border-right: 2px solid var(--border);
+  position: relative;
+}
+
+@media screen and (max-width: 800px) {
+  .sidebar {
+    display: none;
+    position: absolute;
+    z-index: 10;
+
+    &.open {
+      display: flex;
     }
   }
 }
@@ -222,9 +293,15 @@ const settingsPopupOpen = ref(false);
 
 .content {
   padding: 2rem;
-  height: 100vh;
-  overflow-y: auto;
+  height: calc(100vh - 66px);
+  overflow-y: scroll;
   width: calc(100% - 15rem);
   background-color: var(--background);
+}
+
+@media screen and (max-width: 800px) {
+  .content {
+    width: 100%;
+  }
 }
 </style>

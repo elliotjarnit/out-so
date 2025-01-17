@@ -2,7 +2,7 @@
 import { DateTime } from "luxon";
 
 definePageMeta({
-  colorMode: 'light',
+  colorMode: 'dark',
   layout: false,
   middleware: "bio",
 });

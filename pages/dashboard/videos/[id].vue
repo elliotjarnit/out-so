@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
-  colorMode: 'dark'
-})
+  colorMode: "dark",
+});
 
 const route = useRoute();
 const videoId = parseInt(route.params.id as string);
@@ -50,9 +50,6 @@ function getLink(platform: string, id: string) {
           <TagEditor v-model="videoToEdit.tags" class="tag-editor" />
         </div>
       </div>
-      <div class="thumbnail section">
-        <img :src="video?.thumbnail" alt="Thumbnail" />
-      </div>
       <div class="accounts section">
         <span class="section-title">Accounts Already Uploaded On</span>
         <div class="accounts-list">
@@ -75,6 +72,9 @@ function getLink(platform: string, id: string) {
           </div>
         </div>
       </div>
+      <div class="thumbnail section">
+        <img :src="video?.thumbnail" alt="Thumbnail" />
+      </div>
     </div>
   </div>
 </template>
@@ -85,9 +85,14 @@ function getLink(platform: string, id: string) {
   grid-template-columns: 260px 1fr;
   flex-grow: 1;
   gap: 1rem;
-  overflow: hidden;
-  height: 100%;
+  overflow: visible;
+  height: fit-content;
   width: 100%;
+  padding-bottom: 20px;
+
+  .video-grid {
+    height: 75vh;
+  }
 
   .video-preview {
     display: grid;
@@ -100,7 +105,6 @@ function getLink(platform: string, id: string) {
     gap: 17px;
     height: 100%;
     width: 100%;
-    overflow-y: auto;
 
     .section {
       border: 2px solid var(--border);
@@ -140,6 +144,26 @@ function getLink(platform: string, id: string) {
         background: none;
         resize: none;
         color: var(--text);
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1200px) {
+  .split {
+    grid-template-columns: 1fr;
+
+    .video-grid {
+      height: 16rem;
+    }
+
+    .video-preview {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      .section {
+        width: 100%;
       }
     }
   }
