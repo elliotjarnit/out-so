@@ -102,6 +102,23 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
             Edit
           </UIButton>
         </div>
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-title">Theme</span>
+            <div class="color-mode-select">
+              <button @click="$colorMode.preference = 'system'" :class="{ selected: $colorMode.preference === 'system' }">
+                <img src="~/assets/dashboard/settings/system-theme.png" alt="System Theme" />
+              </button>
+              <button @click="$colorMode.preference = 'light'" :class="{ selected: $colorMode.preference === 'light' }">
+                <img src="~/assets/dashboard/settings/light-theme.png" alt="Light Theme" />
+              </button>
+              <button @click="$colorMode.preference = 'dark'" :class="{ selected: $colorMode.preference === 'dark' }">
+                <img src="~/assets/dashboard/settings/dark-theme.png" alt="Dark Theme" />
+              </button>
+            </div>
+          </div>
+          <div></div>
+        </div>
       </div>
       <div v-else-if="settingsPage === 'notifications'">
         <p>Coming Soonish</p>
@@ -248,6 +265,38 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
     .setting-button {
       padding-left: 32px;
       padding-right: 32px;
+    }
+  }
+}
+
+.color-mode-select {
+  display: flex;
+  gap: 16px;
+  padding-top: 8px;
+
+  button {
+    width: 137px;
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin: 0;
+    padding: 0;
+    border-radius: 8px;
+    border: 2px solid var(--background);
+    overflow: hidden;
+    background-color: var(--background);
+
+    &.selected {
+      border: 2px solid var(--text);
+      background-color: var(--text);
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
     }
   }
 }

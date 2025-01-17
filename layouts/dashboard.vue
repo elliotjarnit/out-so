@@ -1,6 +1,4 @@
 <script setup lang="ts">
-const colorMode = useColorMode();
-
 const route = useRoute();
 
 const { user } = useUserSession();
@@ -16,7 +14,7 @@ const sidebarExtended = ref(false);
       <div class="left">
         <Icon @click="sidebarExtended = !sidebarExtended" name="iconoir:menu" class="menu-icon" />
         <img
-          v-if="colorMode.value === 'light'"
+          v-if="$colorMode.value === 'light'"
           src="~/assets/logo/full-dark.png"
         />
         <img v-else src="~/assets/logo/full-light.png" />
@@ -45,7 +43,7 @@ const sidebarExtended = ref(false);
               :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
               to="/dashboard/videos"
             >
-              <div v-if="colorMode.value === 'light'" class="icon">
+              <div v-if="$colorMode.value === 'light'" class="icon">
                 <img
                   v-if="route.path?.startsWith('/dashboard/videos')"
                   src="~/assets/logo/small-light.png"

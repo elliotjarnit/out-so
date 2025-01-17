@@ -22,6 +22,12 @@ export default defineNuxtConfig({
     class: "icon",
   },
 
+  colorMode: {
+    preference: 'system',
+    fallback: 'light',
+    storageKey: 'out-color-mode'
+  },
+
   nitro: {
     // Uncomment part below to debug builds locally
     // minify: false,
