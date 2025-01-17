@@ -3,6 +3,9 @@ export default defineEventHandler(async (event) => {
   return prisma.video.findMany({
     where: {
       userId: user.id,
+      blobLocation: {
+        not: null,
+      },
     },
   });
 });
