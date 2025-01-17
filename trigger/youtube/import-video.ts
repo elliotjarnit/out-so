@@ -121,6 +121,7 @@ export const youtubeVideoImportTask = task({
         await prisma.video.delete({
           where: {
             id: videoId,
+            userId: payload.user,
           },
         });
       }
