@@ -79,17 +79,17 @@ const daysNeededBefore = computed(() => {
 </script>
 
 <template>
-  <div class="calender" :class="{ strict: !flexible }">
+  <div class="calendar" :class="{ strict: !flexible }">
     <div
       v-for="i in daysNeededBefore"
       :key="i"
-      class="calender-box empty"
+      class="calendar-box empty"
     ></div>
 
     <div
       v-for="day in daysInMonth"
       :key="day"
-      class="calender-box"
+      class="calendar-box"
       :class="{
         'first-in-row': (day + firstDay) % daysInRow === 1,
         selectable: selectable,
@@ -115,7 +115,7 @@ const daysNeededBefore = computed(() => {
       </div>
       <div
         v-if="!noNumbers"
-        class="calender-day"
+        class="calendar-day"
         :class="{ today: isToday(day) }"
       >
         {{ day }}
@@ -125,13 +125,13 @@ const daysNeededBefore = computed(() => {
     <div
       v-for="i in rowsNeeded * daysInRow - daysInMonth - firstDay"
       :key="i"
-      class="calender-box empty"
+      class="calendar-box empty"
     ></div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.calender {
+.calendar {
   display: grid;
   grid-template-columns: repeat(v-bind(daysInRow), 1fr);
   //grid-template-rows: repeat(v-bind(rowsNeeded), 1fr);
@@ -153,11 +153,11 @@ const daysNeededBefore = computed(() => {
   }
 }
 
-.calender-empty {
+.calendar-empty {
   background-color: var(--mid);
 }
 
-.calender-box {
+.calendar-box {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -184,7 +184,7 @@ const daysNeededBefore = computed(() => {
       background-color: var(--mid);
     }
 
-    .calender-day {
+    .calendar-day {
       background-color: var(--text);
       border-radius: 50%;
       color: var(--background) !important;
@@ -242,7 +242,7 @@ const daysNeededBefore = computed(() => {
     }
   }
 
-  .calender-day {
+  .calendar-day {
     position: absolute;
     right: 0;
     bottom: 0;

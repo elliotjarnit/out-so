@@ -4,7 +4,7 @@ const email = ref("elliot@out.so");
 
 <template>
   <div class="main">
-    <div class="calender"></div>
+    <div class="calendar"></div>
   </div>
 </template>
 
@@ -16,7 +16,7 @@ const email = ref("elliot@out.so");
   height: 100vh;
 }
 
-.calender {
+.calendar {
   width: 80%;
   height: 60%;
 }

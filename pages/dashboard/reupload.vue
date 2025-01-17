@@ -78,7 +78,7 @@ const selectedAccounts = computed(() => {
 // Reset values incase of page change
 onMounted(() => {
   videosToReupload.value = [];
-  selectedCalenderDate.value = null;
+  selectedCalendarDate.value = null;
   schedule.value = {};
   if (videos.value) {
     videos.value.forEach((video: any) => {
@@ -100,7 +100,7 @@ watch(
   { deep: true },
 );
 
-const selectedCalenderDate = ref<DateTime | null>(null);
+const selectedCalendarDate = ref<DateTime | null>(null);
 
 // {Date: [video1Id, video2Id, ...]}
 const schedule = ref<{
@@ -114,7 +114,7 @@ watch(
     if (page.value === 2) {
       newVideos.forEach((video) => {
         if (video["schedule-date"] === true) {
-          video["schedule-date"] = selectedCalenderDate.value?.toISO();
+          video["schedule-date"] = selectedCalendarDate.value?.toISO();
         }
       });
 
@@ -139,12 +139,12 @@ watch(
   { deep: true },
 );
 
-// Update video.disabled when selectedCalenderDate changes. Set to false if selectedCalenderDate != video["schedule-date"]
-watch([selectedCalenderDate, page], ([newDate]) => {
+// Update video.disabled when selectedCalendarDate changes. Set to false if selectedCalendarDate != video["schedule-date"]
+watch([selectedCalendarDate, page], ([newDate]) => {
   if (page.value === 2) {
     videosToReupload.value.forEach((video) => {
-      // If video has a schedule-date and it's not the same as the selectedCalenderDate, disable it
-      // Or if selectedCalenderDate is in the past, disable it
+      // If video has a schedule-date and it's not the same as the selectedCalendarDate, disable it
+      // Or if selectedCalendarDate is in the past, disable it
       video.disabled =
         video["schedule-date"] && video["schedule-date"] !== newDate?.toISO();
 
@@ -332,7 +332,7 @@ function autoSchedule(everyXDays: number) {
 
   let date = DateTime.now().startOf("day");
   for (const video in videosToReupload.value) {
-    selectedCalenderDate.value = date;
+    selectedCalendarDate.value = date;
     videosToReupload.value[video]["schedule-date"] = date.toISO();
     schedule.value[date.toISO()] = [videosToReupload.value[video].id];
     date = date.plus({ days: everyXDays });
@@ -430,8 +430,8 @@ function autoSchedule(everyXDays: number) {
       </div>
     </div>
     <div v-else-if="page === 2" class="page-2">
-      <ScheduleCalender
-        v-model="selectedCalenderDate"
+      <ScheduleCalendar
+        v-model="selectedCalendarDate"
         :schedule="schedule"
         @click-every-day="autoSchedule(1)"
         @click-every-other-day="autoSchedule(2)"
@@ -441,7 +441,7 @@ function autoSchedule(everyXDays: number) {
           v-model="videosToReupload"
           class="video-grid"
           selected-prop="schedule-date"
-          :disabled="!selectedCalenderDate"
+          :disabled="!selectedCalendarDate"
           selectable
         />
         <div class="actions">
@@ -464,8 +464,8 @@ function autoSchedule(everyXDays: number) {
       </div>
     </div>
     <div v-else-if="page === 3" class="page-3">
-      <Card class="schedule-calender">
-        <Calender
+      <Card class="schedule-calendar">
+        <Calendar
           v-model="dateDetailsPage"
           :month="dateDetailsMonth || 0"
           :schedule="schedule"
@@ -788,7 +788,7 @@ function autoSchedule(everyXDays: number) {
   height: 100%;
   align-items: center;
 
-  .schedule-calender {
+  .schedule-calendar {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -912,7 +912,7 @@ function autoSchedule(everyXDays: number) {
     grid-template-rows: 1fr 1fr;
     gap: 1rem;
 
-    .schedule-calender {
+    .schedule-calendar {
       height: 45rem;
     }
   }

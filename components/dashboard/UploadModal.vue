@@ -331,7 +331,7 @@ const selectedVideo = computed(() => {
   img {
     width: 130px;
     height: 130px;
-    background-color: #efefef;
+    background-color: var(--primary);
     padding: 25px;
     border-radius: 50%;
     z-index: 1111;

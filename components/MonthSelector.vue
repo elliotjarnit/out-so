@@ -32,8 +32,8 @@ const open = ref(false);
       <div class="month">
         {{ months[(model ?? 1) - 1] + " " + DateTime.now().year }}
       </div>
-      <div class="calender">
-        <Calender :month="model" background-color="var(--secondary)" no-numbers />
+      <div class="calendar">
+        <Calendar :month="model" background-color="var(--secondary)" no-numbers />
       </div>
     </div>
     <div class="items" :class="{ selectHide: !open }">
@@ -74,7 +74,7 @@ const open = ref(false);
       font-weight: 500;
     }
 
-    .calender {
+    .calendar {
       width: 90%;
       box-sizing: border-box;
       margin: 0 auto 0.5rem auto;

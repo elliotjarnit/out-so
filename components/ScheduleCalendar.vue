@@ -63,8 +63,8 @@ watch(
           <MonthSelector v-model="month" />
         </div>
       </div>
-      <div class="schedule-calender">
-        <Calender
+      <div class="schedule-calendar">
+        <Calendar
           v-model="model"
           :month="month"
           :schedule="schedule"
@@ -120,7 +120,7 @@ watch(
     }
   }
 
-  .schedule-calender {
+  .schedule-calendar {
     height: 100%;
     padding: 1rem;
     box-sizing: border-box;

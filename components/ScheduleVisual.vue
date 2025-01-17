@@ -96,8 +96,8 @@ const totalDays = computed(() => {
 <template>
   <div class="schedule-visual">
     <div class="schedule-flow">
-      <div class="schedule-calender">
-        <Calender
+      <div class="schedule-calendar">
+        <Calendar
           :month="closestDate.getMonth() + 1"
           no-numbers
           background-color="var(--background)"
@@ -162,7 +162,7 @@ const totalDays = computed(() => {
     width: 100%;
     gap: 8px;
 
-    .schedule-calender {
+    .schedule-calendar {
       position: absolute;
       top: 0;
       left: 0;
