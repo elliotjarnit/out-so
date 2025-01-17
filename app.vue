@@ -123,6 +123,7 @@ h6 {
   --text: #ffffff;
   --ltext: #3d3d3d;
   --text2: #000000;
+  color-scheme: dark;
 }
 
 *,
