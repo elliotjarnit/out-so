@@ -9,10 +9,10 @@ importers:
   .:
     dependencies:
       '@aws-sdk/client-s3':
-        specifier: ^3.722.0
+        specifier: ^3.730.0
         version: 3.730.0
       '@aws-sdk/lib-storage':
-        specifier: ^3.722.0
+        specifier: ^3.730.0
         version: 3.730.0(@aws-sdk/client-s3@3.730.0)
       '@distube/ytdl-core':
         specifier: ^4.15.8
