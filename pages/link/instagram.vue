@@ -1,8 +1,4 @@
 <script setup lang="ts">
-definePageMeta({
-  colorMode: 'dark'
-})
-
 const runtimeConfig = useRuntimeConfig();
 
 let state = "";

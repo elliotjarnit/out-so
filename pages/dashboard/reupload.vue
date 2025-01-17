@@ -1,8 +1,4 @@
 <script setup lang="ts">
-definePageMeta({
-  colorMode: "dark",
-});
-
 import { VueDraggable } from "vue-draggable-plus";
 import { DateTime } from "luxon";
 

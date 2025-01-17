@@ -1,8 +1,4 @@
 <script setup lang="ts">
-definePageMeta({
-  colorMode: "dark",
-});
-
 const route = useRoute();
 const videoId = parseInt(route.params.id as string);
 const videos = useState<any>("videos", () => []);

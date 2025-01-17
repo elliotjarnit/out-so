@@ -1,6 +1,5 @@
 <script setup lang="ts">
 definePageMeta({
-  colorMode: 'dark',
   layout: "dashboard",
 });
 

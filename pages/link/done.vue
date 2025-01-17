@@ -1,10 +1,6 @@
 <script setup lang="ts">
 const route = useRoute();
 
-definePageMeta({
-  colorMode: 'dark'
-})
-
 onMounted(async () => {
   const body: any = {}
 

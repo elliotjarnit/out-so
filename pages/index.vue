@@ -1,9 +1,4 @@
 <script setup lang="ts">
-
-definePageMeta({
-  colorMode: 'dark'
-})
-
 const colorMode = useColorMode()
 
 // const slogan = ref();
