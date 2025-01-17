@@ -5,7 +5,7 @@ export default defineNuxtConfig({
     "nuxt-link-checker",
     "@nuxtjs/google-fonts",
     "nuxt-svgo",
-    "nuxt-icon",
+    "@nuxt/icon",
     "@pinia/nuxt",
     "@vueuse/motion/nuxt",
     "nuxt-auth-utils",
