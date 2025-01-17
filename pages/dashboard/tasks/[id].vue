@@ -68,8 +68,8 @@ async function killTask() {
       </div>
       <div v-else class="task-details">
         <div class="out-logo">
-          <img v-if="colorMode.value === 'light'" src="~/assets/logo/small-dark.png" alt="Out Logo" />
-          <img v-else src="~/assets/logo/small-light.png" alt="Out Logo" />
+          <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Out Logo" />
+          <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out Logo" />
         </div>
         <div class="task-info">
           <div class="task-date">
@@ -78,8 +78,8 @@ async function killTask() {
           </div>
           <div class="task-platforms">
             <SelectedAccountsDisplay :accounts="selectedTask?.fromAccounts" no-label platform-type size="large" />
-            <IconArrowRight v-if="colorMode.value === 'light'" class="right-arrow" />
-            <IconArrowRightDark v-else class="right-arrow" />
+            <IconArrowRight class="right-arrow light-logo" />
+            <IconArrowRightDark class="right-arrow dark-logo" />
             <div v-if="selectedTask?.toAccounts && selectedTask?.toAccounts.length > 0" class="to-accounts">
               <div v-for="account in selectedTask?.toAccounts" :key="account.id" class="to-account">
                 <PlatformCircle :type="account.type" :picture="account.data.picture" size="50" />
@@ -87,8 +87,8 @@ async function killTask() {
               </div>
             </div>
             <div v-else class="to-accounts">
-              <img v-if="colorMode.value === 'light'" src="~/assets/logo/small-dark.png" alt="Out Logo" class="out-to" />
-              <img v-else src="~/assets/logo/small-light.png" alt="Out Logo" class="out-to" />
+              <img src="~/assets/logo/small-dark.png" alt="Out Logo" class="out-to light-logo" />
+              <img src="~/assets/logo/small-light.png" alt="Out Logo" class="out-to dark-logo" />
             </div>
           </div>
           <div class="task-actions">

@@ -16,8 +16,7 @@ useSeoMeta({
     <title>Out</title>
   </Head>
   <div class="page">
-    <div id="popup-container">
-    </div>
+    <div id="popup-container"></div>
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
@@ -42,7 +41,7 @@ useSeoMeta({
     background-color: var(--background);
     padding: 20px;
     border-radius: 8px;
-    box-shadow: 1px 1px 10px var(--opposite)40;
+    box-shadow: 1px 1px 10px var(--opposite) 40;
     margin-top: 10px;
     min-width: 150px;
     max-width: 450px;
@@ -100,15 +99,25 @@ h6 {
 :root {
   --background: #ffffff;
   --primary: #f1f1f1;
-  --secondary: #D9D9D9;
+  --secondary: #d9d9d9;
   --border: #d3d3d3;
   --secondary-border: #a0a0a0;
   --mid: #999999;
-  --opposite2: #39393A;
+  --opposite2: #39393a;
   --opposite: #000000;
   --text: #000000;
   --ltext: #a7a7a7;
   --text2: #ffffff;
+}
+
+body {
+  .light-logo {
+    display: block;
+  }
+
+  .dark-logo {
+    display: none;
+  }
 }
 
 .dark-mode body {
@@ -124,6 +133,14 @@ h6 {
   --ltext: #3d3d3d;
   --text2: #000000;
   color-scheme: dark;
+
+  .light-logo {
+    display: none !important;
+  }
+
+  .dark-logo {
+    display: block !important;
+  }
 }
 
 *,

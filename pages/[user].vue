@@ -6,7 +6,7 @@ definePageMeta({
   middleware: "bio",
 });
 
-const colorMode = useColorMode()
+const colorMode = useColorMode();
 
 const target = ref<HTMLElement>();
 const side = ref<"front" | "back">("front");
@@ -112,13 +112,13 @@ useSeoMeta({
   <div class="container">
     <header>
       <img
-        v-if="colorMode.value === 'light'"
+        class="light-logo"
         src="~/assets/logo/small-dark.png"
         alt="Out.so logo"
         @click="navigateTo('/')"
       />
       <img
-        v-else
+        class="dark-logo"
         src="~/assets/logo/small-light.png"
         alt="Out.so logo"
         @click="navigateTo('/')"

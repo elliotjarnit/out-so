@@ -120,8 +120,8 @@ const totalDays = computed(() => {
               size="large"
             />
           </div>
-          <IconArrowRight v-if="colorMode.value === 'light'" class="arrow" />
-          <IconArrowRightDark v-else class="arrow" />
+          <IconArrowRight class="arrow light-logo" />
+          <IconArrowRightDark class="dark-logo" />
           <div class="to">
             <SelectedAccountsDisplay
               :accounts="[platform]"

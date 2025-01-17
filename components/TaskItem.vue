@@ -41,14 +41,12 @@ function formatDate(date: DateTime) {
         class="from-accounts"
       >
         <img
-          v-if="colorMode.value === 'light'"
-          class="out-logo"
+          class="out-logo light-logo"
           src="~/assets/logo/small-dark.png"
           alt="Out Logo"
         />
         <img
-          v-else
-          class="out-logo"
+          class="out-logo dark-logo"
           src="~/assets/logo/small-light.png"
           alt="Out Logo"
         />
@@ -61,18 +59,16 @@ function formatDate(date: DateTime) {
           size="large"
         />
       </div>
-      <IconArrowRight v-if="colorMode.value === 'light'" class="right-arrow" />
-      <IconArrowRightDark v-else class="right-arrow" />
+      <IconArrowRight class="right-arrow light-logo" />
+      <IconArrowRightDark class="right-arrow dark-logo" />
       <div v-if="!toAccounts || toAccounts.length === 0" class="to-accounts">
         <img
-          v-if="colorMode.value === 'light'"
-          class="out-logo"
+          class="out-logo light-logo"
           src="~/assets/logo/small-dark.png"
           alt="Out Logo"
         />
         <img
-          v-else
-          class="out-logo"
+          class="out-logo dark-logo"
           src="~/assets/logo/small-light.png"
           alt="Out Logo"
         />

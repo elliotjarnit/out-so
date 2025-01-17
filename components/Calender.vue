@@ -110,7 +110,7 @@ const daysNeededBefore = computed(() => {
       <div v-if="schedule && videosForDay(day).length > 0" class="videos">
         <div v-for="video in videosForDay(day)" :key="video" class="video" />
         <div class="video-count">
-          {{ videosForDay(day).length }} <IconPlay v-if="colorMode.value === 'light'" /> <IconPlayDark v-else />
+          {{ videosForDay(day).length }} <IconPlay class="light-logo" /> <IconPlayDark class="dark-logo" />
         </div>
       </div>
       <div

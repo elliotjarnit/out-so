@@ -385,8 +385,8 @@ function autoSchedule(everyXDays: number) {
           </div>
         </Card>
         <div class="arrow">
-          <IconArrowRight v-if="colorMode.value === 'light'" />
-          <IconArrowRightDark v-else />
+          <IconArrowRight class="light-logo" />
+          <IconArrowRightDark classs="dark-logo" />
         </div>
         <div class="upload-to">
           <Card class="providers">

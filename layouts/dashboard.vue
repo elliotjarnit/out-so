@@ -135,14 +135,6 @@ const sidebarExtended = ref(false);
     display: flex;
     align-items: center;
     gap: 1rem;
-
-    .light-logo {
-      display: block;
-    }
-
-    .dark-logo {
-      display: none;
-    }
   }
 
   img {
@@ -266,14 +258,6 @@ const sidebarExtended = ref(false);
       width: 24px;
       height: 24px;
       color: var(--text);
-
-      &.dark-logo {
-        display: none;
-      }
-
-      &.light-logo {
-        display: block;
-      }
     }
 
     &.selected {
@@ -311,18 +295,6 @@ const sidebarExtended = ref(false);
 @media screen and (max-width: 800px) {
   .content {
     width: 100%;
-  }
-}
-</style>
-
-<style lang="scss">
-.dark-mode {
-  .light-logo {
-    display: none !important;
-  }
-
-  .dark-logo {
-    display: block !important;
   }
 }
 </style>

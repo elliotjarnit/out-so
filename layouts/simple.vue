@@ -7,8 +7,8 @@ const colorMode = useColorMode()
     <div class="header">
       <div class="nav">
         <NuxtLink class="home-link" to="/">
-          <img v-if="colorMode.value === 'light'" src="~/assets/logo/small-dark.png" alt="Logo" />
-          <img v-else src="~/assets/logo/small-light.png" alt="Logo" />
+          <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Logo" />
+          <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Logo" />
         </NuxtLink>
       </div>
     </div>

@@ -9,8 +9,8 @@ const { loggedIn } = useUserSession();
     <div class="header">
       <div class="nav">
         <NuxtLink class="home-link" to="/">
-          <img v-if="colorMode.value === 'light'" src="~/assets/logo/full-dark.png" alt="Logo" />
-          <img v-else src="~/assets/logo/full-light.png" alt="Logo" />
+          <img class="light-logo" src="~/assets/logo/full-dark.png" alt="Logo" />
+          <img class="dark-logo" src="~/assets/logo/full-light.png" alt="Logo" />
         </NuxtLink>
         <NuxtLink class="nav-link"></NuxtLink>
       </div>

@@ -32,8 +32,8 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
         </div>
       </div>
       <div class="summary">
-        <img v-if="colorMode.value === 'light'" src="~/assets/logo/small-dark.png" alt="Out.so logo" />
-        <img v-else src="~/assets/logo/small-light.png" alt="Out.so logo" />
+        <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Out.so logo" />
+        <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out.so logo" />
         <div class="total">
           <span class="large">{{ totalVideos + ' ' + decidePlural(totalVideos, 'Video', 'Videos')}}</span>
           <span class="large">{{ totalAccounts + ' ' + decidePlural(totalAccounts, 'Account', 'Accounts') }}</span>
