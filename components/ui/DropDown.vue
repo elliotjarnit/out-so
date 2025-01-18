@@ -20,6 +20,7 @@ const open = ref(false);
   position: relative;
   position: relative;
   display: inline-block;
+  z-index: 200;
 }
 
 .dropdown-content {
@@ -36,6 +37,12 @@ const open = ref(false);
 
   display: flex;
   flex-direction: column;
+}
+
+@media screen and (max-width: 440px) {
+  .dropdown-content {
+    left: 0;
+  }
 }
 
 .v-enter-active,

@@ -223,7 +223,7 @@ const sidebarExtended = ref(false);
   .sidebar {
     display: none;
     position: absolute;
-    z-index: 10;
+    z-index: 1000;
 
     &.open {
       display: flex;

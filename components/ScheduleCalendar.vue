@@ -129,4 +129,19 @@ watch(
     align-items: center;
   }
 }
+
+@media screen and (max-width: 1200px) {
+  .scheduler {
+    display: flex;
+    flex-direction: column;
+
+    .schedule-options {
+      padding: 0.5rem;
+    }
+
+    .schedule-calendar {
+      padding: 0.5rem;
+    }
+  }
+}
 </style>

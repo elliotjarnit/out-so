@@ -495,12 +495,10 @@ function autoSchedule(everyXDays: number) {
                 v-for="video in getVideosFromDate(dateDetailsPage)"
                 :key="video.id"
                 class="video"
+                :class="{ selected: selectedVideoId === video.id }"
                 @click="selectedVideoId = video.id"
               >
-                <div
-                  class="video-details"
-                  :class="{ selected: selectedVideoId === video.id }"
-                >
+                <div class="video-details">
                   <span class="video-title">{{ video.title }}</span>
                   <span class="video-subtitle"
                     >Scheduled for
@@ -611,11 +609,11 @@ function autoSchedule(everyXDays: number) {
   }
 
   .reupload {
-    height: 25vh;
     display: flex;
     width: 100%;
 
     .drag-drop {
+      height: 15rem;
       flex-basis: 45%;
       position: relative;
       padding: 2rem;
@@ -720,7 +718,7 @@ function autoSchedule(everyXDays: number) {
     padding-bottom: 1rem;
 
     .video-grid {
-      height: 22srem;
+      height: 22rem;
     }
 
     .reupload {
@@ -759,23 +757,41 @@ function autoSchedule(everyXDays: number) {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  height: 100%;
+  height: fit-content;
   position: relative;
+  padding-bottom: 1rem;
 
   .lower {
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100%;
+    gap: 1rem;
 
     .actions {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      padding: 2rem;
 
       button {
         padding: 0.7rem 3.5rem;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 550px) {
+  .page-2 {
+    .lower {
+      flex-direction: column;
+
+      .actions {
+        padding: 1rem;
+        width: 100%;
+
+        button {
+          word-wrap: 100%;
+        }
       }
     }
   }
@@ -785,8 +801,7 @@ function autoSchedule(everyXDays: number) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
-  height: 100%;
-  align-items: center;
+  height: fit-content;
 
   .schedule-calendar {
     display: flex;
@@ -796,9 +811,9 @@ function autoSchedule(everyXDays: number) {
   }
 
   .upload-details {
-    display: grid;
-    grid-template-rows: 2fr 1fr;
-    height: 100%;
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
 
     gap: 1rem;
 
@@ -819,10 +834,9 @@ function autoSchedule(everyXDays: number) {
         padding: 1.5rem;
 
         .video-preview {
-          padding: 0.5rem 0;
           img {
             width: 100%;
-            height: 100%;
+            height: 52vh;
             object-fit: cover;
             border-radius: 0.5rem;
           }
@@ -831,26 +845,30 @@ function autoSchedule(everyXDays: number) {
         .videos {
           display: flex;
           flex-direction: column;
-          justify-content: center;
-          gap: 2rem;
-          height: 100%;
+          gap: 1rem;
+          max-height: 52vh;
+          overflow-y: scroll;
 
           .video {
             display: flex;
             gap: 1.5rem;
             align-items: center;
+            justify-content: space-between;
             cursor: pointer;
+            border: 2px solid var(--border);
+            padding: 12px 0;
+            background-color: var(--secondary);
+            padding: 1rem;
+            border-radius: 24px;
+
+            &.selected {
+              border: 2px solid var(--secondary-border);
+            }
 
             .video-details {
               display: flex;
               flex-direction: column;
-              padding: 12px 0;
-              border-bottom: 2px solid transparent;
               user-select: none;
-
-              &.selected {
-                border-bottom: 2px solid var(--secondary-border);
-              }
 
               .video-title {
                 font-size: 1.1rem;
@@ -877,12 +895,15 @@ function autoSchedule(everyXDays: number) {
 
   .more-details {
     display: flex;
+    align-items: center;
+    gap: 2rem;
 
     .video-tags {
       display: flex;
       flex-direction: column;
       gap: 1rem;
       width: 100%;
+      height: fit-content;
 
       .title {
         font-size: 1.7rem;
@@ -893,11 +914,10 @@ function autoSchedule(everyXDays: number) {
     .actions {
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
       gap: 1rem;
-      padding: 1rem;
       width: 40%;
+      height: fit-content;
 
       button {
         width: 100%;
@@ -906,14 +926,48 @@ function autoSchedule(everyXDays: number) {
   }
 }
 
-@media screen and (max-width: 1200px) {
+@media screen and (max-width: 1400px) {
   .page-3 {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 1rem;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1rem;
 
     .schedule-calendar {
-      height: 45rem;
+      padding: 1rem;
+    }
+
+    .upload-details {
+      .upload-time {
+        .details {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+      }
+    }
+
+    .more-details {
+      flex-direction: column;
+
+      .actions {
+        width: 100%;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 500px) {
+  .page-3 {
+    .upload-details {
+      .upload-time {
+        .details {
+          .videos {
+            .video {
+              flex-direction: column;
+            }
+          }
+        }
+      }
     }
   }
 }

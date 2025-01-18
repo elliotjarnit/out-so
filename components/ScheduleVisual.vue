@@ -96,13 +96,6 @@ const totalDays = computed(() => {
 <template>
   <div class="schedule-visual">
     <div class="schedule-flow">
-      <div class="schedule-calendar">
-        <Calendar
-          :month="closestDate.getMonth() + 1"
-          no-numbers
-          background-color="var(--background)"
-        />
-      </div>
       <span class="schedule-month">{{
         DateTime.fromJSDate(closestDate).toFormat("LLLL, y")
       }}</span>
@@ -146,31 +139,25 @@ const totalDays = computed(() => {
 .schedule-visual {
   border-radius: 24px;
   border: 2px solid var(--border);
-  width: 500px;
-  height: 400px;
+  max-width: 500px;
+  width: 100%;
+  height: 350px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 
   .schedule-flow {
-    height: 55%;
+    height: 200px;
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     width: 100%;
+    background-color: (var(--secondary));
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
     gap: 8px;
-
-    .schedule-calendar {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      opacity: 0.25;
-    }
 
     .schedule-month {
       z-index: 10;
@@ -224,6 +211,16 @@ const totalDays = computed(() => {
     .stat {
       font-size: 28px;
       font-weight: 500;
+    }
+  }
+}
+
+@media screen and (max-width: 500px) {
+  .schedule-visual {
+    .schedule-stats {
+      .stat {
+        font-size: 22px;
+      }
     }
   }
 }

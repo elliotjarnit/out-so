@@ -316,6 +316,12 @@ const selectedVideo = computed(() => {
   }
 }
 
+@media screen and (max-width: 440px) {
+  .modal-content {
+    padding: 12px;
+  }
+}
+
 .instructions {
   display: flex;
   flex-direction: column;

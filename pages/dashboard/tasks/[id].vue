@@ -133,7 +133,7 @@ async function killTask() {
   flex-direction: column;
   align-items: center;
   width: 30%;
-  height: calc(100% - 110px);
+  height: fit-content;
   border: 2px solid var(--secondary-border);
   border-radius: 16px;
   padding: 24px;
@@ -153,7 +153,6 @@ async function killTask() {
   .task-info {
     display: flex;
     flex-direction: column;
-    padding: 70px 0;
     gap: 24px;
 
     .task-date {
@@ -277,8 +276,17 @@ async function killTask() {
 
 .task-split {
   display: flex;
+  flex-direction: row;
   gap: 16px;
-  height: 100%;
+  height: fit-content;
+  width: 100%;
+}
+
+@media screen and (max-width: 1300px) {
+  .task-split {
+    flex-direction: column-reverse;
+  }
+  
 }
 
 .page {
@@ -300,6 +308,7 @@ async function killTask() {
 
   .filters {
     display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     .filter {
       cursor: pointer;
@@ -317,8 +326,17 @@ async function killTask() {
   flex-direction: column;
   gap: 16px;
   width: 70%;
-  height: 100%;
-  overflow-y: auto;
-  padding-right: 16px;
+  max-height: 40rem;
+  overflow-y: scroll;
+}
+
+@media screen and (max-width: 1300px) {
+  .task-list {
+    width: 100%;
+  }
+
+  .task-details {
+    width: 100%;
+  }
 }
 </style>

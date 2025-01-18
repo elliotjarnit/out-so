@@ -34,7 +34,8 @@ const { loggedIn } = useUserSession();
     <div class="footer">
       <div class="footer-content">
         <div class="out-logo">
-          <img src="~/assets/logo/full-light.png" alt="Logo" />
+          <img src="~/assets/logo/full-dark.png" alt="Logo" class="light-logo" />
+          <img src="~/assets/logo/full-light.png" alt="Logo" class="dark-logo" />
           <UIButton
             color="light"
             size="medium"

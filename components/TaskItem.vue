@@ -9,7 +9,7 @@ const props = defineProps<{
   toAccounts?: Provider[];
 }>();
 
-const colorMode = useColorMode()
+const colorMode = useColorMode();
 
 const progress = computed(() => {
   if (props?.finishedAt) return 1;
@@ -23,66 +23,68 @@ function formatDate(date: DateTime) {
 
 <template>
   <div class="task-item">
-    <div class="task-details">
-      <span class="task-date">
-        {{ formatDate(createdAt)
-        }}{{ finishedAt ? `- ${formatDate(finishedAt)}` : "" }}
-      </span>
-      <div class="task-progress-bar">
-        <div class="task-progress" :style="{ width: `${progress * 100}%` }" />
-        <span class="task-progress-text">
-          {{ (progress * 100).toFixed(0) }}%
+    <div class="task-group">
+      <div class="task-details">
+        <span class="task-date">
+          {{ formatDate(createdAt)
+          }}{{ finishedAt ? `- ${formatDate(finishedAt)}` : "" }}
         </span>
+        <div class="task-progress-bar">
+          <div class="task-progress" :style="{ width: `${progress * 100}%` }" />
+          <span class="task-progress-text">
+            {{ (progress * 100).toFixed(0) }}%
+          </span>
+        </div>
       </div>
+      <div class="task-accounts">
+        <div
+          v-if="!fromAccounts || fromAccounts.length === 0"
+          class="from-accounts"
+        >
+          <img
+            class="out-logo light-logo"
+            src="~/assets/logo/small-dark.png"
+            alt="Out Logo"
+          />
+          <img
+            class="out-logo dark-logo"
+            src="~/assets/logo/small-light.png"
+            alt="Out Logo"
+          />
+        </div>
+        <div v-else class="from-accounts">
+          <SelectedAccountsDisplay
+            :accounts="fromAccounts"
+            no-label
+            platform-type
+            size="large"
+          />
+        </div>
+        <IconArrowRight class="right-arrow light-logo" />
+        <IconArrowRightDark class="right-arrow dark-logo" />
+        <div v-if="!toAccounts || toAccounts.length === 0" class="to-accounts">
+          <img
+            class="out-logo light-logo"
+            src="~/assets/logo/small-dark.png"
+            alt="Out Logo"
+          />
+          <img
+            class="out-logo dark-logo"
+            src="~/assets/logo/small-light.png"
+            alt="Out Logo"
+          />
+        </div>
+        <div v-else class="to-accounts">
+          <SelectedAccountsDisplay
+            :accounts="toAccounts"
+            no-label
+            platform-type
+            size="large"
+          />
+        </div>
+      </div>
+      <div class="task-videos"></div>
     </div>
-    <div class="task-accounts">
-      <div
-        v-if="!fromAccounts || fromAccounts.length === 0"
-        class="from-accounts"
-      >
-        <img
-          class="out-logo light-logo"
-          src="~/assets/logo/small-dark.png"
-          alt="Out Logo"
-        />
-        <img
-          class="out-logo dark-logo"
-          src="~/assets/logo/small-light.png"
-          alt="Out Logo"
-        />
-      </div>
-      <div v-else class="from-accounts">
-        <SelectedAccountsDisplay
-          :accounts="fromAccounts"
-          no-label
-          platform-type
-          size="large"
-        />
-      </div>
-      <IconArrowRight class="right-arrow light-logo" />
-      <IconArrowRightDark class="right-arrow dark-logo" />
-      <div v-if="!toAccounts || toAccounts.length === 0" class="to-accounts">
-        <img
-          class="out-logo light-logo"
-          src="~/assets/logo/small-dark.png"
-          alt="Out Logo"
-        />
-        <img
-          class="out-logo dark-logo"
-          src="~/assets/logo/small-light.png"
-          alt="Out Logo"
-        />
-      </div>
-      <div v-else class="to-accounts">
-        <SelectedAccountsDisplay
-          :accounts="toAccounts"
-          no-label
-          platform-type
-          size="large"
-        />
-      </div>
-    </div>
-    <div class="task-videos"></div>
     <div class="task-actions">
       <UIButton v-if="status === 'QUEUED'" class="status-button queued">
         Queued
@@ -113,14 +115,38 @@ function formatDate(date: DateTime) {
   background-color: var(--primary);
   border-radius: 1rem;
   padding: 1.5rem;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
+  display: flex;
+  flex-direction: row;;
+  justify-content: space-between;
   gap: 1rem;
   cursor: pointer;
   user-select: none;
 
   &.selected {
     border: 2px solid var(--secondary-border);
+  }
+
+  .task-group {
+    width: 75%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+@media screen and (max-width: 1300px) {
+  .task-item {
+    flex-direction: column;
+    gap: 1rem;
+
+    .task-group {
+      width: 100%;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+
+      .task-videos {
+        display: none;
+      }
+    }
   }
 }
 
@@ -188,6 +214,7 @@ function formatDate(date: DateTime) {
 
 .task-actions {
   display: flex;
+  width: 25%;
   flex-direction: column;
   gap: 0.5rem;
 
@@ -238,6 +265,14 @@ function formatDate(date: DateTime) {
     &:hover {
       transform: scale(1.1);
     }
+  }
+}
+
+@media screen and (max-width: 1300px) {
+  .task-actions {
+    width: 100%;
+    flex-direction: row;
+    gap: 0.5rem;
   }
 }
 </style>

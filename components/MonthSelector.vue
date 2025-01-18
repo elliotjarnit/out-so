@@ -109,7 +109,7 @@ const open = ref(false);
     left: 0;
     right: 0;
     top: 42px;
-    z-index: 100;
+    z-index: 150;
     overflow-y: auto;
     height: 150px;
 
@@ -125,6 +125,16 @@ const open = ref(false);
 
       &:hover {
         background-color: var(--mid);
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1200px) {
+  .month-select {
+    .selected {
+      .calendar {
+        display: none;
       }
     }
   }

@@ -20,6 +20,10 @@ const model = defineModel<DateTime | null>();
 
 const daysInRow = props.daysInRow || 7;
 
+const smallerRow = daysInRow - 1;
+
+console.log(daysInRow)
+
 const today = DateTime.now();
 
 function isToday(day: number) {
@@ -138,7 +142,6 @@ const daysNeededBefore = computed(() => {
   box-sizing: border-box;
   position: relative;
   width: 100%;
-  height: auto;
   grid-gap: 2px;
   background-color: var(--mid);
   border-color: var(--mid);
@@ -146,10 +149,17 @@ const daysNeededBefore = computed(() => {
 
   &.strict {
     aspect-ratio: v-bind(aspectRatio);
+    height: auto;
   }
 
   &:not(.strict) {
-    height: 100%;
+    height: 75vh;
+  }
+}
+
+@media screen and (max-width: 500px) {
+  .calendar {
+    grid-template-columns: repeat(v-bind(3), 1fr);
   }
 }
 
@@ -163,6 +173,7 @@ const daysNeededBefore = computed(() => {
   align-items: center;
   background-color: var(--secondary);
   position: relative;
+  height: 100%;
   box-shadow: -2px 0 0 var(--mid);
   transition: transform 0.2s;
 
@@ -262,6 +273,12 @@ const daysNeededBefore = computed(() => {
     &.today {
       color: var(--text);
     }
+  }
+}
+
+@media screen and (max-width: 500px) {
+  .calendar-box {
+    height: 49.5px;
   }
 }
 </style>
