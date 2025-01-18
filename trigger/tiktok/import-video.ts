@@ -59,7 +59,9 @@ export const tiktokVideoImportTask = task({
 
     logger.info("Downloading video");
     const { readStream: video } = ytdl.execStream([
-      payload.videoDetails.url
+      payload.videoDetails.url,
+      "--proxy",
+      process.env.PROXY_ENDPOINT,
     ]);
     logger.info("Video downloaded");
 
