@@ -6,6 +6,7 @@ definePageMeta({
 const nuxtApp = useNuxtApp();
 const search = useState("search", () => "");
 const uploadModal = ref(false);
+const importModal = ref(false);
 const route = useRoute();
 const videoToEdit = useState<any>("videoToEdit", () => ({}));
 
@@ -59,13 +60,23 @@ async function save() {
         <UIInput v-model="search" label="Search by title" class="search" />
       </div>
       <div class="section">
-        <UIButton
-          v-if="route.path.endsWith('/videos')"
-          style="padding: 5px"
-          @click="uploadModal = true"
-        >
-          <Icon name="iconoir:plus" size="45px" style="color: var(--mid)" />
-        </UIButton>
+        <UIDropDown v-if="route.path.endsWith('/videos')">
+          <UIButton
+            style="padding: 5px"
+          >
+            <Icon name="iconoir:plus" size="45px" style="color: var(--mid)" />
+          </UIButton>
+          <template #items>
+            <div class="dropdown-item" @click="importModal = true">
+              <Icon name="iconoir:import" size="20px" />
+              <span>Import From Account</span>
+            </div>
+            <div class="dropdown-item" @click="uploadModal = true">
+              <Icon name="iconoir:upload" size="20px" />
+              <span>Upload Directly</span>
+            </div>
+          </template>
+        </UIDropDown>
         <UIButton v-else style="padding: 20px 40px" color="dark" @click="save">
           Save
         </UIButton>
@@ -73,6 +84,7 @@ async function save() {
     </div>
     <NuxtPage />
     <DashboardUploadModal v-model="uploadModal" />
+    <DashboardImportModal v-model="importModal" />
   </div>
 </template>
 
@@ -111,6 +123,23 @@ async function save() {
     button {
       height: 70%;
     }
+  }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--primary);
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: var(--mid);
   }
 }
 

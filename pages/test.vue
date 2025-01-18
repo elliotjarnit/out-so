@@ -1,10 +1,14 @@
 <script setup lang="ts">
-const email = ref("elliot@out.so");
+import ImportModal from "~/components/dashboard/ImportModal.vue";
+
+const open = ref(true);
 </script>
 
 <template>
   <div class="main">
-    <div class="calendar"></div>
+    <div class="calendar">
+      <ImportModal v-model="open" />
+    </div>
   </div>
 </template>
 

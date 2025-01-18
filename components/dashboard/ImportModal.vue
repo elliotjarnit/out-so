@@ -1,0 +1,387 @@
+<script setup lang="ts">
+const model = defineModel<boolean>();
+const stage = ref(1);
+
+const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
+  "/api/users/me/linked-accounts?videoCount=true",
+  {
+    transform: (data) => {
+      if (data.length > 0) {
+        return data;
+      }
+      return [];
+    },
+  },
+);
+
+onMounted(() => {
+  window.addEventListener("message", (event) => {
+    console.log(event);
+    const data = event.data;
+    if (data?.type === "account-linked") {
+      popup?.close();
+
+      accounts.value?.push({
+        type: data.provider,
+        data: data.data,
+        id: data.id,
+        import: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    }
+  });
+});
+
+const platforms = [
+  {
+    name: 'YouTube',
+    icon: 'logos:youtube-icon',
+    disabled: false
+  },
+  {
+    name: 'Instagram',
+    icon: 'skill-icons:instagram',
+    disabled: true
+  },
+  {
+    name: 'TikTok',
+    icon: 'logos:tiktok-icon',
+    disabled: true
+  }
+]
+
+let popup: Window | null = null;
+function connect(platform: any) {
+  if (platform.disabled) return;
+  const url = location.origin + `/link/${platform.name.toLowerCase()}`;
+
+  popup = window.open(url, "popUpWindow", "width=600,height=600");
+  popup?.focus();
+}
+
+const selectedAccounts = computed(() => {
+  return accounts.value?.filter((account: any) => account.import);
+});
+
+function hasAccountType(platform: string) {
+  return accounts.value?.some((account: any) => account.type === platform);
+}
+
+function getAccountsForPlatform(platform: string) {
+  return accounts.value?.filter((account: any) => account.type === platform);
+}
+
+async function next() {
+  stage.value++;
+
+  if (stage.value === 3) {
+    await startImport();
+  }
+}
+
+async function startImport() {
+  const imports = selectedAccounts.value?.map(
+    (account: any) => account.id,
+  );
+  if (!imports) {
+    return;
+  }
+  const tasks = [];
+
+  for (const account of imports) {
+    try {
+      const importTask: any = await fetchWithAuth("/api/tasks/import", {
+        method: "POST",
+        body: JSON.stringify({
+          id: account,
+        }),
+      });
+      tasks.push(importTask);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (e) {
+      console.error("Failed to start import task");
+      throw new Error("Failed to start import task");
+    }
+  }
+
+  return tasks;
+}
+</script>
+
+<template>
+  <UIModal v-model="model">
+    <div class="import-modal">
+      <div class="top">
+        <div class="left">
+          <SelectedAccountsDisplay v-if="stage === 1" size="small" label="Connected Accounts" :accounts="accounts || []" />
+          <SelectedAccountsDisplay v-if="stage === 2" size="small" label="Selected Accounts" :accounts="selectedAccounts || []" />
+        </div>
+        <div class="middle">
+          <div class="stage-display">
+            <span v-if="stage === 1" class="stage cur">1</span>
+            <span v-else class="stage"></span>
+            <span v-if="stage === 2" class="stage cur">2</span>
+            <span v-else class="stage"></span>
+            <span v-if="stage === 3" class="stage cur">3</span>
+            <span v-else class="stage"></span>
+          </div>
+        </div>
+        <div class="right">
+          <UIButton v-if="stage === 1" pill color="dark" :disabled="!accounts?.length" @click="next">Next</UIButton>
+          <UIButton v-if="stage === 2" pill color="dark" :disabled="!selectedAccounts?.length" @click="next">Finish</UIButton>
+        </div>
+      </div>
+      <div v-if="stage === 1" class="stage-1">
+        <div
+          v-for="platform in platforms"
+          :key="platform.name"
+          class="connect-button"
+          :class="{ disabled: platform.disabled }"
+          @click="connect(platform)"
+        >
+          <span>Connect {{ platform.name }}</span>
+          <Icon :name="platform.icon" class="icon" />
+        </div>
+      </div>
+      <div v-else-if="stage === 2" class="stage-2">
+        <template
+          v-for="platform in platforms"
+          :key="platform.name"
+        >
+          <div v-if="hasAccountType(platform.name.toUpperCase())" class="platform-column">
+            <UISelect
+              v-for="account in getAccountsForPlatform(platform.name.toUpperCase())"
+              :key="account?.id"
+              v-model="account.import"
+              blank
+            >
+              <div class="import-select">
+                <img
+                  :src="account.data?.picture"
+                  alt="account.data.name"
+                  class="pfp"
+                />
+                <div class="connect-info">
+                  <span>{{ account.data?.name }}</span>
+                  <span>{{
+                      account.data?.videoCount +
+                      " " +
+                      decidePlural(account.data?.videoCount, "Video", "Videos")
+                    }}</span>
+                </div>
+                <div class="overlay">
+                  <Icon
+                    v-if="account?.type === 'YOUTUBE'"
+                    name="logos:youtube-icon"
+                    class="icon"
+                    dynamic
+                  />
+                  <Icon
+                    v-if="account?.type === 'INSTAGRAM'"
+                    name="skill-icons:instagram"
+                    class="icon"
+                    dynamic
+                  />
+                  <Icon
+                    v-if="account?.type === 'TIKTOK'"
+                    name="logos:tiktok-icon"
+                    class="icon"
+                    dynamic
+                  />
+                </div>
+              </div>
+            </UISelect>
+          </div>
+        </template>
+      </div>
+      <div v-else-if="stage === 3" class="stage-3">
+        <ImportContentVisual :accounts="selectedAccounts" />
+      </div>
+      <div class="bottom">
+        <span v-if="stage === 1" class="disclaimer">
+          Select and connect accounts you want to link to your Out account.
+        </span>
+        <span v-if="stage === 2" class="disclaimer">
+          Select and import videos from your connected accounts.
+        </span>
+      </div>
+    </div>
+  </UIModal>
+</template>
+
+<style scoped lang="scss">
+.import-modal {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 48px;
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 54px;
+
+    .left {
+      width: 25%;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .middle {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 60%;
+    }
+
+    .right {
+      width: 25%;
+      display: flex;
+      justify-content: flex-end;
+      height: 70%;
+
+      button {
+        padding: 0 26px;
+        font-size: 0.8rem;
+      }
+    }
+  }
+
+  .bottom {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .disclaimer {
+      font-weight: 300;
+      font-size: 0.7rem;
+      color: var(--text);
+    }
+  }
+}
+
+.stage-1 {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  .connect-button {
+    width: calc(50% - 8px);
+  }
+}
+
+.stage-2 {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.platform-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.import-select {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  flex-direction: row;
+  gap: 1rem;
+  position: relative;
+  padding: 1.5rem 1.5rem;
+  width: 100%;
+
+  .pfp {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .connect-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    span {
+      color: var(--text);
+      font-family: Inter, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+  }
+}
+
+.stage-display {
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  background-color: var(--opposite);
+  border-radius: 100vh;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  .stage {
+    &.cur {
+      width: 18px;
+      height: 18px;
+      background-color: var(--background);
+      border-radius: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.6rem;
+      font-weight: 600;
+      border: none;
+    }
+
+    width: 11px;
+    height: 11px;
+    border-radius: 100%;
+    border: 2px solid var(--opposite2);
+  }
+}
+
+.connect-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 3rem;
+  cursor: pointer;
+  border-radius: 15px;
+  border: 2px solid var(--border);
+  background: var(--background);
+  gap: 0.5rem;
+  position: relative;
+
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  span {
+    color: var(--text);
+    font-family: Inter, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
+</style>

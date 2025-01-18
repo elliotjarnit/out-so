@@ -12,8 +12,8 @@ console.log(props.label);
 </script>
 
 <template>
-  <div v-if="accounts?.length || 0 > 0" class="connected-accounts">
-    <span v-if="!noLabel">{{ label ? label : "Selected Accounts" }}</span>
+  <div v-if="accounts?.length || 0 > 0" class="connected-accounts" :class="size">
+    <span v-if="!noLabel" :class="size">{{ label ? label : "Selected Accounts" }}</span>
     <div v-if="!platformType" class="connected-accounts-list">
       <div
         v-for="account in accounts"
@@ -34,7 +34,7 @@ console.log(props.label);
         <PlatformCircle
           :type="account.type"
           :picture="account.data?.picture"
-          :size="size === 'small' ? 30 : size === 'medium' ? 40 : 50"
+          :size="size === 'small' ? 35 : size === 'medium' ? 40 : 50"
         />
       </div>
     </div>
@@ -47,12 +47,36 @@ console.log(props.label);
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 8px;
+
+  &.small {
+    gap: 4px;
+  }
+
+  &.medium {
+    gap: 8px;
+  }
+
+  &.large {
+    gap: 12px;
+  }
 
   span {
     color: var(--text);
     font-size: 0.9rem;
     font-weight: 500;
+
+    &.small {
+      font-size: 0.8rem;
+    }
+
+    &.medium {
+      font-size: 0.9rem;
+    }
+
+    &.large {
+      font-size: 1rem;
+    }
   }
 
   .connected-accounts-list {
@@ -75,8 +99,8 @@ console.log(props.label);
       }
 
       &.small {
-        width: 30px;
-        height: 30px;
+        width: 35px;
+        height: 35px;
       }
 
       &:not(:first-child) {

@@ -3,8 +3,6 @@ const props = defineProps<{
   accounts?: Provider[];
 }>();
 
-const colorMode = useColorMode()
-
 const totalVideos = computed(() => props.accounts?.reduce((acc, account) => acc + account.data.videoCount, 0) || 0);
 const totalAccounts = computed(() => props.accounts?.length || 0);
 </script>
