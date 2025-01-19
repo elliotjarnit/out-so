@@ -217,7 +217,7 @@ async function startImport() {
   justify-content: space-between;
   width: 100%;
   height: 100%;
-  padding: 48px;
+  padding: 24px;
 
   .top {
     display: flex;
@@ -226,27 +226,27 @@ async function startImport() {
     min-height: 54px;
 
     .left {
-      width: 25%;
+      width: 100%;
       display: flex;
       justify-content: flex-start;
     }
 
     .middle {
+      width: 100%;
       display: flex;
       justify-content: center;
-      align-items: center;
       height: 60%;
     }
 
     .right {
-      width: 25%;
+      width: 100%;
       display: flex;
       justify-content: flex-end;
       height: 70%;
 
       button {
-        padding: 0 26px;
         font-size: 0.8rem;
+        width: 100px;
       }
     }
   }
@@ -264,6 +264,29 @@ async function startImport() {
   }
 }
 
+@media screen and (max-width: 470px) {
+  .import-modal {
+    .top {
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: center;
+
+      .left {
+        justify-content: center;
+      }
+
+      .middle {
+        justify-content: center;
+      }
+
+      .right {
+        justify-content: center;
+      }
+    }
+  }
+}
+
 .stage-1 {
   display: flex;
   justify-content: center;
@@ -272,6 +295,14 @@ async function startImport() {
 
   .connect-button {
     width: calc(50% - 8px);
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .stage-1 {
+    .connect-button {
+      width: 100%;
+    }
   }
 }
 

@@ -166,7 +166,20 @@ const unscheduledVideos = computed(() => {
 const dateDetailsPage = ref<DateTime | null>(null);
 const dateDetailsMonth = ref(0);
 
+function page2() {
+  page.value = 2;
+  const element = document.getElementsByClassName('content')[0]; 
+  
+  element.scrollTop = 0;
+}
+
 function nextDetailPage() {
+  const element = document.getElementsByClassName('content')[0];
+
+  console.log("element ",element)
+
+  if (element) element.scrollTop = 0;
+
   if (!dateDetailsPage.value || page.value === 2) {
     dateDetailsPage.value = DateTime.fromISO(
       Object.keys(schedule.value).sort()[0],
@@ -421,7 +434,7 @@ function autoSchedule(everyXDays: number) {
               :disabled="
                 selectedAccounts.length < 1 || videosToReupload.length < 1
               "
-              @click="page = 2"
+              @click="page2()"
             >
               Next
             </UIButton>
@@ -802,6 +815,7 @@ function autoSchedule(everyXDays: number) {
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
   height: fit-content;
+  padding-bottom: 1rem;
 
   .schedule-calendar {
     display: flex;
@@ -860,6 +874,7 @@ function autoSchedule(everyXDays: number) {
             background-color: var(--secondary);
             padding: 1rem;
             border-radius: 24px;
+            max-width: 100%;
 
             &.selected {
               border: 2px solid var(--secondary-border);
@@ -873,6 +888,7 @@ function autoSchedule(everyXDays: number) {
               .video-title {
                 font-size: 1.1rem;
                 font-weight: 500;
+                word-break: break-all;
               }
 
               .video-subtitle {
@@ -895,7 +911,7 @@ function autoSchedule(everyXDays: number) {
 
   .more-details {
     display: flex;
-    align-items: center;
+    align-items: end;
     gap: 2rem;
 
     .video-tags {
@@ -917,7 +933,7 @@ function autoSchedule(everyXDays: number) {
       align-items: center;
       gap: 1rem;
       width: 40%;
-      height: fit-content;
+      height: 100%;
 
       button {
         width: 100%;

@@ -397,8 +397,6 @@ const selectedVideo = computed(() => {
   user-select: none;
 
   .right {
-    position: absolute;
-    right: 0;
 
     button {
       padding-left: 32px;
@@ -455,6 +453,18 @@ const selectedVideo = computed(() => {
     width: 100%;
     height: 100%;
     z-index: 100;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .videos {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media screen and (max-width: 440px) {
+  .videos {
+    grid-template-columns: 1fr;
   }
 }
 

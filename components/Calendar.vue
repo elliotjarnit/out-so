@@ -22,7 +22,7 @@ const daysInRow = props.daysInRow || 7;
 
 const smallerRow = daysInRow - 1;
 
-console.log(daysInRow)
+console.log(daysInRow);
 
 const today = DateTime.now();
 
@@ -114,7 +114,8 @@ const daysNeededBefore = computed(() => {
       <div v-if="schedule && videosForDay(day).length > 0" class="videos">
         <div v-for="video in videosForDay(day)" :key="video" class="video" />
         <div class="video-count">
-          {{ videosForDay(day).length }} <IconPlay class="light-logo" /> <IconPlayDark class="dark-logo" />
+          {{ videosForDay(day).length }} <IconPlay class="light-logo" />
+          <IconPlayDark class="dark-logo" />
         </div>
       </div>
       <div
@@ -153,7 +154,7 @@ const daysNeededBefore = computed(() => {
   }
 
   &:not(.strict) {
-    height: 75vh;
+    height: 72vh;
   }
 }
 
@@ -277,8 +278,10 @@ const daysNeededBefore = computed(() => {
 }
 
 @media screen and (max-width: 500px) {
-  .calendar-box {
-    height: 49.5px;
+  .strict {
+    .calendar-box {
+      height: 49.5px;
+    }
   }
 }
 </style>
