@@ -185,7 +185,6 @@ async function next() {
             label="TikTok"
             icon="logos:tiktok-icon"
             class="platform"
-            disabled
           />
         </div>
       </div>
