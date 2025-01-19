@@ -133,7 +133,7 @@ async function killTask() {
   flex-direction: column;
   align-items: center;
   width: 30%;
-  height: fit-content;
+  height: 100%;
   border: 2px solid var(--secondary-border);
   border-radius: 16px;
   padding: 24px;
@@ -278,7 +278,7 @@ async function killTask() {
   display: flex;
   flex-direction: row;
   gap: 16px;
-  height: fit-content;
+  height: 100%;
   width: 100%;
 }
 

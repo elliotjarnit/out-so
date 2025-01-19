@@ -82,7 +82,7 @@ function getLink(platform: string, id: string) {
   flex-grow: 1;
   gap: 1rem;
   overflow: visible;
-  height: fit-content;
+  height: 100%;
   width: 100%;
   padding-bottom: 20px;
 
