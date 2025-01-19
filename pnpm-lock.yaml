@@ -36,10 +36,10 @@ importers:
         specifier: ^0.9.0
         version: 0.9.0(magicast@0.3.5)(pinia@2.3.0(typescript@5.7.3)(vue@3.5.13(typescript@5.7.3)))(rollup@4.30.1)
       '@prisma/client':
-        specifier: 6.1.0
-        version: 6.1.0(prisma@6.2.1)
+        specifier: 6.2.1
+        version: 6.2.1(prisma@6.2.1)
       '@prisma/instrumentation':
-        specifier: ^6.1.0
+        specifier: ^6.2.1
         version: 6.2.1(@opentelemetry/api@1.9.0)
       '@trigger.dev/build':
         specifier: ^3.3.11
@@ -121,7 +121,7 @@ importers:
         specifier: 3.4.2
         version: 3.4.2
       prisma:
-        specifier: ^6.1.0
+        specifier: ^6.2.1
         version: 6.2.1
       sass:
         specifier: ^1.83.1
@@ -2067,8 +2067,8 @@ packages:
     resolution: {integrity: sha512-ypVszZxhwiehhklM5so2BI+nClQJwp7mBUSJh/R1GepeUH1vvD5GtxMz8Lp9dO9oAbKyDmq1jc4g/4E0dv8r2g==}
     engines: {node: '>=18.16.0'}
 
-  '@prisma/client@6.1.0':
-    resolution: {integrity: sha512-AbQYc5+EJKm1Ydfq3KxwcGiy7wIbm4/QbjCKWWoNROtvy7d6a3gmAGkKjK0iUCzh+rHV8xDhD5Cge8ke/kiy5Q==}
+  '@prisma/client@6.2.1':
+    resolution: {integrity: sha512-msKY2iRLISN8t5X0Tj7hU0UWet1u0KuxSPHWuf3IRkB4J95mCvGpyQBfQ6ufcmvKNOMQSq90O2iUmJEN2e5fiA==}
     engines: {node: '>=18.18'}
     peerDependencies:
       prisma: '*'
@@ -8821,7 +8821,7 @@ snapshots:
       safe-stable-stringify: 2.5.0
       secure-json-parse: 3.0.2
 
-  '@prisma/client@6.1.0(prisma@6.2.1)':
+  '@prisma/client@6.2.1(prisma@6.2.1)':
     optionalDependencies:
       prisma: 6.2.1
 
