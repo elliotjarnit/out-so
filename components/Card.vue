@@ -18,7 +18,7 @@ const props = defineProps<{
   border-radius: 15px;
   position: relative;
   width: 100%;
-  height: 100%;
+  height:fit-content;
 
   &.noOverflow {
     overflow: hidden;

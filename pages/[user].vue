@@ -264,7 +264,7 @@ useSeoMeta({
 }
 
 header {
-  height: 100%;
+  height: fit-content;
   width: 100%;
   display: flex;
   position: absolute;
