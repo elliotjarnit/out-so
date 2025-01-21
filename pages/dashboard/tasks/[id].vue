@@ -1,7 +1,7 @@
 <script setup lang="ts">
-const colorMode = useColorMode()
-
 import { DateTime } from "luxon";
+
+const colorMode = useColorMode();
 
 const { data } = await useLazyFetch<any>("/api/users/me/tasks");
 const route = useRoute();
@@ -10,10 +10,14 @@ const filter = useState("task-filter", () => "all");
 
 const filteredTasks = computed(() => {
   if (filter.value === "all") return data?.value?.tasks;
-  return data?.value?.tasks.filter((task: any) => task.status === filter.value.toUpperCase());
+  return data?.value?.tasks.filter(
+    (task: any) => task.status === filter.value.toUpperCase(),
+  );
 });
 
-const { data: selectedTask, status } = await useLazyFetch<any>(`/api/users/me/tasks/${route.params.id}`);
+const { data: selectedTask, status } = await useLazyFetch<any>(
+  `/api/users/me/tasks/${route.params.id}`,
+);
 
 const taskId = route.params.id;
 function isSelected(id: string) {
@@ -21,7 +25,9 @@ function isSelected(id: string) {
 }
 
 const completeVideos = computed(() => {
-  return selectedTask?.value?.videos.filter((video: any) => new Date() > new Date(video.scheduledFor));
+  return selectedTask?.value?.videos.filter(
+    (video: any) => new Date() > new Date(video.scheduledFor),
+  );
 });
 
 async function killTask() {
@@ -36,29 +42,58 @@ async function killTask() {
     <div class="task-header">
       <span class="title">Current Tasks</span>
       <div class="filters">
-        <span class="filter" :class="{selected: filter === 'all'}" @click="filter = 'all'">All</span>
-        <span class="filter" :class="{selected: filter === 'running'}" @click="filter = 'running'">Running</span>
-        <span class="filter" :class="{selected: filter === 'paused'}" @click="filter = 'paused'">Paused</span>
-        <span class="filter" :class="{selected: filter === 'completed'}" @click="filter = 'completed'">Completed</span>
-        <span class="filter" :class="{selected: filter === 'killed'}" @click="filter = 'killed'">Killed</span>
+        <span
+          class="filter"
+          :class="{ selected: filter === 'all' }"
+          @click="filter = 'all'"
+          >All</span
+        >
+        <span
+          class="filter"
+          :class="{ selected: filter === 'running' }"
+          @click="filter = 'running'"
+          >Running</span
+        >
+        <span
+          class="filter"
+          :class="{ selected: filter === 'paused' }"
+          @click="filter = 'paused'"
+          >Paused</span
+        >
+        <span
+          class="filter"
+          :class="{ selected: filter === 'completed' }"
+          @click="filter = 'completed'"
+          >Completed</span
+        >
+        <span
+          class="filter"
+          :class="{ selected: filter === 'killed' }"
+          @click="filter = 'killed'"
+          >Killed</span
+        >
       </div>
     </div>
     <div class="task-split">
       <div class="task-list">
         <TaskItem
           v-for="task in filteredTasks"
-          :class="{ selected: isSelected(task.id) }"
           :key="task.id"
+          :class="{ selected: isSelected(task.id) }"
           :status="task.status"
           :created-at="DateTime.fromISO(task.createdAt)"
           :finished-at="
-          task.finishedAt
-            ? DateTime?.fromISO(task?.finishedAt)
-            : undefined
-        "
+            task.finishedAt ? DateTime?.fromISO(task?.finishedAt) : undefined
+          "
           :from-accounts="task.fromAccounts"
-          :to-accounts="task.toAccounts.length > 0 ? task.toAccounts : undefined"
-          @click="isSelected(task.id) ? navigateTo(`/dashboard/tasks`) : navigateTo(`/dashboard/tasks/${task.id}`)"
+          :to-accounts="
+            task.toAccounts.length > 0 ? task.toAccounts : undefined
+          "
+          @click="
+            isSelected(task.id)
+              ? navigateTo(`/dashboard/tasks`)
+              : navigateTo(`/dashboard/tasks/${task.id}`)
+          "
         />
       </div>
       <div v-if="status === 'pending'" class="task-details">
@@ -68,42 +103,111 @@ async function killTask() {
       </div>
       <div v-else class="task-details">
         <div class="out-logo">
-          <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Out Logo" />
-          <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out Logo" />
+          <img
+            class="light-logo"
+            src="~/assets/logo/small-dark.png"
+            alt="Out Logo"
+          />
+          <img
+            class="dark-logo"
+            src="~/assets/logo/small-light.png"
+            alt="Out Logo"
+          />
         </div>
         <div class="task-info">
           <div class="task-date">
-            {{ DateTime.fromISO(selectedTask?.createdAt).toLocaleString(DateTime.DATE_MED) }}
-            {{ selectedTask?.finishedAt ? `- ${DateTime.fromISO(selectedTask?.finishedAt).toLocaleString(DateTime.DATE_MED)}` : "" }}
+            {{
+              DateTime.fromISO(selectedTask?.createdAt).toLocaleString(
+                DateTime.DATE_MED,
+              )
+            }}
+            {{
+              selectedTask?.finishedAt
+                ? `- ${DateTime.fromISO(selectedTask?.finishedAt).toLocaleString(DateTime.DATE_MED)}`
+                : ""
+            }}
           </div>
           <div class="task-platforms">
-            <SelectedAccountsDisplay :accounts="selectedTask?.fromAccounts" no-label platform-type size="large" />
+            <SelectedAccountsDisplay
+              :accounts="selectedTask?.fromAccounts"
+              no-label
+              platform-type
+              size="large"
+            />
             <IconArrowRight class="right-arrow light-logo" />
             <IconArrowRightDark class="right-arrow dark-logo" />
-            <div v-if="selectedTask?.toAccounts && selectedTask?.toAccounts.length > 0" class="to-accounts">
-              <div v-for="account in selectedTask?.toAccounts" :key="account.id" class="to-account">
-                <PlatformCircle :type="account.type" :picture="account.data.picture" size="50" />
-                <span class="complete">{{ completeVideos.length }} / {{ selectedTask?.videos?.length }} Complete</span>
+            <div
+              v-if="
+                selectedTask?.toAccounts && selectedTask?.toAccounts.length > 0
+              "
+              class="to-accounts"
+            >
+              <div
+                v-for="account in selectedTask?.toAccounts"
+                :key="account.id"
+                class="to-account"
+              >
+                <PlatformCircle
+                  :type="account.type"
+                  :picture="account.data.picture"
+                  size="50"
+                />
+                <span class="complete"
+                  >{{ completeVideos.length }} /
+                  {{ selectedTask?.videos?.length }} Complete</span
+                >
               </div>
             </div>
             <div v-else class="to-accounts">
-              <img src="~/assets/logo/small-dark.png" alt="Out Logo" class="out-to light-logo" />
-              <img src="~/assets/logo/small-light.png" alt="Out Logo" class="out-to dark-logo" />
+              <img
+                src="~/assets/logo/small-dark.png"
+                alt="Out Logo"
+                class="out-to light-logo"
+              />
+              <img
+                src="~/assets/logo/small-light.png"
+                alt="Out Logo"
+                class="out-to dark-logo"
+              />
             </div>
           </div>
           <div class="task-actions">
-            <UIButton color="dark" :disabled="selectedTask?.status !== 'RUNNING'" @click="killTask">Kill</UIButton>
+            <UIButton
+              color="dark"
+              :disabled="selectedTask?.status !== 'RUNNING'"
+              @click="killTask"
+              >Kill</UIButton
+            >
           </div>
         </div>
         <div class="task-videos">
-          <div v-for="video in selectedTask?.videos" :key="video.id" class="task-video">
+          <div
+            v-for="video in selectedTask?.videos"
+            :key="video.id"
+            class="task-video"
+          >
             <div class="video-info">
-              <img :src="video.thumbnail" alt="Video Thumbnail" class="video-thumbnail" />
+              <img
+                :src="video.thumbnail"
+                alt="Video Thumbnail"
+                class="video-thumbnail"
+              />
               <span class="video-title">{{ video.title }}</span>
             </div>
             <div class="video-status">
-              <span class="scheduled-for">{{ DateTime.fromISO(video.scheduledFor).toLocaleString(DateTime.DATE_MED) }}</span>
-              <span class="scheduled-time">At {{ DateTime.fromISO(video.scheduledFor).toLocaleString(DateTime.TIME_SIMPLE) }}</span>
+              <span class="scheduled-for">{{
+                DateTime.fromISO(video.scheduledFor).toLocaleString(
+                  DateTime.DATE_MED,
+                )
+              }}</span>
+              <span class="scheduled-time"
+                >At
+                {{
+                  DateTime.fromISO(video.scheduledFor).toLocaleString(
+                    DateTime.TIME_SIMPLE,
+                  )
+                }}</span
+              >
               <div
                 v-if="new Date() > new Date(video.scheduledFor)"
                 class="status"
@@ -138,6 +242,7 @@ async function killTask() {
   border-radius: 16px;
   padding: 24px;
   position: relative;
+  gap: 16px;
 
   .out-logo {
     position: absolute;
@@ -227,6 +332,7 @@ async function killTask() {
       padding: 16px;
       text-align: center;
       width: 100%;
+      gap: 8px;
 
       .video-info {
         display: flex;
@@ -235,8 +341,8 @@ async function killTask() {
         gap: 8px;
 
         .video-thumbnail {
-          width: 200px;
-          height: auto;
+          width: 90%;
+          aspect-ratio: 16 / 9;
           border-radius: 8px;
         }
 
@@ -286,7 +392,6 @@ async function killTask() {
   .task-split {
     flex-direction: column-reverse;
   }
-  
 }
 
 .page {
