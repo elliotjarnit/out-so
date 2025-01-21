@@ -54,7 +54,7 @@ export default eventHandler(async (event) => {
     });
   }
 
-  if (width > 2000 || height > 2000 || size > 10) {
+  if (width > 2000 || height > 2000 || size > 30) {
     throw createError({
       statusMessage: "Image too large",
       statusCode: 400,
