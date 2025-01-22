@@ -93,7 +93,7 @@ export async function getAccessToken(id: string) {
     token = await decryptToken(tokenData.token);
   }
 
-  const tokenExpired = !tokenData || new Date(tokenData.expires).getTime() < now;
+  const tokenExpired = !tokenData || new Date(tokenData.expires || now).getTime() <= now;
 
   if (!token || tokenExpired) {
     const refreshData = await refreshToken(id);
