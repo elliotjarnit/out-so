@@ -75,6 +75,7 @@ export async function addAccessToken(
 ) {
   const now = Date.now() - 60000;
   const encrypted = await encryptToken(token);
+  console.log(now + expiresIn * 1000);
   await useStorage<{ token: string; expires: string }>("pat").setItem(id, {
     token: encrypted,
     expires: new Date(now + expiresIn * 1000).toISOString(),
@@ -93,6 +94,7 @@ export async function getAccessToken(id: string) {
     token = await decryptToken(tokenData.token);
   }
 
+  console.log(tokenData);
   const tokenExpired = !tokenData || new Date(tokenData.expires || now).getTime() <= now;
 
   if (!token || tokenExpired) {
