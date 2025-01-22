@@ -31,5 +31,38 @@ export async function getVideoCount(provider: any) {
 
       return videoCount
     }
+    case "TIKTOK": {
+      console.log(token)
+      const videosRes = await fetch(`https://open.tiktokapis.com/v2/video/list/`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          max_count: 20
+        })
+      });
+      let videosData: any = await videosRes.json()
+      let videoCount = videosData.data.length
+      console.log(videosData)
+
+      while (videosData.has_more) {
+        const nextPageRes = await fetch(`https://open.tiktokapis.com/v2/video/list`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            max_count: 20,
+            cursor: videosData.cursor
+          })
+        });
+        videosData = await nextPageRes.json()
+        videoCount += videosData.data.length
+      }
+
+      return videoCount
+    }
   }
 }

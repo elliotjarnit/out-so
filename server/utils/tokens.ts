@@ -9,7 +9,6 @@ async function refreshToken(id: string) {
   if (!provider) {
     return undefined;
   }
-  console.log(provider);
 
   let token: string;
   let expiresIn: number;
