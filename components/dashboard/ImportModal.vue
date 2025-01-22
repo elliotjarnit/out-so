@@ -47,7 +47,7 @@ const platforms = [
   {
     name: 'TikTok',
     icon: 'logos:tiktok-icon',
-    disabled: true
+    disabled: false
   }
 ]
 
