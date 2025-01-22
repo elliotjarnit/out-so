@@ -168,15 +168,15 @@ const dateDetailsMonth = ref(0);
 
 function page2() {
   page.value = 2;
-  const element = document.getElementsByClassName('content')[0]; 
-  
+  const element = document.getElementsByClassName("content")[0];
+
   element.scrollTop = 0;
 }
 
 function nextDetailPage() {
-  const element = document.getElementsByClassName('content')[0];
+  const element = document.getElementsByClassName("content")[0];
 
-  console.log("element ",element)
+  console.log("element ", element);
 
   if (element) element.scrollTop = 0;
 
@@ -615,7 +615,9 @@ function autoSchedule(everyXDays: number) {
   flex-direction: column;
   gap: 1rem;
   overflow: visible;
+  position: relative;
   height: fit-content;
+  min-height: calc(100% - 50px) !important;
 
   .video-grid {
     height: 50vh;
@@ -770,8 +772,9 @@ function autoSchedule(everyXDays: number) {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  height: fit-content;
   position: relative;
+  height: fit-content;
+  min-height: calc(100% - 50px) !important;
   padding-bottom: 1rem;
 
   .lower {
@@ -814,7 +817,9 @@ function autoSchedule(everyXDays: number) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
+  position: relative;
   height: fit-content;
+  min-height: calc(100% - 50px) !important;
   padding-bottom: 1rem;
 
   .schedule-calendar {
@@ -827,8 +832,9 @@ function autoSchedule(everyXDays: number) {
   .upload-details {
     display: flex;
     flex-direction: column;
+    position: relative;
     height: fit-content;
-
+    min-height: 100% !important;
     gap: 1rem;
 
     .upload-time {
@@ -850,7 +856,7 @@ function autoSchedule(everyXDays: number) {
         .video-preview {
           img {
             width: 100%;
-            height: 52vh;
+            height: 40vh;
             object-fit: cover;
             border-radius: 0.5rem;
           }
@@ -911,15 +917,21 @@ function autoSchedule(everyXDays: number) {
 
   .more-details {
     display: flex;
-    align-items: end;
+    align-items: stretch;
     gap: 2rem;
+    height: 100%;
+    flex-grow: 1;
 
     .video-tags {
       display: flex;
       flex-direction: column;
       gap: 1rem;
       width: 100%;
-      height: fit-content;
+      flex-grow: 1;
+
+      .card {
+        height: 100%;
+      }
 
       .title {
         font-size: 1.7rem;
@@ -931,9 +943,9 @@ function autoSchedule(everyXDays: number) {
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: end;
       gap: 1rem;
       width: 40%;
-      height: 100%;
 
       button {
         width: 100%;
