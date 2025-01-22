@@ -30,8 +30,10 @@ async function refreshToken(id: string) {
           }),
         },
       );
+      if (!response.ok) {
+        console.log(await response.json());
+      }
       const tokenData: any = await response.json();
-      console.log(tokenData);
       token = tokenData.access_token;
       expiresIn = tokenData.expires_in;
       break;
@@ -52,8 +54,10 @@ async function refreshToken(id: string) {
           }),
         },
       );
+      if (!response.ok) {
+        console.log(await response.json());
+      }
       const tokenData: any = await response.json();
-      console.log(tokenData);
       token = tokenData.data.access_token;
       expiresIn = tokenData.data.expires_in;
       break;
@@ -98,9 +102,7 @@ export async function getAccessToken(id: string) {
   if (tokenData) {
     token = await decryptToken(tokenData.token);
   }
-
   const tokenExpired = !tokenData || new Date(tokenData.expires || now).getTime() <= now;
-
   if (!token || tokenExpired) {
     const refreshData = await refreshToken(id);
     token = refreshData?.access_token;
