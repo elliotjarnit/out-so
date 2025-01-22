@@ -116,7 +116,7 @@ function formatDate(date: DateTime) {
   border-radius: 1rem;
   padding: 1.5rem;
   display: flex;
-  flex-direction: row;;
+  flex-direction: row;
   justify-content: space-between;
   gap: 1rem;
   cursor: pointer;
@@ -185,6 +185,8 @@ function formatDate(date: DateTime) {
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      color: var(--background);
     }
   }
 }

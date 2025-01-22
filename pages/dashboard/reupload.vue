@@ -615,7 +615,7 @@ function autoSchedule(everyXDays: number) {
   flex-direction: column;
   gap: 1rem;
   overflow: visible;
-  height: 100%;
+  height: fit-content;
 
   .video-grid {
     height: 50vh;
@@ -770,7 +770,7 @@ function autoSchedule(everyXDays: number) {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  height: 100%;
+  height: fit-content;
   position: relative;
   padding-bottom: 1rem;
 
@@ -814,7 +814,7 @@ function autoSchedule(everyXDays: number) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
-  height: 100%;
+  height: fit-content;
   padding-bottom: 1rem;
 
   .schedule-calendar {
@@ -827,7 +827,7 @@ function autoSchedule(everyXDays: number) {
   .upload-details {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    height: fit-content;
 
     gap: 1rem;
 
@@ -919,7 +919,7 @@ function autoSchedule(everyXDays: number) {
       flex-direction: column;
       gap: 1rem;
       width: 100%;
-      height: 100%;
+      height: fit-content;
 
       .title {
         font-size: 1.7rem;

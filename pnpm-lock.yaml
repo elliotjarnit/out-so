@@ -39,10 +39,10 @@ importers:
         specifier: 6.2.1
         version: 6.2.1(prisma@6.2.1)
       '@prisma/instrumentation':
-        specifier: ^6.2.1
+        specifier: 6.2.1
         version: 6.2.1(@opentelemetry/api@1.9.0)
       '@trigger.dev/build':
-        specifier: ^3.3.11
+        specifier: 3.3.11
         version: 3.3.11(typescript@5.7.3)
       '@trigger.dev/sdk':
         specifier: 3.3.11
@@ -81,7 +81,7 @@ importers:
         specifier: ^2.3.0
         version: 2.3.0(typescript@5.7.3)(vue@3.5.13(typescript@5.7.3))
       trigger.dev:
-        specifier: ^3.3.11
+        specifier: 3.3.11
         version: 3.3.11(typescript@5.7.3)
       vue:
         specifier: ^3.5.13
@@ -121,7 +121,7 @@ importers:
         specifier: 3.4.2
         version: 3.4.2
       prisma:
-        specifier: ^6.2.1
+        specifier: 6.2.1
         version: 6.2.1
       sass:
         specifier: ^1.83.1
@@ -8568,7 +8568,7 @@ snapshots:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/api-logs': 0.52.1
       '@types/shimmer': 1.2.0
-      import-in-the-middle: 1.11.0
+      import-in-the-middle: 1.12.0
       require-in-the-middle: 7.4.0
       semver: 7.6.3
       shimmer: 1.2.1
@@ -13971,7 +13971,7 @@ snapshots:
 
   zod-error@1.5.0:
     dependencies:
-      zod: 3.23.8
+      zod: 3.24.1
 
   zod-validation-error@1.5.0(zod@3.23.8):
     dependencies:

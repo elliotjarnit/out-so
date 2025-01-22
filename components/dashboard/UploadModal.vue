@@ -50,13 +50,17 @@ async function uploadVideo(id: number) {
   formData.append("tags", JSON.stringify(video.tags));
   formData.append("file", video.file);
 
-  const videoDb = await $fetch<any>("/api/users/me/videos", {
-    method: "POST",
-    body: formData,
-  });
-
-  videos.value[videoIndex].dbId = videoDb.id;
-  videos.value[videoIndex].loaded = true;
+  try {
+    const videoDb = await $fetch<any>("/api/users/me/videos", {
+      method: "POST",
+      body: formData,
+    });
+    videos.value[videoIndex].dbId = videoDb.id;
+    videos.value[videoIndex].loaded = true;
+  } catch (e) {
+    showPopup("Failed to upload video");
+    videos.value.splice(videoIndex, 1);
+  }
 }
 
 async function updateVideo(id: number) {
@@ -397,7 +401,6 @@ const selectedVideo = computed(() => {
   user-select: none;
 
   .right {
-
     button {
       padding-left: 32px;
       padding-right: 32px;
