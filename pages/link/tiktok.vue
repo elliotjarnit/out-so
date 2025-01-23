@@ -6,7 +6,7 @@ const csrfState = Math.random().toString(36).substring(2);
 const url = "https://www.tiktok.com/v2/auth/authorize/" +
   "?client_key=" + runtimeConfig.public.oauthTiktokClientId +
   "&redirect_uri=" + runtimeConfig.public.baseURL + "/link/done" +
-  "&scope=" + encodeURIComponent("user.info.basic,video.list,video.publish,video.upload,user.info.stats") +
+  "&scope=" + encodeURIComponent("user.info.basic,video.list,video.publish,video.upload") +
   "&state=tiktok-" + csrfState +
   "&response_type=code";
 
