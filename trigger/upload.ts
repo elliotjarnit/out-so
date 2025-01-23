@@ -3,6 +3,7 @@ import { youtubeUploadTask } from "~/trigger/youtube/upload";
 import { DateTime } from "luxon";
 import { prisma } from "~/trigger/utils";
 import type { Prisma } from "@prisma/client";
+import { tiktokUploadTask } from "~/trigger/tiktok/upload";
 
 export const uploadTask = task({
   id: "upload",
@@ -72,6 +73,25 @@ export const uploadTask = task({
             case "YOUTUBE":
               tasks.push({
                 task: youtubeUploadTask,
+                payload: {
+                  providerId: provider.id.toString(),
+                  videoId: videoId,
+                  user: payload.user,
+                  videoInfo: {
+                    title: video?.title || "New Video",
+                    description: video?.description || "Uploaded with Out",
+                    thumbnailURL: video?.thumbnail || "",
+                    tags: tags,
+                  },
+                },
+                options: {
+                  delay: DateTime.fromISO(date).toJSDate(),
+                },
+              });
+              break;
+            case "TIKTOK":
+              tasks.push({
+                task: tiktokUploadTask,
                 payload: {
                   providerId: provider.id.toString(),
                   videoId: videoId,
