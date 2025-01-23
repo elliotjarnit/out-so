@@ -33,14 +33,13 @@ export async function getVideoCount(provider: any) {
         return videoCount
       }
       case "TIKTOK": {
-        const videosRes = await fetch(`https://open.tiktokapis.com/v2/user/info?fields=video_count`, {
+        const videosRes = await fetch(`https://open.tiktokapis.com/v2/user/info/?fields=video_count`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`
           }
         });
         const videosData: any = await videosRes.json()
-        console.log(videosData)
 
         return videosData?.data?.user?.video_count || 0
       }
