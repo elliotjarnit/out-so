@@ -138,9 +138,9 @@ export const youtubeImportTask = task({
         ...batchIds.map((id: string) => {
           const video = videoDetailItems.find((item: any) => item.id === id);
           const lastThumbnail =
-            video.snippet.thumbnails[
-              Object.keys(video.snippet.thumbnails)[
-                Object.keys(video.snippet.thumbnails).length - 1
+            video?.snippet?.thumbnails[
+              Object.keys(video?.snippet?.thumbnails)[
+                Object.keys(video?.snippet?.thumbnails)?.length - 1
               ]
             ];
           return {
@@ -151,7 +151,7 @@ export const youtubeImportTask = task({
                 id: id,
                 title: video?.snippet?.title,
                 description: video?.snippet?.description,
-                thumbnail: lastThumbnail.url,
+                thumbnail: lastThumbnail?.url || '',
                 tags: video?.snippet?.tags || ["out.so"],
                 shortForm: shortIds.includes(id),
                 url: `https://www.youtube.com/watch?v=${id}`,

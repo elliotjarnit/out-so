@@ -10,11 +10,9 @@ const url = "https://www.tiktok.com/v2/auth/authorize/" +
   "&state=tiktok-" + csrfState +
   "&response_type=code";
 
-// Redirect to Instagram
 await navigateTo(url, {
   external: true
 });
-
 </script>
 
 <template>
