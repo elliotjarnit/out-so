@@ -584,13 +584,11 @@ const detailTab = ref("all");
           </div>
           <div class="tab-page">
             <div v-if="detailTab === 'all'" class="video-tags">
-              <span class="title">Video Tags</span>
               <Card style="padding: 0.75rem">
                 <TagEditor v-model="videoTags[selectedVideoId]" />
               </Card>
             </div>
             <div v-else-if="detailTab === 'tiktok'" class="tiktok-tab">
-              <span class="title">Tiktok</span>
               <div class="settings">
                 <div class="setting-cont">
                   <span class="setting-title">Allow users to</span>
