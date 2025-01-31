@@ -18,6 +18,11 @@ export const tiktokUploadTask = task({
       description: string;
       thumbnailURL: string;
       tags?: string[];
+      privacy: PrivacyStatus;
+      branding: Branding;
+      canComment: boolean;
+      canDuet: boolean;
+      canStitch: boolean;
     };
   }) => {
     metadata.set("progress", 0);
@@ -49,14 +54,14 @@ export const tiktokUploadTask = task({
       },
       body: JSON.stringify({
         post_info: {
-          privacy_level: "PUBLIC_TO_EVERYONE",
+          privacy_level: payload.videoInfo.privacy === "PRIVATE" ? "SELF_ONLY" : payload.videoInfo.privacy === "PUBLIC" ? "PUBLIC_TO_EVERYONE" : "MUTUAL_FOLLOW_FRIENDS",
           title: payload.videoInfo.title,
-          disable_duet: false,
-          disable_stitch: false,
-          disable_comment: false,
+          disable_duet: !payload.videoInfo.canDuet,
+          disable_stitch: !payload.videoInfo.canStitch,
+          disable_comment: !payload.videoInfo.canComment,
           video_cover_timestamp_ms: 1,
-          brand_content_toggle: false,
-          brand_organic_toggle: false,
+          brand_content_toggle: payload.videoInfo.branding === "BRANDED",
+          brand_organic_toggle: payload.videoInfo.branding === "ORGANIC",
           is_aigc: false
         },
         source_info: {

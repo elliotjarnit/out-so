@@ -258,16 +258,7 @@ const timeSelectionDialogueOpen = ref(false);
 const timeSelectionDialogueVideoId = ref("");
 
 const finalSchedule = computed(() => {
-  const scheduleToUpload: {
-    [date: string]: [
-      {
-        videoId: string;
-        providerId: number;
-        to: number[];
-        tags: string[];
-      },
-    ];
-  } = {};
+  const scheduleToUpload: Schedule = {};
 
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
@@ -280,22 +271,32 @@ const finalSchedule = computed(() => {
 
       const providerId = video.originalProviderId;
 
+      const item: any = {
+        videoId,
+        providerId,
+        to: selectedAccounts.value.map((account: any) => account.id),
+        tags: videoTags.value[videoId.toString()] || [],
+      }
+
+      if (selectedAccounts.value.find((account) => account.type === "TIKTOK")) {
+        item.platformSpecific = {
+          tiktok: {
+            canComment: tiktokSettings.value[videoId].canComment,
+            canDuet: tiktokSettings.value[videoId].canDuet,
+            canStitch: tiktokSettings.value[videoId].canStitch,
+            branding: tiktokSettings.value[videoId].brandedContent
+              ? "BRANDED"
+              : tiktokSettings.value[videoId].organicBranding
+              ? "ORGANIC"
+              : "NONE",
+          }
+        }
+      }
+
       if (!scheduleToUpload[dateObj.toISO() || ""]) {
-        scheduleToUpload[dateObj.toISO() || ""] = [
-          {
-            videoId,
-            providerId,
-            to: selectedAccounts.value.map((account: any) => account.id),
-            tags: videoTags.value[videoId.toString()] || [],
-          },
-        ];
+        scheduleToUpload[dateObj.toISO() || ""] = [item];
       } else {
-        scheduleToUpload[dateObj.toISO() || ""].push({
-          videoId,
-          providerId,
-          to: selectedAccounts.value.map((account: any) => account.id),
-          tags: videoTags.value[videoId.toString()] || [],
-        });
+        scheduleToUpload[dateObj.toISO() || ""].push(item);
       }
     }
   }
@@ -325,13 +326,30 @@ const selectedVideoId = ref<string>("");
 
 // { videoId: string[] }
 const videoTags = ref<{ [key: string]: string[] }>({});
+const tiktokSettings = ref<{
+  [key: string]: {
+    canComment: boolean;
+    canDuet: boolean;
+    canStitch: boolean;
+    organicBranding: boolean;
+    brandedContent: boolean;
+  };
+}>({});
 
-function populateVideoTags() {
+function populateSettings() {
   for (const date in schedule.value) {
     for (const videoId of schedule.value[date]) {
       videoTags.value[videoId] = videosToReupload.value.find(
         (video) => video.id === videoId,
       ).tags || ["out.so"];
+
+      tiktokSettings.value[videoId] = {
+        canComment: true,
+        canDuet: true,
+        canStitch: true,
+        organicBranding: false,
+        brandedContent: false,
+      };
     }
   }
 }
@@ -351,6 +369,8 @@ function autoSchedule(everyXDays: number) {
     date = date.plus({ days: everyXDays });
   }
 }
+
+const detailTab = ref("all");
 </script>
 
 <template>
@@ -464,7 +484,7 @@ function autoSchedule(everyXDays: number) {
             @click="
               () => {
                 populateVideoTimes();
-                populateVideoTags();
+                populateSettings();
                 nextDetailPage();
                 page = 3;
               }
@@ -545,17 +565,118 @@ function autoSchedule(everyXDays: number) {
           </Card>
         </div>
         <div class="more-details">
-          <div class="video-tags">
-            <span class="title">Video Tags</span>
-            <Card style="padding: 0.75rem">
-              <TagEditor v-model="videoTags[selectedVideoId]" />
-            </Card>
+          <div v-if="selectedAccounts.find((account) => account.type === 'TIKTOK')" class="tabs">
+            <button
+              class="tab"
+              @click="detailTab = 'all'"
+              :class="{ selected: detailTab === 'all' }"
+            >
+              All
+            </button>
+            <button
+              class="tab"
+              @click="detailTab = 'tiktok'"
+              :class="{ selected: detailTab === 'tiktok' }"
+            >
+              <Icon name="logos:tiktok-icon" />
+              Tiktok
+            </button>
           </div>
-          <div class="actions">
-            <UIButton color="dark" @click="nextDetailPage"> Next </UIButton>
-            <UIButton color="light" @click="previousDetailPage">
-              Back
-            </UIButton>
+          <div class="tab-page">
+            <div v-if="detailTab === 'all'" class="video-tags">
+              <span class="title">Video Tags</span>
+              <Card style="padding: 0.75rem">
+                <TagEditor v-model="videoTags[selectedVideoId]" />
+              </Card>
+            </div>
+            <div v-else-if="detailTab === 'tiktok'" class="tiktok-tab">
+              <span class="title">Tiktok</span>
+              <div class="settings">
+                <div class="setting-cont">
+                  <span class="setting-title">Allow users to</span>
+                  <div class="radio-options">
+                    <div class="radio" @click="tiktokSettings[selectedVideoId].canComment = !tiktokSettings[selectedVideoId].canComment">
+                      <input
+                        type="radio"
+                        name="comment"
+                        :value="true"
+                        v-model="tiktokSettings[selectedVideoId].canComment"
+                      />
+                      <label for="comment">Comment</label>
+                    </div>
+                    <div class="radio" @click="tiktokSettings[selectedVideoId].canDuet = !tiktokSettings[selectedVideoId].canDuet">
+                      <input
+                        type="radio"
+                        name="duet"
+                        :value="true"
+                        v-model="tiktokSettings[selectedVideoId].canDuet"
+                      />
+                      <label for="duet">Duet</label>
+                    </div>
+                    <div class="radio" @click="tiktokSettings[selectedVideoId].canStitch = !tiktokSettings[selectedVideoId].canStitch">
+                      <input
+                        type="radio"
+                        name="stitch"
+                        :value="true"
+                        v-model="tiktokSettings[selectedVideoId].canStitch"
+                      />
+                      <label for="stitch">Stitch</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="setting-cont">
+                  <span class="setting-title">Disclose video content</span>
+                  <div v-if="tiktokSettings[selectedVideoId].brandedContent || tiktokSettings[selectedVideoId].organicBranding" class="disclaimer">
+                    <IconDisclaimerWarning />
+                    Your photo/video will be labeled as 'Promotional content'.
+                  </div>
+                  <span class="setting-desc">Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.</span>
+                  <div class="radio">
+                    <span class="setting-title" style="margin-right: 8px;">Your brand</span>
+                    <input
+                      v-model="tiktokSettings[selectedVideoId].organicBranding"
+                      type="radio"
+                      name="organic"
+                      :value="true"
+                      @click="() => {
+                        tiktokSettings[selectedVideoId].organicBranding = !tiktokSettings[selectedVideoId].organicBranding;
+                        if (tiktokSettings[selectedVideoId].organicBranding) {
+                          tiktokSettings[selectedVideoId].brandedContent = false;
+                        }
+                      }"
+                    />
+                  </div>
+                  <span class="setting-desc">You are promoting yourself or your own business. This content will be classified as Brand Organic.</span>
+                  <div class="radio">
+                    <span class="setting-title" style="margin-right: 8px;">Branded content</span>
+                    <input
+                      v-model="tiktokSettings[selectedVideoId].brandedContent"
+                      type="radio"
+                      name="branded"
+                      :value="true"
+                      @click="() => {
+                        tiktokSettings[selectedVideoId].brandedContent = !tiktokSettings[selectedVideoId].brandedContent;
+                        if (tiktokSettings[selectedVideoId].brandedContent) {
+                          tiktokSettings[selectedVideoId].organicBranding = false;
+                        }
+                      }"
+                    />
+                  </div>
+                  <span class="setting-desc">You are promoting another brand or a third party. This content will be classified as Branded Content.</span>
+                  <span class="setting-desc">By posting, you agree to
+                    <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
+                      TikTok's Music Usage Confirmation.
+                    </a>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="actions">
+              <UIButton color="dark" @click="nextDetailPage"> Next </UIButton>
+              <UIButton color="light" @click="previousDetailPage">
+                Back
+              </UIButton>
+            </div>
           </div>
         </div>
       </div>
@@ -818,7 +939,7 @@ function autoSchedule(everyXDays: number) {
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
   position: relative;
-  height: fit-content;
+  height: 100%;
   min-height: calc(100% - 50px) !important;
   padding-bottom: 1rem;
 
@@ -833,14 +954,14 @@ function autoSchedule(everyXDays: number) {
     display: flex;
     flex-direction: column;
     position: relative;
-    height: fit-content;
-    min-height: 100% !important;
     gap: 1rem;
+    overflow: hidden;
 
     .upload-time {
       display: flex;
       flex-direction: column;
       gap: 1rem;
+      height: 100%;
 
       .title {
         font-size: 1.7rem;
@@ -852,6 +973,7 @@ function autoSchedule(everyXDays: number) {
         grid-template-columns: 3fr 4fr;
         gap: 2rem;
         padding: 1.5rem;
+        height: 100%;
 
         .video-preview {
           img {
@@ -867,7 +989,7 @@ function autoSchedule(everyXDays: number) {
           flex-direction: column;
           gap: 1rem;
           max-height: 52vh;
-          overflow-y: scroll;
+          overflow-y: auto;
 
           .video {
             display: flex;
@@ -917,19 +1039,64 @@ function autoSchedule(everyXDays: number) {
 
   .more-details {
     display: flex;
-    align-items: stretch;
-    gap: 2rem;
+    flex-direction: column;
+    gap: 8px;
     height: 100%;
     flex-grow: 1;
+    overflow: hidden;
 
-    .video-tags {
+    .tabs {
       display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      width: 100%;
-      flex-grow: 1;
+      gap: 8px;
+      justify-content: start;
+      align-items: center;
 
-      .card {
+      button {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        background-color: var(--background);
+        color: var(--text);
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        &.selected {
+          background-color: var(--text);
+          color: var(--background);
+          border: 2px solid var(--text);
+        }
+      }
+    }
+
+    .tab-page {
+      display: flex;
+      align-items: stretch;
+      gap: 2rem;
+      height: 100%;
+      flex-grow: 1;
+      overflow: hidden;
+
+      .video-tags {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+        flex-grow: 1;
+
+        .card {
+          height: 100%;
+        }
+      }
+
+      .tiktok-tab {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
         height: 100%;
       }
 
@@ -937,18 +1104,97 @@ function autoSchedule(everyXDays: number) {
         font-size: 1.7rem;
         font-weight: 500;
       }
-    }
 
-    .actions {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: end;
-      gap: 1rem;
-      width: 40%;
-
-      button {
+      .settings {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
         width: 100%;
+        overflow: auto;
+        flex-grow: 1;
+      }
+
+      .setting-cont {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .disclaimer {
+          display: flex;
+          gap: 8px;
+          align-items: center;
+          font-size: 0.8rem;
+          font-weight: 500;
+          color: #0084FF;
+          background-color: #B2DAFF;
+          border: 1px solid #0084FF;
+          padding: 8px;
+          border-radius: 8px;
+          width: 250px;
+
+          svg {
+            width: 32px;
+            height: 32px;
+          }
+        }
+
+        .setting-title {
+          font-size: 1.2rem;
+          font-weight: 500;
+        }
+
+        .setting-desc {
+          font-size: 0.7rem;
+          font-weight: 400;
+          color: var(--ltext);
+          margin-bottom: 8px;
+        }
+
+        .radio-options {
+          display: flex;
+          gap: 12px;
+        }
+
+        .radio {
+          display: flex;
+          gap: 4px;
+          align-items: center;
+          cursor: pointer;
+
+          input {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            margin: 0;
+            cursor: pointer;
+
+            &:checked {
+              background-color: var(--secondary);
+            }
+          }
+
+          label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+          }
+        }
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: end;
+        gap: 1rem;
+        width: 40%;
+
+        button {
+          width: 100%;
+        }
       }
     }
   }

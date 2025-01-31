@@ -15,22 +15,14 @@ export const uploadTask = task({
   },
   run: async (payload: {
     user: number;
-    schedule: {
-      [date: string]: [
-        {
-          videoId: string;
-          to: number[];
-          tags?: string[];
-        },
-      ];
-    };
+    schedule: Schedule;
   }) => {
     metadata.set("progress", 0);
 
     const tasks = [];
 
     for (const date in payload.schedule) {
-      for (const { videoId, to, tags } of payload.schedule[date]) {
+      for (const { videoId, to, tags, privacy, platformSpecific } of payload.schedule[date]) {
         const providers = await prisma.provider.findMany({
           where: {
             id: {
@@ -101,6 +93,11 @@ export const uploadTask = task({
                     description: video?.description || "Uploaded with Out",
                     thumbnailURL: video?.thumbnail || "",
                     tags: tags,
+                    privacy: privacy,
+                    branding: platformSpecific?.tiktok?.branding || "NONE",
+                    canComment: platformSpecific?.tiktok?.canComment || true,
+                    canDuet: platformSpecific?.tiktok?.canDuet || true,
+                    canStitch: platformSpecific?.tiktok?.canStitch || true,
                   },
                 },
                 options: {
