@@ -27,6 +27,7 @@ const { data: accounts } = await useLazyFetch<
   (Provider & {
     selected: boolean;
     videoCount: number;
+    permissions: any;
   })[]
 >("/api/users/me/linked-accounts?videoCount=true&reupload=true", {
   transform: (data) => {
@@ -342,9 +343,9 @@ function populateSettings() {
       ).tags || ["out.so"];
 
       tiktokSettings.value[videoId] = {
-        canComment: true,
-        canDuet: true,
-        canStitch: true,
+        canComment: false,
+        canDuet: false,
+        canStitch: false,
         organicBranding: false,
         brandedContent: false,
       };
@@ -369,6 +370,20 @@ function autoSchedule(everyXDays: number) {
 }
 
 const detailTab = ref("all");
+
+const permissionsCombined = computed(() => {
+  const tiktokAccounts = selectedAccounts.value.filter((account) => account.type === "TIKTOK");
+  if (tiktokAccounts.length < 1) return {};
+  const permissions: any = tiktokAccounts[0]?.permissions || {};
+  for (const account of selectedAccounts.value) {
+    for (const permission in account.permissions) {
+      if (account.permissions[permission]) {
+        permissions[permission] = true;
+      }
+    }
+  }
+  return permissions;
+});
 </script>
 
 <template>
@@ -591,30 +606,51 @@ const detailTab = ref("all");
                 <div class="setting-cont">
                   <span class="setting-title">Allow users to</span>
                   <div class="radio-options">
-                    <div class="radio" @click="tiktokSettings[selectedVideoId].canComment = !tiktokSettings[selectedVideoId].canComment">
+                    <div
+                      class="radio"
+                      @click="() => {
+                        if (permissionsCombined.comment_disabled) return;
+                        tiktokSettings[selectedVideoId].canComment = !tiktokSettings[selectedVideoId].canComment
+                      }"
+                    >
                       <input
-                        type="radio"
                         v-model="tiktokSettings[selectedVideoId].canComment"
+                        type="radio"
                         name="comment"
                         :value="true"
+                        :disabled="permissionsCombined.comment_disabled"
                       />
                       <label for="comment">Comment</label>
                     </div>
-                    <div class="radio" @click="tiktokSettings[selectedVideoId].canDuet = !tiktokSettings[selectedVideoId].canDuet">
+                    <div
+                      class="radio"
+                      @click="() => {
+                        if (permissionsCombined.duet_disabled) return;
+                        tiktokSettings[selectedVideoId].canDuet = !tiktokSettings[selectedVideoId].canDuet
+                      }"
+                    >
                       <input
+                        v-model="tiktokSettings[selectedVideoId].canDuet"
                         type="radio"
                         name="duet"
                         :value="true"
-                        v-model="tiktokSettings[selectedVideoId].canDuet"
+                        :disabled="permissionsCombined.duet_disabled"
                       />
                       <label for="duet">Duet</label>
                     </div>
-                    <div class="radio" @click="tiktokSettings[selectedVideoId].canStitch = !tiktokSettings[selectedVideoId].canStitch">
+                    <div
+                      class="radio"
+                      @click="() => {
+                        if (permissionsCombined.stitch_disabled) return;
+                        tiktokSettings[selectedVideoId].canStitch = !tiktokSettings[selectedVideoId].canStitch
+                      }"
+                    >
                       <input
+                        v-model="tiktokSettings[selectedVideoId].canStitch"
                         type="radio"
                         name="stitch"
                         :value="true"
-                        v-model="tiktokSettings[selectedVideoId].canStitch"
+                        :disabled="permissionsCombined.stitch_disabled"
                       />
                       <label for="stitch">Stitch</label>
                     </div>

@@ -158,7 +158,7 @@ export default defineEventHandler(async (event) => {
 
       const data = {
         name: ttInfoData.data.user.display_name,
-        picture: res.url,
+        picture: res.link,
       };
 
       const provider = await prisma.provider.upsert({

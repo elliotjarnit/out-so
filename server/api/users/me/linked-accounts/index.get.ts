@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
 
     // Tiktok requires fetching creator info on upload
     if (query.reupload && provList[i].type === 'TIKTOK') {
-      const token = await getAccessToken(provList[i].id);
+      const token = await getAccessToken(provList[i].id.toString());
       const creatorInfoQuery = await fetch('https://open.tiktokapis.com/v2/post/publish/creator_info/query/', {
         method: 'POST',
         headers: {
