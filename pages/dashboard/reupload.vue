@@ -6,8 +6,6 @@ const nuxtApp = useNuxtApp();
 
 const page = ref(1);
 
-const colorMode = useColorMode();
-
 const { data: videos } = await useLazyFetch<any[]>("/api/users/me/videos", {
   getCachedData(key) {
     return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
@@ -305,7 +303,7 @@ const finalSchedule = computed(() => {
 });
 
 async function createScheduleTask() {
-  const run = await fetchWithAuth("/api/tasks/upload", {
+  const run: any = await fetchWithAuth("/api/tasks/upload", {
     method: "POST",
     body: {
       schedule: finalSchedule.value,
@@ -568,15 +566,15 @@ const detailTab = ref("all");
           <div v-if="selectedAccounts.find((account) => account.type === 'TIKTOK')" class="tabs">
             <button
               class="tab"
-              @click="detailTab = 'all'"
               :class="{ selected: detailTab === 'all' }"
+              @click="detailTab = 'all'"
             >
               All
             </button>
             <button
               class="tab"
-              @click="detailTab = 'tiktok'"
               :class="{ selected: detailTab === 'tiktok' }"
+              @click="detailTab = 'tiktok'"
             >
               <Icon name="logos:tiktok-icon" />
               Tiktok
@@ -596,9 +594,9 @@ const detailTab = ref("all");
                     <div class="radio" @click="tiktokSettings[selectedVideoId].canComment = !tiktokSettings[selectedVideoId].canComment">
                       <input
                         type="radio"
+                        v-model="tiktokSettings[selectedVideoId].canComment"
                         name="comment"
                         :value="true"
-                        v-model="tiktokSettings[selectedVideoId].canComment"
                       />
                       <label for="comment">Comment</label>
                     </div>
@@ -925,7 +923,7 @@ const detailTab = ref("all");
         width: 100%;
 
         button {
-          word-wrap: 100%;
+          word-wrap: break-word;
         }
       }
     }

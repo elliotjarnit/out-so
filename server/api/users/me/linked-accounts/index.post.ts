@@ -147,9 +147,18 @@ export default defineEventHandler(async (event) => {
 
       const ttInfoData: any = await ttInfo.json();
 
+      const res = await $fetch<any>("/api/images", {
+        method: "POST",
+        body: {
+          type: "pfp",
+          url: ttInfoData.data.user.avatar_url,
+        },
+        headers: event.headers,
+      });
+
       const data = {
         name: ttInfoData.data.user.display_name,
-        picture: ttInfoData.data.user.avatar_url,
+        picture: res.url,
       };
 
       const provider = await prisma.provider.upsert({

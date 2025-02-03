@@ -1,9 +1,30 @@
 import { Upload } from "@aws-sdk/lib-storage";
-import * as imageSize from "image-size";
+import imageSize from '@coderosh/image-size';
 
 export default eventHandler(async (event) => {
   const user = await getUser(event);
-  const body = await readMultipartFormData(event);
+  let body = await readMultipartFormData(event);
+
+  if (!body) {
+    const jsonBody = await readBody(event);
+
+    if (!jsonBody) {
+      throw createError({
+        statusMessage: "Invalid body",
+        statusCode: 400,
+      });
+    }
+
+    body = [];
+    for (const key in jsonBody) {
+      if (typeof jsonBody[key] === "string") {
+        body.push({
+          name: key,
+          data: Buffer.from(jsonBody[key]),
+        });
+      }
+    }
+  }
 
   let type;
   let file;
@@ -24,6 +45,19 @@ export default eventHandler(async (event) => {
       const fileParts = item.filename?.split(".") || [];
       imageExtension = fileParts[fileParts.length - 1];
       blob = new Blob([item.data], { type: item.type });
+    } else if (item.name === "url") {
+      const url = item.data.toString();
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw createError({
+          statusMessage: "Invalid URL",
+          statusCode: 400,
+        });
+      }
+      file = await response.arrayBuffer();
+      blob = new Blob([file], { type: response.headers.get("content-type") || "" });
+      const fileParts = url.split(".")
+      imageExtension = fileParts[fileParts.length - 1].split("?")[0];
     }
   }
 
@@ -45,7 +79,7 @@ export default eventHandler(async (event) => {
   else if (type === "pfp") dbType = "PFP";
 
   const size = blob.size / 1000000;
-  const { width, height } = imageSize.default(file);
+  const { width, height } = await imageSize(file);
 
   if (!width || !height) {
     throw createError({
@@ -82,7 +116,7 @@ export default eventHandler(async (event) => {
     params: {
       Bucket: "out-images",
       Key: fileName,
-      Body: file,
+      Body: blob,
     },
   });
   await upload.done();

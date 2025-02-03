@@ -2,21 +2,10 @@
 import { DateTime } from "luxon";
 
 const props = defineProps<{
-  schedule: {
-    [date: string]: [
-      {
-        videoId: string;
-        providerId: number;
-        to: number[];
-        tags: string[];
-      },
-    ];
-  };
+  schedule: Schedule;
 }>();
 
-const colorMode = useColorMode();
-
-const { data: providers } = await useLazyFetch<Provider[]>(
+const { data: providers } = await useLazyFetch<(Provider & { count: number })[]>(
   "/api/users/me/linked-accounts",
 );
 
@@ -42,7 +31,7 @@ const fromPlatforms = computed(() => {
 
 const toPlatforms = computed(() => {
   const platforms: {
-    [id: number]: number;
+    [key: number]: number;
   } = {};
   for (const date in props.schedule) {
     for (const video of props.schedule[date]) {
@@ -57,7 +46,8 @@ const toPlatforms = computed(() => {
   }
   const provs: any = [];
   for (const id in platforms) {
-    const prov = providers.value?.find((p) => p.id == id);
+    const prov = providers.value?.find((p) => p.id === parseInt(id));
+    if (!prov) continue;
     prov.count = platforms[id];
     provs.push(prov);
   }

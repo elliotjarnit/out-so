@@ -15,6 +15,7 @@ declare interface Schedule {
     {
       videoId: string;
       to: number[];
+      providerId: number;
       tags?: string[];
       privacy?: PrivacyStatus;
       platformSpecific?: {
