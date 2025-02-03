@@ -112,7 +112,6 @@ export default defineEventHandler(async (event) => {
         grant_type: "authorization_code",
         redirect_uri: `https://${host}/link/done`,
       };
-      console.log(reqBody);
 
       const response = await fetch(
         "https://open.tiktokapis.com/v2/oauth/token/",
@@ -125,6 +124,7 @@ export default defineEventHandler(async (event) => {
         },
       );
       const tokenData: any = await response.json();
+      console.log(tokenData);
 
       // Get TikTok user info
       const ttInfo = await fetch(
