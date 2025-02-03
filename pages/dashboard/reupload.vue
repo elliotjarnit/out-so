@@ -30,7 +30,7 @@ const { data: accounts } = await useLazyFetch<
     selected: boolean;
     videoCount: number;
   })[]
->("/api/users/me/linked-accounts?videoCount=true", {
+>("/api/users/me/linked-accounts?videoCount=true&reupload=true", {
   transform: (data) => {
     if (data.length > 0) {
       return data;

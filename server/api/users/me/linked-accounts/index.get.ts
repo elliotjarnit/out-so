@@ -10,12 +10,26 @@ export default defineEventHandler(async (event) => {
     },
   });
 
-  // Add to videoCount to the query to get the video count for each provider
-  if (query.videoCount === "true") {
-    for (let i = 0; i < provList.length; i++) {
+  for (let i = 0; i < provList.length; i++) {
+    if (query.videoCount === "true") {
       (provList[i].data as Prisma.JsonObject).videoCount = await getVideoCount(
         provList[i],
       );
+    }
+
+    // Tiktok requires fetching creator info on upload
+    if (query.reupload && provList[i].type === 'TIKTOK') {
+      const token = await getAccessToken(provList[i].id);
+      const creatorInfoQuery = await fetch('https://open.tiktokapis.com/v2/post/publish/creator_info/query/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      })
+      const creatorInfo = await creatorInfoQuery.json();
+
+      provList[i].p
     }
   }
 
