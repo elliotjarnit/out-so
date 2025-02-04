@@ -11,7 +11,7 @@ if (import.meta.dev) state = `dev${state}`;
 const url = "https://www.tiktok.com/v2/auth/authorize/" +
   "?client_key=" + runtimeConfig.public.oauthTiktokClientId +
   "&redirect_uri=" + redirectURI +
-  "&scope=" + encodeURIComponent("user.info.basic,video.list,video.publish,video.upload") +
+  "&scope=" + encodeURIComponent("user.info.basic,video.list,video.publish,video.upload,user.info.stats") +
   "&state=" + state +
   "&response_type=code";
 
