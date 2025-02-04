@@ -3,13 +3,25 @@ const route = useRoute();
 
 onMounted(async () => {
   const body: any = {}
+  let state = route.query.state as string;
 
-  if (route.query.state?.startsWith('youtube')) {
+  if (state?.startsWith('dev')) {
+    state = state.replace('dev', '');
+    const url = new URL(window.location.href);
+    url.searchParams.set('state', state);
+    const path = route.path + url.search;
+
+    await navigateTo('http://localhost:3000' + path, {
+      external: true
+    });
+  }
+
+  if (state?.startsWith('youtube')) {
     body.provider = 'YOUTUBE';
     body.token = route.query.code;
-  } else if (route.query.state?.startsWith('instagram')) {
+  } else if (state?.startsWith('instagram')) {
     body.provider = 'INSTAGRAM';
-  } else if (route.query.state?.startsWith('tiktok')) {
+  } else if (state?.startsWith('tiktok')) {
     body.provider = 'TIKTOK';
     body.token = route.query.code;
   }

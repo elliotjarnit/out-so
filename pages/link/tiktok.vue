@@ -3,14 +3,16 @@ const runtimeConfig = useRuntimeConfig();
 
 const csrfState = Math.random().toString(36).substring(2);
 
-let redirectURI = runtimeConfig.public.baseURL + "/link/done";
-if (import.meta.dev) redirectURI = runtimeConfig.public.baseURL + "/link/done/dev";
+const redirectURI = runtimeConfig.public.baseURL + "/link/done";
+
+let state = `tiktok-${csrfState}`
+if (import.meta.dev) state = `dev${state}`;
 
 const url = "https://www.tiktok.com/v2/auth/authorize/" +
   "?client_key=" + runtimeConfig.public.oauthTiktokClientId +
   "&redirect_uri=" + redirectURI +
   "&scope=" + encodeURIComponent("user.info.basic,video.list,video.publish,video.upload") +
-  "&state=tiktok-" + csrfState +
+  "&state=" + state +
   "&response_type=code";
 
 await navigateTo(url, {
