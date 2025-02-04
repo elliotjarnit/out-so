@@ -74,9 +74,12 @@ export async function uploadImage(url: string, userId: number) {
       userId
     }),
     headers: {
-      Authorization: `Trigger ${process.env.TRIGGER_SECRET}`
+      Authorization: `Trigger ${process.env.API_SECRET}`
     }
   });
+  if (!res.ok) {
+    throw new Error(await res.text());
+  }
   const json = await res.json();
 
   return json.link;
