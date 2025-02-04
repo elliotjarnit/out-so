@@ -26,7 +26,7 @@ export const tiktokVideoImportTask = task({
     metadata.set("progress", 0);
     logger.info("Importing video " + payload.videoDetails.id);
 
-    const thumbnail = await uploadImage(payload.videoDetails.thumbnail);
+    const thumbnail = await uploadImage(payload.videoDetails.thumbnail, payload.user);
 
     logger.info("Creating video in database");
     const videoDB = await prisma.video.create({
