@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const route = useRoute();
-
-console.log(route.query);
+await navigateTo('http://localhost:3000' + route.fullPath);
 </script>
 
 <template>
@@ -18,5 +17,10 @@ console.log(route.query);
   height: 100vh;
   gap: 1rem;
   flex-direction: column;
+
+  font-family: Inter,sans-serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text);
 }
 </style>
