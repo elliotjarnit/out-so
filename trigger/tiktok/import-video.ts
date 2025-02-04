@@ -1,6 +1,6 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { prisma, S3, ytdl } from '../utils';
+import { prisma, S3, uploadImage, ytdl } from "../utils";
 
 export const tiktokVideoImportTask = task({
   id: "tiktok-import-video",
@@ -26,6 +26,8 @@ export const tiktokVideoImportTask = task({
     metadata.set("progress", 0);
     logger.info("Importing video " + payload.videoDetails.id);
 
+    const thumbnail = await uploadImage(payload.videoDetails.thumbnail);
+
     logger.info("Creating video in database");
     const videoDB = await prisma.video.create({
       data: {
@@ -36,7 +38,7 @@ export const tiktokVideoImportTask = task({
         },
         title: payload.videoDetails.title,
         description: payload.videoDetails.description,
-        thumbnail: payload.videoDetails.thumbnail,
+        thumbnail: thumbnail,
         tags: ['out.so'],
         form: "SHORT",
         uploadedTo: [

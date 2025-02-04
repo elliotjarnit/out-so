@@ -65,6 +65,23 @@ export async function refreshTokenFromProvider(providerId: number) {
   return refreshToken(provider.type, provider.refreshToken);
 }
 
+export async function uploadImage(url: string, userId: string) {
+  const res = await fetch(`${process.env.API_BASE_URL}/images`, {
+    method: "POST",
+    body: JSON.stringify({
+      type: "thumbnail",
+      url,
+      userId
+    }),
+    headers: {
+      Authorization: `Trigger ${process.env.TRIGGER_SECRET}`
+    }
+  });
+  const json = await res.json();
+
+  return json.link;
+}
+
 export async function refreshToken(
   type: "YOUTUBE" | "TIKTOK" | "INSTAGRAM",
   refreshToken: string,

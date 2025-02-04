@@ -124,7 +124,6 @@ export default defineEventHandler(async (event) => {
         },
       );
       const tokenData: any = await response.json();
-      console.log(tokenData);
 
       // Get TikTok user info
       const ttInfo = await fetch(

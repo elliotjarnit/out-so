@@ -2,9 +2,7 @@ import { Upload } from "@aws-sdk/lib-storage";
 import imageSize from '@coderosh/image-size';
 
 export default eventHandler(async (event) => {
-  const user = await getUser(event);
   let body = await readMultipartFormData(event);
-
   if (!body) {
     const jsonBody = await readBody(event);
 
@@ -24,6 +22,38 @@ export default eventHandler(async (event) => {
         });
       }
     }
+  }
+
+  let userId;
+  const authHeader = event.headers.get('Authorization')
+  if (authHeader?.startsWith('Trigger ')) {
+    const secret = authHeader.split('Trigger ')[1];
+    if (secret !== process.env.TRIGGER_SECRET) {
+      throw createError({
+        statusMessage: "Invalid secret",
+        statusCode: 401,
+      });
+    }
+
+    const id = body.find((item) => item.name === 'userId')?.data.toString();
+    if (!id) {
+      throw createError({
+        statusMessage: "Invalid user",
+        statusCode: 400,
+      });
+    }
+
+    userId = parseInt(id);
+  } else {
+    const user = await getUser(event);
+    userId = user.id;
+  }
+
+  if (!userId) {
+    throw createError({
+      statusMessage: "Invalid user",
+      statusCode: 400,
+    });
   }
 
   let type;
@@ -99,7 +129,7 @@ export default eventHandler(async (event) => {
     data: {
       user: {
         connect: {
-          id: user.id,
+          id: userId,
         },
       },
       type: dbType,
