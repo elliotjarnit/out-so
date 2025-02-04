@@ -31,14 +31,6 @@ export default defineEventHandler(async (event) => {
 
       if (creatorInfo.error.code && creatorInfo.error.code !== 'ok') continue;
 
-      provList[i].data.permissions = {
-        privacy_level_options: creatorInfo.data.privacy_level_options,
-        comment_disabled: creatorInfo.data.comment_disabled,
-        duet_disabled: creatorInfo.data.duet_disabled,
-        stitch_disabled: creatorInfo.data.stitch_disabled,
-        max_video_post_duration_sec: creatorInfo.data.max_video_post_duration_sec,
-      }
-
       provList[i].data.name = creatorInfo.data.creator_nickname;
 
       await prisma.provider.update({
@@ -46,11 +38,17 @@ export default defineEventHandler(async (event) => {
           id: provList[i].id
         },
         data: {
-          data: {
-            name: creatorInfo.data.creator_nickname,
-          }
+          data: provList[i].data
         }
       })
+
+      provList[i].data.permissions = {
+        privacy_level_options: creatorInfo.data.privacy_level_options,
+        comment_disabled: creatorInfo.data.comment_disabled,
+        duet_disabled: creatorInfo.data.duet_disabled,
+        stitch_disabled: creatorInfo.data.stitch_disabled,
+        max_video_post_duration_sec: creatorInfo.data.max_video_post_duration_sec,
+      }
     }
   }
 
