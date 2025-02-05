@@ -35,7 +35,7 @@ export default eventHandler(async (event) => {
       });
     }
 
-    const id = body.find((item) => item.name === 'userId')?.data.toString();
+    const id = body.find((item) => item.name === 'userId')
     if (!id) {
       throw createError({
         statusMessage: "Invalid user",
@@ -43,7 +43,8 @@ export default eventHandler(async (event) => {
       });
     }
 
-    userId = parseInt(id);
+
+    userId = parseInt(id.data.toString());
   } else {
     const user = await getUser(event);
     userId = user.id;
