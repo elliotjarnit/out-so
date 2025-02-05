@@ -69,12 +69,12 @@ export async function uploadImage(url: string, userId: number) {
   const res = await fetch(`${process.env.API_BASE_URL}/images`, {
     method: "POST",
     body: JSON.stringify({
-      userId: userId.toString(),
+      userId,
       type: "thumbnail",
-      url: url,
+      url,
     }),
     headers: {
-      Authorization: `Trigger ${process.env.API_SECRET}`
+      'Authorization': `Trigger ${process.env.API_SECRET}`
     }
   });
   if (!res.ok) {
