@@ -70,8 +70,8 @@ export async function uploadImage(url: string, userId: number) {
     method: "POST",
     body: JSON.stringify({
       type: "thumbnail",
-      url,
-      userId
+      url: url,
+      userId: userId.toString(),
     }),
     headers: {
       Authorization: `Trigger ${process.env.API_SECRET}`
@@ -81,7 +81,6 @@ export async function uploadImage(url: string, userId: number) {
     throw new Error(await res.text());
   }
   const json = await res.json();
-  console.log(json)
 
   return json.link;
 }
