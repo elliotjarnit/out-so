@@ -37,6 +37,7 @@ export default eventHandler(async (event) => {
     }
 
     userId = parseInt(body.userId);
+    console.log(userId);
   } else {
     const user = await getUser(event);
     userId = user.id;
