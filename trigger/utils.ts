@@ -66,6 +66,7 @@ export async function refreshTokenFromProvider(providerId: number) {
 }
 
 export async function uploadImage(url: string, userId: number) {
+  console.log(url, userId);
   const res = await fetch(`${process.env.API_BASE_URL}/images`, {
     method: "POST",
     body: JSON.stringify({
@@ -82,7 +83,7 @@ export async function uploadImage(url: string, userId: number) {
   }
   const json = await res.json();
 
-  return json.link;
+  return json.link as string;
 }
 
 export async function refreshToken(
