@@ -23,6 +23,8 @@ export default eventHandler(async (event) => {
     }
   }
 
+  console.log(body);
+
   let userId;
   const authHeader = event.headers.get('Authorization')
   if (authHeader?.startsWith('Trigger ')) {
