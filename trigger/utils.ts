@@ -81,6 +81,7 @@ export async function uploadImage(url: string, userId: number) {
     throw new Error(await res.text());
   }
   const json = await res.json();
+  console.log(json)
 
   return json.link;
 }
