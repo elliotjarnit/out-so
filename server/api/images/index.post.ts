@@ -34,8 +34,9 @@ export default eventHandler(async (event) => {
         statusCode: 401,
       });
     }
-
+    console.log(body)
     const id = body.find((item) => item.name === 'userId')
+    console.log(id)
     if (!id) {
       throw createError({
         statusMessage: "Invalid user",
@@ -43,8 +44,8 @@ export default eventHandler(async (event) => {
       });
     }
 
-
     userId = parseInt(id.data.toString());
+    console.log(userId)
   } else {
     const user = await getUser(event);
     userId = user.id;
