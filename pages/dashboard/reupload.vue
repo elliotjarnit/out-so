@@ -377,8 +377,15 @@ const permissionsCombined = computed(() => {
   const permissions: any = tiktokAccounts[0]?.permissions || {};
   for (const account of selectedAccounts.value) {
     for (const permission in account.permissions) {
-      if (account.permissions[permission]) {
+      if (typeof account.permissions[permission] === "boolean") {
         permissions[permission] = true;
+      } else if (typeof account.permissions[permission] === "object") {
+        permissions[permission] = {
+          ...permissions[permission],
+          ...account.permissions[permission],
+        };
+      } else {
+        permissions[permission] = account.permissions[permission];
       }
     }
   }
@@ -604,6 +611,12 @@ const permissionsCombined = computed(() => {
             <div v-else-if="detailTab === 'tiktok'" class="tiktok-tab">
               <div class="settings">
                 <div class="setting-cont">
+                  <UISelectDropdown
+                    :options="['Public', 'Mutual Friends', 'Private']"
+                    placeholder="Select Privacy"
+                  />
+                </div>
+                <div class="setting-cont">
                   <span class="setting-title">Allow users to</span>
                   <div class="radio-options">
                     <div
@@ -695,10 +708,21 @@ const permissionsCombined = computed(() => {
                     />
                   </div>
                   <span class="setting-desc">You are promoting another brand or a third party. This content will be classified as Branded Content.</span>
-                  <span class="setting-desc">By posting, you agree to
+                  <span v-if="tiktokSettings[selectedVideoId].organicBranding && !tiktokSettings[selectedVideoId].brandedContent" class="setting-desc">
+                    By posting, you agree to TikTok's
                     <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
-                      TikTok's Music Usage Confirmation.
+                      Music Usage Confirmation.
                     </a>
+                  </span>
+                  <span v-else-if="tiktokSettings[selectedVideoId].brandedContent" class="setting-desc">
+                    By posting, you agree to TikTok's
+                    <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank">
+                      Branded Content Policy
+                    </a>
+                    and
+                    <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
+                      Music Usage Confirmation
+                    </a>.
                   </span>
                 </div>
               </div>
