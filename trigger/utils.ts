@@ -1,11 +1,22 @@
 import type { Prisma } from "@prisma/client";
 import { PrismaClient } from "@prisma/client";
 import { S3Client } from "@aws-sdk/client-s3";
-import { platform } from "node:os";
-// @ts-expect-error Package is not typed
-import { BcDLP } from "bc-dlp";
+import ytdl from '@distube/ytdl-core';
 
-export const ytdl = new BcDLP('yt-dlp');
+const agent = ytdl.createProxyAgent({
+  uri: process.env.PROXY_ENDPOINT ?? "",
+})
+
+export function getVideoSteam(url: string, token: string) {
+  return ytdl(url, {
+    agent,
+    requestOptions: {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      }
+    }
+  });
+}
 
 export const prisma = new PrismaClient();
 
