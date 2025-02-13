@@ -74,10 +74,6 @@ function getAccountsForPlatform(platform: string) {
 
 async function next() {
   stage.value++;
-
-  if (stage.value === 3) {
-    await startImport();
-  }
 }
 
 async function startImport() {
@@ -205,6 +201,9 @@ async function startImport() {
         <span v-if="stage === 2" class="disclaimer">
           Select and import videos from your connected accounts.
         </span>
+        <div v-if="stage === 3">
+          <UIButton color="dark" @click="startImport">Start Import</UIButton>
+        </div>
       </div>
     </div>
   </UIModal>

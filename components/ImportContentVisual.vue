@@ -12,20 +12,22 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
     <div class="dot-array top-left" />
     <div class="content">
       <div class="import-from">
-        <PlatformCircle v-for="account in props.accounts" :key="account.data.name" class="account" :picture="account.data.picture" :type="account.type" />
-      </div>
-      <div class="lines">
-        <div class="lines-down">
-          <div v-for="(account, index) in props.accounts" class="line" :class="{'long': (totalAccounts % 2) !== 0 && (index + 1) === Math.ceil(totalAccounts / 2)}" :key="account.data.name">
-            <div class="line-down" />
-          </div>
-        </div>
-        <div class="lines-across" v-if="totalAccounts !== 1">
-          <div class="line-across" />
-        </div>
-        <div class="lines-down lines-last" v-if="totalAccounts % 2 === 0">
-          <div class="line">
-            <div class="line-down" />
+        <div class="import-from-accounts">
+          <PlatformCircle v-for="account in props.accounts" :key="account.data.name" class="account" :picture="account.data.picture" :type="account.type" />
+          <div class="lines">
+            <div class="lines-down">
+              <div v-for="(account, index) in props.accounts" class="line" :class="{'long': (totalAccounts % 2) !== 0 && (index + 1) === Math.ceil(totalAccounts / 2)}" :key="account.data.name">
+                <div class="line-down" />
+              </div>
+            </div>
+            <div class="lines-across" v-if="totalAccounts !== 1">
+              <div class="line-across" />
+            </div>
+            <div class="lines-down lines-last" v-if="totalAccounts % 2 === 0">
+              <div class="line">
+                <div class="line-down" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -48,6 +50,7 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
   border: 2px solid var(--border);
   border-radius: 36px;
   position: relative;
+  aspect-ratio: 1;
 
   .dot-array {
     background: transparent;
@@ -76,65 +79,16 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
     gap: 1rem;
     display: flex;
     flex-direction: column;
+    height: 100%;
+    justify-content: center;
 
     .import-from {
       display: flex;
-      gap: 2rem;
       justify-content: center;
-    }
 
-    .lines {
-      position: relative;
-
-      .lines-down {
+      .import-from-accounts {
         display: flex;
-        gap: 2rem;
-        justify-content: center;
-
-        .line {
-          height: 30px;
-          position: relative;
-          width: 70px;
-
-          display: flex;
-          justify-content: center;
-
-          .line-down {
-            width: 10px;
-            height: 100%;
-            border-radius: 5px;
-            border: 2px solid var(--opposite);
-            position: absolute;
-            bottom: 0;
-          }
-
-          &.long {
-            height: 80px;
-          }
-        }
-      }
-
-      .lines-across {
-        width: 100%;
-        height: 10px;
-        padding: 0 30px;
-        position: absolute;
-        top: 20px;
-
-        .line-across {
-          width: 100%;
-          height: 100%;
-          border-radius: 5px;
-          border: 2px solid var(--opposite);
-        }
-      }
-
-      .lines-last {
-        margin-top: -10px;
-
-        .line {
-          height: 50px;
-        }
+        gap: 32px;
       }
     }
 
@@ -143,6 +97,7 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
       flex-direction: column;
       gap: 0.5rem;
       align-items: center;
+      margin-top: 96px;
 
       img {
         width: 20px;
@@ -162,6 +117,62 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
       .small {
         font-size: 0.6rem;
       }
+    }
+  }
+}
+
+.lines {
+  position: absolute;
+  transform: translateY(calc(100% + 16px));
+
+  .lines-down {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+
+    .line {
+      height: 30px;
+      position: relative;
+      width: 70px;
+
+      display: flex;
+      justify-content: center;
+
+      .line-down {
+        width: 10px;
+        height: 100%;
+        border-radius: 5px;
+        border: 2px solid var(--opposite);
+        position: absolute;
+        bottom: 0;
+      }
+
+      &.long {
+        height: 80px;
+      }
+    }
+  }
+
+  .lines-across {
+    width: 100%;
+    height: 10px;
+    padding: 0 30px;
+    position: absolute;
+    top: 20px;
+
+    .line-across {
+      width: 100%;
+      height: 100%;
+      border-radius: 5px;
+      border: 2px solid var(--opposite);
+    }
+  }
+
+  .lines-last {
+    margin-top: -10px;
+
+    .line {
+      height: 50px;
     }
   }
 }

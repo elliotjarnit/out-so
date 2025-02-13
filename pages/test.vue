@@ -1,13 +1,23 @@
 <script setup lang="ts">
-import ImportModal from "~/components/dashboard/ImportModal.vue";
-
 const open = ref(true);
+
+const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
+  "/api/users/me/linked-accounts?videoCount=true",
+  {
+    transform: (data) => {
+      if (data.length > 0) {
+        return [...data, ...data];
+      }
+      return [];
+    },
+  },
+);
 </script>
 
 <template>
   <div class="main">
     <div class="calendar">
-      <ImportModal v-model="open" />
+      <ImportContentVisual :accounts="accounts" />
     </div>
   </div>
 </template>
@@ -23,5 +33,8 @@ const open = ref(true);
 .calendar {
   width: 80%;
   height: 60%;
+  display: flex;
+  align-content: center;
+  justify-content: center;
 }
 </style>
