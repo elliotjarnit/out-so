@@ -124,7 +124,7 @@ const sidebarExtended = ref(false);
   display: flex;
   border-bottom: 2px solid var(--border);
   width: 100%;
-  background-color: var(--primary);
+  background-color: var(--background);
   padding: 0.75rem;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
@@ -214,7 +214,7 @@ const sidebarExtended = ref(false);
   flex-direction: column;
   width: 15rem;
   height: calc(100vh - 66px);
-  background-color: var(--primary);
+  background-color: var(--background);
   border-right: 2px solid var(--border);
   position: relative;
 }
