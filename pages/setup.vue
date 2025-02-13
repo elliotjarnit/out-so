@@ -394,7 +394,6 @@ async function next() {
 
       span {
         color: var(--text);
-        font-family: Inter;
         font-size: 1.8rem;
         font-weight: 600;
       }

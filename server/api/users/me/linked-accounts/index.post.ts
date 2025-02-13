@@ -61,9 +61,18 @@ export default defineEventHandler(async (event) => {
 
       const ytInfoData: any = await ytInfo.json();
 
+      const res = await $fetch<any>("/api/images", {
+        method: "POST",
+        body: {
+          type: "pfp",
+          url: ytInfoData.items[0].snippet.thumbnails.default.url,
+        },
+        headers: event.headers,
+      });
+
       const data: any = {
         name: ytInfoData.items[0].snippet.title,
-        picture: ytInfoData.items[0].snippet.thumbnails.default.url,
+        picture: res.link,
       };
 
       // Link account to user
