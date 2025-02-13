@@ -114,7 +114,7 @@ function hideTagInput() {
     .tag-text {
       font-size: 0.9rem;
       font-weight: 400;
-      color: var(--text2)
+      color: var(--text2);
 
       input {
         border: none;
