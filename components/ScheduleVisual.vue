@@ -144,7 +144,6 @@ const totalDays = computed(() => {
     justify-content: center;
     align-items: center;
     width: 100%;
-    background-color: (var(--secondary));
     border-top-left-radius: 24px;
     border-top-right-radius: 24px;
     gap: 8px;
