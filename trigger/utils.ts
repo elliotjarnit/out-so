@@ -5,11 +5,7 @@ import { platform } from "node:os";
 // @ts-expect-error Package is not typed
 import { BcDLP } from "bc-dlp";
 
-let ytPath = "/usr/bin/yt-dlp";
-if (platform() === "darwin") {
-  ytPath = `/opt/homebrew/bin/yt-dlp`;
-}
-export const ytdl = new BcDLP(ytPath);
+export const ytdl = new BcDLP('yt-dlp');
 
 export const prisma = new PrismaClient();
 
