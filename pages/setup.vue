@@ -342,14 +342,19 @@ async function next() {
 
 <style scoped lang="scss">
 .setup {
-  padding: 0 8rem;
+  padding: 0 8rem 3rem 8rem;
   display: flex;
   justify-content: center;
   align-items: start;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
+  height: fit-content;
   gap: 3rem;
-  padding-bottom: 3rem;
+  overflow-y: auto;
+
+  @media (max-width: 768px) {
+    padding: 32px 0;
+  }
 }
 
 .main {
@@ -361,6 +366,10 @@ async function next() {
   width: 100%;
   height: 100%;
 
+  @media (max-width: 768px) {
+    text-align: center;
+  }
+
   .info {
     display: flex;
     flex-direction: column;
@@ -369,11 +378,19 @@ async function next() {
     gap: 2rem;
     min-height: 160px;
 
+    @media (max-width: 768px) {
+      align-items: center;
+    }
+
     .welcome {
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: start;
+
+      @media (max-width: 768px) {
+        align-items: center;
+      }
 
       span {
         color: var(--text);
@@ -412,6 +429,11 @@ async function next() {
       width: 13rem;
       height: 13rem;
     }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: 1rem;
+    }
   }
 
   .actions {
@@ -430,6 +452,12 @@ async function next() {
       gap: 0.7rem;
       align-self: end;
       margin-left: auto;
+
+      @media (max-width: 768px) {
+        align-self: center;
+        margin: 0 auto;
+        align-items: center;
+      }
 
       .next-button {
         padding-left: 4rem;
