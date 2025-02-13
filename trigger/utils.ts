@@ -69,12 +69,12 @@ export async function uploadImage(url: string, userId: number) {
   const res = await fetch(`${process.env.API_BASE_URL}/images`, {
     method: "POST",
     body: JSON.stringify({
+      userId,
       type: "thumbnail",
       url,
-      userId
     }),
     headers: {
-      Authorization: `Trigger ${process.env.API_SECRET}`
+      'Authorization': `Trigger ${process.env.API_SECRET}`
     }
   });
   if (!res.ok) {
@@ -82,7 +82,7 @@ export async function uploadImage(url: string, userId: number) {
   }
   const json = await res.json();
 
-  return json.link;
+  return json.link as string;
 }
 
 export async function refreshToken(

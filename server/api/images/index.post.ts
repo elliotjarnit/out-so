@@ -2,27 +2,28 @@ import { Upload } from "@aws-sdk/lib-storage";
 import imageSize from '@coderosh/image-size';
 
 export default eventHandler(async (event) => {
-  let body = await readMultipartFormData(event);
+  let body = await readBody(event);
   if (!body) {
-    const jsonBody = await readBody(event);
+    const formBody = await readMultipartFormData(event);
 
-    if (!jsonBody) {
+    if (!formBody) {
       throw createError({
         statusMessage: "Invalid body",
         statusCode: 400,
       });
     }
 
-    body = [];
-    for (const key in jsonBody) {
-      if (typeof jsonBody[key] === "string") {
-        body.push({
-          name: key,
-          data: Buffer.from(jsonBody[key]),
-        });
+    body = {};
+    for (const item of body || []) {
+      if (item.type === "text") {
+        body[item.name] = item.data.toString();
+      } else {
+        body[item.name] = item;
       }
     }
   }
+
+  console.log(body);
 
   let userId;
   const authHeader = event.headers.get('Authorization')
@@ -35,15 +36,12 @@ export default eventHandler(async (event) => {
       });
     }
 
-    const id = body.find((item) => item.name === 'userId')?.data.toString();
-    if (!id) {
-      throw createError({
-        statusMessage: "Invalid user",
-        statusCode: 400,
-      });
+    console.log(body.userId);
+    console.log(body['userId']);
+    for (const key in body) {
+      console.log(key);
     }
-
-    userId = parseInt(id);
+    userId = parseInt(body.userId);
   } else {
     const user = await getUser(event);
     userId = user.id;
@@ -56,39 +54,34 @@ export default eventHandler(async (event) => {
     });
   }
 
-  let type;
+  const type = body.type;
   let file;
   let blob;
   let imageExtension;
 
-  for (const item of body || []) {
-    if (item.name === "type") {
-      type = item.data.toString();
-    } else if (item.name === "file") {
-      file = item.data;
-      if (!item.type?.startsWith("image/")) {
-        throw createError({
-          statusMessage: "File must be an image",
-          statusCode: 400,
-        });
-      }
-      const fileParts = item.filename?.split(".") || [];
-      imageExtension = fileParts[fileParts.length - 1];
-      blob = new Blob([item.data], { type: item.type });
-    } else if (item.name === "url") {
-      const url = item.data.toString();
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw createError({
-          statusMessage: "Invalid URL",
-          statusCode: 400,
-        });
-      }
-      file = await response.arrayBuffer();
-      blob = new Blob([file], { type: response.headers.get("content-type") || "" });
-      const fileParts = url.split(".")
-      imageExtension = fileParts[fileParts.length - 1].split("?")[0];
+  if (body.file) {
+    file = body.file.data;
+    if (!body.file.type?.startsWith("image/")) {
+      throw createError({
+        statusMessage: "File must be an image",
+        statusCode: 400,
+      });
     }
+    const fileParts = body.file.filename?.split(".") || [];
+    imageExtension = fileParts[fileParts.length - 1];
+    blob = new Blob([body.file.data], { type: body.file.type });
+  } else if (body.url) {
+    const response = await fetch(body.url);
+    if (!response.ok) {
+      throw createError({
+        statusMessage: "Invalid URL",
+        statusCode: 400,
+      });
+    }
+    file = await response.arrayBuffer();
+    blob = new Blob([file], { type: response.headers.get("content-type") || "" });
+    const fileParts = body.url.split(".")
+    imageExtension = fileParts[fileParts.length - 1].split("?")[0];
   }
 
   if (
