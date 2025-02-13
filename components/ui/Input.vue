@@ -26,7 +26,6 @@ const model = defineModel<string>()
 </template>
 
 <style scoped lang="scss">
-
 .input-cont {
   display: flex;
   flex-direction: column;

@@ -21,7 +21,7 @@ const route = useRoute();
   </div>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .page {
   display: flex;
   gap: 0;
