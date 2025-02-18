@@ -77,6 +77,7 @@ export default defineEventHandler(async (event) => {
     mode: 'subscription',
     success_url: runtimeConfig.public.baseURL + '/payments/success',
     cancel_url: runtimeConfig.public.baseURL + '/payments/cancel',
+    automatic_tax: true
   });
 
   if (!session || !session.url) {
