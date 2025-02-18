@@ -1,0 +1,129 @@
+import { useServerStripe } from "#stripe/server";
+
+const runtimeConfig = useRuntimeConfig();
+
+const creatorPlanId = "prod_RnGS3IgxGxB6z3";
+
+export default defineEventHandler(async (event) => {
+  const stripe = await useServerStripe(event);
+  const sig = event.headers.get("stripe-signature");
+  const body = await readBody(event);
+
+  if (!sig) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Stripe signature is required",
+    });
+  }
+
+  let stripeEvent;
+  try {
+    stripeEvent = stripe.webhooks.constructEvent(body, sig, runtimeConfig.private.stripeWebhookSecret);
+  } catch (err) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Invalid stripe signature",
+    });
+  }
+
+  switch (stripeEvent.type) {
+    case "customer.subscription.created": {
+      const subscription = stripeEvent.data.object as any;
+      const user = await prisma.user.findUnique({
+        where: {
+          stripeCustomerId: subscription.customer as string,
+        },
+      });
+
+      if (!user) {
+        throw createError({
+          statusCode: 404,
+          statusMessage: "User not found",
+        });
+      }
+
+      const plan = subscription.items.data[0].price.product;
+
+      if (plan === creatorPlanId) {
+        await prisma.user.update({
+          where: {
+            id: user.id,
+          },
+          data: {
+            plan: "CREATOR",
+            stripePriceId: subscription.items.data[0].price.id,
+          },
+        });
+      }
+      break;
+    }
+
+    case "customer.subscription.deleted": {
+      const subscription = stripeEvent.data.object as any;
+      const user = await prisma.user.findUnique({
+        where: {
+          stripeCustomerId: subscription.customer as string,
+        },
+      });
+
+      if (!user) {
+        throw createError({
+          statusCode: 404,
+          statusMessage: "User not found",
+        });
+      }
+
+      const plan = subscription.items.data[0].price.product;
+
+      if (plan === creatorPlanId) {
+        await prisma.user.update({
+          where: {
+            id: user.id,
+          },
+          data: {
+            plan: "FREE",
+            stripePriceId: null,
+          },
+        });
+      }
+      break;
+    }
+
+    case "customer.subscription.updated": {
+      const subscription = stripeEvent.data.object as any;
+      const user = await prisma.user.findUnique({
+        where: {
+          stripeCustomerId: subscription.customer as string,
+        },
+      });
+
+      if (!user) {
+        throw createError({
+          statusCode: 404,
+          statusMessage: "User not found",
+        });
+      }
+
+      const plan = subscription.items.data[0].price.product;
+
+      if (plan === creatorPlanId) {
+        await prisma.user.update({
+          where: {
+            id: user.id,
+          },
+          data: {
+            stripePriceId: subscription.items.data[0].price.id,
+          },
+        });
+      }
+      break;
+    }
+
+    default:
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Invalid event type",
+      });
+  }
+
+});

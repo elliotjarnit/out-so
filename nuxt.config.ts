@@ -111,6 +111,7 @@ export default defineNuxtConfig({
       awsKey: process.env.AWS_KEY,
       awsSecret: process.env.AWS_SECRET,
       cfBucket: process.env.CF_BUCKET,
+      stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
     },
   },
 

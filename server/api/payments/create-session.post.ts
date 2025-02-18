@@ -11,6 +11,12 @@ export default defineEventHandler(async (event) => {
   const stripe = await useServerStripe(event);
   const body = await readBody(event);
 
+  let userObj = await prisma.user.findUnique({
+    where: {
+      id: user.id,
+    }
+  });
+
   if (!body?.subscription) {
     throw createError({
       statusCode: 400,
@@ -34,6 +40,7 @@ export default defineEventHandler(async (event) => {
         quantity: 1,
       },
     ],
+    customer: userObj?.stripeCustomerId || undefined,
     mode: 'subscription',
     success_url: runtimeConfig.public.baseURL + '/payments/success',
     cancel_url: runtimeConfig.public.baseURL + '/payments/cancel',
@@ -46,5 +53,18 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  await sendRedirect(event, session.url);
+  if (session.customer !== userObj?.stripeCustomerId) {
+    await prisma.user.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        stripeCustomerId: session.customer as string,
+      }
+    });
+  }
+
+  return {
+    url: session.url,
+  }
 });
