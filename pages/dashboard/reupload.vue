@@ -391,6 +391,8 @@ const permissionsCombined = computed(() => {
   }
   return permissions;
 });
+
+const discloseTiktok = ref(false);
 </script>
 
 <template>
@@ -670,65 +672,84 @@ const permissionsCombined = computed(() => {
                   </div>
                 </div>
                 <div class="setting-cont">
-                  <span class="setting-title">Disclose video content</span>
+                  <div class="radio">
+                    <span class="setting-title">Disclose video content</span>
+                    <input
+                      v-model="discloseTiktok"
+                      type="checkbox"
+                    />
+                  </div>
                   <div v-if="tiktokSettings[selectedVideoId].brandedContent || tiktokSettings[selectedVideoId].organicBranding" class="disclaimer">
                     <IconDisclaimerWarning />
-                    Your photo/video will be labeled as 'Promotional content'.
+                    {{
+                      'Your photo/video will be labeled as' +
+                      tiktokSettings[selectedVideoId].organicBranding && !tiktokSettings[selectedVideoId].brandedContent ?
+                      '\'Promotional content\'.' :
+                        '\'Paid partnership\'.'
+                    }}
                   </div>
-                  <span class="setting-desc">Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.</span>
-                  <div class="radio">
-                    <span class="setting-title" style="margin-right: 8px;">Your brand</span>
-                    <input
-                      v-model="tiktokSettings[selectedVideoId].organicBranding"
-                      type="radio"
-                      name="organic"
-                      :value="true"
-                      @click="() => {
-                        tiktokSettings[selectedVideoId].organicBranding = !tiktokSettings[selectedVideoId].organicBranding;
-                        if (tiktokSettings[selectedVideoId].organicBranding) {
-                          tiktokSettings[selectedVideoId].brandedContent = false;
-                        }
-                      }"
-                    />
-                  </div>
-                  <span class="setting-desc">You are promoting yourself or your own business. This content will be classified as Brand Organic.</span>
-                  <div class="radio">
-                    <span class="setting-title" style="margin-right: 8px;">Branded content</span>
-                    <input
-                      v-model="tiktokSettings[selectedVideoId].brandedContent"
-                      type="radio"
-                      name="branded"
-                      :value="true"
-                      @click="() => {
-                        tiktokSettings[selectedVideoId].brandedContent = !tiktokSettings[selectedVideoId].brandedContent;
-                        if (tiktokSettings[selectedVideoId].brandedContent) {
-                          tiktokSettings[selectedVideoId].organicBranding = false;
-                        }
-                      }"
-                    />
-                  </div>
-                  <span class="setting-desc">You are promoting another brand or a third party. This content will be classified as Branded Content.</span>
-                  <span v-if="tiktokSettings[selectedVideoId].organicBranding && !tiktokSettings[selectedVideoId].brandedContent" class="setting-desc">
-                    By posting, you agree to TikTok's
-                    <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
-                      Music Usage Confirmation.
-                    </a>
-                  </span>
-                  <span v-else-if="tiktokSettings[selectedVideoId].brandedContent" class="setting-desc">
-                    By posting, you agree to TikTok's
-                    <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank">
-                      Branded Content Policy
-                    </a>
-                    and
-                    <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
-                      Music Usage Confirmation
-                    </a>.
-                  </span>
+                  <template v-if="discloseTiktok">
+                    <span class="setting-desc">Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.</span>
+                    <div class="radio">
+                      <span class="setting-title" style="margin-right: 8px;">Your brand</span>
+                      <input
+                        v-model="tiktokSettings[selectedVideoId].organicBranding"
+                        type="radio"
+                        name="organic"
+                        :value="true"
+                        @click="() => {
+                          tiktokSettings[selectedVideoId].organicBranding = !tiktokSettings[selectedVideoId].organicBranding;
+                          if (tiktokSettings[selectedVideoId].organicBranding) {
+                            tiktokSettings[selectedVideoId].brandedContent = false;
+                          }
+                        }"
+                      />
+                    </div>
+                    <span class="setting-desc">You are promoting yourself or your own business. This content will be classified as Brand Organic.</span>
+                    <div class="radio">
+                      <span class="setting-title" style="margin-right: 8px;">Branded content</span>
+                      <input
+                        v-model="tiktokSettings[selectedVideoId].brandedContent"
+                        type="radio"
+                        name="branded"
+                        :value="true"
+                        @click="() => {
+                          tiktokSettings[selectedVideoId].brandedContent = !tiktokSettings[selectedVideoId].brandedContent;
+                          if (tiktokSettings[selectedVideoId].brandedContent) {
+                            tiktokSettings[selectedVideoId].organicBranding = false;
+                          }
+                        }"
+                      />
+                    </div>
+                    <span class="setting-desc">You are promoting another brand or a third party. This content will be classified as Branded Content.</span>
+                    <span v-if="tiktokSettings[selectedVideoId].organicBranding && !tiktokSettings[selectedVideoId].brandedContent" class="setting-desc">
+                      By posting, you agree to TikTok's
+                      <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
+                        Music Usage Confirmation.
+                      </a>
+                    </span>
+                    <span v-else-if="tiktokSettings[selectedVideoId].brandedContent" class="setting-desc">
+                      By posting, you agree to TikTok's
+                      <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank">
+                        Branded Content Policy
+                      </a>
+                      and
+                      <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
+                        Music Usage Confirmation
+                      </a>.
+                    </span>
+                  </template>
                 </div>
               </div>
             </div>
             <div class="actions">
-              <UIButton color="dark" @click="nextDetailPage"> Next </UIButton>
+              <UIButton
+                color="dark"
+                @click="nextDetailPage"
+                :disabled="discloseTiktok && !tiktokSettings[selectedVideoId].organicBranding && !tiktokSettings[selectedVideoId].brandedContent"
+              >
+                Next
+              </UIButton>
               <UIButton color="light" @click="previousDetailPage">
                 Back
               </UIButton>

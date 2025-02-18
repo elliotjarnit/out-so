@@ -3,13 +3,13 @@ import { PrismaClient } from "@prisma/client";
 import { S3Client } from "@aws-sdk/client-s3";
 import ytdl from '@distube/ytdl-core';
 
-const agent = ytdl.createProxyAgent({
-  uri: process.env.PROXY_ENDPOINT ?? "",
-})
+// const agent = ytdl.createProxyAgent({
+//   uri: process.env.PROXY_ENDPOINT ?? "",
+// })
 
 export function getVideoSteam(url: string, token: string) {
   return ytdl(url, {
-    agent,
+    // agent,
     requestOptions: {
       headers: {
         Authorization: `Bearer ${token}`,
