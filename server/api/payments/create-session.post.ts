@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const discounts = [
+  let discounts = [
     // Launch discount - 50% off
     {
       coupon: 'qY4hSyt2',
@@ -57,9 +57,11 @@ export default defineEventHandler(async (event) => {
 
   if (runtimeConfig.public.baseURL.includes('dev.out.so')) {
     // Dev discount - 100% off
-    discounts.push({
-      coupon: 'qY3g52Hd',
-    });
+    discounts = [
+      {
+        coupon: 'qY3g52Hd',
+      }
+    ]
   }
 
 
