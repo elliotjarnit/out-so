@@ -16,7 +16,12 @@ export default defineNuxtConfig({
   ],
 
   stripe: {
-
+    server: {
+      key: process.env.STRIPE_SECRET_KEY,
+    },
+    client: {
+      key: process.env.STRIPE_PUBLIC_KEY,
+    },
   },
 
   imports: {
