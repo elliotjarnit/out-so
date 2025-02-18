@@ -7,7 +7,7 @@ const creatorPlanId = "prod_RnGS3IgxGxB6z3";
 export default defineEventHandler(async (event) => {
   const stripe = await useServerStripe(event);
   const sig = event.headers.get("stripe-signature");
-  const body = await readBody(event);
+  const body = await readRawBody(event);
 
   if (!sig) {
     throw createError({
