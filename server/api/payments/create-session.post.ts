@@ -52,6 +52,8 @@ export default defineEventHandler(async (event) => {
     cancel_url: runtimeConfig.public.baseURL + '/payments/cancel',
   });
 
+  console.log(session);
+
   if (!session || !session.url) {
     throw createError({
       statusCode: 500,
