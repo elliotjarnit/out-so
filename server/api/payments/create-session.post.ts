@@ -17,6 +17,21 @@ export default defineEventHandler(async (event) => {
     }
   });
 
+  if (!userObj?.stripeCustomerId) {
+    const stripeCustomer = await stripe.customers.create({
+      email: user.email,
+    });
+
+    userObj = await prisma.user.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        stripeCustomerId: stripeCustomer.id,
+      },
+    });
+  }
+
   if (!body?.subscription) {
     throw createError({
       statusCode: 400,
@@ -34,16 +49,16 @@ export default defineEventHandler(async (event) => {
   }
 
   const session = await stripe.checkout.sessions.create({
-    line_items: [
-      {
-        price: priceId,
-        quantity: 1,
-      },
-    ],
     // Launch discount - 50% off
     discounts: [
       {
         coupon: 'qY4hSyt2',
+      },
+    ],
+    line_items: [
+      {
+        price: priceId,
+        quantity: 1,
       },
     ],
     customer: userObj?.stripeCustomerId || undefined,
@@ -52,23 +67,10 @@ export default defineEventHandler(async (event) => {
     cancel_url: runtimeConfig.public.baseURL + '/payments/cancel',
   });
 
-  console.log(session);
-
   if (!session || !session.url) {
     throw createError({
       statusCode: 500,
       statusMessage: "Failed to create session",
-    });
-  }
-
-  if (session.customer !== userObj?.stripeCustomerId) {
-    await prisma.user.update({
-      where: {
-        id: user.id,
-      },
-      data: {
-        stripeCustomerId: session.customer as string,
-      }
     });
   }
 
