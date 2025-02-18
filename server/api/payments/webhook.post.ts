@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
   } catch (err) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Invalid stripe signature",
+      statusMessage: "Webhook Error: " + err.message,
     });
   }
 
@@ -125,5 +125,4 @@ export default defineEventHandler(async (event) => {
         statusMessage: "Invalid event type",
       });
   }
-
 });
