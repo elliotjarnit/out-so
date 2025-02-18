@@ -1,5 +1,4 @@
 import { useServerStripe } from "#stripe/server";
-import { buffer } from 'micro';
 
 const runtimeConfig = useRuntimeConfig();
 
@@ -7,8 +6,8 @@ const creatorPlanId = "prod_RnGS3IgxGxB6z3";
 
 export default defineEventHandler(async (event) => {
   const stripe = await useServerStripe(event);
-  const sig = event.headers.get("stripe-signature");
-  const body = await buffer(event.node.req)
+  const sig = getHeader(event, 'stripe-signature')
+  const body = await readRawBody(event, false)
 
   if (!sig) {
     throw createError({
@@ -17,9 +16,16 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  if (!body) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Body is required",
+    });
+  }
+
   let stripeEvent;
   try {
-    stripeEvent = stripe.webhooks.constructEvent(body.toString(), sig, runtimeConfig.private.stripeWebhookSecret);
+    stripeEvent = stripe.webhooks.constructEvent(body, sig, runtimeConfig.private.stripeWebhookSecret);
   } catch (err: any) {
     throw createError({
       statusCode: 400,
