@@ -11,12 +11,17 @@ async function redirectToStripe(type: 'creator' | 'creator_yearly') {
 </script>
 
 <template>
-  <div>
+  <div class="main">
     <button @click="redirectToStripe('creator')">Subscribe Monthly</button>
     <button @click="redirectToStripe('creator_yearly')">Subscribe Yearly</button>
   </div>
 </template>
 
 <style scoped lang="scss">
-
+.main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
 </style>
