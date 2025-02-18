@@ -6,7 +6,9 @@ async function redirectToStripe(type: 'creator' | 'creator_yearly') {
       subscription: type,
     }),
   });
-  navigateTo(session.url);
+  navigateTo(session.url, {
+    external: true,
+  });
 }
 </script>
 

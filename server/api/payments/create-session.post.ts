@@ -40,6 +40,12 @@ export default defineEventHandler(async (event) => {
         quantity: 1,
       },
     ],
+    // Launch discount - 50% off
+    discounts: [
+      {
+        coupon: 'qY4hSyt2',
+      },
+    ],
     customer: userObj?.stripeCustomerId || undefined,
     mode: 'subscription',
     success_url: runtimeConfig.public.baseURL + '/payments/success',
