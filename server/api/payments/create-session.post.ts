@@ -48,13 +48,23 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const session = await stripe.checkout.sessions.create({
+  const discounts = [
     // Launch discount - 50% off
-    discounts: [
-      {
-        coupon: 'qY4hSyt2',
-      },
-    ],
+    {
+      coupon: 'qY4hSyt2',
+    },
+  ];
+
+  if (runtimeConfig.public.baseURL.includes('dev.out.so')) {
+    // Dev discount - 100% off
+    discounts.push({
+      coupon: 'qY3g52Hd',
+    });
+  }
+
+
+  const session = await stripe.checkout.sessions.create({
+    discounts,
     line_items: [
       {
         price: priceId,
