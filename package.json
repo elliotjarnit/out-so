@@ -32,6 +32,7 @@
     "@prisma/instrumentation": "6.2.1",
     "@trigger.dev/build": "3.3.13",
     "@trigger.dev/sdk": "3.3.13",
+    "@unlok-co/nuxt-stripe": "^4.0.2",
     "@vueuse/motion": "^2.2.6",
     "googleapis": "^144.0.0",
     "lucia": "^3.2.2",

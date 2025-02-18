@@ -12,7 +12,12 @@ export default defineNuxtConfig({
     "@nuxt/eslint",
     "nuxt-resend",
     "@nuxtjs/color-mode",
+    "@unlok-co/nuxt-stripe"
   ],
+
+  stripe: {
+
+  },
 
   imports: {
     dirs: ["types"],
