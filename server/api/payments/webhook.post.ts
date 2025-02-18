@@ -59,6 +59,7 @@ export default defineEventHandler(async (event) => {
           data: {
             plan: "CREATOR",
             stripePriceId: subscription.items.data[0].price.id,
+            stripeSubscription: subscription.id,
           },
         });
       }
@@ -90,6 +91,7 @@ export default defineEventHandler(async (event) => {
           data: {
             plan: "FREE",
             stripePriceId: null,
+            stripeSubscription: null,
           },
         });
       }
@@ -120,6 +122,7 @@ export default defineEventHandler(async (event) => {
           },
           data: {
             stripePriceId: subscription.items.data[0].price.id,
+            stripeSubscription: subscription.id,
           },
         });
       }

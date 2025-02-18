@@ -30,6 +30,7 @@ model User {
   setupCompleted     Boolean             @default(false)
   stripeCustomerId   String?             @unique
   stripePriceId      String?
+  stripeSubscription String?
   plan               Plan                @default(FREE)
   providers          Provider[]
   videos             Video[]
