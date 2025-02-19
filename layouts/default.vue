@@ -195,6 +195,7 @@ const { loggedIn } = useUserSession();
   height: 400px;
   background-color: var(--opposite);
   color: var(--background);
+  box-shadow: 0 50vh 0 50vh var(--opposite);
 
   .footer-content {
     display: flex;
