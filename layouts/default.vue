@@ -115,7 +115,7 @@ const { loggedIn } = useUserSession();
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 24px;
+  padding: 24px 48px;
   width: 100%;
   box-shadow: 0 2px 2px -2px var(--opposite)40;
   background-color: var(--background);
