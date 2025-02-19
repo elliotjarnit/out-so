@@ -33,17 +33,52 @@ const { loggedIn } = useUserSession();
     </div>
     <div class="footer">
       <div class="footer-content">
-        <div class="out-logo">
-          <img src="~/assets/logo/full-dark.png" alt="Logo" class="light-logo" />
-          <img src="~/assets/logo/full-light.png" alt="Logo" class="dark-logo" />
-          <UIButton
-            color="light"
-            size="medium"
-            @click="navigateTo('/get-started')"
-          >
-            Get Started
-          </UIButton>
+        <div class="out">
+          <img class="dark-logo" src="~/assets/logo/full-dark.png" alt="Logo" />
+          <img class="light-logo" src="~/assets/logo/full-light.png" alt="Logo" />
+          <span>Unify your content, without the struggle.</span>
+          <div class="social-media">
+            <a href="https://instagram.com/out" target="_blank">
+              <icon name="iconoir:youtube" />
+            </a>
+            <a href="https://instagram.com/out" target="_blank">
+              <icon name="iconoir:discord" />
+            </a>
+            <a href="https://instagram.com/out" target="_blank">
+              <icon name="iconoir:tiktok" />
+            </a>
+            <a href="https://instagram.com/out" target="_blank">
+              <icon name="iconoir:instagram" />
+            </a>
+            <a href="https://instagram.com/out" target="_blank">
+              <icon name="iconoir:twitter" />
+            </a>
+          </div>
         </div>
+        <div class="links">
+          <div class="section">
+            <span class="title">COMPANY</span>
+            <NuxtLink to="/about" class="link">About</NuxtLink>
+            <NuxtLink to="/legal/tos" class="link">Terms</NuxtLink>
+            <NuxtLink to="/legal/privacy" class="link">Privacy</NuxtLink>
+          </div>
+          <div class="section">
+            <span class="title">PRODUCT</span>
+            <NuxtLink to="/pricing" class="link">Pricing</NuxtLink>
+            <NuxtLink to="/features" class="link">Features</NuxtLink>
+            <NuxtLink to="/changelog" class="link">Changelog</NuxtLink>
+          </div>
+          <div class="section">
+            <span class="title">SUPPORT</span>
+            <NuxtLink to="/contact-us" class="link">Contact</NuxtLink>
+            <NuxtLink to="/faq" class="link">FAQ</NuxtLink>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="copyright">
+        <p>© 2025 Out, LLC</p>
+        <p>All rights reserved.</p>
       </div>
     </div>
   </div>
@@ -77,7 +112,7 @@ const { loggedIn } = useUserSession();
   padding: 1.5rem;
   width: 100%;
   height: 70px;
-  box-shadow: 0px 2px 2px -2px var(--opposite)40;
+  box-shadow: 0 2px 2px -2px var(--opposite)40;
   background-color: var(--background);
   z-index: 1000;
 
@@ -109,23 +144,117 @@ const { loggedIn } = useUserSession();
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 40px;
   padding: 1.5rem 8rem;
   width: 100%;
-  height: 200px;
-  background-color: var(--primary);
-  color: var(--text);
+  height: 400px;
+  background-color: var(--opposite);
+  color: var(--background);
 
-  img {
-    height: 25px;
+  .footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 1000px;
+
+    .out {
+      display: flex;
+      justify-content: center;
+      align-items: start;
+      gap: 16px;
+      flex-direction: column;
+      width: 150px;
+
+      img {
+        height: 40px;
+      }
+
+      span {
+        font-size: 0.9rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--background);
+      }
+
+      .social-media {
+        display: flex;
+        gap: 4px;
+
+        .icon {
+          color: var(--background);
+          width: 28px;
+          height: 24px;
+        }
+
+        a {
+          color: var(--background);
+        }
+      }
+    }
+
+    .links {
+      display: flex;
+      justify-content: end;
+      align-items: start;
+      gap: 80px;
+      width: 100%;
+      max-width: 600px;
+
+      .section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .title {
+          font-size: 0.9rem;
+          font-weight: 700;
+          color: var(--background);
+        }
+
+        .link {
+          font-size: 0.9rem;
+          font-weight: 400;
+          color: var(--background);
+          text-decoration: none;
+        }
+
+        .link:hover {
+          text-decoration: underline;
+        }
+      }
+    }
   }
 
-  .out-logo {
+  .divider {
+    width: 100%;
+    height: 2px;
+    background-color: var(--opposite2);
+    max-width: 1000px;
+    opacity: 0.5;
+  }
+
+  .copyright {
     display: flex;
-    gap: 2rem;
-    align-items: center;
+    justify-content: center;
+    align-items: start;
     flex-direction: column;
-    width: 200px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--background);
+    width: 100%;
+    max-width: 1000px;
+
+    a {
+      color: var(--background);
+      text-decoration: none;
+    }
+  }
+
+  p {
+    color: var(--background);
   }
 }
 
