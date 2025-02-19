@@ -25,3 +25,6 @@ logs
 !.env.example
 
 .trigger
+
+# Sentry Config File
+.env.sentry-build-plugin

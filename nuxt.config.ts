@@ -12,7 +12,8 @@ export default defineNuxtConfig({
     "@nuxt/eslint",
     "nuxt-resend",
     "@nuxtjs/color-mode",
-    "@unlok-co/nuxt-stripe"
+    "@unlok-co/nuxt-stripe",
+    "@sentry/nuxt/module",
   ],
 
   stripe: {
@@ -33,9 +34,9 @@ export default defineNuxtConfig({
   },
 
   colorMode: {
-    preference: 'light',
-    fallback: 'light',
-    storageKey: 'out-color-mode'
+    preference: "light",
+    fallback: "light",
+    storageKey: "out-color-mode",
   },
 
   nitro: {
@@ -127,6 +128,16 @@ export default defineNuxtConfig({
   },
 
   compatibilityDate: "2024-10-17",
-
   devtools: { enabled: true },
+
+  sentry: {
+    sourceMapsUploadOptions: {
+      org: "9b28658a1260",
+      project: "main-site",
+    },
+  },
+
+  sourcemap: {
+    client: "hidden",
+  },
 });
