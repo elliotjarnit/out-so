@@ -41,6 +41,7 @@ const size = props.size || "medium";
   gap: 0.5rem;
   cursor: pointer;
   text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
 
   &.x-small {
     font-size: 0.6rem;
@@ -81,6 +82,14 @@ const size = props.size || "medium";
 
   &.pill {
     border-radius: 100vh;
+  }
+
+  &.light:hover {
+    background-color: var(--secondary);
+  }
+
+  &.dark:hover {
+    background-color: var(--opposite2);
   }
 
   .icon {
