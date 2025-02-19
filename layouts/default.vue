@@ -12,11 +12,17 @@ const { loggedIn } = useUserSession();
           <img class="light-logo" src="~/assets/logo/full-dark.png" alt="Logo" />
           <img class="dark-logo" src="~/assets/logo/full-light.png" alt="Logo" />
         </NuxtLink>
-        <NuxtLink class="nav-link"></NuxtLink>
+        <div class="links">
+          <NuxtLink to="/pricing" class="nav-link">Pricing</NuxtLink>
+          <NuxtLink to="/features" class="nav-link">Features</NuxtLink>
+          <NuxtLink to="/about" class="nav-link">About</NuxtLink>
+        </div>
       </div>
       <div class="auth">
         <div v-if="!loggedIn" class="unauthed">
-          <NuxtLink to="/login" class="nav-link">Log in</NuxtLink>
+          <UIButton color="light" @click="$router.push('/login')">
+            Log In
+          </UIButton>
           <UIButton color="dark" @click="$router.push('/get-started')">
             Get Started
           </UIButton>
@@ -109,15 +115,50 @@ const { loggedIn } = useUserSession();
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 1.5rem;
+  padding: 24px;
   width: 100%;
-  height: 70px;
   box-shadow: 0 2px 2px -2px var(--opposite)40;
   background-color: var(--background);
   z-index: 1000;
 
-  img {
-    height: 25px;
+  .nav {
+    display: flex;
+    gap: 48px;
+
+    .links {
+      display: flex;
+      align-items: center;
+      height: 55px;
+      background-color: var(--primary);
+      padding: 0 12px;
+      border-radius: 12px;
+      filter: brightness(1.02);
+      gap: 4px;
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--opposite2);
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 8px;
+
+        &:hover {
+          background-color: var(--secondary);
+        }
+
+        &.router-link-active {
+          background-color: var(--opposite);
+          color: var(--background);
+        }
+      }
+    }
+
+    img {
+      height: 35px;
+    }
   }
 
   .home-link {
@@ -129,12 +170,15 @@ const { loggedIn } = useUserSession();
   .auth {
     .unauthed {
       display: flex;
-      gap: 1.3rem;
+      gap: 12px;
       justify-content: center;
       align-items: center;
 
-      a {
-        text-decoration: none;
+      button {
+        font-weight: 600 !important;
+        padding: 10px 20px !important;
+        border-radius: 12px !important;
+        border: none !important;
       }
     }
   }
