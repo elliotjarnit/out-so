@@ -16,7 +16,6 @@ export default defineEventHandler(async (event) => {
       },
     });
   } catch (error) {
-    console.error(error);
     throw createError({
       statusCode: 500,
       statusMessage: "Failed to fetch user",
