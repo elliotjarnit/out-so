@@ -14,11 +14,14 @@ export async function createOrConnectOAuth(
     profilePicture?: string;
   },
 ) {
-  let existingUser = await prisma.user.findUnique({
-    where: {
-      email: email,
-    },
-  });
+  let existingUser;
+  try {
+    existingUser = await prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+    });
+  } catch (error) { }
 
   if (existingUser && !emailVerified) {
     throw createError({
