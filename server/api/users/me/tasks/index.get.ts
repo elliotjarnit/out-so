@@ -1,12 +1,14 @@
 import { runs } from "@trigger.dev/sdk/v3";
 import type { Prisma } from "@prisma/client";
 
+const runtimeConfig = useRuntimeConfig();
+
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
 
   const runsData = await runs.list({
     limit: 20,
-    tag: [`user:${user?.id}`],
+    tag: [`user:${user?.id}`, `env:${runtimeConfig.private.env}`],
     from: new Date("2025-01-01T00:00:00Z"),
   });
 

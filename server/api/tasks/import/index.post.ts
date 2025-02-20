@@ -1,5 +1,6 @@
 // Start importing videos from platform
 import { tasks } from "@trigger.dev/sdk/v3";
+const runtimeConfig = useRuntimeConfig();
 
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
@@ -53,7 +54,7 @@ export default defineEventHandler(async (event) => {
           accessToken: token,
         },
         {
-          tags: [`user:${user?.id}`, `provider:${provider.id}`],
+          tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.private.env}`],
           concurrencyKey: user?.id.toString(),
         },
       );
@@ -67,7 +68,7 @@ export default defineEventHandler(async (event) => {
           accessToken: token,
         },
         {
-          tags: [`user:${user?.id}`, `provider:${provider.id}`],
+          tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.private.env}`],
           concurrencyKey: user?.id.toString(),
         },
       );

@@ -112,6 +112,7 @@ export default defineNuxtConfig({
       oauthTiktokClientId: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
     },
     private: {
+      env: process.env.COOLIFY_BRANCH || "dev",
       pepper: process.env.NUXT_SESSION_PASSWORD,
       oauthEncryptionKey: process.env.OAUTH_ENCRYPTION_KEY,
       awsKey: process.env.AWS_KEY,

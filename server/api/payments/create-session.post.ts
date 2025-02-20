@@ -55,7 +55,7 @@ export default defineEventHandler(async (event) => {
     },
   ];
 
-  if (runtimeConfig.public.baseURL.includes('dev.out.so')) {
+  if (runtimeConfig.private.env === 'staging') {
     // Dev discount - 100% off
     discounts = [
       {

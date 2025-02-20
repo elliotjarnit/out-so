@@ -2,6 +2,8 @@ import { getUser } from "~/server/utils/auth";
 import { DateTime } from "luxon";
 import { uploadTask } from "~/trigger/upload";
 
+const runtimeConfig = useRuntimeConfig();
+
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
@@ -60,6 +62,7 @@ export default defineEventHandler(async (event) => {
         `user:${user?.id}`,
         ...uniqueFromProviders.map((provider) => `from-provider:${provider}`),
         ...uniqueProviders.map((provider) => `to-provider:${provider}`),
+        `env:${runtimeConfig.private.env}`
       ],
       concurrencyKey: user?.id.toString(),
     },
