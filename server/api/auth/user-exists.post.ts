@@ -9,14 +9,14 @@ export default eventHandler(async (event) => {
       });
     }
 
-    const existingUser = await prisma.user.findFirst({
+    const existingUser = await prisma.user.count({
       where: {
         username: body.username,
       },
-    });
+    }).then(Boolean);
 
     return {
-      exists: !!existingUser,
+      exists: existingUser,
     };
   }
 
@@ -28,14 +28,14 @@ export default eventHandler(async (event) => {
       });
     }
 
-    const existingUser = await prisma.user.findFirst({
+    const existingUser = await prisma.user.count({
       where: {
         email: body.email,
       },
-    });
+    }).then(Boolean);
 
     return {
-      exists: !!existingUser,
+      exists: existingUser,
     };
   }
 });

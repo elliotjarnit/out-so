@@ -8,11 +8,20 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const user = await prisma.user.findFirst({
-    where: {
-      username: name,
-    },
-  });
+  let user;
+  try {
+    user = await prisma.user.findFirst({
+      where: {
+        username: name,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    throw createError({
+      statusCode: 500,
+      statusMessage: "Failed to fetch user",
+    });
+  }
 
   if (!user) {
     throw createError({
