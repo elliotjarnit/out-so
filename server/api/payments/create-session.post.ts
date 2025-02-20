@@ -76,7 +76,7 @@ export default defineEventHandler(async (event) => {
     customer: userObj?.stripeCustomerId || undefined,
     mode: 'subscription',
     success_url: runtimeConfig.public.baseURL + '/payments/success',
-    cancel_url: runtimeConfig.public.baseURL + '/payments/cancel',
+    cancel_url: runtimeConfig.public.baseURL + '/pricing',
   });
 
   if (!session || !session.url) {
