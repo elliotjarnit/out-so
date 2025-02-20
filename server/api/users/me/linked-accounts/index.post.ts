@@ -4,6 +4,9 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const host = event.headers.get("host");
 
+  // Remove cache from linked accounts
+  await useStorage('cache').removeItem(`nitro:functions:getProviders:${user.id}.json`)
+
   if (!body?.token) {
     throw createError({
       statusCode: 400,
