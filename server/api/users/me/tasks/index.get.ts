@@ -6,11 +6,15 @@ const runtimeConfig = useRuntimeConfig();
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
 
-  const runsData = await runs.list({
-    limit: 20,
-    tag: [`user:${user?.id}`, `env:${runtimeConfig.private.env}`],
+  let runsData = await runs.list({
+    limit: 100,
+    tag: [`user:${user?.id}`],
     from: new Date("2025-01-01T00:00:00Z"),
   });
+
+  runsData.data = runsData.data.filter((run) =>
+    run.tags.some((tag) => tag === `env:${runtimeConfig.private.env}`),
+  );
 
   const tasks: Task[] = [];
 

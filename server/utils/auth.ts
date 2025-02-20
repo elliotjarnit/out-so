@@ -120,7 +120,7 @@ export function validateUsername(username: any) {
     typeof username === "string" &&
     username.length >= 3 &&
     username.length <= 31 &&
-    /^[a-zA-Z0-9_]+$/.test(username) &&
+    /^[a-zA-Z0-9_ ]+$/.test(username) &&
     username[0] !== "_" &&
     username[username.length - 1] !== "_" &&
     username[0] !== " " &&
