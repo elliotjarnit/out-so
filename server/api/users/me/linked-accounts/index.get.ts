@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
-export default defineCachedEventHandler(async (event) => {
+export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const query = getQuery(event);
 
@@ -53,16 +53,4 @@ export default defineCachedEventHandler(async (event) => {
   }
 
   return provList;
-}, {
-  maxAge: 60 * 10,
-  name: 'getProviders',
-  getKey: (event: H3Event) => {
-    const headers = event.headers;
-    for (const key in headers) {
-      if (key === 'cookie') {
-        return headers[key];
-      }
-    }
-    return 'null';
-  }
 });
