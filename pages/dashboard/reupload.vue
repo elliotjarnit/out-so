@@ -823,6 +823,19 @@ const videoCount = computed(() => {
               >
                 Next
               </UIButton>
+              <div
+                v-if="
+                  discloseTiktok &&
+                  !tiktokSettings[selectedVideoId].organicBranding &&
+                  !tiktokSettings[selectedVideoId].brandedContent
+                "
+                class="tiktok-disclaimer"
+              >
+                <span class="setting-desc">
+                  You need to indicate if your content promotes yourself, a
+                  third party, or both.
+                </span>
+              </div>
               <UIButton color="light" @click="previousDetailPage">
                 Back
               </UIButton>
@@ -842,11 +855,11 @@ const videoCount = computed(() => {
           <div class="radio">
             <input v-model="tiktokAgree" type="checkbox" />
             <div class="tiktok-disclaimer">
-              <span class="setting-title"
+              <span class="setting-desc"
                 >We noticed you are uploading {{ videoCount }} videos to
                 TikTok.</span
               >
-              <span class="setting-title"
+              <span class="setting-desc"
                 >By posting, you agree to TikTok's
                 <a
                   href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
@@ -1297,43 +1310,6 @@ const videoCount = computed(() => {
         flex-grow: 1;
       }
 
-      .setting-cont {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-
-        .disclaimer {
-          display: flex;
-          gap: 8px;
-          align-items: center;
-          font-size: 0.8rem;
-          font-weight: 500;
-          color: #0084ff;
-          background-color: #b2daff;
-          border: 1px solid #0084ff;
-          padding: 8px;
-          border-radius: 8px;
-          width: 250px;
-
-          svg {
-            width: 32px;
-            height: 32px;
-          }
-        }
-
-        .setting-title {
-          font-size: 1.2rem;
-          font-weight: 500;
-        }
-
-        .setting-desc {
-          font-size: 0.7rem;
-          font-weight: 400;
-          color: var(--ltext);
-          margin-bottom: 8px;
-        }
-      }
-
       .actions {
         display: flex;
         flex-direction: column;
@@ -1490,5 +1466,51 @@ const videoCount = computed(() => {
 .tiktok-agree {
   display: flex;
   flex-direction: column;
+}
+
+.setting-cont {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .disclaimer {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #0084ff;
+    background-color: #b2daff;
+    border: 1px solid #0084ff;
+    padding: 8px;
+    border-radius: 8px;
+    width: 250px;
+
+    svg {
+      width: 32px;
+      height: 32px;
+    }
+  }
+}
+
+.setting-title {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.setting-desc {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--ltext);
+  margin-bottom: 8px;
+}
+
+.tiktok-disclaimer {
+  display: flex;
+  flex-direction: column;
+
+  .setting-desc {
+    margin: 0 !important;
+  }
 }
 </style>
