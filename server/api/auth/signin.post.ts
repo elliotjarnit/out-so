@@ -26,25 +26,18 @@ export default eventHandler(async (event) => {
       });
     }
 
-    try {
-      existingUser = await prisma.user.findFirst({
-        where: {
-          username,
-        },
-        include: {
-          credentials: {
-            where: {
-              type: "EMAIL_PASSWORD",
-            },
+    existingUser = await prisma.user.findFirst({
+      where: {
+        username,
+      },
+      include: {
+        credentials: {
+          where: {
+            type: "EMAIL_PASSWORD",
           },
         },
-      });
-    } catch (error) {
-      throw createError({
-        statusMessage: "Failed to fetch user",
-        statusCode: 500,
-      });
-    }
+      },
+    });
   } else if (email) {
     if (!validateEmail(email)) {
       throw createError({
@@ -53,25 +46,18 @@ export default eventHandler(async (event) => {
       });
     }
 
-    try {
-      existingUser = await prisma.user.findFirst({
-        where: {
-          email,
-        },
-        include: {
-          credentials: {
-            where: {
-              type: "EMAIL_PASSWORD",
-            },
+    existingUser = await prisma.user.findFirst({
+      where: {
+        email,
+      },
+      include: {
+        credentials: {
+          where: {
+            type: "EMAIL_PASSWORD",
           },
         },
-      });
-    } catch (error) {
-      throw createError({
-        statusMessage: "Failed to fetch user",
-        statusCode: 500,
-      });
-    }
+      },
+    });
   }
 
   if (!existingUser) {

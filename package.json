@@ -51,6 +51,7 @@
     "yup": "^1.6.1"
   },
   "devDependencies": {
+    "@iconify-json/iconoir": "^1.2.7",
     "@nuxt/icon": "^1.10.3",
     "@nuxt/types": "^2.18.1",
     "@nuxtjs/google-fonts": "^3.2.0",

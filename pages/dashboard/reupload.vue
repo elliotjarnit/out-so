@@ -275,7 +275,7 @@ const finalSchedule = computed(() => {
         providerId,
         to: selectedAccounts.value.map((account: any) => account.id),
         tags: videoTags.value[videoId.toString()] || [],
-      }
+      };
 
       if (selectedAccounts.value.find((account) => account.type === "TIKTOK")) {
         item.platformSpecific = {
@@ -286,10 +286,10 @@ const finalSchedule = computed(() => {
             branding: tiktokSettings.value[videoId].brandedContent
               ? "BRANDED"
               : tiktokSettings.value[videoId].organicBranding
-              ? "ORGANIC"
-              : "NONE",
-          }
-        }
+                ? "ORGANIC"
+                : "NONE",
+          },
+        };
       }
 
       if (!scheduleToUpload[dateObj.toISO() || ""]) {
@@ -372,7 +372,9 @@ function autoSchedule(everyXDays: number) {
 const detailTab = ref("all");
 
 const permissionsCombined = computed(() => {
-  const tiktokAccounts = selectedAccounts.value.filter((account) => account.type === "TIKTOK");
+  const tiktokAccounts = selectedAccounts.value.filter(
+    (account) => account.type === "TIKTOK",
+  );
   if (tiktokAccounts.length < 1) return {};
   const permissions: any = tiktokAccounts[0]?.permissions || {};
   for (const account of selectedAccounts.value) {
@@ -393,6 +395,11 @@ const permissionsCombined = computed(() => {
 });
 
 const discloseTiktok = ref(false);
+const tiktokAgree = ref(false);
+
+const videoCount = computed(() => {
+  return videosToReupload.value.length;
+});
 </script>
 
 <template>
@@ -587,7 +594,10 @@ const discloseTiktok = ref(false);
           </Card>
         </div>
         <div class="more-details">
-          <div v-if="selectedAccounts.find((account) => account.type === 'TIKTOK')" class="tabs">
+          <div
+            v-if="selectedAccounts.find((account) => account.type === 'TIKTOK')"
+            class="tabs"
+          >
             <button
               class="tab"
               :class="{ selected: detailTab === 'all' }"
@@ -623,10 +633,13 @@ const discloseTiktok = ref(false);
                   <div class="radio-options">
                     <div
                       class="radio"
-                      @click="() => {
-                        if (permissionsCombined.comment_disabled) return;
-                        tiktokSettings[selectedVideoId].canComment = !tiktokSettings[selectedVideoId].canComment
-                      }"
+                      @click="
+                        () => {
+                          if (permissionsCombined.comment_disabled) return;
+                          tiktokSettings[selectedVideoId].canComment =
+                            !tiktokSettings[selectedVideoId].canComment;
+                        }
+                      "
                     >
                       <input
                         v-model="tiktokSettings[selectedVideoId].canComment"
@@ -639,10 +652,13 @@ const discloseTiktok = ref(false);
                     </div>
                     <div
                       class="radio"
-                      @click="() => {
-                        if (permissionsCombined.duet_disabled) return;
-                        tiktokSettings[selectedVideoId].canDuet = !tiktokSettings[selectedVideoId].canDuet
-                      }"
+                      @click="
+                        () => {
+                          if (permissionsCombined.duet_disabled) return;
+                          tiktokSettings[selectedVideoId].canDuet =
+                            !tiktokSettings[selectedVideoId].canDuet;
+                        }
+                      "
                     >
                       <input
                         v-model="tiktokSettings[selectedVideoId].canDuet"
@@ -655,10 +671,13 @@ const discloseTiktok = ref(false);
                     </div>
                     <div
                       class="radio"
-                      @click="() => {
-                        if (permissionsCombined.stitch_disabled) return;
-                        tiktokSettings[selectedVideoId].canStitch = !tiktokSettings[selectedVideoId].canStitch
-                      }"
+                      @click="
+                        () => {
+                          if (permissionsCombined.stitch_disabled) return;
+                          tiktokSettings[selectedVideoId].canStitch =
+                            !tiktokSettings[selectedVideoId].canStitch;
+                        }
+                      "
                     >
                       <input
                         v-model="tiktokSettings[selectedVideoId].canStitch"
@@ -674,69 +693,119 @@ const discloseTiktok = ref(false);
                 <div class="setting-cont">
                   <div class="radio">
                     <span class="setting-title">Disclose video content</span>
-                    <input
-                      v-model="discloseTiktok"
-                      type="checkbox"
-                    />
+                    <input v-model="discloseTiktok" type="checkbox" />
                   </div>
-                  <div v-if="tiktokSettings[selectedVideoId].brandedContent || tiktokSettings[selectedVideoId].organicBranding" class="disclaimer">
+                  <div
+                    v-if="
+                      tiktokSettings[selectedVideoId].brandedContent ||
+                      tiktokSettings[selectedVideoId].organicBranding
+                    "
+                    class="disclaimer"
+                  >
                     <IconDisclaimerWarning />
                     {{
-                      'Your photo/video will be labeled as' +
-                      tiktokSettings[selectedVideoId].organicBranding && !tiktokSettings[selectedVideoId].brandedContent ?
-                      '\'Promotional content\'.' :
-                        '\'Paid partnership\'.'
+                      "Your photo/video will be labeled as" +
+                        tiktokSettings[selectedVideoId].organicBranding &&
+                      !tiktokSettings[selectedVideoId].brandedContent
+                        ? "'Promotional content'."
+                        : "'Paid partnership'."
                     }}
                   </div>
                   <template v-if="discloseTiktok">
-                    <span class="setting-desc">Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.</span>
+                    <span class="setting-desc"
+                      >Turn on to disclose that this video promotes goods or
+                      services in exchange for something of value. Your video
+                      could promote yourself, a third party, or both.</span
+                    >
                     <div class="radio">
-                      <span class="setting-title" style="margin-right: 8px;">Your brand</span>
+                      <span class="setting-title" style="margin-right: 8px"
+                        >Your brand</span
+                      >
                       <input
-                        v-model="tiktokSettings[selectedVideoId].organicBranding"
+                        v-model="
+                          tiktokSettings[selectedVideoId].organicBranding
+                        "
                         type="radio"
                         name="organic"
                         :value="true"
-                        @click="() => {
-                          tiktokSettings[selectedVideoId].organicBranding = !tiktokSettings[selectedVideoId].organicBranding;
-                          if (tiktokSettings[selectedVideoId].organicBranding) {
-                            tiktokSettings[selectedVideoId].brandedContent = false;
+                        @click="
+                          () => {
+                            tiktokSettings[selectedVideoId].organicBranding =
+                              !tiktokSettings[selectedVideoId].organicBranding;
+                            if (
+                              tiktokSettings[selectedVideoId].organicBranding
+                            ) {
+                              tiktokSettings[selectedVideoId].brandedContent =
+                                false;
+                            }
                           }
-                        }"
+                        "
                       />
                     </div>
-                    <span class="setting-desc">You are promoting yourself or your own business. This content will be classified as Brand Organic.</span>
+                    <span class="setting-desc"
+                      >You are promoting yourself or your own business. This
+                      content will be classified as Brand Organic.</span
+                    >
                     <div class="radio">
-                      <span class="setting-title" style="margin-right: 8px;">Branded content</span>
+                      <span class="setting-title" style="margin-right: 8px"
+                        >Branded content</span
+                      >
                       <input
                         v-model="tiktokSettings[selectedVideoId].brandedContent"
                         type="radio"
                         name="branded"
                         :value="true"
-                        @click="() => {
-                          tiktokSettings[selectedVideoId].brandedContent = !tiktokSettings[selectedVideoId].brandedContent;
-                          if (tiktokSettings[selectedVideoId].brandedContent) {
-                            tiktokSettings[selectedVideoId].organicBranding = false;
+                        @click="
+                          () => {
+                            tiktokSettings[selectedVideoId].brandedContent =
+                              !tiktokSettings[selectedVideoId].brandedContent;
+                            if (
+                              tiktokSettings[selectedVideoId].brandedContent
+                            ) {
+                              tiktokSettings[selectedVideoId].organicBranding =
+                                false;
+                            }
                           }
-                        }"
+                        "
                       />
                     </div>
-                    <span class="setting-desc">You are promoting another brand or a third party. This content will be classified as Branded Content.</span>
-                    <span v-if="tiktokSettings[selectedVideoId].organicBranding && !tiktokSettings[selectedVideoId].brandedContent" class="setting-desc">
+                    <span class="setting-desc"
+                      >You are promoting another brand or a third party. This
+                      content will be classified as Branded Content.</span
+                    >
+                    <span
+                      v-if="
+                        tiktokSettings[selectedVideoId].organicBranding &&
+                        !tiktokSettings[selectedVideoId].brandedContent
+                      "
+                      class="setting-desc"
+                    >
                       By posting, you agree to TikTok's
-                      <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
+                      <a
+                        href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
+                        target="_blank"
+                      >
                         Music Usage Confirmation.
                       </a>
                     </span>
-                    <span v-else-if="tiktokSettings[selectedVideoId].brandedContent" class="setting-desc">
+                    <span
+                      v-else-if="tiktokSettings[selectedVideoId].brandedContent"
+                      class="setting-desc"
+                    >
                       By posting, you agree to TikTok's
-                      <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank">
+                      <a
+                        href="https://www.tiktok.com/legal/page/global/bc-policy/en"
+                        target="_blank"
+                      >
                         Branded Content Policy
                       </a>
                       and
-                      <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank">
-                        Music Usage Confirmation
-                      </a>.
+                      <a
+                        href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
+                        target="_blank"
+                      >
+                        Music Usage Confirmation </a
+                      >.
                     </span>
                   </template>
                 </div>
@@ -745,8 +814,12 @@ const discloseTiktok = ref(false);
             <div class="actions">
               <UIButton
                 color="dark"
+                :disabled="
+                  discloseTiktok &&
+                  !tiktokSettings[selectedVideoId].organicBranding &&
+                  !tiktokSettings[selectedVideoId].brandedContent
+                "
                 @click="nextDetailPage"
-                :disabled="discloseTiktok && !tiktokSettings[selectedVideoId].organicBranding && !tiktokSettings[selectedVideoId].brandedContent"
               >
                 Next
               </UIButton>
@@ -762,9 +835,42 @@ const discloseTiktok = ref(false);
       <div class="visual">
         <span class="title">Finalize</span>
         <ScheduleVisual :schedule="finalSchedule" />
+        <div
+          v-if="selectedAccounts.find((account) => account.type === 'TIKTOK')"
+          class="tiktok-agree"
+        >
+          <div class="radio">
+            <input v-model="tiktokAgree" type="checkbox" />
+            <div class="tiktok-disclaimer">
+              <span class="setting-title"
+                >We noticed you are uploading {{ videoCount }} videos to
+                TikTok.</span
+              >
+              <span class="setting-title"
+                >By posting, you agree to TikTok's
+                <a
+                  href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
+                  target="_blank"
+                >
+                  Music Usage Confirmation </a
+                >.
+              </span>
+            </div>
+          </div>
+        </div>
         <div class="actions">
           <UIButton color="light" @click="page = 3"> Back </UIButton>
-          <UIButton color="dark" @click="createScheduleTask"> Finish </UIButton>
+          <UIButton
+            color="dark"
+            :disabled="
+              selectedAccounts.find((account) => account.type === 'TIKTOK')
+                ? !tiktokAgree
+                : false
+            "
+            @click="createScheduleTask"
+          >
+            Finish
+          </UIButton>
         </div>
       </div>
     </div>
@@ -1202,9 +1308,9 @@ const discloseTiktok = ref(false);
           align-items: center;
           font-size: 0.8rem;
           font-weight: 500;
-          color: #0084FF;
-          background-color: #B2DAFF;
-          border: 1px solid #0084FF;
+          color: #0084ff;
+          background-color: #b2daff;
+          border: 1px solid #0084ff;
           padding: 8px;
           border-radius: 8px;
           width: 250px;
@@ -1225,39 +1331,6 @@ const discloseTiktok = ref(false);
           font-weight: 400;
           color: var(--ltext);
           margin-bottom: 8px;
-        }
-
-        .radio-options {
-          display: flex;
-          gap: 12px;
-        }
-
-        .radio {
-          display: flex;
-          gap: 4px;
-          align-items: center;
-          cursor: pointer;
-
-          input {
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border: 2px solid var(--border);
-            border-radius: 50%;
-            margin: 0;
-            cursor: pointer;
-
-            &:checked {
-              background-color: var(--secondary);
-            }
-          }
-
-          label {
-            font-size: 0.8rem;
-            font-weight: 500;
-            cursor: pointer;
-            user-select: none;
-          }
         }
       }
 
@@ -1379,5 +1452,43 @@ const discloseTiktok = ref(false);
       font-weight: 500;
     }
   }
+}
+
+.radio-options {
+  display: flex;
+  gap: 12px;
+}
+
+.radio {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  cursor: pointer;
+
+  input {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    margin: 0;
+    cursor: pointer;
+
+    &:checked {
+      background-color: var(--secondary);
+    }
+  }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+  }
+}
+
+.tiktok-agree {
+  display: flex;
+  flex-direction: column;
 }
 </style>
