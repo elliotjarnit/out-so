@@ -1,6 +1,6 @@
 export default defineNuxtRouteMiddleware(async () => {
-  const { loggedIn } = useUserSession();
-  if (!loggedIn.value) {
+  const session = await useUserSession();
+  if (!session.value) {
     return navigateTo('/get-started');
   }
 });

@@ -8,7 +8,6 @@ export default defineNuxtConfig({
     "@nuxt/icon",
     "@pinia/nuxt",
     "@vueuse/motion/nuxt",
-    "nuxt-auth-utils",
     "@nuxt/eslint",
     "nuxt-resend",
     "@nuxtjs/color-mode",
@@ -112,6 +111,8 @@ export default defineNuxtConfig({
       oauthTiktokClientId: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
     },
     private: {
+      googleClientId: process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID,
+      googleClientSecret: process.env.NUXT_OAUTH_GOOGLE_CLIENT_SECRET,
       env: process.env.COOLIFY_BRANCH || "dev",
       pepper: process.env.NUXT_SESSION_PASSWORD,
       oauthEncryptionKey: process.env.OAUTH_ENCRYPTION_KEY,

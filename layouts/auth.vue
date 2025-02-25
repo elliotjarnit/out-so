@@ -9,6 +9,7 @@ const router = useRouter();
 const route = useRoute();
 const emailError = ref("");
 const passwordError = useState<string>("auth-password-error")
+const authClient = useAuth();
 
 const dontRenavigate = ref(false);
 
@@ -120,7 +121,9 @@ onMounted(() => {
 });
 
 function loginWithGoogle() {
-  window.location.href = "/auth/google";
+  await authClient.signIn.social({
+    provider: "google"
+  })
 }
 </script>
 

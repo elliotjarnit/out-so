@@ -22,53 +22,81 @@ enum Plan {
 }
 
 model User {
-  id                 Int                 @id @default(autoincrement())
-  email              String              @unique @db.Citext
-  username           String              @unique @db.Citext
-  profilePicture     String?
-  emailVerified      Boolean             @default(false)
-  setupCompleted     Boolean             @default(false)
-  stripeCustomerId   String?             @unique
+  id                 String     @id
+  name               String
+  username           String?
+  email              String
+  emailVerified      Boolean
+  image              String?
+  setupCompleted     Boolean    @default(false)
+  stripeCustomerId   String?    @unique
   stripePriceId      String?
   stripeSubscription String?
-  plan               Plan                @default(FREE)
+  plan               Plan       @default(FREE)
+  createdAt          DateTime
+  updatedAt          DateTime
+  sessions           Session[]
+  accounts           Account[]
   providers          Provider[]
   videos             Video[]
-  verificationTokens VerificationToken[]
-  credentials        UserCredential[]
   images             Image[]
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @default(now()) @updatedAt
+
+  twoFactorEnabled Boolean?
+  twofactors       TwoFactor[]
+
+  @@unique([email])
+  @@unique([username])
+  @@map("user")
 }
 
-model UserCredential {
-  id             Int            @id @default(autoincrement())
-  type           CredentialType
-  userId         Int
-  user           User           @relation(fields: [userId], references: [id])
-  accountId      String?
-  hashedPassword String?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @default(now()) @updatedAt
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@map("session")
 }
 
-enum CredentialType {
-  EMAIL_PASSWORD
-  GOOGLE
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
 }
 
-model VerificationToken {
-  token      String                  @id
-  type       VerificationRequestType
-  identifier String?
-  userId     Int
-  user       User                    @relation(fields: [userId], references: [id])
-  expires    DateTime
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
 }
 
 model Provider {
   id           Int          @id @default(autoincrement())
-  userId       Int
+  userId       String
   user         User         @relation(fields: [userId], references: [id])
   type         ProviderType
   platformId   String       @unique
@@ -81,7 +109,7 @@ model Provider {
 
 model Video {
   id                 Int       @id @default(autoincrement())
-  userId             Int
+  userId             String
   user               User      @relation(fields: [userId], references: [id])
   title              String
   description        String
@@ -104,7 +132,7 @@ enum VideoForm {
 
 model Image {
   id        String    @id @default(nanoid(32))
-  userId    Int
+  userId    String
   user      User      @relation(fields: [userId], references: [id])
   type      ImageType
   size      Float
@@ -129,4 +157,14 @@ enum ProviderType {
 
 enum VerificationRequestType {
   EMAIL
+}
+
+model TwoFactor {
+  id          String @id
+  secret      String
+  backupCodes String
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("twoFactor")
 }

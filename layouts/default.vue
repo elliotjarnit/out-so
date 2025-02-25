@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const colorMode = useColorMode()
 
-const { loggedIn } = useUserSession();
+const session = useUserSession()
 </script>
 
 <template>
@@ -19,7 +19,7 @@ const { loggedIn } = useUserSession();
         </div>
       </div>
       <div class="auth">
-        <div v-if="!loggedIn" class="unauthed">
+        <div v-if="!session" class="unauthed">
           <UIButton color="light" @click="$router.push('/login')">
             Log In
           </UIButton>

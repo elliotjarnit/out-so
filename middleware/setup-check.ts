@@ -1,7 +1,7 @@
 export default defineNuxtRouteMiddleware(async (to) => {
-  const { user } = useUserSession()
-  if (user.value) {
-    if (!user.value.setupCompleted) {
+  const session = await useUserSession()
+  if (session) {
+    if (!session.value.user.setupCompleted) {
       if (to.path !== "/setup") {
         return navigateTo('/setup');
       }
