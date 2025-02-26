@@ -534,7 +534,7 @@ function getStarted() {
     background-color: #27272a;
     aspect-ratio: 1/1;
     transform: translateY(20rem);
-    background-image: url("~/assets/logo-repeat.png");
+    background-image: url("~/assets/landing/logo-repeat.png");
     background-position: center top;
     background-size: 2rem;
   }
