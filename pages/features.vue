@@ -4,7 +4,7 @@ definePageMeta({
 });
 
 function getStarted() {
-  navigateTo("/login");
+  navigateTo("/get-started");
 }
 </script>
 
@@ -16,6 +16,9 @@ function getStarted() {
         Features that let you focus on the important things — like creating
         content
       </span>
+      <button class="get-started-btn light" @click="getStarted">
+        Get Started <span>- for free!</span>
+      </button>
       <div class="features">
         <div class="feature">
           <img src="~/assets/landing/feature1.png" alt="Feature 1" />
@@ -81,6 +84,9 @@ function getStarted() {
           </span>
         </div>
       </div>
+      <button class="get-started-btn" @click="getStarted">
+        Get Started <span>- for free!</span>
+      </button>
       <img
         src="~/assets/landing/reupload-showcase.png"
         alt="Reupload Showcase"
@@ -127,12 +133,41 @@ function getStarted() {
         <img src="~/assets/logo/small-dark.png" alt="Out Logo" /> the struggle.
       </span>
       <IconLandingThree />
-      <UIButton color="dark" @click="getStarted"> Join waitlist </UIButton>
+      <button class="get-started-btn" @click="getStarted">
+        Get Started <span>- for free!</span>
+      </button>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
+.get-started-btn {
+  align-items: center;
+  background: var(--opposite);
+  color: var(--text2);
+  border: none;
+  padding: 0.9rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 10px;
+  margin-top: 16px;
+
+  span {
+    color: var(--text2);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  &.light {
+    background: var(--background);
+    color: var(--opposite);
+
+    span {
+      color: var(--opposite);
+    }
+  }
+}
+
 .text-title {
   font-size: 2.2rem;
   font-weight: 700;
@@ -143,7 +178,7 @@ function getStarted() {
   color: #39393a;
   text-align: center;
   font-family: Inter, sans-serif;
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   font-style: normal;
   font-weight: 300;
   line-height: normal;
