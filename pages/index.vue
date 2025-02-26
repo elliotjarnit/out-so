@@ -1,6 +1,10 @@
 <script setup lang="ts">
 const colorMode = useColorMode();
 
+definePageMeta({
+  colorMode: "light",
+});
+
 const slogan = ref();
 const soText = ref();
 
@@ -53,7 +57,7 @@ onMounted(() => {
       </span>
       <IconLandingPageArrow class="arrow" />
       <span ref="slogan" class="slogan-text">
-        <span class="underlined-text" ref="soText">
+        <span ref="soText" class="underlined-text">
           s<IconLogoSmallColor class="out-logo-small-color" :filled="false" />
           <IconLandingSquiggleUnderline class="underline-squiggle" />
         </span>
