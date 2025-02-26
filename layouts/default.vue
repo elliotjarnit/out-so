@@ -73,21 +73,21 @@ const { loggedIn } = useUserSession();
         </div>
         <div class="links">
           <div class="section">
-            <span class="title">COMPANY</span>
-            <NuxtLink to="/about" class="link">About</NuxtLink>
-            <NuxtLink to="/legal/tos" class="link">Terms</NuxtLink>
-            <NuxtLink to="/legal/privacy" class="link">Privacy</NuxtLink>
-          </div>
-          <div class="section">
             <span class="title">PRODUCT</span>
             <NuxtLink to="/pricing" class="link">Pricing</NuxtLink>
             <NuxtLink to="/features" class="link">Features</NuxtLink>
             <!--            <NuxtLink to="/changelog" class="link">Changelog</NuxtLink>-->
           </div>
           <div class="section">
-            <span class="title">SUPPORT</span>
+            <span class="title">COMPANY</span>
+            <NuxtLink to="/about" class="link">About</NuxtLink>
             <NuxtLink to="/support" class="link">FAQ & Support</NuxtLink>
-            <!--            <NuxtLink to="/use-cases" class="link">Use Cases</NuxtLink>-->
+          </div>
+          <div class="section">
+            <span class="title">LEGAL</span>
+            <NuxtLink to="/legal/tos" class="link">Terms</NuxtLink>
+            <NuxtLink to="/legal/privacy" class="link">Privacy</NuxtLink>
+            <NuxtLink to="/legal/refund" class="link">Refund Policy</NuxtLink>
           </div>
         </div>
       </div>
