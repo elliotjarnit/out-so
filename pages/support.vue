@@ -53,7 +53,7 @@ definePageMeta({
             >
             <span class="answer">
               You can take a look at our
-              <a href="mailto:teams@out.so">Refund Policy</a>.
+              <NuxtLink to="/legal/refund">Refund Policy</NuxtLink>.
             </span>
           </div>
           <div class="question">
