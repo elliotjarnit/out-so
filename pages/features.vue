@@ -68,7 +68,66 @@ function getStarted() {
           <span class="title">More uploads.</span>
           <span class="title">More views.</span>
         </div>
+        <div class="right">
+          <span class="text-small">
+            Why create videos, just to post them on one platform? It’s not too
+            late.
+            <strong
+              >Out repurposes your content even after it’s already
+              uploaded.</strong
+            >
+            Don’t wait until you make new content, reupload content that’s
+            already done and proven.
+          </span>
+        </div>
       </div>
+      <img
+        src="~/assets/landing/reupload-showcase.png"
+        alt="Reupload Showcase"
+      />
+    </div>
+    <div class="landing-art">
+      <div id="purple" class="rectangle">
+        <span id="barcode"> Out makes it easy for creators. </span>
+      </div>
+      <div id="pink" class="rectangle">
+        <div class="rec-content">
+          <IconLandingWithout class="svg" />
+          <span class="text-medium">Without</span>
+          <span class="text-smaller"
+            >Waste time manually downloading and uploading hundreds of your
+            videos from platform to platform</span
+          >
+        </div>
+      </div>
+      <div id="red" class="rectangle">
+        <div class="rec-content">
+          <span id="with-out" class="text-medium"
+            >With
+            <img
+              id="out-logo"
+              src="~/assets/logo/full-light.png"
+              alt="Out Logo"
+            />
+          </span>
+          <span class="text-small"
+            >It’s as simple as connect, select, and reupload</span
+          >
+        </div>
+      </div>
+      <div id="gray" class="rectangle" />
+      <div id="green" class="rectangle" />
+      <div id="yellow" class="rectangle" />
+      <div id="blue" class="rectangle" />
+      <IconLandingTwo id="landing-two" />
+    </div>
+    <div class="landing-footer">
+      <span class="text-large">
+        Keep creating, with
+        <img src="~/assets/logo/small-dark.png" alt="Out Logo" /> the struggle.
+      </span>
+      <IconLandingThree />
+      <UIButton color="dark" @click="getStarted"> Join waitlist </UIButton>
     </div>
   </div>
 </template>
@@ -264,6 +323,273 @@ function getStarted() {
         }
       }
     }
+  }
+}
+
+.more-views {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  flex-direction: column;
+  padding: 160px 200px;
+  width: 100%;
+  background-color: var(--background);
+  color: var(--opposite) !important;
+
+  .feature {
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    width: 100%;
+    gap: 100px;
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      justify-content: start;
+      font-size: 1.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      height: 100%;
+    }
+
+    .right {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      justify-content: start;
+      height: 100%;
+      width: 460px;
+
+      .text-small {
+        text-align: left;
+        font-size: 0.85rem;
+        font-weight: 400;
+        line-height: 1.3;
+      }
+    }
+  }
+
+  img {
+    width: 80%;
+    height: auto;
+    max-width: 1000px;
+    margin-top: 48px;
+  }
+}
+
+.landing-art {
+  height: 113vw;
+  overflow: hidden;
+  z-index: 500;
+  position: relative;
+
+  @media screen and (max-width: 768px) {
+    display: none;
+  }
+
+  .rectangle {
+    width: 100vw;
+    aspect-ratio: 1.5 / 1;
+    position: absolute;
+    border-radius: 3rem;
+    border: 2px solid;
+    filter: drop-shadow(2px 3px 3px rgba(0, 0, 0, 0.25));
+  }
+
+  .text-smaller {
+    font-size: 0.8vw;
+  }
+
+  .text-small {
+    font-size: 1.5vw;
+  }
+
+  .text-large {
+    font-size: 2.3vw;
+  }
+
+  .text-medium {
+    font-size: 1.8vw;
+    font-weight: 600;
+  }
+
+  #purple {
+    background-color: #614efa;
+    border-color: #8d7eff;
+    aspect-ratio: 2.5 / 1;
+    transform: translateX(20vw) rotate(2.5deg) translateY(10%);
+    z-index: 9;
+    container-type: size;
+
+    #barcode {
+      display: inline-block;
+      margin: 2.5vw;
+      font-family: "Libre Barcode 128 Text", sans-serif;
+      font-size: 2vw;
+      color: #000000;
+    }
+  }
+
+  #pink {
+    background-color: #f5989c;
+    border-color: #f9acaf;
+    width: 40vw;
+    aspect-ratio: 1 / 1.25;
+    transform: translateX(-10vw) translateY(18%) rotate(-5.15deg);
+    z-index: 11;
+    container-type: size;
+
+    .rec-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5vw;
+      height: 100%;
+      width: 30vw;
+      margin: 0 0 0 auto;
+      padding: 10% 20cqw;
+
+      .svg {
+        width: 3cqw;
+        height: 3cqw;
+      }
+    }
+  }
+
+  #red {
+    background-color: #ec6259;
+    border-color: #f4857d;
+    width: 75vw;
+    aspect-ratio: 1.5 / 1;
+    transform: translateX(22vw) translateY(20%);
+    z-index: 10;
+
+    .rec-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3vw;
+      gap: 1vw;
+
+      span {
+        color: black;
+        font-weight: 500;
+      }
+
+      #with-out {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+        font-weight: 600;
+
+        #out-logo {
+          width: auto;
+          height: 1.4vw;
+        }
+      }
+    }
+  }
+
+  #gray {
+    background-color: #27272a;
+    aspect-ratio: 1/1;
+    transform: translateY(20rem);
+    background-image: url("~/assets/logo-repeat.png");
+    background-position: center top;
+    background-size: 2rem;
+  }
+
+  #green {
+    background-color: #2f9f9c;
+    border-color: #34cbc7;
+    aspect-ratio: 1.4 / 1;
+    transform: translateY(85%) translateX(-30vw) rotate(4deg);
+    z-index: 5;
+  }
+
+  #yellow {
+    background-color: #f9c457;
+    border-color: #ffde9a;
+    aspect-ratio: 1.5 / 1;
+    transform: translateY(71%) translateX(80vw) rotate(-4.3deg);
+    z-index: 12;
+  }
+
+  #blue {
+    background-color: #5a9cf9;
+    border-color: #7ab4ff;
+    aspect-ratio: 1.5 / 1;
+    transform: translateY(120%);
+    z-index: 1;
+  }
+
+  #landing-two {
+    bottom: 7vw;
+    width: 100vw;
+    height: auto;
+    position: absolute;
+    z-index: 30;
+    pointer-events: none;
+  }
+}
+
+.landing-footer {
+  padding: 15rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5rem;
+  flex-direction: column;
+
+  @media screen and (max-width: 1800px) {
+    padding: 15rem 10rem;
+  }
+
+  @media screen and (max-width: 1100px) {
+    padding: 15rem 8rem;
+  }
+
+  @media screen and (max-width: 768px) {
+    padding: 15rem 5rem;
+  }
+
+  @media screen and (max-width: 600px) {
+    padding: 15rem 1rem;
+  }
+
+  .text-large {
+    img {
+      height: 2.2rem;
+      padding: 0 0.3rem;
+    }
+  }
+
+  svg {
+    width: auto;
+    height: 25rem;
+
+    @media screen and (max-width: 1100px) {
+      height: 20rem;
+    }
+
+    @media screen and (max-width: 768px) {
+      height: 15rem;
+    }
+
+    @media screen and (max-width: 600px) {
+      height: 10rem;
+    }
+  }
+
+  .button {
+    width: 200px;
+    height: 50px;
+    font-size: 1.2rem;
   }
 }
 </style>
