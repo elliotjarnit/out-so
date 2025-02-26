@@ -54,21 +54,21 @@ const { loggedIn } = useUserSession();
           />
           <span>Unify your content, without the struggle.</span>
           <div class="social-media">
-            <a href="https://instagram.com/out" target="_blank">
+            <NuxtLink to="/youtube" target="_blank" external>
               <icon name="iconoir:youtube" />
-            </a>
-            <a href="https://instagram.com/out" target="_blank">
+            </NuxtLink>
+            <NuxtLink to="/discord" target="_blank" external>
               <icon name="iconoir:discord" />
-            </a>
-            <a href="https://instagram.com/out" target="_blank">
+            </NuxtLink>
+            <NuxtLink to="/tiktok" target="_blank" external>
               <icon name="iconoir:tiktok" />
-            </a>
-            <a href="https://instagram.com/out" target="_blank">
+            </NuxtLink>
+            <NuxtLink to="/instagram" target="_blank" external>
               <icon name="iconoir:instagram" />
-            </a>
-            <a href="https://instagram.com/out" target="_blank">
+            </NuxtLink>
+            <NuxtLink to="/twitter" target="_blank" external>
               <icon name="iconoir:twitter" />
-            </a>
+            </NuxtLink>
           </div>
         </div>
         <div class="links">
@@ -82,12 +82,12 @@ const { loggedIn } = useUserSession();
             <span class="title">PRODUCT</span>
             <NuxtLink to="/pricing" class="link">Pricing</NuxtLink>
             <NuxtLink to="/features" class="link">Features</NuxtLink>
-            <NuxtLink to="/changelog" class="link">Changelog</NuxtLink>
+            <!--            <NuxtLink to="/changelog" class="link">Changelog</NuxtLink>-->
           </div>
           <div class="section">
             <span class="title">SUPPORT</span>
-            <NuxtLink to="/contact-us" class="link">Contact</NuxtLink>
-            <NuxtLink to="/faq" class="link">FAQ</NuxtLink>
+            <NuxtLink to="/support" class="link">FAQ & Support</NuxtLink>
+            <!--            <NuxtLink to="/use-cases" class="link">Use Cases</NuxtLink>-->
           </div>
         </div>
       </div>

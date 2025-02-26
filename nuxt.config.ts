@@ -73,9 +73,29 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    "/youtube": {
+      redirect: {
+        to: "https://www.youtube.com/@out",
+      },
+    },
     "/discord": {
       redirect: {
         to: "https://discord.gg/dTda5ETZQ9",
+      },
+    },
+    "/tiktok": {
+      redirect: {
+        to: "https://www.tiktok.com/@out.so",
+      },
+    },
+    "/instagram": {
+      redirect: {
+        to: "https://www.instagram.com/outdotso",
+      },
+    },
+    "/twitter": {
+      redirect: {
+        to: "https://x.com/outdotso",
       },
     },
   },
