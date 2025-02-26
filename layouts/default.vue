@@ -76,7 +76,6 @@ const { loggedIn } = useUserSession();
             <span class="title">PRODUCT</span>
             <NuxtLink to="/pricing" class="link">Pricing</NuxtLink>
             <NuxtLink to="/features" class="link">Features</NuxtLink>
-            <!--            <NuxtLink to="/changelog" class="link">Changelog</NuxtLink>-->
           </div>
           <div class="section">
             <span class="title">COMPANY</span>
