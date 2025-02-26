@@ -332,6 +332,7 @@ const tiktokSettings = ref<{
     canStitch: boolean;
     organicBranding: boolean;
     brandedContent: boolean;
+    privacy: string | undefined;
   };
 }>({});
 
@@ -348,6 +349,7 @@ function populateSettings() {
         canStitch: false,
         organicBranding: false,
         brandedContent: false,
+        privacy: undefined,
       };
     }
   }
@@ -624,9 +626,32 @@ const videoCount = computed(() => {
               <div class="settings">
                 <div class="setting-cont">
                   <UISelectDropdown
-                    :options="['Public', 'Mutual Friends', 'Private']"
+                    :options="[
+                      {
+                        text: 'Public',
+                      },
+                      {
+                        text: 'Mutual Friends',
+                      },
+                      {
+                        text: 'Private',
+                        disabled: tiktokSettings[selectedVideoId].brandedContent,
+                        disabledTooltip: 'Branded content visibility cannot be set to private.'
+                      },
+                    ]"
                     placeholder="Select Privacy"
+                    v-model="tiktokSettings[selectedVideoId].privacy"
                   />
+                  <div
+                    v-if="
+                      tiktokSettings[selectedVideoId].privacy === 'Private'
+                "
+                    class="tiktok-disclaimer"
+                  >
+                <span class="setting-desc">
+                  Since you have set the visibility of this video to private, the Branded Content option cannot be used. Switch your video back to Public or Friends if you would like to use this feature.
+                </span>
+                  </div>
                 </div>
                 <div class="setting-cont">
                   <span class="setting-title">Allow users to</span>
@@ -703,8 +728,8 @@ const videoCount = computed(() => {
                     class="disclaimer"
                   >
                     <IconDisclaimerWarning />
+                    Your photo/video will be labeled as
                     {{
-                      "Your photo/video will be labeled as" +
                         tiktokSettings[selectedVideoId].organicBranding &&
                       !tiktokSettings[selectedVideoId].brandedContent
                         ? "'Promotional content'."
@@ -755,6 +780,7 @@ const videoCount = computed(() => {
                         type="radio"
                         name="branded"
                         :value="true"
+                        :disabled="tiktokSettings[selectedVideoId].privacy === 'Private'"
                         @click="
                           () => {
                             tiktokSettings[selectedVideoId].brandedContent =
@@ -1452,6 +1478,11 @@ const videoCount = computed(() => {
 
     &:checked {
       background-color: var(--secondary);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
   }
 

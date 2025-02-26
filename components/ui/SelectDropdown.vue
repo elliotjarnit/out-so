@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import Tooltip from "~/components/ui/Tooltip.vue";
+
+type OptionObject = { text: string; disabled?: boolean; disabledTooltip?: string };
+
 const props = defineProps<{
-  options: string[];
+  options: OptionObject[] | string[];
   placeholder?: string;
 }>();
 
@@ -17,18 +21,42 @@ const open = ref(false);
       </div>
     </div>
     <div class="items" :class="{ selectHide: !open }">
-      <div
-        v-for="(option, i) of options"
-        :key="i"
-        @click="
-          () => {
-            model = option;
-            open = false;
-          }
-        "
-      >
-        {{ option }}
-      </div>
+      <template v-if="typeof options === 'object'">
+        <template
+          v-for="(option, i) of (options as OptionObject[])"
+          :key="i"
+        >
+          <Tooltip :text="option.disabled ? option.disabledTooltip || '' : ''">
+            <div
+              @click="
+                () => {
+                  if (!option.disabled) {
+                    model = option.text;
+                    open = false;
+                  }
+                }
+              "
+              :class="{ disabled: option.disabled }"
+            >
+              {{ option.text }}
+            </div>
+          </Tooltip>
+        </template>
+      </template>
+      <template v-else>
+        <div
+          v-for="(option, i) of (options as string[])"
+          :key="i"
+          @click="
+            () => {
+              model = option;
+              open = false;
+            }
+          "
+        >
+          {{ option }}
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -81,7 +109,6 @@ const open = ref(false);
   .items {
     color: var(--text);
     border-radius: 0px 0px 6px 6px;
-    overflow: hidden;
     border-right: 2px solid var(--secondary-border);
     border-left: 2px solid var(--secondary-border);
     border-bottom: 2px solid var(--secondary-border);
@@ -91,7 +118,6 @@ const open = ref(false);
     right: 0;
     top: 42px;
     z-index: 150;
-    overflow-y: auto;
     height: 150px;
 
     display: flex;
@@ -103,6 +129,7 @@ const open = ref(false);
       cursor: pointer;
       user-select: none;
       z-index: 100;
+      overflow: visible;
 
       &:hover {
         background-color: var(--mid);
@@ -123,5 +150,10 @@ const open = ref(false);
 
 .selectHide {
   display: none !important;
+}
+
+.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 </style>
