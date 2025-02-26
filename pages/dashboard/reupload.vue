@@ -755,14 +755,7 @@ const videoCount = computed(() => {
                         :value="true"
                         @click="
                           () => {
-                            tiktokSettings[selectedVideoId].organicBranding =
-                              !tiktokSettings[selectedVideoId].organicBranding;
-                            if (
-                              tiktokSettings[selectedVideoId].organicBranding
-                            ) {
-                              tiktokSettings[selectedVideoId].brandedContent =
-                                false;
-                            }
+                            tiktokSettings[selectedVideoId].organicBranding = !tiktokSettings[selectedVideoId].organicBranding;
                           }
                         "
                       />
@@ -783,14 +776,7 @@ const videoCount = computed(() => {
                         :disabled="tiktokSettings[selectedVideoId].privacy === 'Private'"
                         @click="
                           () => {
-                            tiktokSettings[selectedVideoId].brandedContent =
-                              !tiktokSettings[selectedVideoId].brandedContent;
-                            if (
-                              tiktokSettings[selectedVideoId].brandedContent
-                            ) {
-                              tiktokSettings[selectedVideoId].organicBranding =
-                                false;
-                            }
+                            tiktokSettings[selectedVideoId].brandedContent = !tiktokSettings[selectedVideoId].brandedContent;
                           }
                         "
                       />
