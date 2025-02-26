@@ -1,6 +1,4 @@
 <script setup lang="ts">
-const colorMode = useColorMode()
-
 const { loggedIn } = useUserSession();
 </script>
 
@@ -9,8 +7,16 @@ const { loggedIn } = useUserSession();
     <div class="header">
       <div class="nav">
         <NuxtLink class="home-link" to="/">
-          <img class="light-logo" src="~/assets/logo/full-dark.png" alt="Logo" />
-          <img class="dark-logo" src="~/assets/logo/full-light.png" alt="Logo" />
+          <img
+            class="light-logo"
+            src="~/assets/logo/full-dark.png"
+            alt="Logo"
+          />
+          <img
+            class="dark-logo"
+            src="~/assets/logo/full-light.png"
+            alt="Logo"
+          />
         </NuxtLink>
         <div class="links">
           <NuxtLink to="/pricing" class="nav-link">Pricing</NuxtLink>
@@ -41,7 +47,11 @@ const { loggedIn } = useUserSession();
       <div class="footer-content">
         <div class="out">
           <img class="dark-logo" src="~/assets/logo/full-dark.png" alt="Logo" />
-          <img class="light-logo" src="~/assets/logo/full-light.png" alt="Logo" />
+          <img
+            class="light-logo"
+            src="~/assets/logo/full-light.png"
+            alt="Logo"
+          />
           <span>Unify your content, without the struggle.</span>
           <div class="social-media">
             <a href="https://instagram.com/out" target="_blank">
@@ -117,7 +127,7 @@ const { loggedIn } = useUserSession();
   gap: 1rem;
   padding: 24px 48px;
   width: 100%;
-  box-shadow: 0 2px 2px -2px var(--opposite)40;
+  box-shadow: 0 2px 2px -2px var(--opposite) 40;
   background-color: var(--background);
   z-index: 1000;
 
