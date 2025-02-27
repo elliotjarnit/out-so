@@ -1,149 +1,76 @@
 import type { H3Event } from "h3";
 import { randomBytes } from "crypto";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { PrismaClient } from "@prisma/client";
+import { username, twoFactor } from "better-auth/plugins";
 
-const resend = useResend();
-const runtimeConfig = useRuntimeConfig();
+const prisma = new PrismaClient();
 
-export async function createOrConnectOAuth(
-  account: "GOOGLE",
-  email: string,
-  emailVerified: boolean,
-  data: {
-    accountId: string;
-    username: string;
-    profilePicture?: string;
-  },
-) {
-  let existingUser;
-  try {
-    existingUser = await prisma.user.findUnique({
-      where: {
-        email: email,
-      },
-    });
-  } catch (error) { }
-
-  if (existingUser && !emailVerified) {
-    throw createError({
-      statusMessage: "Could not link existing account successfully",
-      statusCode: 401,
-    });
+let resend: any = {
+  emails: {
+    send: async (...args: any) => {}
   }
+}
+let runtimeConfig: any = {};
+if (import.meta.server) {
+  resend = useResend();
+  runtimeConfig = useRuntimeConfig();
+}
 
-  if (existingUser && emailVerified) {
-    await prisma.userCredential.create({
-      data: {
-        type: account,
-        userId: existingUser.id,
-        accountId: data.accountId,
-      },
-    });
-
-    if (!existingUser.profilePicture && data.profilePicture) {
-      existingUser = await prisma.user.update({
-        where: {
-          id: existingUser.id,
-        },
-        data: {
-          profilePicture: data.profilePicture,
-        },
+export const auth = betterAuth({
+  plugins: [
+    username(),
+    twoFactor({
+      issuer: "Out.so"
+    })
+  ],
+  database: prismaAdapter(prisma, {
+    provider: "postgresql"
+  }),
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: true,
+    sendResetPassword: async ({user, url, token}, request) => {
+      await resend.emails.send({
+        from: "Out.so <noreply@out.so>",
+        to: [user.email],
+        subject: "Reset your password",
+        text: `Click this link to reset your password: ${url}`
       });
     }
-
-    return existingUser;
-  } else if (!existingUser) {
-    return await prisma.user.create({
-      data: {
-        username: data.username,
-        email: email,
-        emailVerified: emailVerified,
-        profilePicture: data.profilePicture ? data.profilePicture : undefined,
-        credentials: {
-          create: [
-            {
-              type: account,
-              accountId: data.accountId,
-            },
-          ],
-        },
-      },
-    });
-  }
-
-  throw createError({
-    statusMessage: "Unknown Error",
-    statusCode: 401,
-  });
-}
-
-export async function sendVerificationEmail(email: string, userId: number) {
-  const token = generateRandomString(32);
-
-  const date = new Date();
-  date.setHours(date.getHours() + 1);
-
-  const tokenData = await prisma.verificationToken.create({
-    data: {
-      token,
-      type: "EMAIL",
-      identifier: email,
-      userId,
-      expires: date,
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    sendVerificationEmail: async ( { user, url, token }, request) => {
+      await resend.emails.send({
+        from: "Out.so <noreply@out.so>",
+        to: [user.email],
+        subject: "Verify your email",
+        text: `Click this link to verify your email: ${url}`
+      });
     },
-  });
-
-  const emailData = await resend.emails.send({
-    from: "Out.so <noreply@out.so>",
-    to: [email],
-    subject: "Verify your email",
-    text: `Click this link to verify your email: ${runtimeConfig.public.baseURL}/verify/${tokenData.token}`,
-  });
-
-  if (emailData.error) {
-    console.error(emailData.error);
-    throw new Error("Failed to send email");
-  }
-
-  return emailData.data?.id;
-}
-
-export function validatePassword(password: any) {
-  return (
-    typeof password === "string" &&
-    password.length >= 6 &&
-    password.length <= 255
-  );
-}
-
-export function validateUsername(username: any) {
-  return (
-    typeof username === "string" &&
-    username.length >= 3 &&
-    username.length <= 31 &&
-    /^[a-zA-Z0-9_ ]+$/.test(username) &&
-    username[0] !== "_" &&
-    username[username.length - 1] !== "_" &&
-    username[0] !== " " &&
-    username[username.length - 1] !== " "
-  );
-}
-
-export function validateEmail(email: any) {
-  return (
-    typeof email === "string" &&
-    email.split("@").length === 2 &&
-    email.split("@")[0].length >= 1 &&
-    email.split("@")[1].split(".").length === 2 &&
-    email.split("@")[1].split(".")[0].length >= 1 &&
-    email.split("@")[1].split(".")[1].length >= 1 &&
-    email[0] !== " " &&
-    email[email.length - 1] !== " " &&
-    email.length <= 255
-  );
-}
+  },
+  socialProviders: {
+    google: {
+      clientId: runtimeConfig?.private?.googleClientId || process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID,
+      clientSecret: runtimeConfig?.private?.googleClientSecret || process.env.NUXT_OAUTH_GOOGLE_CLIENT_SECRET
+    },
+  },
+})
 
 export async function getUser(event: H3Event<Request>) {
-  const session = await requireUserSession(event);
+  const session = await auth.api.getSession({
+    headers: event.headers
+  });
+
+  if (!session) {
+    throw createError({
+      statusMessage: "Unauthorized",
+      statusCode: 401,
+    })
+  }
+
   return session.user;
 }
 

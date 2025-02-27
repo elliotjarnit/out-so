@@ -9,6 +9,7 @@ const router = useRouter();
 const route = useRoute();
 const emailError = ref("");
 const passwordError = useState<string>("auth-password-error")
+const authClient = useAuth();
 
 const dontRenavigate = ref(false);
 
@@ -87,12 +88,8 @@ async function continueAction() {
       });
     }
 
-    if (error === 'Invalid email') {
-      emailError.value = 'Invalid email';
-    } else if (error === 'Invalid username') {
-      emailError.value = "Invalid username"
-    } else if (error === 'Invalid password') {
-      passwordError.value = 'Invalid password';
+    if (error) {
+      passwordError.value = error?.error.message || 'Error';
     }
   }
 }
@@ -112,15 +109,18 @@ watch(emailState, () => {
 
 // Enter key press
 onMounted(() => {
-  document.addEventListener("keyup", (e) => {
+  document.addEventListener("keydown", (e) => {
+    if (e.repeat) return;
     if (e.key === "Enter") {
       continueAction();
     }
   });
 });
 
-function loginWithGoogle() {
-  window.location.href = "/auth/google";
+async function loginWithGoogle() {
+  await authClient.signIn.social({
+    provider: "google"
+  })
 }
 </script>
 
@@ -148,7 +148,6 @@ function loginWithGoogle() {
               (route.path === '/register' ? '' : 'Username or ') + 'Email'
             "
             :error="emailError"
-            @keyup.enter="continueAction"
           />
           <slot />
           <UIButton color="dark" class="continue-btn" @click="continueAction">

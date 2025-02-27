@@ -1,7 +1,13 @@
 export default async function (details: { username: string, email: string, password: string }) {
-  await fetchWithAuth("/api/auth/signup", {
-    method: "POST",
-    body: details
-  })
-  window.location.reload();
+  const auth = useAuth();
+  return await auth.signUp.email({
+    ...details,
+    name: details.username,
+  }, {
+    onSuccess(ctx) {
+      if (ctx.data && ctx.data.user && !ctx.data.user.emailVerified) {
+        showPopup('Check your email for a verification link.');
+      }
+    }
+  });
 }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const route = useRoute();
-
-const { user } = useUserSession();
+const session = await useUserSession();
 
 const settingsPopupOpen = ref(false);
 
@@ -17,14 +16,14 @@ const sidebarExtended = ref(false);
         <img class="dark-logo" src="~/assets/logo/full-light.png" />
       </div>
       <div class="user-container">
-        <div class="user-info" @click="navigateTo(`/@${user?.username}`)">
+        <div class="user-info" @click="navigateTo(`/@${session?.user.username}`)">
           <!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
           <img
             class="pfp"
-            :src="user?.profilePicture || '/defaultpfp.png'"
+            :src="session?.user.image || '/defaultpfp.png'"
             alt="Profile Picture"
           />
-          <span class="username">{{ user?.username ?? "User" }}</span>
+          <span class="username">{{ session?.user.username ?? "User" }}</span>
         </div>
         <NuxtLink id="notification-link" to="/dashboard/notifications">
           <Icon name="iconoir:bell" />
@@ -161,7 +160,6 @@ const sidebarExtended = ref(false);
 .user-container {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   justify-content: end;
 
