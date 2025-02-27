@@ -82,14 +82,12 @@ definePageMeta({
 
 <style scoped lang="scss">
 .main {
-  margin-top: 70px;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
 
   .support {
-    padding: 64px 32px 0 32px;
     min-height: 100vh;
     display: flex;
     justify-content: center;
