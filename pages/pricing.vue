@@ -1,16 +1,20 @@
 <script setup lang="ts">
-const term = ref<'monthly' | 'yearly'>('yearly');
+definePageMeta({
+  colorMode: "light",
+});
+
+const term = ref<"monthly" | "yearly">("yearly");
 const { loggedIn } = useUserSession();
 
 async function redirectToStripe() {
   if (!loggedIn.value) {
-    return navigateTo('/login');
+    return navigateTo("/login");
   }
 
-  const session = await fetchWithAuth('/api/payments/create-session', {
-    method: 'POST',
+  const session = await fetchWithAuth("/api/payments/create-session", {
+    method: "POST",
     body: JSON.stringify({
-      subscription: term.value === 'monthly' ? 'creator' : 'creator_yearly',
+      subscription: term.value === "monthly" ? "creator" : "creator_yearly",
     }),
   });
 
@@ -23,20 +27,22 @@ async function redirectToStripe() {
 <template>
   <div class="main">
     <div class="upgrade">
-      <span class="title">Upgrade so you can get the most out of your content.</span>
+      <span class="title"
+        >Upgrade so you can get the most out of your content.</span
+      >
       <div class="pricing">
         <div class="term-selector">
           <button
             class="term-button"
+            :class="{ selected: term === 'monthly' }"
             @click="term = 'monthly'"
-            :class="{selected: term === 'monthly'}"
           >
             Monthly
           </button>
           <button
             class="term-button"
+            :class="{ selected: term === 'yearly' }"
             @click="term = 'yearly'"
-            :class="{selected: term === 'yearly'}"
           >
             Yearly
             <img src="~/assets/landing/stars.png" alt="Stars" />
@@ -53,7 +59,10 @@ async function redirectToStripe() {
               <div v-if="term === 'yearly'" class="billed">
                 (billed annually)
               </div>
-              <button class="upgrade-button" @click="navigateTo('/get-started')">
+              <button
+                class="upgrade-button"
+                @click="navigateTo('/get-started')"
+              >
                 Get Started
               </button>
               <div class="features">
@@ -88,8 +97,12 @@ async function redirectToStripe() {
             <div class="plan-content">
               <span class="name">Creator</span>
               <div class="price-section">
-                <span class="price crossed-out">{{ term === 'monthly' ? '$20' : '$16' }}</span>
-                <span class="price">{{ term === 'monthly' ? '$10' : '$8' }}</span>
+                <span class="price crossed-out">{{
+                  term === "monthly" ? "$20" : "$16"
+                }}</span>
+                <span class="price">{{
+                  term === "monthly" ? "$10" : "$8"
+                }}</span>
                 <span class="term">/month</span>
               </div>
               <div v-if="term === 'yearly'" class="billed">
@@ -133,7 +146,10 @@ async function redirectToStripe() {
         </div>
       </div>
       <div class="enterprise">
-        <img src="~/assets/landing/team-of-creators.png" alt="Team of Creators" />
+        <img
+          src="~/assets/landing/team-of-creators.png"
+          alt="Team of Creators"
+        />
         <button class="upgrade-button red" @click="navigateTo('/contact-us')">
           Get in Contact
         </button>
@@ -144,27 +160,38 @@ async function redirectToStripe() {
         <span class="title">Frequently Asked Questions</span>
         <div class="questions">
           <div class="question">
-            <span class="question-text">What’s the difference between the free and creator plan?</span>
+            <span class="question-text"
+              >What’s the difference between the free and creator plan?</span
+            >
             <span class="answer">
-              Free is still usable, our creator plan is just for those who produce content at a larger scale. Free users still have access to all of our general features!
+              Free is still usable, our creator plan is just for those who
+              produce content at a larger scale. Free users still have access to
+              all of our general features!
             </span>
           </div>
           <div class="question">
-            <span class="question-text">Can I cancel my subscription at any time?</span>
+            <span class="question-text"
+              >Can I cancel my subscription at any time?</span
+            >
             <span class="answer">
-              Yes, you can cancel your creator plan at any time! Out will still store all videos previously imported for up to 3 months after your subscription ends. You can still export and download your videos at any time during this period.
+              Yes, you can cancel your creator plan at any time! Out will still
+              store all videos previously imported for up to 3 months after your
+              subscription ends. You can still export and download your videos
+              at any time during this period.
             </span>
           </div>
           <div class="question">
             <span class="question-text">What if I have a bigger team?</span>
             <span class="answer">
-              We offer a specialized plan for creator teams! Get in contact with us above.
+              We offer a specialized plan for creator teams! Get in contact with
+              us above.
             </span>
           </div>
           <div class="question">
             <span class="question-text">What forms of payment can I use?</span>
             <span class="answer">
-              We use Stripe to process all transactions for our plans. This includes all major credit cards.
+              We use Stripe to process all transactions for our plans. This
+              includes all major credit cards.
             </span>
           </div>
         </div>
@@ -228,7 +255,6 @@ async function redirectToStripe() {
   gap: 24px;
   width: 100%;
   margin-top: 48px;
-
 
   img {
     width: 25px;
@@ -309,11 +335,11 @@ async function redirectToStripe() {
       }
 
       &.selected {
-        background-color: #F24B41;
-        color: #FFFFFF;
+        background-color: #f24b41;
+        color: #ffffff;
 
         &:hover {
-          background-color: #F24B41 !important;
+          background-color: #f24b41 !important;
         }
       }
 
@@ -334,7 +360,7 @@ async function redirectToStripe() {
       position: relative;
 
       &.red {
-        border-color: #F24B41 !important;
+        border-color: #f24b41 !important;
       }
 
       &:first-child {
@@ -358,7 +384,7 @@ async function redirectToStripe() {
         position: absolute;
         width: calc(100% + 4px);
         height: 52px;
-        background-color: #F24B41;
+        background-color: #f24b41;
         top: -52px;
         left: -2px;
         border-radius: 24px 24px 0 0;
@@ -367,7 +393,7 @@ async function redirectToStripe() {
         align-items: center;
         font-size: 0.8rem;
         font-weight: 500;
-        color: #FFFFFF;
+        color: #ffffff;
         gap: 6px;
 
         img {
@@ -461,9 +487,9 @@ async function redirectToStripe() {
   }
 
   &.red {
-    border-color: #F24B41;
-    color: #FFFFFF;
-    background-color: #F24B41;
+    border-color: #f24b41;
+    color: #ffffff;
+    background-color: #f24b41;
 
     &:hover {
       background-color: #b2372f;

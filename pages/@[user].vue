@@ -3,10 +3,8 @@ import { DateTime } from "luxon";
 
 definePageMeta({
   layout: false,
-  middleware: "bio",
+  colorMode: "light",
 });
-
-const colorMode = useColorMode();
 
 const target = ref<HTMLElement>();
 const side = ref<"front" | "back">("front");
@@ -70,7 +68,7 @@ const { data: accountsData } = await useFetch<any>(
 
 if (error.value) {
   if (error.value.message?.includes("404 User not found")) {
-    router.push("/");
+    navigateTo("/");
   }
 }
 

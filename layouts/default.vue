@@ -9,8 +9,16 @@ const session = await useUserSession()
     <div class="header">
       <div class="nav">
         <NuxtLink class="home-link" to="/">
-          <img class="light-logo" src="~/assets/logo/full-dark.png" alt="Logo" />
-          <img class="dark-logo" src="~/assets/logo/full-light.png" alt="Logo" />
+          <img
+            class="light-logo"
+            src="~/assets/logo/full-dark.png"
+            alt="Logo"
+          />
+          <img
+            class="dark-logo"
+            src="~/assets/logo/full-light.png"
+            alt="Logo"
+          />
         </NuxtLink>
         <div class="links">
           <NuxtLink to="/pricing" class="nav-link">Pricing</NuxtLink>
@@ -41,43 +49,46 @@ const session = await useUserSession()
       <div class="footer-content">
         <div class="out">
           <img class="dark-logo" src="~/assets/logo/full-dark.png" alt="Logo" />
-          <img class="light-logo" src="~/assets/logo/full-light.png" alt="Logo" />
+          <img
+            class="light-logo"
+            src="~/assets/logo/full-light.png"
+            alt="Logo"
+          />
           <span>Unify your content, without the struggle.</span>
           <div class="social-media">
-            <a href="https://instagram.com/out" target="_blank">
+            <NuxtLink to="/youtube" target="_blank" external>
               <icon name="iconoir:youtube" />
-            </a>
-            <a href="https://instagram.com/out" target="_blank">
+            </NuxtLink>
+            <NuxtLink to="/discord" target="_blank" external>
               <icon name="iconoir:discord" />
-            </a>
-            <a href="https://instagram.com/out" target="_blank">
+            </NuxtLink>
+            <NuxtLink to="/tiktok" target="_blank" external>
               <icon name="iconoir:tiktok" />
-            </a>
-            <a href="https://instagram.com/out" target="_blank">
+            </NuxtLink>
+            <NuxtLink to="/instagram" target="_blank" external>
               <icon name="iconoir:instagram" />
-            </a>
-            <a href="https://instagram.com/out" target="_blank">
+            </NuxtLink>
+            <NuxtLink to="/twitter" target="_blank" external>
               <icon name="iconoir:twitter" />
-            </a>
+            </NuxtLink>
           </div>
         </div>
         <div class="links">
           <div class="section">
-            <span class="title">COMPANY</span>
-            <NuxtLink to="/about" class="link">About</NuxtLink>
-            <NuxtLink to="/legal/tos" class="link">Terms</NuxtLink>
-            <NuxtLink to="/legal/privacy" class="link">Privacy</NuxtLink>
-          </div>
-          <div class="section">
             <span class="title">PRODUCT</span>
             <NuxtLink to="/pricing" class="link">Pricing</NuxtLink>
             <NuxtLink to="/features" class="link">Features</NuxtLink>
-            <NuxtLink to="/changelog" class="link">Changelog</NuxtLink>
           </div>
           <div class="section">
-            <span class="title">SUPPORT</span>
-            <NuxtLink to="/contact-us" class="link">Contact</NuxtLink>
-            <NuxtLink to="/faq" class="link">FAQ</NuxtLink>
+            <span class="title">COMPANY</span>
+            <NuxtLink to="/about" class="link">About</NuxtLink>
+            <NuxtLink to="/support" class="link">FAQ & Support</NuxtLink>
+          </div>
+          <div class="section">
+            <span class="title">LEGAL</span>
+            <NuxtLink to="/legal/tos" class="link">Terms</NuxtLink>
+            <NuxtLink to="/legal/privacy" class="link">Privacy</NuxtLink>
+            <NuxtLink to="/legal/refund" class="link">Refund Policy</NuxtLink>
           </div>
         </div>
       </div>
@@ -115,9 +126,9 @@ const session = await useUserSession()
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 24px 48px;
+  padding: 12px 36px;
   width: 100%;
-  box-shadow: 0 2px 2px -2px var(--opposite)40;
+  box-shadow: 0 2px 2px -2px var(--opposite) 40;
   background-color: var(--background);
   z-index: 1000;
 
