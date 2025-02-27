@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  middleware: ["email-verification-check", "setup-check", "auth"],
+  middleware: ["setup-check", "auth"],
   layout: "dashboard",
 });
 </script>

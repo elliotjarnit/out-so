@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const colorMode = useColorMode()
 
-const session = useUserSession()
+const session = await useUserSession()
 </script>
 
 <template>
