@@ -37,7 +37,7 @@ definePageMeta({
       </div>
       <div class="video">
         <video
-          src="~/assets/landing/about-video.mov"
+          src="~/assets/landing/about-video.mp4"
           playsinline
           muted
           loop
