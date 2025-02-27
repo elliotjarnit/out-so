@@ -26,7 +26,7 @@ definePageMeta({
         <span class="barcode">Our Mission</span>
       </div>
       <div class="section">
-        <span class="large shadow">
+        <span class="large">
           We have one
           <span class="fancy">goal</span>
           <img class="comma" src="~/assets/landing/about-comma.png" alt="Comma" />
