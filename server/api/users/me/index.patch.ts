@@ -1,3 +1,5 @@
+import { auth } from '~/server/utils/auth';
+
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
@@ -8,13 +10,8 @@ export default defineEventHandler(async (event) => {
     changes.setupCompleted = body.setupCompleted;
   }
 
-  if (body.username) {
-    changes.username = body.username;
-  }
-
-  if (body.email) {
-    changes.email = body.email;
-    changes.emailVerified = false;
+  if (Object.keys(changes).length === 0) {
+    return user;
   }
 
   const newUser = await prisma.user.update({
@@ -26,21 +23,14 @@ export default defineEventHandler(async (event) => {
     },
   });
 
-  if (!newUser.emailVerified) {
-    await sendVerificationEmail(newUser.email, newUser.id);
-  }
-
-  const safeUser = {
-    id: newUser.id,
-    email: newUser.email,
-    username: newUser.username,
-    setupCompleted: newUser.setupCompleted,
-    emailVerified: newUser.emailVerified,
-  };
-
-  await replaceUserSession(event, {
-    user: safeUser,
+  await auth.api.updateUser({
+    headers: event.headers,
+    body: {
+      ...changes,
+    }
   });
 
-  return safeUser;
+  return {
+    ...newUser
+  };
 });

@@ -12,7 +12,7 @@ const tiktokSelected = ref(false);
 
 const importLoading = ref(false);
 
-const { fetch } = useUserSession();
+const authClient = useAuth();
 
 const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
   "/api/users/me/linked-accounts?videoCount=true",
@@ -66,6 +66,12 @@ function getAccountsForPlatform(platform: string) {
 }
 
 async function skipOnboarding() {
+  await fetchWithAuth("/api/users/me", {
+    method: "PATCH",
+    body: {
+      setupCompleted: true,
+    },
+  });
   await navigateTo("/dashboard/tasks");
 }
 
@@ -141,8 +147,6 @@ async function next() {
       importLoading.value = false;
       return;
     }
-
-    await fetch();
 
     importLoading.value = false;
     await navigateTo("/dashboard/tasks");

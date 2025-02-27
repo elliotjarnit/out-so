@@ -11,6 +11,7 @@
     "preinstall": "npx only-allow pnpm",
     "postinstall": "nuxt prepare && prisma generate",
     "db:generate": "prisma generate",
+    "db:better-auth-generate": "npx @better-auth/cli@latest generate --config server/utils/auth.ts",
     "db:migrate": "prisma migrate dev",
     "trigger:dev": "pnpm dlx trigger.dev@3.3.13 dev",
     "trigger:deploy": "pnpm dlx trigger.dev@3.3.13 deploy",

@@ -28,6 +28,16 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql"
   }),
+  user: {
+    additionalFields: {
+      setupCompleted: {
+        type: "boolean",
+        required: true,
+        defaultValue: false,
+        input: false
+      }
+    }
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,

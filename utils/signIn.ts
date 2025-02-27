@@ -6,6 +6,9 @@ export default async function (credentials: { username: string, password: string
         if(ctx.error.status === 403) {
           showPopup('Check your email for a verification link.');
         }
+      },
+      onSuccess: (ctx) => {
+        navigateTo('/dashboard')
       }
     });
   } else {
@@ -14,6 +17,9 @@ export default async function (credentials: { username: string, password: string
         if(ctx.error.status === 403) {
           showPopup('Check your email for a verification link.');
         }
+      },
+      onSuccess: (ctx) => {
+        navigateTo('/dashboard')
       }
     });
   }

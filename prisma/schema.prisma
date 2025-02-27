@@ -28,7 +28,7 @@ model User {
   email              String
   emailVerified      Boolean
   image              String?
-  setupCompleted     Boolean    @default(false)
+  setupCompleted     Boolean
   stripeCustomerId   String?    @unique
   stripePriceId      String?
   stripeSubscription String?
