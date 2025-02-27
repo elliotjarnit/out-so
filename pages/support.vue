@@ -92,7 +92,7 @@ definePageMeta({
     padding: 64px 32px 0 32px;
     min-height: 100vh;
     display: flex;
-    justify-content: start;
+    justify-content: center;
     align-items: center;
     flex-direction: column;
     width: 750px;
