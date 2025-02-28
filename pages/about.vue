@@ -9,10 +9,22 @@ definePageMeta({
     <div class="about">
       <div class="section center">
         <div class="large">
-          <img src="~/assets/landing/about-founders.png" alt="Out Founders" class="founders-img" />
+          <img
+            src="~/assets/landing/about-founders.png"
+            alt="Out Founders"
+            class="founders-img"
+          />
           built
-          <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Out Logo" />
-          <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out Logo"  />
+          <img
+            class="light-logo"
+            src="~/assets/logo/small-dark.png"
+            alt="Out Logo"
+          />
+          <img
+            class="dark-logo"
+            src="~/assets/logo/small-light.png"
+            alt="Out Logo"
+          />
           for
           <span class="fancy">creators.</span>
         </div>
@@ -29,7 +41,11 @@ definePageMeta({
         <span class="large">
           We have one
           <span class="fancy">goal</span>
-          <img class="comma" src="~/assets/landing/about-comma.png" alt="Comma" />
+          <img
+            class="comma"
+            src="~/assets/landing/about-comma.png"
+            alt="Comma"
+          />
         </span>
         <span class="large">
           let <span class="fancy">anyone</span> create content.
@@ -49,12 +65,8 @@ definePageMeta({
         <img src="~/assets/landing/about-video-line.png" alt="Video Line" />
       </div>
       <div class="section">
-        <span class="large">
-          And to not be afraid
-        </span>
-        <span class="large">
-          to take a <span class="fancy">risk</span>.
-        </span>
+        <span class="large"> And to not be afraid </span>
+        <span class="large"> to take a <span class="fancy">risk</span>. </span>
       </div>
       <div class="separator"></div>
       <div class="descriptor">
@@ -62,19 +74,13 @@ definePageMeta({
         <span class="barcode">Collaboration</span>
       </div>
       <div class="section">
-        <span class="large">
-          Wanna work with us?
-        </span>
+        <span class="large"> Wanna work with us? </span>
         <span class="small">
-          We’re looking for individuals who value the same things we do. Who have a creator-oriented
-          mindset and aren’t afraid to take risks.
+          We’re looking for individuals who value the same things we do. Who
+          have a creator-oriented mindset and aren’t afraid to take risks.
         </span>
-        <span class="large">
-          Sound like you? Shoot us.
-        </span>
-        <a class="email" href="mailto:jobs@out.so">
-          jobs@out.so
-        </a>
+        <span class="large"> Sound like you? Shoot us. </span>
+        <a class="email" href="mailto:jobs@out.so"> jobs@out.so </a>
       </div>
     </div>
     <div class="invert"></div>
@@ -170,7 +176,7 @@ definePageMeta({
 }
 
 .card {
-  width: 80%;
+  width: 75%;
   display: flex;
   justify-content: center;
   margin: 32px 0;
@@ -201,10 +207,17 @@ definePageMeta({
     font-size: 0.6rem;
     font-weight: 800;
     color: var(--background);
-    text-shadow: rgb(0, 0, 0) 1px 0px 0px, rgb(0, 0, 0) 0.540302px 0.841471px 0px, rgb(0, 0, 0) -0.416147px 0.909297px 0px, rgb(0, 0, 0) -0.989992px 0.14112px 0px, rgb(0, 0, 0) -0.653644px -0.756802px 0px, rgb(0, 0, 0) 0.283662px -0.958924px 0px, rgb(0, 0, 0) 0.96017px -0.279415px 0px;
+    text-shadow:
+      rgb(0, 0, 0) 1px 0px 0px,
+      rgb(0, 0, 0) 0.540302px 0.841471px 0px,
+      rgb(0, 0, 0) -0.416147px 0.909297px 0px,
+      rgb(0, 0, 0) -0.989992px 0.14112px 0px,
+      rgb(0, 0, 0) -0.653644px -0.756802px 0px,
+      rgb(0, 0, 0) 0.283662px -0.958924px 0px,
+      rgb(0, 0, 0) 0.96017px -0.279415px 0px;
   }
 
-  img  {
+  img {
     position: absolute;
     height: 125%;
     left: 35px;
@@ -227,12 +240,19 @@ definePageMeta({
     font-size: 1rem;
     font-weight: 800;
     color: var(--background);
-    text-shadow: rgb(0, 0, 0) 1px 0px 0px, rgb(0, 0, 0) 0.540302px 0.841471px 0px, rgb(0, 0, 0) -0.416147px 0.909297px 0px, rgb(0, 0, 0) -0.989992px 0.14112px 0px, rgb(0, 0, 0) -0.653644px -0.756802px 0px, rgb(0, 0, 0) 0.283662px -0.958924px 0px, rgb(0, 0, 0) 0.96017px -0.279415px 0px;
+    text-shadow:
+      rgb(0, 0, 0) 1px 0px 0px,
+      rgb(0, 0, 0) 0.540302px 0.841471px 0px,
+      rgb(0, 0, 0) -0.416147px 0.909297px 0px,
+      rgb(0, 0, 0) -0.989992px 0.14112px 0px,
+      rgb(0, 0, 0) -0.653644px -0.756802px 0px,
+      rgb(0, 0, 0) 0.283662px -0.958924px 0px,
+      rgb(0, 0, 0) 0.96017px -0.279415px 0px;
   }
 
   .barcode {
     font-size: 1.2rem;
-    font-family: 'Libre Barcode 128 Text', sans-serif;
+    font-family: "Libre Barcode 128 Text", sans-serif;
   }
 }
 
@@ -244,11 +264,12 @@ definePageMeta({
   height: 515px;
   width: 100%;
   border-bottom: 1px solid var(--border);
+  pointer-events: none;
 }
 
 .comma {
   align-self: flex-end;
-  height: 20px !important;
-  margin: 0 !important;
+  height: 14px !important;
+  margin: 0 0 6px -3px !important;
 }
 </style>

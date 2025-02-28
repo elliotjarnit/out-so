@@ -75,6 +75,11 @@ useSeoMeta({
   gap: 0;
   margin: 0;
   width: 100%;
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  color: var(--text);
 }
 
 body,
