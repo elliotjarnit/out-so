@@ -150,7 +150,10 @@ async function redirectToStripe() {
           src="~/assets/landing/team-of-creators.png"
           alt="Team of Creators"
         />
-        <button class="upgrade-button red" @click="navigateTo('/contact-us')">
+        <button
+          class="upgrade-button red"
+          @click="window.location.href = 'mailto:teams@out.so'"
+        >
           Get in Contact
         </button>
       </div>

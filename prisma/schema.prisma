@@ -22,24 +22,24 @@ enum Plan {
 }
 
 model User {
-  id                 String     @id
-  name               String
-  username           String?
-  email              String
-  emailVerified      Boolean
-  image              String?
-  setupCompleted     Boolean
-  stripeCustomerId   String?    @unique
+  id             String     @id
+  name           String
+  username       String?
+  email          String
+  emailVerified  Boolean
+  image          String?
+  setupCompleted Boolean
+  stripeCustomerId   String?
   stripePriceId      String?
   stripeSubscription String?
-  plan               Plan       @default(FREE)
-  createdAt          DateTime
-  updatedAt          DateTime
-  sessions           Session[]
-  accounts           Account[]
-  providers          Provider[]
-  videos             Video[]
-  images             Image[]
+  plan           Plan       @default(FREE)
+  createdAt      DateTime
+  updatedAt      DateTime
+  sessions       Session[]
+  accounts       Account[]
+  providers      Provider[]
+  videos         Video[]
+  images         Image[]
 
   twoFactorEnabled Boolean?
   twofactors       TwoFactor[]
@@ -47,6 +47,7 @@ model User {
   @@unique([email])
   @@unique([username])
   @@map("user")
+  @@unique([stripeCustomerId])
 }
 
 model Session {
