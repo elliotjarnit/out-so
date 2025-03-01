@@ -188,7 +188,7 @@ async function killTask() {
           >
             <div class="video-info">
               <img
-                :src="video.thumbnail"
+                src="https://cdn.discordapp.com/attachments/1283580633276219524/1345328296820477972/Image4.png?ex=67c4261c&is=67c2d49c&hm=0f897c90da4e03d0c917f7166ee3ed79edaf73325263f9ee9afa2bd3d7765eb0&"
                 alt="Video Thumbnail"
                 class="video-thumbnail"
               />

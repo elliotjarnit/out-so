@@ -546,11 +546,7 @@ const videoCount = computed(() => {
           <Card class="details">
             <div class="video-preview">
               <img
-                :src="
-                  getVideosFromDate(dateDetailsPage).find(
-                    (video) => video.id === selectedVideoId,
-                  )?.thumbnail
-                "
+                src="https://cdn.discordapp.com/attachments/1283580633276219524/1345328296820477972/Image4.png?ex=67c4261c&is=67c2d49c&hm=0f897c90da4e03d0c917f7166ee3ed79edaf73325263f9ee9afa2bd3d7765eb0&"
                 alt="Video Thumbnail"
               />
             </div>
@@ -634,23 +630,26 @@ const videoCount = computed(() => {
                         text: 'Mutual Friends',
                       },
                       {
-                        text: 'Private',
-                        disabled: tiktokSettings[selectedVideoId].brandedContent,
-                        disabledTooltip: 'Branded content visibility cannot be set to private.'
+                        text: 'Only Me',
+                        disabled:
+                          tiktokSettings[selectedVideoId].brandedContent,
+                        disabledTooltip:
+                          'Branded content visibility cannot be set to private.',
                       },
                     ]"
                     placeholder="Select Privacy"
                     v-model="tiktokSettings[selectedVideoId].privacy"
                   />
                   <div
-                    v-if="
-                      tiktokSettings[selectedVideoId].privacy === 'Private'
-                "
+                    v-if="tiktokSettings[selectedVideoId].privacy === 'Only Me'"
                     class="tiktok-disclaimer"
                   >
-                <span class="setting-desc">
-                  Since you have set the visibility of this video to private, the Branded Content option cannot be used. Switch your video back to Public or Friends if you would like to use this feature.
-                </span>
+                    <span class="setting-desc">
+                      Since you have set the visibility of this video to
+                      private, the Branded Content option cannot be used. Switch
+                      your video back to Public or Friends if you would like to
+                      use this feature.
+                    </span>
                   </div>
                 </div>
                 <div class="setting-cont">
@@ -730,7 +729,7 @@ const videoCount = computed(() => {
                     <IconDisclaimerWarning />
                     Your photo/video will be labeled as
                     {{
-                        tiktokSettings[selectedVideoId].organicBranding &&
+                      tiktokSettings[selectedVideoId].organicBranding &&
                       !tiktokSettings[selectedVideoId].brandedContent
                         ? "'Promotional content'."
                         : "'Paid partnership'."
@@ -755,7 +754,8 @@ const videoCount = computed(() => {
                         :value="true"
                         @click="
                           () => {
-                            tiktokSettings[selectedVideoId].organicBranding = !tiktokSettings[selectedVideoId].organicBranding;
+                            tiktokSettings[selectedVideoId].organicBranding =
+                              !tiktokSettings[selectedVideoId].organicBranding;
                           }
                         "
                       />
@@ -773,10 +773,13 @@ const videoCount = computed(() => {
                         type="radio"
                         name="branded"
                         :value="true"
-                        :disabled="tiktokSettings[selectedVideoId].privacy === 'Private'"
+                        :disabled="
+                          tiktokSettings[selectedVideoId].privacy === 'Only Me'
+                        "
                         @click="
                           () => {
-                            tiktokSettings[selectedVideoId].brandedContent = !tiktokSettings[selectedVideoId].brandedContent;
+                            tiktokSettings[selectedVideoId].brandedContent =
+                              !tiktokSettings[selectedVideoId].brandedContent;
                           }
                         "
                       />
@@ -785,55 +788,51 @@ const videoCount = computed(() => {
                       >You are promoting another brand or a third party. This
                       content will be classified as Branded Content.</span
                     >
-                    <span
-                      v-if="
-                        tiktokSettings[selectedVideoId].organicBranding &&
-                        !tiktokSettings[selectedVideoId].brandedContent
-                      "
-                      class="setting-desc"
-                    >
-                      By posting, you agree to TikTok's
-                      <a
-                        href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
-                        target="_blank"
-                      >
-                        Music Usage Confirmation.
-                      </a>
-                    </span>
-                    <span
-                      v-else-if="tiktokSettings[selectedVideoId].brandedContent"
-                      class="setting-desc"
-                    >
-                      By posting, you agree to TikTok's
-                      <a
-                        href="https://www.tiktok.com/legal/page/global/bc-policy/en"
-                        target="_blank"
-                      >
-                        Branded Content Policy
-                      </a>
-                      and
-                      <a
-                        href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
-                        target="_blank"
-                      >
-                        Music Usage Confirmation </a
-                      >.
-                    </span>
                   </template>
                 </div>
               </div>
             </div>
             <div class="actions">
-              <UIButton
-                color="dark"
-                :disabled="
-                  discloseTiktok &&
-                  !tiktokSettings[selectedVideoId].organicBranding &&
+              <span
+                v-if="
+                  tiktokSettings[selectedVideoId].organicBranding &&
                   !tiktokSettings[selectedVideoId].brandedContent
                 "
-                @click="nextDetailPage"
+                class="setting-desc"
               >
-                Next
+                By posting, you agree to TikTok's
+                <a
+                  href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
+                  target="_blank"
+                >
+                  Music Usage Confirmation.
+                </a>
+              </span>
+              <span
+                v-else-if="tiktokSettings[selectedVideoId].brandedContent"
+                class="setting-desc"
+              >
+                By posting, you agree to TikTok's
+                <a
+                  href="https://www.tiktok.com/legal/page/global/bc-policy/en"
+                  target="_blank"
+                >
+                  Branded Content Policy
+                </a>
+                and
+                <a
+                  href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
+                  target="_blank"
+                >
+                  Music Usage Confirmation </a
+                >.
+              </span>
+              <UIButton
+                color="dark"
+                :disabled="!tiktokSettings[selectedVideoId].privacy"
+                @click="createScheduleTask"
+              >
+                Upload
               </UIButton>
               <div
                 v-if="

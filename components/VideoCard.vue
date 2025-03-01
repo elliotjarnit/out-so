@@ -23,7 +23,7 @@ const route = useRoute();
 
 <template>
   <div class="video" :class="{selected: id === route.params.id, disabled: disabled}" @click="goToVideo()">
-    <img v-if="thumbnail" class="thumbnail" :class="{blur: !noBlur}" :src="thumbnail" alt="Video Thumbnail" />
+    <img v-if="thumbnail" class="thumbnail" :class="{blur: !noBlur}" src="https://cdn.discordapp.com/attachments/1283580633276219524/1345328296820477972/Image4.png?ex=67c4261c&is=67c2d49c&hm=0f897c90da4e03d0c917f7166ee3ed79edaf73325263f9ee9afa2bd3d7765eb0&" alt="Video Thumbnail" />
     <span class="title" :class="{dark: !thumbnail}">{{ title ? title : '' }}</span>
     <div class="video-info">
       <div class="platforms">
