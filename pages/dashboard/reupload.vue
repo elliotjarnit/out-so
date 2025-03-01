@@ -793,25 +793,7 @@ const videoCount = computed(() => {
               </div>
             </div>
             <div class="actions">
-              <span
-                v-if="
-                  tiktokSettings[selectedVideoId].organicBranding &&
-                  !tiktokSettings[selectedVideoId].brandedContent
-                "
-                class="setting-desc"
-              >
-                By posting, you agree to TikTok's
-                <a
-                  href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
-                  target="_blank"
-                >
-                  Music Usage Confirmation.
-                </a>
-              </span>
-              <span
-                v-else-if="tiktokSettings[selectedVideoId].brandedContent"
-                class="setting-desc"
-              >
+              <span class="setting-desc">
                 By posting, you agree to TikTok's
                 <a
                   href="https://www.tiktok.com/legal/page/global/bc-policy/en"
@@ -829,7 +811,12 @@ const videoCount = computed(() => {
               </span>
               <UIButton
                 color="dark"
-                :disabled="!tiktokSettings[selectedVideoId].privacy"
+                :disabled="
+                  discloseTiktok &&
+                  !tiktokSettings[selectedVideoId].organicBranding &&
+                  !tiktokSettings[selectedVideoId].brandedContent || 
+                  !tiktokSettings[selectedVideoId].privacy
+                "
                 @click="createScheduleTask"
               >
                 Upload
