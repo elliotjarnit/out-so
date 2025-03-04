@@ -12,7 +12,7 @@ export const tiktokUploadTask = task({
   run: async (payload: {
     providerId: string;
     videoId: string;
-    user: number;
+    user: string;
     videoInfo: {
       title: string;
       description: string;

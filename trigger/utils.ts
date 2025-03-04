@@ -29,7 +29,7 @@ export const S3 = new S3Client({
   },
 });
 
-export async function removeExistingIds(ids: string[], userId: number) {
+export async function removeExistingIds(ids: string[], userId: string) {
   const videoExistsQuery = await prisma.video.findMany({
     where: {
       userId,
@@ -72,7 +72,7 @@ export async function refreshTokenFromProvider(providerId: number) {
   return refreshToken(provider.type, provider.refreshToken);
 }
 
-export async function uploadImage(url: string, userId: number) {
+export async function uploadImage(url: string, userId: string) {
   const res = await fetch(`${process.env.API_BASE_URL}/images`, {
     method: "POST",
     body: JSON.stringify({

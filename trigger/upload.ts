@@ -14,7 +14,7 @@ export const uploadTask = task({
     maxAttempts: 0,
   },
   run: async (payload: {
-    user: number;
+    user: string;
     schedule: Schedule;
   }) => {
     metadata.set("progress", 0);

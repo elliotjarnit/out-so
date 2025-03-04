@@ -13,7 +13,7 @@ export const tiktokImportTask = task({
   run: async (payload: {
     providerId: number;
     providerPicture: string;
-    user: number;
+    user: string;
     accessToken: string;
   }) => {
     metadata.set("progress", 0);

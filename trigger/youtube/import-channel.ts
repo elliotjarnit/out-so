@@ -14,7 +14,7 @@ export const youtubeImportTask = task({
     providerId: number;
     providerPicture: string;
     youtubeChannelId: string;
-    user: number;
+    user: string;
     accessToken: string;
   }) => {
     metadata.set("progress", 0);

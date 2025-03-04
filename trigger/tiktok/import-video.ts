@@ -20,7 +20,7 @@ export const tiktokVideoImportTask = task({
       thumbnail: string;
       url: string;
     };
-    user: number;
+    user: string;
     accessToken: string;
   }) => {
     metadata.set("progress", 0);

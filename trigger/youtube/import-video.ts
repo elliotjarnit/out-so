@@ -22,7 +22,7 @@ export const youtubeVideoImportTask = task({
       shortForm: boolean;
       url: string;
     };
-    user: number;
+    user: string;
     accessToken: string;
   }) => {
     metadata.set("progress", 0);
