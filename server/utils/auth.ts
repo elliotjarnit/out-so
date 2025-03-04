@@ -32,7 +32,7 @@ export const auth = betterAuth({
     additionalFields: {
       setupCompleted: {
         type: "boolean",
-        required: true,
+        required: false,
         defaultValue: false,
         input: false,
       },
