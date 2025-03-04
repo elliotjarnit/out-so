@@ -2,8 +2,7 @@ export default async function (details: { username: string, email: string, passw
   const auth = useAuth();
   return await auth.signUp.email({
     ...details,
-    name: details.username,
-    setupCompleted: false
+    name: details.username
   }, {
     onSuccess(ctx) {
       if (ctx.data && ctx.data.user && !ctx.data.user.emailVerified) {
