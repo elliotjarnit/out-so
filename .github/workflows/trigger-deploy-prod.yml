@@ -3,11 +3,12 @@ name: Deploy to Trigger.dev (prod)
 on:
   push:
     branches:
-      - main
+      - beta
     paths:
       - "trigger/**"
       - "package.json"
       - "trigger.config.ts"
+      - ".github/workflows/trigger-deploy-prod.yml"
 
 jobs:
   deploy:
