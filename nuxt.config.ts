@@ -120,8 +120,13 @@ export default defineNuxtConfig({
   googleFonts: {
     families: {
       Inter: "100..900",
-      Lora: "400",
-      "Libre Barcode 128 Text": true,
+      Lora: {
+        wght: [400],
+        ital: [400],
+      },
+      "Libre Barcode 128 Text": {
+        wght: [400],
+      }
     },
   },
 
