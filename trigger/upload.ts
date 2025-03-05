@@ -20,6 +20,8 @@ export const uploadTask = task({
     metadata.set("progress", 0);
 
     const tasks = [];
+    const fromProviders: any[] = [];
+    const toProviders: any[] = [];
 
     for (const date in payload.schedule) {
       for (const { videoId, to, tags, privacy, platformSpecific } of payload.schedule[date]) {
@@ -46,11 +48,31 @@ export const uploadTask = task({
             });
           }
 
+
+          if (!toProviders.some((toProvider: any) => toProvider.id === provider.id)) {
+            toProviders.push(provider);
+          }
+
+
           const video = await prisma.video.findUnique({
             where: {
               id: parseInt(videoId),
             },
+            include: {
+              originalProvider: true,
+            }
           });
+
+          if (!video) {
+            throw createError({
+              statusCode: 404,
+              statusMessage: "Video not found",
+            });
+          }
+
+          if (video.originalProvider && !fromProviders.some((fromProvider: any) => fromProvider.id === video?.originalProvider?.id)) {
+            fromProviders.push(video.originalProvider);
+          }
 
           // Check if video.uploadedTo already contains the provider.id
           if (
@@ -120,9 +142,39 @@ export const uploadTask = task({
     }
 
     if (failed.length > 0) {
+      await prisma.notification.create({
+        data: {
+          user: {
+            connect: {
+              id: payload.user,
+            },
+          },
+          type: "TASK_FAILED",
+          data: {
+            type: "UPLOAD",
+            from: fromProviders,
+            to: toProviders,
+          }
+        },
+      });
       throw new Error("Failed to upload videos: " + failed.join(", "));
     }
 
+    await prisma.notification.create({
+      data: {
+        user: {
+          connect: {
+            id: payload.user,
+          },
+        },
+        type: "TASK_COMPLETE",
+        data: {
+          type: "UPLOAD",
+          from: fromProviders,
+          to: toProviders,
+        }
+      },
+    });
     metadata.set("progress", 1);
   },
 });

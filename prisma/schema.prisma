@@ -43,11 +43,12 @@ model User {
 
   twoFactorEnabled Boolean?
   twofactors       TwoFactor[]
+  Notification     Notification[]
 
   @@unique([email])
   @@unique([username])
-  @@map("user")
   @@unique([stripeCustomerId])
+  @@map("user")
 }
 
 model Session {
@@ -143,6 +144,23 @@ model Image {
   uploaded  Boolean   @default(false)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @default(now()) @updatedAt
+}
+
+model Notification {
+  id        String           @id @default(nanoid(64))
+  userId    String
+  user      User             @relation(fields: [userId], references: [id])
+  type      NotificationType
+  read      Boolean          @default(false)
+  data      Json
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @default(now()) @updatedAt
+}
+
+enum NotificationType {
+  RESYNC_ACCOUNT
+  TASK_COMPLETE
+  TASK_FAILED
 }
 
 enum ImageType {

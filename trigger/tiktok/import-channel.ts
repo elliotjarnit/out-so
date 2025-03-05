@@ -1,6 +1,6 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { tiktokVideoImportTask } from "./import-video";
-import { removeExistingIds } from "~/trigger/utils";
+import { prisma, removeExistingIds } from "~/trigger/utils";
 
 export const tiktokImportTask = task({
   id: "tiktok-import-channel",
@@ -42,8 +42,14 @@ export const tiktokImportTask = task({
 
     const ids = videos.map((video: any) => video.id);
 
-    // Batch trigger up to 100 videos at a time
-    const batch = 100;
+    const provider = await prisma.provider.findUnique({
+      where: {
+        id: payload.providerId,
+      },
+    });
+
+    // Batch trigger up to 500 videos at a time
+    const batch = 500;
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds: string[] = ids.slice(i, i + batch);
       batchIds = await removeExistingIds(batchIds, payload.user);
@@ -87,10 +93,38 @@ export const tiktokImportTask = task({
 
       // Check if all runs failed
       if (failed.length === batchIds.length) {
+        await prisma.notification.create({
+          data: {
+            user: {
+              connect: {
+                id: payload.user,
+              },
+            },
+            type: "TASK_FAILED",
+            data: {
+              type: "IMPORT",
+              provider,
+            }
+          },
+        });
         throw new Error("Something went very wrong, aborting...");
       }
     }
 
+    await prisma.notification.create({
+      data: {
+        user: {
+          connect: {
+            id: payload.user,
+          },
+        },
+        type: "TASK_COMPLETE",
+        data: {
+          type: "IMPORT",
+          provider,
+        }
+      },
+    });
     logger.log("Imported all videos");
     metadata.set("progress", 1);
   },

@@ -1,6 +1,7 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { youtubeVideoImportTask } from "~/trigger/youtube/import-video";
 import { removeExistingIds } from "~/trigger/utils";
+import { prisma } from "~/trigger/utils";
 
 export const youtubeImportTask = task({
   id: "youtube-import-channel",
@@ -100,6 +101,12 @@ export const youtubeImportTask = task({
       (item: any) => item.snippet.resourceId.videoId,
     );
 
+    const provider = await prisma.provider.findUnique({
+      where: {
+        id: payload.providerId,
+      },
+    });
+
     const batch = 500;
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds: string[] = ids.slice(i, i + batch);
@@ -172,10 +179,38 @@ export const youtubeImportTask = task({
 
       // Check if all runs failed
       if (failed.length === batchIds.length) {
+        await prisma.notification.create({
+          data: {
+            user: {
+              connect: {
+                id: payload.user,
+              },
+            },
+            type: "TASK_FAILED",
+            data: {
+              type: "IMPORT",
+              provider,
+            },
+          },
+        });
         throw new Error("Something went very wrong, aborting...");
       }
     }
 
+    await prisma.notification.create({
+      data: {
+        user: {
+          connect: {
+            id: payload.user,
+          },
+        },
+        type: "TASK_COMPLETE",
+        data: {
+          type: "IMPORT",
+          provider
+        }
+      },
+    });
     logger.log("Imported all videos");
     metadata.set("progress", 1);
   },
