@@ -8,7 +8,7 @@ export const youtubeVideoImportTask = task({
     concurrencyLimit: 10,
   },
   retry: {
-    maxAttempts: 0,
+    maxAttempts: 3,
   },
   run: async (payload: {
     providerId: number;
@@ -111,7 +111,7 @@ export const youtubeVideoImportTask = task({
       logger.error("Failed to import video. Reverting...");
       const stage = metadata.get("stage") as number;
       const videoId = metadata.get("videoId") as number;
-      if (stage > 1) {
+      if (stage > 0) {
         await prisma.video.delete({
           where: {
             id: videoId,
