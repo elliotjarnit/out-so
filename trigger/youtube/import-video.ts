@@ -67,7 +67,7 @@ export const youtubeVideoImportTask = task({
       metadata.set("stage", 1);
 
       logger.info("Downloading video");
-      const video = getVideoSteam(url, tokenData?.access_token || '');
+      const video = await getVideoSteam(url, tokenData?.access_token || '');
       logger.info("Video downloaded successfully");
 
       metadata.set("stage", 2);

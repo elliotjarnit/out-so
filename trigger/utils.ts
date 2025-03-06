@@ -2,14 +2,38 @@ import type { Prisma } from "@prisma/client";
 import { PrismaClient } from "@prisma/client";
 import { S3Client } from "@aws-sdk/client-s3";
 import ytdl from '@distube/ytdl-core';
+import got from "got";
+import { HttpsProxyAgent } from "https-proxy-agent";
+import fetch from "node-fetch";
 
-// const agent = ytdl.createProxyAgent({
-//   uri: process.env.PROXY_ENDPOINT ?? "",
-// })
+const ytdlProxyAgent = ytdl.createProxyAgent({
+  uri: process.env.PROXY_ENDPOINT ?? "",
+})
 
-export function getVideoSteam(url: string, token: string) {
+const proxyAgent = new HttpsProxyAgent(process.env.PROXY_ENDPOINT ?? "");
+
+export async function getVideoSteam(url: string, token: string) {
+  if (url.includes("youtube.com")) {
+    const converterURL = `https://p.oceansaver.in/ajax/download.php?copyright=0&format=1080&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DaG6npfK1uuw&api=dfcb6d76f2f6a9894gjkege8a4ab232222`
+
+    const videoConverter = await fetch(converterURL, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Origin": "https://ytmp3.so/en/youtube-4k-downloader",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3",
+        "Sec-Ch-Ua": "\"Not(A:Brand\";v=\"99\", \"Brave\";v=\"133\", \"Chromium\";v=\"133\""
+      },
+      agent: proxyAgent
+    })
+
+    const json = await videoConverter.json();
+    const downloadURL = json.download_url;
+    return got.stream(downloadURL);
+  }
+
   return ytdl(url, {
-    // agent,
+    agent: ytdlProxyAgent,
     requestOptions: {
       headers: {
         Authorization: `Bearer ${token}`,
