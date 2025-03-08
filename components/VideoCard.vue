@@ -28,7 +28,7 @@ const route = useRoute();
       class="thumbnail" :class="{blur: !noBlur}"
       :src="thumbnail"
       alt="Video Thumbnail" />
-    <span class="title" :class="{dark: !thumbnail}">{{ title ? title : '' }}</span>
+    <span class="title">{{ title ? title : '' }}</span>
     <div class="video-info">
       <div class="platforms">
         <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="platform.platform" size="30" />
@@ -102,13 +102,7 @@ const route = useRoute();
     margin-right: 1.2rem;
 
     color: white;
-    text-shadow: 0 0 5px var(--opposite)80;
     mix-blend-mode: difference;
-
-    &.dark {
-      color: var(--text);
-      text-shadow: none;
-    }
   }
 
   .video-info {
