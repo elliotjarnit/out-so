@@ -275,11 +275,18 @@ const selectedVideo = computed(() => {
           <img :src="selectedVideo.thumbnail" alt="thumbnail" />
         </div>
         <Card class="video-description">
-          <textarea v-model="selectedVideo.description" />
+          <textarea v-model="selectedVideo.description" placeholder="Video Description" />
         </Card>
-        <Card class="video-tags"> </Card>
+        <Card class="video-tags">
+          <TagEditor v-model="selectedVideo.tags" />
+        </Card>
         <div class="video-actions">
-          <UIButton color="dark">Next Video</UIButton>
+          <UIButton
+            color="dark"
+            :disabled="selectedVideoIndex === videos.length - 1"
+          >
+            Next Video
+          </UIButton>
         </div>
       </div>
     </template>
@@ -297,6 +304,7 @@ const selectedVideo = computed(() => {
     border-radius: 16px;
     position: relative;
     padding: 16px;
+    overflow: hidden;
 
     --b: 2px;
     --s: 17px;
@@ -449,6 +457,8 @@ const selectedVideo = computed(() => {
   grid-template-columns: 1fr 1fr 1fr;
   gap: 16px;
   position: relative;
+  overflow-y: scroll;
+  height: calc(100% - 150px);
 
   .blurred {
     backdrop-filter: blur(2px);
@@ -528,7 +538,7 @@ const selectedVideo = computed(() => {
   height: 100%;
   width: 100%;
   display: grid;
-  grid-template-rows: 1fr 5fr 4fr 2fr 1fr;
+  grid-template-rows: 0.5fr 4fr 4fr 2fr 1fr;
   grid-template-columns: 1fr;
   gap: 12px;
 
@@ -552,7 +562,6 @@ const selectedVideo = computed(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px 0;
 
     img {
       height: 100%;
@@ -564,6 +573,7 @@ const selectedVideo = computed(() => {
 
   .video-description {
     padding: 8px;
+    height: 100%;
     textarea {
       width: 100%;
       height: 100%;
@@ -576,6 +586,12 @@ const selectedVideo = computed(() => {
         outline: none;
       }
     }
+  }
+
+  .video-tags {
+    padding: 8px;
+    height: 100%;
+    overflow-y: scroll;
   }
 
   .video-actions {

@@ -3,7 +3,6 @@ import imageSize from '@coderosh/image-size';
 
 export default eventHandler(async (event) => {
   let body: any;
-  // If json body
   if (event.headers.get('Content-Type') === 'application/json') {
     body = await readBody(event);
   } else {
@@ -37,9 +36,6 @@ export default eventHandler(async (event) => {
       });
     }
 
-    for (const key in body) {
-      console.log(key);
-    }
     userId = body.userId;
   } else {
     const user = await getUser(event);
@@ -82,11 +78,6 @@ export default eventHandler(async (event) => {
     const fileParts = body.url.split(".")
     imageExtension = fileParts[fileParts.length - 1].split("?")[0];
   }
-
-  console.log(file)
-  console.log(blob)
-  console.log(imageExtension)
-  console.log(type)
 
   if (
     !type ||
