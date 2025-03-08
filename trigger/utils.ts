@@ -10,7 +10,7 @@ const ytdlProxyAgent = ytdl.createProxyAgent({
   uri: process.env.PROXY_ENDPOINT ?? "",
 })
 
-let proxyAgent;
+let proxyAgent: HttpsProxyAgent<any> | undefined;
 if (process.env.PROXY_ENDPOINT) proxyAgent = new HttpsProxyAgent(process.env.PROXY_ENDPOINT ?? "");
 
 export async function getVideoSteam(url: string, token: string) {
