@@ -79,16 +79,13 @@ function getLink(platform: string, id: string) {
 .split {
   display: grid;
   grid-template-columns: 260px 1fr;
+  grid-template-rows: 100%;
   flex-grow: 1;
   gap: 1rem;
-  overflow: visible;
-  height: fit-content;
+  height: 100%;
   width: 100%;
-  padding-bottom: 20px;
-
-  .video-grid {
-    height: 75vh;
-  }
+  box-sizing: border-box;
+  overflow: hidden;
 
   .video-preview {
     display: grid;
@@ -148,15 +145,25 @@ function getLink(platform: string, id: string) {
 @media screen and (max-width: 1200px) {
   .split {
     grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    overflow: visible;
 
     .video-grid {
-      height: 16rem;
+      height: 512px;
     }
 
     .video-preview {
-      display: flex;
-      flex-direction: column;
+      grid-template-areas:
+        "title"
+        "description"
+        "tags"
+        "thumbnail"
+        "accounts";
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 5fr) minmax(0, 1fr);
       width: 100%;
+      height: 1300px;
+      padding-bottom: 32px;
 
       .section {
         width: 100%;
