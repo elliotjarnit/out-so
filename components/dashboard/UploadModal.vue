@@ -36,6 +36,8 @@ async function uploadImage(blob: Blob) {
     body: formData,
   });
 
+  console.log(res);
+
   return res.link;
 }
 

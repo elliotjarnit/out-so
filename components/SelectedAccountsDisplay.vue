@@ -21,7 +21,11 @@ console.log(props.label);
         class="connected-account"
         :class="size"
       >
-        <img :src="account.data?.picture" alt="account.data.name" />
+        <img v-if="account.data?.picture" :src="account.data?.picture" :alt="account.data.name" />
+        <template v-else>
+          <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Out.so logo" />
+          <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out.so logo" />
+        </template>
       </div>
     </div>
     <div v-else class="connected-accounts-list">

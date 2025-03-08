@@ -546,7 +546,11 @@ const videoCount = computed(() => {
           <Card class="details">
             <div class="video-preview">
               <img
-                src="https://cdn.discordapp.com/attachments/1283580633276219524/1345328296820477972/Image4.png?ex=67c4261c&is=67c2d49c&hm=0f897c90da4e03d0c917f7166ee3ed79edaf73325263f9ee9afa2bd3d7765eb0&"
+                :src="
+                  getVideosFromDate(dateDetailsPage).find(
+                    (video) => video.id === selectedVideoId,
+                  )?.thumbnail
+                "
                 alt="Video Thumbnail"
               />
             </div>
@@ -794,22 +798,8 @@ const videoCount = computed(() => {
             </div>
             <div class="actions">
               <span
-                v-if="
-                  !tiktokSettings[selectedVideoId].brandedContent
-                "
                 class="setting-desc"
-              >
-                By posting, you agree to TikTok's
-                <a
-                  href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
-                  target="_blank"
-                >
-                  Music Usage Confirmation.
-                </a>
-              </span>
-              <span
-                class="setting-desc"
-                v-else-if="tiktokSettings[selectedVideoId].brandedContent"
+                v-if="tiktokSettings[selectedVideoId].brandedContent"
               >
                 By posting, you agree to TikTok's
                 <a
@@ -829,14 +819,13 @@ const videoCount = computed(() => {
               <UIButton
                 color="dark"
                 :disabled="
-                  (discloseTiktok &&
-                    !tiktokSettings[selectedVideoId].organicBranding &&
-                    !tiktokSettings[selectedVideoId].brandedContent) ||
-                  !tiktokSettings[selectedVideoId].privacy
+                  discloseTiktok &&
+                  !tiktokSettings[selectedVideoId].organicBranding &&
+                  !tiktokSettings[selectedVideoId].brandedContent
                 "
-                @click="createScheduleTask"
+                @click="nextDetailPage"
               >
-                Upload
+                Next
               </UIButton>
               <div
                 v-if="

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const props = defineProps<{
-  picture: string;
+  picture?: string;
   type: ProviderType;
   size?: number | string;
 }>();
@@ -21,12 +21,17 @@ const getIconForPlatform = (platform: ProviderType) => {
     case "INSTAGRAM":
       return "skill-icons:instagram";
   }
+  return "logos:youtube-icon";
 };
 </script>
 
 <template>
   <div class="account">
-    <img :src="picture" alt="Profile picture" class="pfp" />
+    <img v-if="picture" :src="picture" alt="Profile picture" class="pfp" />
+    <template v-else>
+      <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Out.so logo" />
+      <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out.so logo" />
+    </template>
     <Icon :name="getIconForPlatform(type)" class="platform-icon" />
   </div>
 </template>

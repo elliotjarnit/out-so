@@ -2,8 +2,11 @@ import { Upload } from "@aws-sdk/lib-storage";
 import imageSize from '@coderosh/image-size';
 
 export default eventHandler(async (event) => {
-  let body = await readBody(event);
-  if (!body) {
+  let body: any;
+  // If json body
+  if (event.headers.get('Content-Type') === 'application/json') {
+    body = await readBody(event);
+  } else {
     const formBody = await readMultipartFormData(event);
 
     if (!formBody) {
@@ -14,18 +17,16 @@ export default eventHandler(async (event) => {
     }
 
     body = {};
-    for (const item of body || []) {
-      if (item.type === "text") {
-        body[item.name] = item.data.toString();
+    for (const item of formBody || []) {
+      if (['type', 'userId', 'url'].includes(item.name || '')) {
+        body[item.name || ''] = item.data.toString();
       } else {
-        body[item.name] = item;
+        body[item.name || ''] = item;
       }
     }
   }
 
-  console.log(body);
-
-  let userId;
+  let userId: string;
   const authHeader = event.headers.get('Authorization')
   if (authHeader?.startsWith('Trigger ')) {
     const secret = authHeader.split('Trigger ')[1];
@@ -36,12 +37,10 @@ export default eventHandler(async (event) => {
       });
     }
 
-    console.log(body.userId);
-    console.log(body['userId']);
     for (const key in body) {
       console.log(key);
     }
-    userId = parseInt(body.userId);
+    userId = body.userId;
   } else {
     const user = await getUser(event);
     userId = user.id;
@@ -83,6 +82,11 @@ export default eventHandler(async (event) => {
     const fileParts = body.url.split(".")
     imageExtension = fileParts[fileParts.length - 1].split("?")[0];
   }
+
+  console.log(file)
+  console.log(blob)
+  console.log(imageExtension)
+  console.log(type)
 
   if (
     !type ||
