@@ -6,9 +6,8 @@ import got from "got";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import fetch from "node-fetch";
 
-const ytdlProxyAgent = ytdl.createProxyAgent({
-  uri: process.env.PROXY_ENDPOINT ?? "",
-})
+let ytdlProxyAgent: ytdl.Agent | undefined;
+if (process.env.PROXY_ENDPOINT) ytdlProxyAgent = ytdl.createProxyAgent({uri: process.env.PROXY_ENDPOINT ?? ""})
 
 let proxyAgent: HttpsProxyAgent<any> | undefined;
 if (process.env.PROXY_ENDPOINT) proxyAgent = new HttpsProxyAgent(process.env.PROXY_ENDPOINT ?? "");
