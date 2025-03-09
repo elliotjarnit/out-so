@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
   });
 
   runsData.data = runsData.data.filter((run) =>
-    run.tags.some((tag) => tag === `env:${runtimeConfig.private.env}`),
+    run.tags.some((tag) => tag === `env:${runtimeConfig.public.env}`),
   );
 
   const tasks: Task[] = [];

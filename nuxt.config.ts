@@ -135,11 +135,11 @@ export default defineNuxtConfig({
       baseURL: process.env.BASE_URL || "http://localhost:3000",
       oauthYoutubeClientId: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
       oauthTiktokClientId: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
+      env: process.env.COOLIFY_BRANCH || "dev",
     },
     private: {
       googleClientId: process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID,
       googleClientSecret: process.env.NUXT_OAUTH_GOOGLE_CLIENT_SECRET,
-      env: process.env.COOLIFY_BRANCH || "dev",
       pepper: process.env.NUXT_SESSION_PASSWORD,
       oauthEncryptionKey: process.env.OAUTH_ENCRYPTION_KEY,
       awsKey: process.env.AWS_KEY,

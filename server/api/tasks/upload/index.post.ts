@@ -62,7 +62,7 @@ export default defineEventHandler(async (event) => {
         `user:${user?.id}`,
         ...uniqueFromProviders.map((provider) => `from-provider:${provider}`),
         ...uniqueProviders.map((provider) => `to-provider:${provider}`),
-        `env:${runtimeConfig.private.env}`
+        `env:${runtimeConfig.public.env}`
       ],
       concurrencyKey: user?.id.toString(),
     },

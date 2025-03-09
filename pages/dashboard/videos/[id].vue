@@ -3,6 +3,7 @@ const route = useRoute();
 const videoId = parseInt(route.params.id as string);
 const videos = useState<any>("videos", () => []);
 const filteredVideos = useState<any>("filteredVideos", () => []);
+const runtimeConfig = useRuntimeConfig();
 
 const video = computed(() => {
   return videos.value?.find((video: any) => video.id === videoId);
@@ -26,6 +27,15 @@ function getLink(platform: string, id: string) {
       return "Unknown platform";
   }
 }
+
+const videoUrl = computed(() => {
+  if (runtimeConfig.public.env === "staging" || runtimeConfig.public.env === "dev") {
+    return `https://staging.videos.out.so/${video.value.blobLocation}`;
+  }
+  return `https://videos.out.so/${video.value.blobLocation}`;
+});
+
+const previewTab = ref<"thumbnail" | "preview">("preview");
 </script>
 
 <template>
@@ -68,8 +78,29 @@ function getLink(platform: string, id: string) {
           </div>
         </div>
       </div>
-      <div class="thumbnail section">
+      <div class="selector section">
+        <button
+          :class="{ selected: previewTab === 'preview' }"
+          @click="previewTab = 'preview'"
+        >
+          Preview
+        </button>
+        <button
+          :class="{ selected: previewTab === 'thumbnail' }"
+          @click="previewTab = 'thumbnail'"
+        >
+          Thumbnail
+        </button>
+      </div>
+      <div class="thumbnail section" v-if="previewTab === 'thumbnail'">
         <img :src="video?.thumbnail" alt="Thumbnail" />
+      </div>
+      <div class="thumbnail section" v-else>
+        <video
+          controls
+          :src="videoUrl"
+          style="width: 100%; height: 100%"
+        />
       </div>
     </div>
   </div>
@@ -90,11 +121,12 @@ function getLink(platform: string, id: string) {
   .video-preview {
     display: grid;
     grid-template-areas:
-      "title thumbnail"
-      "description thumbnail"
+      "title selector"
+      "title thumbnail-preview"
+      "description thumbnail-preview"
       "tags accounts";
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 6fr) minmax(0, 2.3fr);
+    grid-template-rows: minmax(0, 0.5fr) minmax(0, 0.5fr) minmax(0, 6fr) minmax(0, 2.3fr);
     gap: 17px;
     height: 100%;
     width: 100%;
@@ -157,10 +189,11 @@ function getLink(platform: string, id: string) {
         "title"
         "description"
         "tags"
-        "thumbnail"
+        "selector"
+        "thumbnail-preview"
         "accounts";
       grid-template-columns: 1fr;
-      grid-template-rows: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 5fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr) minmax(0, 0.5fr) minmax(0, 5fr) minmax(0, 1fr);
       width: 100%;
       height: 1300px;
       padding-bottom: 32px;
@@ -185,15 +218,39 @@ function getLink(platform: string, id: string) {
 }
 
 .thumbnail {
-  grid-area: thumbnail;
+  grid-area: thumbnail-preview;
   padding: 0 !important;
   border: none !important;
+  background: none !important;
 
   img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    border-radius: 8px;
+    object-fit: contain;
+  }
+}
+
+.selector {
+  grid-area: selector;
+  display: flex;
+  gap: 8px;
+  padding: 0 !important;
+  overflow: hidden;
+
+  button {
+    width: 100%;
+    border: none;
+    outline: none;
+    background-color: var(--primary);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 8px 16px;
+    cursor: pointer;
+
+    &.selected {
+      background-color: var(--secondary);
+    }
   }
 }
 

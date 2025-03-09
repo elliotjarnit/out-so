@@ -55,7 +55,7 @@ export default defineEventHandler(async (event) => {
     },
   ];
 
-  if (runtimeConfig.private.env === 'staging') {
+  if (runtimeConfig.public.env === 'staging') {
     // Dev discount - 100% off
     discounts = [
       {

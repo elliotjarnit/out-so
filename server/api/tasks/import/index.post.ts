@@ -54,7 +54,7 @@ export default defineEventHandler(async (event) => {
           accessToken: token,
         },
         {
-          tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.private.env}`],
+          tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.public.env}`],
           concurrencyKey: user?.id.toString(),
         },
       );
@@ -68,7 +68,7 @@ export default defineEventHandler(async (event) => {
           accessToken: token,
         },
         {
-          tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.private.env}`],
+          tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.public.env}`],
           concurrencyKey: user?.id.toString(),
         },
       );
