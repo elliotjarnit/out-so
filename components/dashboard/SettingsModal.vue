@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const userData = await useUserSession();
-const user = ref(userData.value.user);
+const user = ref(userData.value?.user);
+
+const auth = useAuth();
 
 const model = defineModel<boolean>();
 
@@ -26,27 +28,10 @@ async function saveUsername(username: string) {
   }
 }
 
-async function saveEmail(email: string) {
-  try {
-    await $fetch("/api/users/me", {
-      method: "PATCH",
-      body: {
-        email,
-      },
-    });
-    showPopup("Email saved successfully");
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (e) {
-    showPopup("Failed to save email");
-  }
-}
-
 function getValueForField(field: "username" | "email" | undefined): string {
   if (!field) return "";
   if (field === "username") {
     return user.value?.username || "";
-  } else if (field === "email") {
-    return user.value?.email || "";
   }
   return "";
 }
@@ -55,15 +40,54 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
   if (!field) return;
   if (field === "username") {
     saveUsername(value);
-  } else if (field === "email") {
-    saveEmail(value);
   }
+}
+
+function signOutEverywhere() {
+  auth.revokeSessions();
+  window.location.reload();
 }
 </script>
 
 <template>
   <div>
     <UIModal v-model="model" no-close-on-sides>
+      <template #left>
+        <div class="settings-sidebar">
+          <div
+            class="settings-sidebar-item"
+            :class="{ selected: settingsPage === 'account' }"
+            @click="settingsPage = 'account'"
+          >
+            <Icon name="iconoir:profile-circle" />
+            My Account
+          </div>
+          <div
+            class="settings-sidebar-item"
+            :class="{ selected: settingsPage === 'notifications' }"
+            @click="settingsPage = 'notifications'"
+          >
+            <Icon name="iconoir:bell" />
+            Notifications
+          </div>
+          <div
+            class="settings-sidebar-item"
+            :class="{ selected: settingsPage === 'security' }"
+            @click="settingsPage = 'security'"
+          >
+            <Icon name="iconoir:shield-check" />
+            Security
+          </div>
+          <div
+            class="settings-sidebar-item"
+            :class="{ selected: settingsPage === 'billing' }"
+            @click="settingsPage = 'billing'"
+          >
+            <Icon name="iconoir:credit-card" />
+            Billing
+          </div>
+        </div>
+      </template>
       <div v-if="settingsPage === 'account'" class="settings-page">
         <div class="setting-pfp">
           <img
@@ -95,10 +119,7 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
           <UIButton
             class="setting-button"
             color="dark"
-            @click="
-              editing = true;
-              editingField = 'email';
-            "
+            @click=""
           >
             Edit
           </UIButton>
@@ -194,48 +215,37 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
           />
         </div>
       </div>
-      <div v-else-if="settingsPage === 'security'">
-        <p>Coming Soonish</p>
+      <div v-else-if="settingsPage === 'security'" class="settings-page">
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-title">Recent Sessions</span>
+            <span class="setting-value" style="font-size: 0.85rem;">You have recently signed into your Out account on the following devices:
+              <div
+                class="signout-button"
+                @click="signOutEverywhere"
+              >
+                Sign out everywhere
+              </div>
+            </span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-title">Password</span>
+            <span class="setting-value">For security reasons, we'll send a reset link to the email associated with your account.</span>
+          </div>
+          <UIButton
+            class="setting-button"
+            color="dark"
+            style="padding: 12px; font-size: 0.8rem; white-space: nowrap;"
+          >
+            Reset Password
+          </UIButton>
+        </div>
       </div>
       <div v-else-if="settingsPage === 'billing'">
         <p>Coming Soonish</p>
       </div>
-      <template #left>
-        <div class="settings-sidebar">
-          <div
-            class="settings-sidebar-item"
-            :class="{ selected: settingsPage === 'account' }"
-            @click="settingsPage = 'account'"
-          >
-            <Icon name="iconoir:profile-circle" />
-            My Account
-          </div>
-          <div
-            class="settings-sidebar-item"
-            :class="{ selected: settingsPage === 'notifications' }"
-            @click="settingsPage = 'notifications'"
-          >
-            <Icon name="iconoir:bell" />
-            Notifications
-          </div>
-          <div
-            class="settings-sidebar-item"
-            :class="{ selected: settingsPage === 'security' }"
-            @click="settingsPage = 'security'"
-          >
-            <Icon name="iconoir:shield-check" />
-            Security
-          </div>
-          <div
-            class="settings-sidebar-item"
-            :class="{ selected: settingsPage === 'billing' }"
-            @click="settingsPage = 'billing'"
-          >
-            <Icon name="iconoir:credit-card" />
-            Billing
-          </div>
-        </div>
-      </template>
     </UIModal>
     <FieldEditorModal
       v-model="editing"
@@ -317,7 +327,7 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    gap: 24px;
+    gap: 22px;
 
     .setting-detail {
       display: flex;
@@ -382,5 +392,15 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
 
 .setting-toggle {
   min-width: 42px;
+}
+
+.signout-button {
+  font-size: 0.75rem;
+  width: 100px;
+  color: #B70000;
+  cursor: pointer;
+  font-weight: 800;
+  display: inline;
+  margin-left: 16px;
 }
 </style>
