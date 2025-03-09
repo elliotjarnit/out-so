@@ -22,7 +22,7 @@ const route = useRoute();
 </script>
 
 <template>
-  <div class="video" :class="{selected: id === route.params.id, disabled: disabled}" @click="goToVideo()">
+  <div class="video" :id="'video-' + id" :class="{selected: id == route.params.id, disabled: disabled}" @click="goToVideo()">
     <img
       v-if="thumbnail && thumbnail !== 'undefined'"
       class="thumbnail" :class="{blur: !noBlur}"
@@ -68,10 +68,10 @@ const route = useRoute();
   }
 
   &.selected {
-    border: 2px solid var(--secondary-border);
+    border: 2px solid var(--opposite);
 
     .thumbnail {
-      filter: blur(0) !important;
+      filter: blur(1px) !important;
       opacity: 1 !important;
     }
   }

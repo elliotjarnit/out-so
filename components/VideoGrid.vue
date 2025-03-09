@@ -8,6 +8,14 @@ defineProps<{
   disabled?: boolean;
 }>();
 const model = defineModel<any[]>();
+
+// Scroll selected video into view
+onMounted(() => {
+  const video = document.querySelector(".video.selected");
+  if (video) {
+    video.scrollIntoView({ behavior: "instant", block: "center" })
+  }
+});
 </script>
 
 <template>
