@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const { user } = useUserSession();
+const userData = await useUserSession();
+const user = ref(userData.value.user);
 
 const model = defineModel<boolean>();
 
@@ -66,7 +67,7 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
       <div v-if="settingsPage === 'account'" class="settings-page">
         <div class="setting-pfp">
           <img
-            :src="user?.profilePicture || '/defaultpfp.png'"
+            :src="user?.image || '/defaultpfp.png'"
             alt="Profile Picture"
           />
         </div>
@@ -120,8 +121,78 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
           <div></div>
         </div>
       </div>
-      <div v-else-if="settingsPage === 'notifications'">
-        <p>Coming Soonish</p>
+      <div v-else-if="settingsPage === 'notifications'" class="settings-page">
+        <div class="setting-item" style="margin-bottom: -16px;">
+          <div class="setting-detail">
+            <span class="setting-title">Email Notifications</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-subtitle">Newsletter</span>
+            <span class="setting-value">You’re automatically opted into our newsletter. This contains updates, promotions, or any announcements we have.</span>
+          </div>
+          <UIToggle
+            class="setting-toggle"
+          />
+        </div>
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-subtitle">Login Attempts</span>
+            <span class="setting-value">We’ll email you whenever a login is attempted to your account.</span>
+          </div>
+          <UIToggle
+            class="setting-toggle"
+          />
+        </div>
+        <div class="setting-item" style="margin-top: 30px;">
+          <div class="setting-detail">
+            <span class="setting-title">Site Notifications</span>
+            <span class="setting-value">These notifications can be seen in your notifications center. </span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-subtitle">Re-Sync Accounts</span>
+            <span class="setting-value">We’ll notify you whenever a connection to one of your accounts has expired. </span>
+          </div>
+          <UIToggle
+            class="setting-toggle"
+          />
+        </div>
+        <div class="setting-item">
+          <div class="setting-detail">
+            <span class="setting-subtitle">Tasks</span>
+            <span class="setting-value">We’ll notify you whenever the status of your Out tasks are changed. </span>
+          </div>
+          <UIToggle
+            class="setting-toggle"
+          />
+        </div>
+        <div class="setting-item" style="justify-content: start">
+          <div class="setting-detail">
+            <span class="setting-subtitle">Completed Imports</span>
+          </div>
+          <UIToggle
+            class="setting-toggle"
+          />
+        </div>
+        <div class="setting-item" style="justify-content: start">
+          <div class="setting-detail">
+            <span class="setting-subtitle">Completed Uploads</span>
+          </div>
+          <UIToggle
+            class="setting-toggle"
+          />
+        </div>
+        <div class="setting-item" style="justify-content: start">
+          <div class="setting-detail">
+            <span class="setting-subtitle">Failed Tasks</span>
+          </div>
+          <UIToggle
+            class="setting-toggle"
+          />
+        </div>
       </div>
       <div v-else-if="settingsPage === 'security'">
         <p>Coming Soonish</p>
@@ -244,17 +315,14 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
   .setting-item {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     width: 100%;
+    gap: 24px;
 
     .setting-detail {
       display: flex;
       flex-direction: column;
       gap: 4px;
-    }
-
-    .setting-title {
-      font-size: 17px;
-      font-weight: 700;
     }
 
     .setting-value {
@@ -268,6 +336,17 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
     }
   }
 }
+
+.setting-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.setting-subtitle {
+  font-size: 16px;
+  font-weight: 500;
+}
+
 
 .color-mode-select {
   display: flex;
@@ -299,5 +378,9 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
       height: 100%;
     }
   }
+}
+
+.setting-toggle {
+  min-width: 42px;
 }
 </style>
