@@ -101,7 +101,10 @@ async function startImport() {
     }
   }
 
-  return tasks;
+  if (tasks.length > 0) {
+    model.value = false;
+    await navigateTo(`/dashboard/tasks/${tasks[0].id.replace('run_', '')}`);
+  }
 }
 </script>
 
@@ -125,7 +128,7 @@ async function startImport() {
         </div>
         <div class="right">
           <UIButton v-if="stage === 1" pill color="dark" :disabled="!accounts?.length" @click="next">Next</UIButton>
-          <UIButton v-if="stage === 2" pill color="dark" :disabled="!selectedAccounts?.length" @click="next">Finish</UIButton>
+          <UIButton v-if="stage === 2" pill color="dark" :disabled="!selectedAccounts?.length" @click="next">Next</UIButton>
         </div>
       </div>
       <div v-if="stage === 1" class="stage-1">
@@ -217,6 +220,7 @@ async function startImport() {
   width: 100%;
   height: 100%;
   padding: 24px;
+  overflow: hidden;
 
   .top {
     display: flex;
@@ -309,6 +313,19 @@ async function startImport() {
   display: flex;
   justify-content: center;
   gap: 16px;
+}
+
+.stage-3 {
+  height: 100%;
+  width: 100%;
+  margin: 30px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .import-visual {
+    height: 100%;
+  }
 }
 
 .platform-column {
