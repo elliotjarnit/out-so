@@ -19,14 +19,24 @@ const totalVideosScheduled = computed(() => {
 
 const fromPlatforms = computed(() => {
   const platforms: number[] = [];
+  let includeOutLogo = false;
   for (const date in props.schedule) {
     for (const video of props.schedule[date]) {
       if (!platforms.includes(video.providerId)) {
         platforms.push(video.providerId);
       }
+
+      if (!video.providerId) includeOutLogo = true;
     }
   }
-  return (providers.value || []).filter((p) => platforms.includes(p.id));
+  const from = (providers.value || []).filter((p) => platforms.includes(p.id));
+  if (includeOutLogo) {
+    from.push({
+      name: "Out.so",
+      picture: "",
+    });
+  }
+  return from;
 });
 
 const toPlatforms = computed(() => {

@@ -32,7 +32,7 @@ const getIconForPlatform = (platform: ProviderType) => {
       <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Out.so logo" />
       <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out.so logo" />
     </template>
-    <Icon :name="getIconForPlatform(type)" class="platform-icon" />
+    <Icon :name="getIconForPlatform(type)" v-if="type" class="platform-icon" />
   </div>
 </template>
 
@@ -41,11 +41,19 @@ const getIconForPlatform = (platform: ProviderType) => {
   width: v-bind(sizeCss);
   height: v-bind(sizeCss);
   position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
   .pfp {
     border-radius: 50%;
     width: v-bind(sizeCss);
     height: v-bind(sizeCss);
+  }
+
+  .light-logo, .dark-logo {
+    width: calc(v-bind(sizeCss) - 12px);
+    height: calc(v-bind(sizeCss) - 12px);
   }
 
   .platform-icon {
