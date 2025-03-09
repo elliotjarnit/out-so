@@ -14,7 +14,7 @@ if (process.env.PROXY_ENDPOINT) proxyAgent = new HttpsProxyAgent(process.env.PRO
 
 export async function getVideoSteam(url: string, token: string) {
   if (url.includes("youtube.com")) {
-    const converterURL = `https://p.oceansaver.in/ajax/download.php?copyright=0&format=1080&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DaG6npfK1uuw&api=dfcb6d76f2f6a9894gjkege8a4ab232222`
+    const converterURL = `https://p.oceansaver.in/ajax/download.php?copyright=0&format=1080&url=${url}`;
 
     const videoConverter = await fetch(converterURL, {
       method: "GET",
@@ -28,8 +28,37 @@ export async function getVideoSteam(url: string, token: string) {
     })
 
     const json = await videoConverter.json();
-    const downloadURL = json.download_url;
-    return got.stream(downloadURL);
+    if (json.success) {
+      if (json.download_url) {
+        return got.stream(json.download_url);
+      }
+
+      return new Promise(async (resolve, reject) => {
+        const interval = setInterval(async () => {
+          try {
+            const url = `https://p.oceansaver.in/ajax/progress.php?id=${json.id}`;
+            const progress = await fetch(url, {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                "Origin": "https://ytmp3.so/en/youtube-4k-downloader",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3",
+                "Sec-Ch-Ua": "\"Not(A:Brand\";v=\"99\", \"Brave\";v=\"133\", \"Chromium\";v=\"133\""
+              },
+              agent: proxyAgent
+            });
+            const progressJson = await progress.json();
+            if (progressJson.success) {
+              clearInterval(interval);
+              resolve(got.stream(progressJson.download_url));
+            }
+          } catch (error) {
+            clearInterval(interval);
+            reject(error);
+          }
+        }, 1000);
+      });
+    }
   }
 
   return ytdl(url, {
