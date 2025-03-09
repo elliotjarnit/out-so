@@ -76,7 +76,11 @@ async function redirectToStripe() {
                 </div>
                 <div class="feature">
                   <IconCheckCircle />
-                  100 Monthly Uploads
+                  20 Monthly Uploads
+                </div>
+                <div class="feature">
+                  <IconXCircle />
+                  1080p Video Quality
                 </div>
                 <div class="feature">
                   <IconXCircle />
@@ -123,6 +127,10 @@ async function redirectToStripe() {
                 <div class="feature">
                   <IconCheckCircle />
                   Unlimited Monthly Uploads
+                </div>
+                <div class="feature">
+                  <IconCheckCircle />
+                  4K Video Quality
                 </div>
                 <div class="feature">
                   <IconCheckCircle />
