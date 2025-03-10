@@ -15,7 +15,7 @@ const route = useRoute();
     >
       <div class="error">
         <span class="error-code">{{ error?.statusCode ?? 404 }}</span>
-        <span class="error-message">Page not found</span>
+        <span class="error-message">{{ error?.message ?? 'Page not found' }}</span>
       </div>
     </NuxtLayout>
   </div>
@@ -46,6 +46,8 @@ const route = useRoute();
   .error-message {
     font-size: 2rem;
     font-weight: 400;
+    text-align: center;
+    max-width: 800px;
   }
 }
 </style>

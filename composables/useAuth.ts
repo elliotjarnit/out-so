@@ -6,11 +6,10 @@ import {
   oneTapClient,
 } from "better-auth/client/plugins";
 import { stripeClient } from "@better-auth/stripe/client";
-import type { auth } from "~/server/utils/auth";
-
-const runtimeConfig = useRuntimeConfig();
+import type { auth } from "../server/utils/auth";
 
 export default function () {
+  const runtimeConfig = useRuntimeConfig();
   return createAuthClient({
     plugins: [
       usernameClient(),
@@ -20,9 +19,9 @@ export default function () {
           navigateTo("/2fa");
         },
       }),
-      stripeClient({
-        subscription: true,
-      }),
+      // stripeClient({
+      //   subscription: true,
+      // }),
       oneTapClient({
         clientId: runtimeConfig?.public?.oauthGoogleClientId || "",
         autoSelect: true,
