@@ -29,11 +29,10 @@ const stripeClient = new Stripe(
 const prisma = new PrismaClient();
 
 export const auth = betterAuth({
+  appName: "Out.so",
   plugins: [
     username(),
-    twoFactor({
-      issuer: "Out.so",
-    }),
+    twoFactor(),
     stripe({
       stripeClient,
       stripeWebhookSecret: runtimeConfig.private.stripeWebhookSecret as string,
