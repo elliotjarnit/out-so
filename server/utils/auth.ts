@@ -4,12 +4,12 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "@prisma/client";
 import { username, twoFactor } from "better-auth/plugins";
-import { stripe } from "@better-auth/stripe"
-import Stripe from "stripe"
+import { stripe } from "@better-auth/stripe";
+import Stripe from "stripe";
 
 let resend: any = {
   emails: {
-    send: async (...args: any) => {},
+    send: async () => {},
   },
 };
 let runtimeConfig: any = {
@@ -23,7 +23,9 @@ if (import.meta.server) {
   runtimeConfig = useRuntimeConfig();
 }
 
-const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string)
+const stripeClient = new Stripe(
+  (runtimeConfig.private.stripeSecret as string)!,
+);
 const prisma = new PrismaClient();
 
 export const auth = betterAuth({
@@ -52,7 +54,7 @@ export const auth = betterAuth({
         //   };
         // }
       },
-    })
+    }),
   ],
   database: prismaAdapter(prisma, {
     provider: "postgresql",
@@ -66,11 +68,11 @@ export const auth = betterAuth({
               ...session,
               location: "Unknown",
               lastLogin: new Date(),
-            }
-          }
+            },
+          };
         },
-      }
-    }
+      },
+    },
   },
   user: {
     additionalFields: {
@@ -93,13 +95,13 @@ export const auth = betterAuth({
         type: "date",
         required: false,
         input: false,
-      }
-    }
+      },
+    },
   },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
-    sendResetPassword: async ({ user, url, token }, request) => {
+    sendResetPassword: async ({ user, url }) => {
       await resend.emails.send({
         from: "Out.so <noreply@out.so>",
         to: [user.email],
@@ -110,7 +112,7 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendOnSignUp: true,
-    sendVerificationEmail: async ({ user, url, token }, request) => {
+    sendVerificationEmail: async ({ user, url }) => {
       await resend.emails.send({
         from: "Out.so <noreply@out.so>",
         to: [user.email],
