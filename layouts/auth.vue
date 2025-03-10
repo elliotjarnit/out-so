@@ -125,6 +125,7 @@ onMounted(async () => {
 async function loginWithGoogle() {
   await authClient.signIn.social({
     provider: "google",
+    callbackURL: "/dashboard",
   });
 }
 </script>
