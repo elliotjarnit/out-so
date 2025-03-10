@@ -6,7 +6,6 @@ export default defineNuxtConfig({
     "@nuxtjs/google-fonts",
     "nuxt-svgo",
     "@nuxt/icon",
-    "@pinia/nuxt",
     "@vueuse/motion/nuxt",
     "@nuxt/eslint",
     "nuxt-resend",
