@@ -4,22 +4,18 @@ definePageMeta({
 });
 
 const term = ref<"monthly" | "yearly">("yearly");
-const { loggedIn } = useUserSession();
+const auth = useAuth();
+const session = await useUserSession();
 
 async function redirectToStripe() {
-  if (!loggedIn.value) {
-    return navigateTo("/login");
+  if (!session.value || !session.value.user) {
+    return navigateTo("/get-started");
   }
 
-  const session = await fetchWithAuth("/api/payments/create-session", {
-    method: "POST",
-    body: JSON.stringify({
-      subscription: term.value === "monthly" ? "creator" : "creator_yearly",
-    }),
-  });
-
-  navigateTo(session.url, {
-    external: true,
+  await auth.subscription.upgrade({
+    plan: "creator",
+    successUrl: "/dashboard",
+    cancelUrl: "/pricing"
   });
 }
 </script>

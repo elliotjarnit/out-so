@@ -4,19 +4,27 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "@prisma/client";
 import { username, twoFactor } from "better-auth/plugins";
-
-const prisma = new PrismaClient();
+import { stripe } from "@better-auth/stripe"
+import Stripe from "stripe"
 
 let resend: any = {
   emails: {
     send: async (...args: any) => {},
   },
 };
-let runtimeConfig: any = {};
+let runtimeConfig: any = {
+  private: {
+    stripeSecret: "",
+    stripeWebhookSecret: "",
+  },
+};
 if (import.meta.server) {
   resend = useResend();
   runtimeConfig = useRuntimeConfig();
 }
+
+const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string)
+const prisma = new PrismaClient();
 
 export const auth = betterAuth({
   plugins: [
@@ -24,10 +32,46 @@ export const auth = betterAuth({
     twoFactor({
       issuer: "Out.so",
     }),
+    stripe({
+      stripeClient,
+      stripeWebhookSecret: runtimeConfig.private.stripeWebhookSecret as string,
+      createCustomerOnSignUp: true,
+      subscription: {
+        enabled: true,
+        plans: [
+          {
+            name: "creator",
+            priceId: "price_1Qtfw1D3CU8AdNHnGSrIowkN",
+            annualDiscountPriceId: "price_1QtgaoD3CU8AdNHnPEzNzoB9",
+          },
+        ],
+        // getCheckoutSessionParams: () => {
+        //   return {
+        //     // Launch discount - 50% off
+        //     coupon: 'qY4hSyt2',
+        //   };
+        // }
+      },
+    })
   ],
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          return {
+            data: {
+              ...session,
+              location: "Unknown",
+              lastLogin: new Date(),
+            }
+          }
+        },
+      }
+    }
+  },
   user: {
     additionalFields: {
       setupCompleted: {
@@ -36,29 +80,21 @@ export const auth = betterAuth({
         defaultValue: false,
         input: false,
       },
-      stripeCustomerId: {
-        type: "string",
-        required: false,
-        input: false,
-        unique: true,
-      },
-      stripePriceId: {
-        type: "string",
-        required: false,
-        input: false,
-      },
-      stripeSubscription: {
-        type: "string",
-        required: false,
-        input: false,
-      },
-      plan: {
-        type: "string",
-        required: true,
-        input: false,
-        defaultValue: "FREE",
-      },
     },
+  },
+  session: {
+    additionalFields: {
+      location: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      lastLogin: {
+        type: "date",
+        required: false,
+        input: false,
+      }
+    }
   },
   emailAndPassword: {
     enabled: true,

@@ -47,6 +47,28 @@ function signOutEverywhere() {
   auth.revokeSessions();
   window.location.reload();
 }
+
+async function resetPassword() {
+  const { error } = await auth.forgetPassword({
+    email: user.value?.email || "",
+    redirectTo: '/reset-password'
+  })
+
+  if (!error) {
+    showPopup("Check your email for a password reset link");
+  } else {
+    showPopup("Failed to send password reset email");
+  }
+}
+
+const sessions = ref<any[]>([]);
+
+onMounted(async () => {
+  const { data, error } = await auth.listSessions()
+  if (!error) {
+    sessions.value = data;
+  }
+});
 </script>
 
 <template>
@@ -219,14 +241,27 @@ function signOutEverywhere() {
         <div class="setting-item">
           <div class="setting-detail">
             <span class="setting-title">Recent Sessions</span>
-            <span class="setting-value" style="font-size: 0.85rem;">You have recently signed into your Out account on the following devices:
+            <div class="setting-value" style="font-size: 0.85rem;">You have recently signed into your Out account on the following devices:
               <div
                 class="signout-button"
                 @click="signOutEverywhere"
               >
                 Sign out everywhere
               </div>
-            </span>
+            </div>
+          </div>
+        </div>
+        <div class="sessions">
+          <div
+            class="session"
+            v-for="session in sessions"
+            :key="session.id"
+          >
+            <icon name="iconoir:computer" />
+            {{ session }}
+            <div class="details">
+              <span class="location">Place, United States</span>
+            </div>
           </div>
         </div>
         <div class="setting-item">
@@ -238,6 +273,7 @@ function signOutEverywhere() {
             class="setting-button"
             color="dark"
             style="padding: 12px; font-size: 0.8rem; white-space: nowrap;"
+            @click="resetPassword"
           >
             Reset Password
           </UIButton>

@@ -22,32 +22,29 @@ enum Plan {
 }
 
 model User {
-  id                 String     @id
-  name               String
-  username           String?
-  email              String
-  emailVerified      Boolean
-  image              String?
-  setupCompleted     Boolean?
-  stripeCustomerId   String?
-  stripePriceId      String?
-  stripeSubscription String?
-  plan               Plan       @default(FREE)
-  createdAt          DateTime
-  updatedAt          DateTime
-  sessions           Session[]
-  accounts           Account[]
-  providers          Provider[]
-  videos             Video[]
-  images             Image[]
+  id             String     @id
+  name           String
+  username       String?
+  email          String
+  emailVerified  Boolean
+  image          String?
+  setupCompleted Boolean?
+  createdAt      DateTime
+  updatedAt      DateTime
+  sessions       Session[]
+  accounts       Account[]
+  providers      Provider[]
+  videos         Video[]
+  images         Image[]
 
   twoFactorEnabled Boolean?
   twofactors       TwoFactor[]
   Notification     Notification[]
 
+  stripeCustomerId String?
+
   @@unique([email])
   @@unique([username])
-  @@unique([stripeCustomerId])
   @@map("user")
 }
 
@@ -61,6 +58,9 @@ model Session {
   userAgent String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  location  String?
+  lastLogin DateTime?
 
   @@unique([token])
   @@map("session")
@@ -186,4 +186,19 @@ model TwoFactor {
   user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("twoFactor")
+}
+
+model Subscription {
+  id                   String    @id
+  plan                 String
+  referenceId          String
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  status               String?
+  periodStart          DateTime?
+  periodEnd            DateTime?
+  cancelAtPeriodEnd    Boolean?
+  seats                Int?
+
+  @@map("subscription")
 }

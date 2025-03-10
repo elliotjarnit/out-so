@@ -11,19 +11,8 @@ export default defineNuxtConfig({
     "@nuxt/eslint",
     "nuxt-resend",
     "@nuxtjs/color-mode",
-    "@unlok-co/nuxt-stripe",
     "@sentry/nuxt/module",
   ],
-
-  stripe: {
-    server: {
-      key: process.env.STRIPE_SECRET_KEY,
-    },
-    client: {
-      key: process.env.STRIPE_PUBLIC_KEY,
-    },
-  },
-
   imports: {
     dirs: ["types"],
   },
@@ -36,11 +25,6 @@ export default defineNuxtConfig({
     preference: "light",
     fallback: "light",
     storageKey: "out-color-mode",
-  },
-
-  nitro: {
-    // Uncomment part below to debug builds locally
-    // minify: false,
   },
 
   app: {
@@ -146,6 +130,7 @@ export default defineNuxtConfig({
       awsSecret: process.env.AWS_SECRET,
       cfBucket: process.env.CF_BUCKET,
       stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+      stripeSecret: process.env.STRIPE_SECRET_KEY,
     },
   },
 
