@@ -110,13 +110,14 @@ export default defineNuxtConfig({
       },
       "Libre Barcode 128 Text": {
         wght: [400],
-      }
+      },
     },
   },
 
   runtimeConfig: {
     public: {
       baseURL: process.env.BASE_URL || "http://localhost:3000",
+      oauthGoogleClientId: process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID || "",
       oauthYoutubeClientId: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
       oauthTiktokClientId: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
       env: process.env.COOLIFY_BRANCH || "dev",

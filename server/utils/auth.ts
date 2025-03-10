@@ -3,7 +3,7 @@ import { randomBytes } from "crypto";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "@prisma/client";
-import { username, twoFactor } from "better-auth/plugins";
+import { username, twoFactor, oneTap } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
 
@@ -33,6 +33,9 @@ export const auth = betterAuth({
   plugins: [
     username(),
     twoFactor(),
+    oneTap({
+      disableSignup: true,
+    }),
     stripe({
       stripeClient,
       stripeWebhookSecret: runtimeConfig.private.stripeWebhookSecret as string,

@@ -8,7 +8,7 @@ const usernameState = useState<string>("auth-username");
 const router = useRouter();
 const route = useRoute();
 const emailError = ref("");
-const passwordError = useState<string>("auth-password-error")
+const passwordError = useState<string>("auth-password-error");
 const authClient = useAuth();
 
 const dontRenavigate = ref(false);
@@ -89,7 +89,7 @@ async function continueAction() {
     }
 
     if (error) {
-      passwordError.value = error?.error.message || 'Error';
+      passwordError.value = error?.error.message || "Error";
     }
   }
 }
@@ -107,20 +107,25 @@ watch(emailState, () => {
   }
 });
 
-// Enter key press
-onMounted(() => {
+onMounted(async () => {
+  // Enter key press
   document.addEventListener("keydown", (e) => {
     if (e.repeat) return;
     if (e.key === "Enter") {
       continueAction();
     }
   });
+
+  // Google one tap
+  await authClient.oneTap({
+    callbackURL: "/dashboard",
+  });
 });
 
 async function loginWithGoogle() {
   await authClient.signIn.social({
-    provider: "google"
-  })
+    provider: "google",
+  });
 }
 </script>
 
