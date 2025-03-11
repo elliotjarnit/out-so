@@ -34,7 +34,7 @@ const size = props.size || "medium";
 <style scoped lang="scss">
 .button {
   font-weight: 500;
-  border-radius: 0.6rem;
+  border-radius: 15px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -55,12 +55,12 @@ const size = props.size || "medium";
 
   &.medium {
     font-size: 0.9rem;
-    padding: 0.6rem 0.6rem;
+    padding: 0.8rem 1rem;
   }
 
   &.large {
     font-size: 1rem;
-    padding: 0.8rem 0.6rem;
+    padding: 1rem 1.2rem;
   }
 
   &.disabled {
@@ -69,7 +69,7 @@ const size = props.size || "medium";
   }
 
   &.light {
-    background-color: var(--primary);
+    background-color: var(--background);
     color: var(--text);
     border: 2px solid var(--border);
   }
