@@ -6,6 +6,7 @@ import { PrismaClient } from "@prisma/client";
 import { username, twoFactor, oneTap } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
+import emailHtml from "~/emails/verify-email.html";
 
 let resend: any = {
   emails: {
@@ -115,10 +116,15 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
+      let html = emailHtml;
+      html = html.replace(/{{link}}/g, url);
+      html = html.replace(/{{email}}/g, user.email);
+
       await resend.emails.send({
         from: "Out.so <noreply@out.so>",
         to: [user.email],
         subject: "Verify your email",
+        html,
         text: `Click this link to verify your email: ${url}`,
       });
     },
