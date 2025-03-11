@@ -34,27 +34,27 @@ export const auth = betterAuth({
     oneTap({
       disableSignup: true,
     }),
-  //   stripe({
-  //     stripeClient,
-  //     stripeWebhookSecret: runtimeConfig.private.stripeWebhookSecret as string,
-  //     createCustomerOnSignUp: true,
-  //     subscription: {
-  //       enabled: true,
-  //       plans: [
-  //         {
-  //           name: "creator",
-  //           priceId: "price_1Qtfw1D3CU8AdNHnGSrIowkN",
-  //           annualDiscountPriceId: "price_1QtgaoD3CU8AdNHnPEzNzoB9",
-  //         },
-  //       ],
-  //       // getCheckoutSessionParams: () => {
-  //       //   return {
-  //       //     // Launch discount - 50% off
-  //       //     coupon: 'qY4hSyt2',
-  //       //   };
-  //       // }
-  //     },
-  //   }),
+    stripe({
+      stripeClient,
+      stripeWebhookSecret: runtimeConfig.private.stripeWebhookSecret as string,
+      createCustomerOnSignUp: true,
+      subscription: {
+        enabled: true,
+        plans: [
+          {
+            name: "creator",
+            priceId: "price_1Qtfw1D3CU8AdNHnGSrIowkN",
+            annualDiscountPriceId: "price_1QtgaoD3CU8AdNHnPEzNzoB9",
+          },
+        ],
+        // getCheckoutSessionParams: () => {
+        //   return {
+        //     // Launch discount - 50% off
+        //     coupon: 'qY4hSyt2',
+        //   };
+        // }
+      },
+    }),
   ],
   database: prismaAdapter(prisma, {
     provider: "postgresql",
