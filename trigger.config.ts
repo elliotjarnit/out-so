@@ -19,11 +19,13 @@ export default defineConfig({
       ytdlp(),
     ],
   },
-  instrumentations: [
-    new PrismaInstrumentation(),
-    new HttpInstrumentation(),
-    new UndiciInstrumentation(),
-  ],
+  telemetry: {
+    instrumentations: [
+      new PrismaInstrumentation(),
+      new HttpInstrumentation(),
+      new UndiciInstrumentation(),
+    ],
+  },
   retries: {
     enabledInDev: false,
     default: {

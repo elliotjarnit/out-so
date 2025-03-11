@@ -111,7 +111,6 @@ export const tiktokUploadTask = task({
         }
 
         const videoStatusData: any = await videoStatus.json();
-        console.log(videoStatusData);
 
         if (videoStatusData.data.status === 'PUBLISH_COMPLETE' && videoStatusData.data.publicaly_available_post_id) {
           logger.info("Video uploaded successfully");
