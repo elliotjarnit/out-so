@@ -1,6 +1,6 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { getVideoSteam, prisma, S3, uploadImage } from "../utils";
+import { getVideo, prisma, S3, uploadImage } from "../utils";
 
 export const tiktokVideoImportTask = task({
   id: "tiktok-import-video",
@@ -60,7 +60,7 @@ export const tiktokVideoImportTask = task({
     logger.info("Video created in database", videoDB);
 
     logger.info("Downloading video");
-    const video = await getVideoSteam(payload.videoDetails.url, '');
+    const video = await getVideo(payload.videoDetails.url, '');
     logger.info("Video downloaded");
 
     logger.info("Uploading blob to video storage");
