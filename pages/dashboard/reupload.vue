@@ -288,6 +288,7 @@ const finalSchedule = computed(() => {
               : tiktokSettings.value[videoId].organicBranding
                 ? "ORGANIC"
                 : "NONE",
+            privacy: tiktokSettings.value[videoId].privacy || "PUBLIC",
           },
         };
       }
