@@ -24,6 +24,7 @@ declare interface Schedule {
           canDuet: boolean;
           canStitch: boolean;
           branding: Branding;
+          privacy: PrivacyStatus;
         }
       }
     },

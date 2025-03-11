@@ -20,7 +20,7 @@ const headers = {
   "Sec-Ch-Ua": "\"Not(A:Brand\";v=\"99\", \"Brave\";v=\"133\", \"Chromium\";v=\"133\""
 }
 
-export async function getVideo(url: string, token: string) {
+export async function getVideo(url: string, token: string): Promise<NodeJS.ReadableStream> {
   if (url.includes("youtube.com")) {
     const converterURL = `https://p.oceansaver.in/ajax/download.php?copyright=0&format=1080&url=${url}`;
 

@@ -83,6 +83,12 @@ export const tiktokUploadTask = task({
       throw new Error(videoInitData.error.message);
     }
 
+    if (payload.videoInfo.privacy !== "PUBLIC") {
+      logger.info("Skipping video status check as video is not public")
+      metadata.set("progress", 1);
+      return;
+    }
+
     let uploaded = false;
     let uploadId;
     return new Promise((resolve, reject) => {
@@ -113,32 +119,30 @@ export const tiktokUploadTask = task({
           uploadId = videoStatusData.data.upload_id;
           clearInterval(interval);
           metadata.set("progress", 1);
-          resolve(videoStatusData);
+          const video = await prisma.video.update({
+            where: {
+              id: parseInt(payload.videoId),
+            },
+            data: {
+              uploadedTo: {
+                push: {
+                  id: parseInt(payload.providerId),
+                  platform: "TIKTOK",
+                  platformId: videoStatusData.data.publicaly_available_post_id[0],
+                  // @ts-expect-error Prisma doesn't know the Json structure
+                  picture: provider.data.picture,
+                },
+              },
+              platformIds: {
+                push: videoStatusData.data.publicaly_available_post_id[0].toString(),
+              },
+            },
+          });
+          resolve(video);
         } else if (videoStatusData.status === 'FAILED') {
           throw new Error(videoStatusData.error.message);
         }
       }, 10000);
     })
-
-
-    // return await prisma.video.update({
-    //   where: {
-    //     id: parseInt(payload.videoId),
-    //   },
-    //   data: {
-    //     uploadedTo: {
-    //       push: {
-    //         id: parseInt(payload.providerId),
-    //         platform: "TIKTOK",
-    //         platformId: videoInitData.video.id,
-    //         // @ts-expect-error Prisma doesn't know the Json structure
-    //         picture: provider.data.picture,
-    //       },
-    //     },
-    //     platformIds: {
-    //       push: ytVid.data.id as string,
-    //     },
-    //   },
-    // });
   },
 });
