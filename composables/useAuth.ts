@@ -19,6 +19,7 @@ export default function () {
           navigateTo("/2fa");
         },
       }),
+      // @ts-ignore
       stripeClient({
         subscription: true,
       }),
