@@ -8,7 +8,7 @@ import { tiktokUploadTask } from "~/trigger/tiktok/upload";
 export const uploadTask = task({
   id: "upload",
   queue: {
-    concurrencyLimit: 1,
+    concurrencyLimit: 10
   },
   retry: {
     maxAttempts: 0,
