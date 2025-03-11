@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import { username, twoFactor, oneTap } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
+import * as geoip from 'geoip-country';
 
 let resend: any = {
   emails: {
@@ -66,10 +67,15 @@ export const auth = betterAuth({
     session: {
       create: {
         before: async (session) => {
+          let location = "Unknown"
+          if (session.ipAddress) {
+            location = geoip.lookup(session.ipAddress).name;
+          }
+
           return {
             data: {
               ...session,
-              location: "Unknown",
+              location: location,
               lastLogin: new Date(),
             },
           };
