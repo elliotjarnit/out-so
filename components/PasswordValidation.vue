@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const model = defineModel<string>();
 
-const atleastSevenCharacters = computed(() => model.value?.length || 0 >= 7)
+const atleastSevenCharacters = computed(() => (model.value || '').length >= 7)
 const atleastOneUppercaseAndLowercase = computed(() => /[a-z]/.test(model.value || '') && /[A-Z]/.test(model.value || ''))
 const atleastOneSpecialCharacter = computed(() => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/.test(model.value || ''))
 

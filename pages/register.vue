@@ -4,12 +4,23 @@ definePageMeta({
   middleware: 'no-auth'
 })
 
-const password = useState('auth-password');
-const username = useState('auth-username');
+const password = useState<string>('auth-password');
+const username = useState<string>('auth-username');
+const authValid = useState<boolean>('auth-valid');
+const passwordConfirm = ref("");
 const route = useRoute();
 const router = useRouter();
 
+const passwordValid = ref(false);
+const passwordsMatch = computed(() => password.value === passwordConfirm.value);
+
+watch([passwordValid, passwordConfirm], () => {
+  authValid.value = passwordValid.value && passwordsMatch.value;
+});
+
 onMounted(() => {
+  authValid.value = passwordValid.value && passwordsMatch.value;
+
   // Check for animate query param
   if (route.query.animate) {
     // Remove animate query param
@@ -21,20 +32,30 @@ onMounted(() => {
     }, 100);
   }
 });
-
 </script>
 
 <template>
   <div class="expand-container">
     <div class="expanding-view">
       <UIInput
+        label="Username"
+        v-model="username"
+      />
+      <UIInput
         label="Password"
         v-model="password"
         type="password"
       />
+      <PasswordValidation
+        v-model="password"
+        style="margin: 8px 0;"
+        @password-valid="passwordValid = true"
+        @password-invalid="passwordValid = false"
+      />
       <UIInput
-        label="Username"
-        v-model="username"
+        label="Confirm Password"
+        v-model="passwordConfirm"
+        type="password"
       />
     </div>
   </div>

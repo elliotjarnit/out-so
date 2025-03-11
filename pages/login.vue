@@ -6,10 +6,13 @@ definePageMeta({
 
 const password = useState<string>('auth-password');
 const passwordError = useState<string>('auth-password-error');
+const authValid = useState<boolean>('auth-valid');
 const route = useRoute();
 const router = useRouter();
 
 onMounted(() => {
+  authValid.value = !!password.value;
+
   // Check for animate query param
   if (route.query.animate) {
     // Remove animate query param
@@ -20,6 +23,10 @@ onMounted(() => {
       document.querySelector('.expanding-view')?.classList.add('expanded');
     }, 100);
   }
+});
+
+watch(password, () => {
+  authValid.value = !!password.value;
 });
 </script>
 

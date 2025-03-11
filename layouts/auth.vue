@@ -5,6 +5,7 @@ const navigatedTo = ref(false);
 const emailState = useState<string>("auth-email");
 const passwordState = useState<string>("auth-password");
 const usernameState = useState<string>("auth-username");
+const authValid = useState<boolean>('auth-valid');
 const router = useRouter();
 const route = useRoute();
 const emailError = ref("");
@@ -156,7 +157,12 @@ async function loginWithGoogle() {
             :error="emailError"
           />
           <slot />
-          <UIButton color="dark" class="continue-btn" @click="continueAction">
+          <UIButton
+            color="dark"
+            class="continue-btn"
+            @click="continueAction"
+            :disabled="!emailState || !authValid"
+          >
             {{ route.path !== "/register" ? "Continue" : "Register" }}
           </UIButton>
         </div>
