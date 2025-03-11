@@ -23,7 +23,7 @@ if (import.meta.server) {
   runtimeConfig = useRuntimeConfig();
 }
 
-const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string);
+const stripeClient = null;
 const prisma = new PrismaClient();
 
 export const auth = betterAuth({
