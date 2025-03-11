@@ -24,7 +24,7 @@ export const tiktokUploadTask = task({
       canDuet: boolean;
       canStitch: boolean;
     };
-  }) => {
+  }, { ctx }) => {
     metadata.set("progress", 0);
     const provider = await prisma.provider.findUnique({
       where: {
@@ -42,7 +42,8 @@ export const tiktokUploadTask = task({
       throw new Error("Failed to refresh token");
     }
 
-    const videoURL = `https://videos.out.so/${payload.user}/${payload.videoId}.mp4`;
+    let videoURL = `https://videos.out.so/${payload.user}/${payload.videoId}.mp4`;
+    if (ctx.environment.type === "DEVELOPMENT") videoURL = `https://staging.videos.out.so/${payload.user}/${payload.videoId}.mp4`
     logger.info("Video URL is " + videoURL);
 
     logger.info("Uploading video to TikTok");
@@ -82,26 +83,65 @@ export const tiktokUploadTask = task({
       throw new Error(videoInitData.error.message);
     }
 
-    metadata.set("progress", 1);
-    return videoInitData;
-    // return await prisma.video.update({
-    //   where: {
-    //     id: parseInt(payload.videoId),
-    //   },
-    //   data: {
-    //     uploadedTo: {
-    //       push: {
-    //         id: parseInt(payload.providerId),
-    //         platform: "YOUTUBE",
-    //         platformId: ytVid.data.id as string,
-    //         // @ts-expect-error Prisma doesn't know the Json structure
-    //         picture: provider.data.picture,
-    //       },
-    //     },
-    //     platformIds: {
-    //       push: ytVid.data.id as string,
-    //     },
-    //   },
-    // });
+    if (payload.videoInfo.privacy !== "PUBLIC") {
+      logger.info("Skipping video status check as video is not public")
+      metadata.set("progress", 1);
+      return;
+    }
+
+    let uploaded = false;
+    let uploadId;
+    return new Promise((resolve, reject) => {
+      let interval = setInterval(async () => {
+        logger.info("Checking video status");
+        const videoStatus = await fetch(`https://open.tiktokapis.com/v2/post/publish/status/fetch/`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${tokenData.access_token}`,
+            'Content-Type': 'application/json; charset=UTF-8',
+          },
+          body: JSON.stringify({
+            publish_id: videoInitData.data.publish_id
+          })
+        });
+
+        if (!videoStatus.ok) {
+          console.error(await videoStatus.json());
+          throw new Error("Failed to check video status");
+        }
+
+        const videoStatusData: any = await videoStatus.json();
+
+        if (videoStatusData.data.status === 'PUBLISH_COMPLETE' && videoStatusData.data.publicaly_available_post_id) {
+          logger.info("Video uploaded successfully");
+          uploaded = true;
+          uploadId = videoStatusData.data.upload_id;
+          clearInterval(interval);
+          metadata.set("progress", 1);
+          const video = await prisma.video.update({
+            where: {
+              id: parseInt(payload.videoId),
+            },
+            data: {
+              uploadedTo: {
+                push: {
+                  id: parseInt(payload.providerId),
+                  platform: "TIKTOK",
+                  platformId: videoStatusData.data.publicaly_available_post_id[0],
+                  // @ts-expect-error Prisma doesn't know the Json structure
+                  picture: provider.data.picture,
+                },
+              },
+              platformIds: {
+                push: videoStatusData.data.publicaly_available_post_id[0].toString(),
+              },
+            },
+          });
+          resolve(video);
+        } else if (videoStatusData.status === 'FAILED') {
+          throw new Error(videoStatusData.error.message);
+        }
+      }, 10000);
+    })
   },
 });

@@ -288,6 +288,7 @@ const finalSchedule = computed(() => {
               : tiktokSettings.value[videoId].organicBranding
                 ? "ORGANIC"
                 : "NONE",
+            privacy: tiktokSettings.value[videoId].privacy || "PUBLIC",
           },
         };
       }
@@ -1198,9 +1199,8 @@ const videoCount = computed(() => {
             justify-content: space-between;
             cursor: pointer;
             border: 2px solid var(--border);
-            padding: 12px 0;
             background-color: var(--secondary);
-            padding: 1rem;
+            padding: 16px;
             border-radius: 24px;
             max-width: 100%;
 

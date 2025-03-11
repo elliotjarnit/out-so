@@ -12,6 +12,7 @@ useSeoMeta({
 </script>
 
 <template>
+  <NuxtLoadingIndicator color="#000000" />
   <Head>
     <title>Out</title>
   </Head>

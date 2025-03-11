@@ -8,9 +8,8 @@ import {
 import { stripeClient } from "@better-auth/stripe/client";
 import type { auth } from "~/server/utils/auth";
 
-const runtimeConfig = useRuntimeConfig();
-
 export default function () {
+  const runtimeConfig = useRuntimeConfig();
   return createAuthClient({
     plugins: [
       usernameClient(),

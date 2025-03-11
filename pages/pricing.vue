@@ -15,7 +15,8 @@ async function redirectToStripe() {
   await auth.subscription.upgrade({
     plan: "creator",
     successUrl: "/dashboard",
-    cancelUrl: "/pricing"
+    cancelUrl: "/pricing",
+    annual: true
   });
 }
 </script>

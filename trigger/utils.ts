@@ -2,9 +2,9 @@ import type { Prisma } from "@prisma/client";
 import { PrismaClient } from "@prisma/client";
 import { S3Client } from "@aws-sdk/client-s3";
 import ytdl from '@distube/ytdl-core';
-import got from "got";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import fetch from "node-fetch";
+import type { Readable } from "node:stream";
 
 let ytdlProxyAgent: ytdl.Agent | undefined;
 if (process.env.PROXY_ENDPOINT) ytdlProxyAgent = ytdl.createProxyAgent({uri: process.env.PROXY_ENDPOINT ?? ""})
@@ -12,51 +12,60 @@ if (process.env.PROXY_ENDPOINT) ytdlProxyAgent = ytdl.createProxyAgent({uri: pro
 let proxyAgent: HttpsProxyAgent<any> | undefined;
 if (process.env.PROXY_ENDPOINT) proxyAgent = new HttpsProxyAgent(process.env.PROXY_ENDPOINT ?? "");
 
-export async function getVideoSteam(url: string, token: string) {
+const headers = {
+  "Accept": "*/*",
+  "Content-Type": "application/json",
+  "Origin": "https://loader.fo/en/",
+  "Referer": "https://loader.fo/",
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3",
+  "Sec-Ch-Ua": "\"Not(A:Brand\";v=\"99\", \"Brave\";v=\"133\", \"Chromium\";v=\"133\""
+}
+
+export async function getVideo(url: string, token: string): Promise<Readable> {
   if (url.includes("youtube.com")) {
     const converterURL = `https://p.oceansaver.in/ajax/download.php?copyright=0&format=1080&url=${url}`;
 
     const videoConverter = await fetch(converterURL, {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        "Origin": "https://ytmp3.so/en/youtube-4k-downloader",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3",
-        "Sec-Ch-Ua": "\"Not(A:Brand\";v=\"99\", \"Brave\";v=\"133\", \"Chromium\";v=\"133\""
-      },
+      headers,
       agent: proxyAgent
     })
 
-    const json = await videoConverter.json();
+    const json: any = await videoConverter.json();
     if (json.success) {
-      if (json.download_url) {
-        return got.stream(json.download_url);
-      }
-
       return new Promise(async (resolve, reject) => {
         const interval = setInterval(async () => {
           try {
             const url = `https://p.oceansaver.in/ajax/progress.php?id=${json.id}`;
             const progress = await fetch(url, {
               method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-                "Origin": "https://ytmp3.so/en/youtube-4k-downloader",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3",
-                "Sec-Ch-Ua": "\"Not(A:Brand\";v=\"99\", \"Brave\";v=\"133\", \"Chromium\";v=\"133\""
-              },
-              agent: proxyAgent
+              headers,
+              // agent: proxyAgent
             });
-            const progressJson = await progress.json();
-            if (progressJson.success) {
+            const progressJson: any = await progress.json();
+            if (progressJson.text === 'Finished') {
               clearInterval(interval);
-              resolve(got.stream(progressJson.download_url));
+              const downloadHeaders: any = {
+                ...headers,
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
+              }
+              delete downloadHeaders["Content-Type"];
+
+              const video = await fetch(progressJson["download_url"], {
+                headers: downloadHeaders
+              });
+              
+              if (!video.headers.get("content-type")?.includes("video")) {
+                reject("Failed to download video");
+              }
+
+              resolve(video.body as Readable);
             }
           } catch (error) {
             clearInterval(interval);
             reject(error);
           }
-        }, 1000);
+        }, 2500);
       });
     }
   }
@@ -140,8 +149,7 @@ export async function uploadImage(url: string, userId: string) {
   if (!res.ok) {
     throw new Error(await res.text());
   }
-  const json = await res.json();
-
+  const json: any = await res.json();
   return json.link as string;
 }
 

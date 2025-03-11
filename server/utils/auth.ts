@@ -1,11 +1,11 @@
 import type { H3Event } from "h3";
-import { randomBytes } from "crypto";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "@prisma/client";
 import { username, twoFactor, oneTap } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
+import * as geoip from 'geoip-country';
 import emailHtml from "~/emails/verify-email.html";
 
 let resend: any = {
@@ -24,9 +24,7 @@ if (import.meta.server) {
   runtimeConfig = useRuntimeConfig();
 }
 
-const stripeClient = new Stripe(
-  (runtimeConfig.private.stripeSecret as string)!,
-);
+const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string);
 const prisma = new PrismaClient();
 
 export const auth = betterAuth({
@@ -50,12 +48,16 @@ export const auth = betterAuth({
             annualDiscountPriceId: "price_1QtgaoD3CU8AdNHnPEzNzoB9",
           },
         ],
-        // getCheckoutSessionParams: () => {
-        //   return {
-        //     // Launch discount - 50% off
-        //     coupon: 'qY4hSyt2',
-        //   };
-        // }
+        getCheckoutSessionParams: () => {
+          return {
+            params: {
+              // Launch discount - 50% off
+              discounts: [{
+                coupon: 'qY4hSyt2',
+              }],
+            }
+          };
+        }
       },
     }),
   ],
@@ -66,10 +68,15 @@ export const auth = betterAuth({
     session: {
       create: {
         before: async (session) => {
+          let location = "Unknown"
+          if (session.ipAddress) {
+            location = geoip.lookup(session.ipAddress).name;
+          }
+
           return {
             data: {
               ...session,
-              location: "Unknown",
+              location: location,
               lastLogin: new Date(),
             },
           };
@@ -154,12 +161,4 @@ export async function getUser(event: H3Event<Request>) {
   }
 
   return session.user;
-}
-
-export function generateRandomString(length: number) {
-  if (length % 2 !== 0) {
-    length++;
-  }
-
-  return randomBytes(length / 2).toString("hex");
 }

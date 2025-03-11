@@ -1,6 +1,6 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { Upload } from "@aws-sdk/lib-storage";
-import { parse, refreshTokenFromProvider, prisma, S3, getVideoSteam } from "../utils";
+import { parse, refreshTokenFromProvider, prisma, S3, getVideo } from "../utils";
 
 export const youtubeVideoImportTask = task({
   id: "youtube-import-video",
@@ -67,7 +67,7 @@ export const youtubeVideoImportTask = task({
       metadata.set("stage", 1);
 
       logger.info("Downloading video");
-      const video = await getVideoSteam(url, tokenData?.access_token || '');
+      const video = await getVideo(url, tokenData?.access_token || '');
       logger.info("Video downloaded successfully");
 
       metadata.set("stage", 2);

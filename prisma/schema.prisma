@@ -22,20 +22,21 @@ enum Plan {
 }
 
 model User {
-  id             String     @id
-  name           String
-  username       String?
-  email          String
-  emailVerified  Boolean
-  image          String?
-  setupCompleted Boolean?
-  createdAt      DateTime
-  updatedAt      DateTime
-  sessions       Session[]
-  accounts       Account[]
-  providers      Provider[]
-  videos         Video[]
-  images         Image[]
+  id              String     @id
+  name            String
+  username        String?
+  displayUsername String?
+  email           String
+  emailVerified   Boolean
+  image           String?
+  setupCompleted  Boolean?
+  createdAt       DateTime
+  updatedAt       DateTime
+  sessions        Session[]
+  accounts        Account[]
+  providers       Provider[]
+  videos          Video[]
+  images          Image[]
 
   twoFactorEnabled Boolean?
   twofactors       TwoFactor[]
