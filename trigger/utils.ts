@@ -4,6 +4,7 @@ import { S3Client } from "@aws-sdk/client-s3";
 import ytdl from '@distube/ytdl-core';
 import { HttpsProxyAgent } from "https-proxy-agent";
 import fetch from "node-fetch";
+import type { Readable } from "node:stream";
 
 let ytdlProxyAgent: ytdl.Agent | undefined;
 if (process.env.PROXY_ENDPOINT) ytdlProxyAgent = ytdl.createProxyAgent({uri: process.env.PROXY_ENDPOINT ?? ""})
@@ -20,7 +21,7 @@ const headers = {
   "Sec-Ch-Ua": "\"Not(A:Brand\";v=\"99\", \"Brave\";v=\"133\", \"Chromium\";v=\"133\""
 }
 
-export async function getVideo(url: string, token: string): Promise<NodeJS.ReadableStream> {
+export async function getVideo(url: string, token: string): Promise<Readable> {
   if (url.includes("youtube.com")) {
     const converterURL = `https://p.oceansaver.in/ajax/download.php?copyright=0&format=1080&url=${url}`;
 
@@ -58,7 +59,7 @@ export async function getVideo(url: string, token: string): Promise<NodeJS.Reada
                 reject("Failed to download video");
               }
 
-              resolve(video.body);
+              resolve(video.body as Readable);
             }
           } catch (error) {
             clearInterval(interval);
