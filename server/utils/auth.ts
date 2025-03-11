@@ -113,10 +113,17 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
+      const resetPasswordHtml = await assets.getItem<string>(`reset-password.html`);
+      let html = resetPasswordHtml || "";
+      html = html.replace(/{{link}}/g, url);
+      html = html.replace(/{{email}}/g, user.email);
+      html = html.replace(/{{name}}/g, user.name);
+
       await resend.emails.send({
         from: "Out.so <noreply@out.so>",
         to: [user.email],
         subject: "Reset your password",
+        html,
         text: `Click this link to reset your password: ${url}`,
       });
     },
