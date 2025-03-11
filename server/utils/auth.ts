@@ -6,7 +6,8 @@ import { username, twoFactor, oneTap } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
 //import * as geoip from 'geoip-country';
-import emailHtml from "~/emails/verify-email.html";
+
+const assets = useStorage('assets:server')
 
 let resend: any = {
   emails: {
@@ -123,7 +124,8 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
-      let html = emailHtml;
+      const verifyEmailHtml = await assets.getItem<string>(`verify-email.html`);
+      let html = verifyEmailHtml || "";
       html = html.replace(/{{link}}/g, url);
       html = html.replace(/{{email}}/g, user.email);
 
