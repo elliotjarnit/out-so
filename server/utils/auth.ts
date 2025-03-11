@@ -47,12 +47,16 @@ export const auth = betterAuth({
             annualDiscountPriceId: "price_1QtgaoD3CU8AdNHnPEzNzoB9",
           },
         ],
-        // getCheckoutSessionParams: () => {
-        //   return {
-        //     // Launch discount - 50% off
-        //     coupon: 'qY4hSyt2',
-        //   };
-        // }
+        getCheckoutSessionParams: () => {
+          return {
+            params: {
+              // Launch discount - 50% off
+              discounts: [{
+                coupon: 'qY4hSyt2',
+              }],
+            }
+          };
+        }
       },
     }),
   ],
