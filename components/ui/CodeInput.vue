@@ -6,6 +6,8 @@ const props = defineProps<{
 
 const model = defineModel<string>();
 
+const emit = defineEmits(["focus", "blur", "enter"]);
+
 const characters: string[] = [];
 for (let i = 0; i < props.length; i++) {
   characters.push("");
@@ -23,6 +25,10 @@ function handleInput(e: Event, i: number) {
 }
 
 function handleKeyDown(e: KeyboardEvent, i: number) {
+  if (e.key === "Enter") {
+    emit("enter");
+  }
+
   // Check if numbers only
   if (props.numbersOnly && !/^\d+$/.test(e.key) && e.key !== "Backspace") {
     e.preventDefault();
@@ -52,6 +58,8 @@ function handleKeyDown(e: KeyboardEvent, i: number) {
       :id="`char-${i}`"
       @input="handleInput($event, i)"
       @keydown="handleKeyDown($event, i)"
+      @focus="emit('focus')"
+      @blur="emit('blur')"
     />
   </div>
 </template>

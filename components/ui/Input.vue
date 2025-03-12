@@ -8,7 +8,7 @@ defineProps<{
 
 const model = defineModel<string>()
 
-const emits = defineEmits(['focus', 'blur'])
+const emits = defineEmits(['focus', 'blur', 'enter'])
 </script>
 
 <template>
@@ -22,6 +22,7 @@ const emits = defineEmits(['focus', 'blur'])
       :label="label"
       @focus="emits('focus')"
       @blur="emits('blur')"
+      @keydown.enter="emits('enter')"
     />
     <p v-if="error" class="error">
       {{ error }}

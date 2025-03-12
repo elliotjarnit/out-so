@@ -75,6 +75,8 @@ const totpUrl = ref("");
 const totpCode = ref("");
 
 async function start2faSetup() {
+  if (!password.value) return;
+
   const { data, error } = await auth.twoFactor.enable({
     password: password.value,
   });
@@ -88,11 +90,10 @@ async function start2faSetup() {
 }
 
 async function verifyTotp() {
+  if (!totpCode.value || totpCode.value.length < 6) return;
   const { data, error } = await auth.twoFactor.verifyTotp({
     code: totpCode.value,
   })
-
-  console.log(data, error);
 
   if (error) {
     showPopup("Failed to verify TOTP code");
@@ -104,6 +105,7 @@ async function verifyTotp() {
 }
 
 async function reset2fa() {
+  if (!password.value) return;
   const { data, error } = await auth.twoFactor.disable({
     password: password.value,
   });
@@ -369,6 +371,7 @@ async function reset2fa() {
             v-model="password"
             label="Password"
             type="password"
+            @enter="start2faSetup"
           />
           <UIButton
             :disabled="!password"
@@ -393,7 +396,7 @@ async function reset2fa() {
           <span class="instructions">
             Then, enter the six-digit code from your authenticator app below.
           </span>
-          <CodeInput style="margin-top: 8px;" v-model="totpCode" :length="6" numbers-only />
+          <CodeInput style="margin-top: 8px;" v-model="totpCode" :length="6" numbers-only @enter="verifyTotp" />
           <UIButton
             :disabled="!totpCode || totpCode.length < 6"
             @click="verifyTotp"
@@ -411,6 +414,7 @@ async function reset2fa() {
           v-model="password"
           label="Password"
           type="password"
+          @enter="reset2fa"
         />
         <UIButton
           :disabled="!password"

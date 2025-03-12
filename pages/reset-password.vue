@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  layout: "simple"
+});
+
 const password = ref<string>("");
 const passwordConfirm = ref<string>("");
 const auth = useAuth();

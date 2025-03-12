@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  layout: "simple"
+});
+
 const email = ref("");
 const auth = useAuth();
 
