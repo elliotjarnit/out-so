@@ -77,7 +77,7 @@ const size = props.size || "medium";
   &.dark {
     background-color: var(--opposite);
     color: var(--text2);
-    border: 2px solid var(--border);
+    border: none;
   }
 
   &.pill {
