@@ -118,7 +118,7 @@ async function reset2fa() {
     showPopup("2FA disabled successfully");
     settingsPage.value = "security";
   }
-  
+
   const sessionData = await auth.useSession(useFetch);
   session = sessionData.data;
 }
@@ -136,6 +136,18 @@ async function revokeSession(token: string) {
     if (!data || !data.user) {
       navigateTo("/login");
     }
+  }
+}
+
+async function openBillingPortal() {
+  const data = await $fetch("/api/stripe/billing-portal", {
+    method: "POST",
+  });
+
+  if (data && data.url) {
+    navigateTo(data.url, {
+      external: true,
+    });
   }
 }
 </script>
@@ -390,8 +402,19 @@ async function revokeSession(token: string) {
           </UIButton>
         </div>
       </div>
-      <div v-else-if="settingsPage === 'billing'">
-        <p>Coming Soonish</p>
+      <div v-else-if="settingsPage === 'billing'" class="settings-page">
+        <div class="setting-item" style="margin-top: 8px;">
+          <div class="setting-detail">
+            <span class="setting-title" style="font-size: 1.1rem;">Subscription</span>
+          </div>
+          <span 
+            class="setting-value" 
+            style="font-size: 0.75rem; font-weight: 700; cursor: pointer;"
+            @click="openBillingPortal"
+          >
+            Cancel or manage your subscription
+          </span>
+        </div>
       </div>
       <div v-else-if="settingsPage === '2fa-setup'" class="twofa-page">
         <template v-if="!totpUrl">
