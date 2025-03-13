@@ -1,11 +1,13 @@
 <script setup lang="ts">
-const auth = useAuth();
-const { data: userData } = await auth.useSession(useFetch)
+const userData = await useUserSession();
 const user = ref(userData.value?.user);
+
+const auth = useAuth();
+let { data: session } = await auth.useSession(useFetch);
 
 const model = defineModel<boolean>();
 
-const settingsPage = ref<"account" | "notifications" | "security" | "billing">(
+const settingsPage = ref<"account" | "notifications" | "security" | "billing" | "2fa-setup" | "2fa-disable">(
   "account",
 );
 
@@ -30,7 +32,7 @@ async function saveUsername(username: string) {
 function getValueForField(field: "username" | "email" | undefined): string {
   if (!field) return "";
   if (field === "username") {
-    return user.value?.username || "";
+    return session?.value?.user?.username || "";
   }
   return "";
 }
@@ -49,7 +51,7 @@ function signOutEverywhere() {
 
 async function resetPassword() {
   const { error } = await auth.forgetPassword({
-    email: user.value?.email || "",
+    email: session?.value?.user?.email || "",
     redirectTo: '/reset-password'
   })
 
@@ -68,6 +70,58 @@ onMounted(async () => {
     sessions.value = data;
   }
 });
+const password = ref("");
+const totpUrl = ref("");
+const totpCode = ref("");
+
+async function start2faSetup() {
+  if (!password.value) return;
+
+  const { data, error } = await auth.twoFactor.enable({
+    password: password.value,
+  });
+
+  if (error) {
+    showPopup("Failed to enable 2FA");
+    settingsPage.value = "security";
+  } else {
+    totpUrl.value = data.totpURI;
+  }
+}
+
+async function verifyTotp() {
+  if (!totpCode.value || totpCode.value.length < 6) return;
+  const { data, error } = await auth.twoFactor.verifyTotp({
+    code: totpCode.value,
+  })
+
+  if (error) {
+    showPopup("Failed to verify TOTP code");
+  } else {
+    showPopup("2FA enabled successfully");
+    settingsPage.value = "security";
+  }
+  
+  const sessionData = await auth.useSession(useFetch);
+  session = sessionData.data;
+}
+
+async function reset2fa() {
+  if (!password.value) return;
+  const { data, error } = await auth.twoFactor.disable({
+    password: password.value,
+  });
+
+  if (error) {
+    showPopup("Failed to disable 2FA");
+  } else {
+    showPopup("2FA disabled successfully");
+    settingsPage.value = "security";
+  }
+  
+  const sessionData = await auth.useSession(useFetch);
+  session = sessionData.data;
+}
 
 async function revokeSession(token: string) {
   const session = sessions.value.find((s) => s.token === token);
@@ -128,14 +182,14 @@ async function revokeSession(token: string) {
       <div v-if="settingsPage === 'account'" class="settings-page">
         <div class="setting-pfp">
           <img
-            :src="user?.image || '/defaultpfp.png'"
+            :src="session?.user?.image || '/defaultpfp.png'"
             alt="Profile Picture"
           />
         </div>
         <div class="setting-item">
           <div class="setting-detail">
             <span class="setting-title">Username</span>
-            <span class="setting-value">{{ user?.username }}</span>
+            <span class="setting-value">{{ session?.user?.username }}</span>
           </div>
           <UIButton
             class="setting-button"
@@ -151,7 +205,7 @@ async function revokeSession(token: string) {
         <div class="setting-item">
           <div class="setting-detail">
             <span class="setting-title">Email Address</span>
-            <span class="setting-value">{{ user?.email }}</span>
+            <span class="setting-value">{{ session?.user?.email }}</span>
           </div>
           <UIButton
             class="setting-button"
@@ -305,9 +359,102 @@ async function revokeSession(token: string) {
             Reset Password
           </UIButton>
         </div>
+        <div class="setting-item" v-if="!session?.user?.twoFactorEnabled">
+          <div class="setting-detail">
+            <span class="setting-title">Two-Factor Authentication</span>
+            <span class="setting-value">For added security, you can add an extra authentication method to your account.</span>
+          </div>
+          <UIButton
+            class="setting-button"
+            color="dark"
+            style="padding: 12px; font-size: 0.8rem; white-space: nowrap;"
+            @click="settingsPage = '2fa-setup'"
+          >
+            Setup 2FA
+          </UIButton>
+        </div>
+        <div class="setting-item" v-else>
+          <div class="setting-detail">
+            <span class="setting-title">Two-Factor Authentication</span>
+            <span class="setting-value">
+              You have already successfully setup two-factor authentication. If you would like to change it, you can reset your current method.
+            </span>
+          </div>
+          <UIButton
+            class="setting-button"
+            color="dark"
+            style="padding: 12px; font-size: 0.8rem; white-space: nowrap;"
+            @click="settingsPage = '2fa-disable'"
+          >
+            Reset 2FA
+          </UIButton>
+        </div>
       </div>
       <div v-else-if="settingsPage === 'billing'">
         <p>Coming Soonish</p>
+      </div>
+      <div v-else-if="settingsPage === '2fa-setup'" class="twofa-page">
+        <template v-if="!totpUrl">
+          <span class="title">Enter Password</span>
+          <span class="subtitle">For security reasons, we need you to enter your password to continue.</span>
+          <span class="subtitle"></span>
+          <UIInput
+            v-model="password"
+            label="Password"
+            type="password"
+            @enter="start2faSetup"
+          />
+          <UIButton
+            :disabled="!password"
+            @click="start2faSetup"
+            color="dark"
+            style="width: 100%; margin: 8px 0;"
+          >
+            Continue
+          </UIButton>
+        </template>
+        <template v-else>
+          <span class="title" style="font-size: 1.1rem;">Two-Factor Authentication Setup</span>
+          <span class="instructions">Please download an authenticator app (Google Authenticator, Microsoft Authenticator, or another TOTP-enabled authenticator app)</span>
+          <span class="instructions" style="margin-top: 8px;">
+            &#8226;In your authenticator app, press <strong>+</strong> or <strong>Add account</strong><br/>
+            &#8226;Select <strong>Scan a QR code</strong><br/>
+            &#8226;Scan the QR code below
+          </span>
+          <div class="qr-code">
+            <vue-qrcode :value="totpUrl" :options="{ width: 270 }" />
+          </div>
+          <span class="instructions">
+            Then, enter the six-digit code from your authenticator app below.
+          </span>
+          <CodeInput style="margin-top: 8px;" v-model="totpCode" :length="6" numbers-only @enter="verifyTotp" />
+          <UIButton
+            :disabled="!totpCode || totpCode.length < 6"
+            @click="verifyTotp"
+            color="dark"
+            style="padding: 12px 48px; margin: 8px 0;"
+          >
+            Finish
+          </UIButton>
+        </template>
+      </div>
+      <div v-else-if="settingsPage === '2fa-disable'" class="twofa-page">
+        <span class="title">Two-Factor Authentication Reset</span>
+        <span class="subtitle">For security reasons, we need you to enter your password to continue.</span>
+        <UIInput
+          v-model="password"
+          label="Password"
+          type="password"
+          @enter="reset2fa"
+        />
+        <UIButton
+          :disabled="!password"
+          @click="reset2fa"
+          color="dark"
+          style="width: 100%; margin: 8px 0;"
+        >
+          Continue
+        </UIButton>
       </div>
     </UIModal>
     <FieldEditorModal
@@ -319,6 +466,15 @@ async function revokeSession(token: string) {
 </template>
 
 <style scoped lang="scss">
+.twofa-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 400px;
+}
+
 .settings-sidebar {
   display: flex;
   flex-direction: column;
@@ -516,5 +672,26 @@ async function revokeSession(token: string) {
   cursor: pointer;
   font-weight: 800;
   margin-top: 2px;
+}
+
+.title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+}
+
+.subtitle {
+  font-size: 0.55rem;
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
+}
+
+.instructions {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
 }
 </style>

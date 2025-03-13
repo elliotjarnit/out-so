@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  layout: "simple"
+});
+
 const password = ref<string>("");
 const passwordConfirm = ref<string>("");
 const auth = useAuth();
@@ -26,30 +30,42 @@ async function resetPassword() {
     }, 3000)
   }
 }
+
+const passwordValid = ref(false)
+const passwordsMatch = computed(() => password.value === passwordConfirm.value)
 </script>
 
 <template>
-  <div class="main">
+  <div class="reset-password">
+    <div class="title">Reset Password</div>
+    <div class="subtitle">Please enter a new password for your Out account.</div>
     <UIInput
       v-model="password"
       type="password"
-      label="Password"
-      placeholder="Enter your new password"
+      label="New Password"
       class="input"
+    />
+    <PasswordValidation
+      v-model="password"
+      style="width: calc(100% - 32px)"
+      @password-valid="passwordValid = true"
+      @password-invalid="passwordValid = false"
     />
     <UIInput
       v-model="passwordConfirm"
       type="password"
-      label="Confirm Password"
-      placeholder="Confirm your new password"
+      label="Confirm New Password"
       class="input"
     />
     <UITooltip
-      :text="(password !== passwordConfirm || !password) ? 'Passwords do not match' : ''"
+      :text="!passwordsMatch ? 'Passwords do not match' : passwordValid ? '' : 'Password is invalid'"
+      class="button-tooltip"
     >
       <UIButton
-        :disabled="!password || !passwordConfirm || password !== passwordConfirm"
+        :disabled="!passwordsMatch || !passwordValid"
         @click="resetPassword"
+        class="button"
+        color="dark"
       >
         Reset Password
       </UIButton>
@@ -58,17 +74,41 @@ async function resetPassword() {
 </template>
 
 <style scoped lang="scss">
-.main {
+.reset-password {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
-  gap: 1rem;
+  max-width: 350px;
+  margin: 0 auto;
+  text-align: center;
+  gap: 8px;
+}
 
-  .input {
-    width: 300px;
-  }
+.title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.subtitle {
+  font-size: 0.55rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.input {
+  width: 100%;
+  margin: 8px 0;
+}
+
+.button-tooltip {
+  width: calc(100% - 32px);
+}
+
+.button {
+  width: 100%;
 }
 </style>

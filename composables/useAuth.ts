@@ -16,9 +16,10 @@ export default function () {
       inferAdditionalFields<typeof auth>(),
       twoFactorClient({
         onTwoFactorRedirect() {
-          navigateTo("/2fa");
+          window.location.href = "/2fa";
         },
       }),
+      // @ts-ignore
       stripeClient({
         subscription: true,
       }),

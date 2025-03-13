@@ -6,7 +6,8 @@ import { username, twoFactor, oneTap } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
 //import * as geoip from 'geoip-country';
-import emailHtml from "~/emails/verify-email.html";
+
+const assets = useStorage('assets:server')
 
 let resend: any = {
   emails: {
@@ -35,6 +36,7 @@ export const auth = betterAuth({
     oneTap({
       disableSignup: true,
     }),
+    // @ts-ignore
     stripe({
       stripeClient,
       stripeWebhookSecret: runtimeConfig.private.stripeWebhookSecret as string,
@@ -112,10 +114,17 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
+      const resetPasswordHtml = await assets.getItem<string>(`reset-password.html`);
+      let html = resetPasswordHtml || "";
+      html = html.replace(/{{link}}/g, url);
+      html = html.replace(/{{email}}/g, user.email);
+      html = html.replace(/{{name}}/g, user.name);
+
       await resend.emails.send({
         from: "Out.so <noreply@out.so>",
         to: [user.email],
         subject: "Reset your password",
+        html,
         text: `Click this link to reset your password: ${url}`,
       });
     },
@@ -123,7 +132,8 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
-      let html = emailHtml;
+      const verifyEmailHtml = await assets.getItem<string>(`verify-email.html`);
+      let html = verifyEmailHtml || "";
       html = html.replace(/{{link}}/g, url);
       html = html.replace(/{{email}}/g, user.email);
 

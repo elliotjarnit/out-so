@@ -5,6 +5,7 @@ const navigatedTo = ref(false);
 const emailState = useState<string>("auth-email");
 const passwordState = useState<string>("auth-password");
 const usernameState = useState<string>("auth-username");
+const authValid = useState<boolean>('auth-valid');
 const router = useRouter();
 const route = useRoute();
 const emailError = ref("");
@@ -156,16 +157,42 @@ async function loginWithGoogle() {
             :error="emailError"
           />
           <slot />
-          <UIButton color="dark" class="continue-btn" @click="continueAction">
+          <UIButton
+            color="dark"
+            class="continue-btn"
+            @click="continueAction"
+            :disabled="!emailState || !authValid"
+          >
             {{ route.path !== "/register" ? "Continue" : "Register" }}
           </UIButton>
         </div>
+      </div>
+      <div class="disclosure">
+        By continuing to Out, you agree to the
+        <NuxtLink to="/legal/tos">Terms & Conditions</NuxtLink>
+          and
+        <NuxtLink to="/legal/privacy">Privacy Policy</NuxtLink>
       </div>
     </div>
   </NuxtLayout>
 </template>
 
 <style scoped lang="scss">
+.disclosure {
+  font-weight: 300;
+  color: var(--text);
+  font-size: 0.6rem;
+  text-align: center;
+  position: absolute;
+  bottom: 64px;
+
+  a {
+    color: var(--text);
+    opacity: 0.7;
+    text-decoration: none;
+  }
+}
+
 .auth {
   display: flex;
   flex-direction: column;
@@ -175,6 +202,7 @@ async function loginWithGoogle() {
   gap: 1rem;
   height: 100%;
   width: 100%;
+  position: relative;
 
   .title {
     font-size: 1.3rem;

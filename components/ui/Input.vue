@@ -7,6 +7,8 @@ defineProps<{
 }>();
 
 const model = defineModel<string>()
+
+const emits = defineEmits(['focus', 'blur', 'enter'])
 </script>
 
 <template>
@@ -18,6 +20,9 @@ const model = defineModel<string>()
       :placeholder="label"
       :type="type || 'text'"
       :label="label"
+      @focus="emits('focus')"
+      @blur="emits('blur')"
+      @keydown.enter="emits('enter')"
     />
     <p v-if="error" class="error">
       {{ error }}
@@ -37,7 +42,7 @@ const model = defineModel<string>()
   height: 50px;
   width: 100%;
   max-width: 100%;
-  border-radius: 0.6rem;
+  border-radius: 15px;
   padding: 0 1rem;
   font-weight: 500;
   font-size: 0.9rem;
@@ -45,7 +50,7 @@ const model = defineModel<string>()
   resize: none;
 
   &.light {
-    background-color: var(--primary);
+    background-color: var(--background);
     color: var(--text);
     border: 2px solid var(--border);
   }
