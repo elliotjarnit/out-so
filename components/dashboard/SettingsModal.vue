@@ -1,8 +1,7 @@
 <script setup lang="ts">
-const userData = await useUserSession();
-const user = ref(userData.value?.user);
-
 const auth = useAuth();
+const { data: userData } = await auth.useSession(useFetch)
+const user = ref(userData.value?.user);
 
 const model = defineModel<boolean>();
 
@@ -69,6 +68,22 @@ onMounted(async () => {
     sessions.value = data;
   }
 });
+
+async function revokeSession(token: string) {
+  const session = sessions.value.find((s) => s.token === token);
+  sessions.value = sessions.value.filter((session) => session.token !== token);
+  const { error } = await auth.revokeSession({
+    token
+  })
+  if (error) {
+    sessions.value.push(session);
+  } else {
+    const { data } = await auth.getSession();
+    if (!data || !data.user) {
+      navigateTo("/login");
+    }
+  }
+}
 </script>
 
 <template>
@@ -257,11 +272,23 @@ onMounted(async () => {
             v-for="session in sessions"
             :key="session.id"
           >
-            <icon name="iconoir:computer" />
-            {{ session }}
+            <icon name="iconoir:laptop" />
             <div class="details">
-              <span class="location">Place, United States</span>
+              <span class="detail">{{ session.location }}</span>
+              <span class="detail">
+                {{ 
+                  new Date(session.lastLogin).toLocaleString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                  })
+                }}
+              </span>
             </div>
+            <Icon class="delete" name="iconoir:trash" @click="revokeSession(session.token)" />
           </div>
         </div>
         <div class="setting-item">
@@ -344,6 +371,7 @@ onMounted(async () => {
   height: 100%;
   width: 100%;
   align-items: center;
+  overflow-y: auto;
 
   .setting-pfp {
     width: 100px;
@@ -379,6 +407,57 @@ onMounted(async () => {
     .setting-button {
       padding-left: 32px;
       padding-right: 32px;
+    }
+  }
+}
+
+.sessions {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 16px;
+  max-height: 180px;
+  overflow-y: auto;
+
+  .session {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 12px;
+    background-color: var(--background2);
+    color: var(--text);
+    font-size: 15px;
+    padding-right: 16px;
+
+    .details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail {
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .delete {
+      cursor: pointer;
+      color: #B70000;
+      width: 18px;
+      height: 18px;
+      opacity: 0;
+      transition: all 0.3s;
+    }
+
+
+    &:hover {
+      .delete {
+        opacity: 1;
+      }
     }
   }
 }
@@ -432,11 +511,10 @@ onMounted(async () => {
 
 .signout-button {
   font-size: 0.75rem;
-  width: 100px;
+  width: 100%;
   color: #B70000;
   cursor: pointer;
   font-weight: 800;
-  display: inline;
-  margin-left: 16px;
+  margin-top: 2px;
 }
 </style>
