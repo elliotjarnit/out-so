@@ -179,6 +179,8 @@ const decreaseMinute = () => {
         height: 100%;
         text-align: center;
         font-size: 2rem;
+        appearance: textfield;
+        -webkit-appearance: textfield;
         -moz-appearance: textfield;
         outline: none;
 

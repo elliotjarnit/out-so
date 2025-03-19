@@ -31,7 +31,7 @@ const route = useRoute();
     <span class="title">{{ title ? title : '' }}</span>
     <div class="video-info">
       <div class="platforms">
-        <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="platform.platform" size="30" />
+        <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="platform.platform as ProviderType" size="30" />
       </div>
     </div>
   </div>

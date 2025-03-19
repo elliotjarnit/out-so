@@ -19,7 +19,6 @@ export default function () {
           window.location.href = "/2fa";
         },
       }),
-      // @ts-ignore
       stripeClient({
         subscription: true,
       }),

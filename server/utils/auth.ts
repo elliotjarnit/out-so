@@ -36,7 +36,6 @@ export const auth = betterAuth({
     oneTap({
       disableSignup: true,
     }),
-    // @ts-ignore
     stripe({
       stripeClient,
       stripeWebhookSecret: runtimeConfig.private.stripeWebhookSecret as string,

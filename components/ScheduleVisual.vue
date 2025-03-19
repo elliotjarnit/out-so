@@ -5,7 +5,7 @@ const props = defineProps<{
   schedule: Schedule;
 }>();
 
-const { data: providers } = await useLazyFetch<(Provider & { count: number })[]>(
+const { data: providers } = await useLazyFetch<(Provider & { count: number; name: string | undefined })[]>(
   "/api/users/me/linked-accounts",
 );
 
@@ -33,7 +33,11 @@ const fromPlatforms = computed(() => {
   if (includeOutLogo) {
     from.push({
       name: "Out.so",
-      picture: "",
+      id: 0,
+      type: "YOUTUBE" as ProviderType,
+      count: 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     });
   }
   return from;

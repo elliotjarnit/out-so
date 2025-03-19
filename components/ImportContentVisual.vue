@@ -3,20 +3,20 @@ const props = defineProps<{
   accounts?: Provider[];
 }>();
 
-const totalVideos = computed(() => props.accounts?.reduce((acc, account) => acc + account.data.videoCount, 0) || 0);
+const totalVideos = computed(() => props.accounts?.reduce((acc, account) => acc + account.data?.videoCount, 0) || 0);
 const totalAccounts = computed(() => props.accounts?.length || 0);
 </script>
 
 <template>
   <div class="import-visual">
-    <div class="dot-array top-left" />
+    <div class="dot-array top-left"></div>
     <div class="content">
       <div class="import-from">
         <div class="import-from-accounts">
-          <PlatformCircle v-for="account in props.accounts" :key="account.data.name" class="account" :picture="account.data.picture" :type="account.type" />
+          <PlatformCircle v-for="account in props.accounts" :key="account.data?.name" class="account" :picture="account.data?.picture" :type="account.type" />
           <div class="lines">
             <div class="lines-down">
-              <div v-for="(account, index) in props.accounts" class="line" :class="{'long': (totalAccounts % 2) !== 0 && (index + 1) === Math.ceil(totalAccounts / 2)}" :key="account.data.name">
+              <div v-for="(account, index) in props.accounts" class="line" :class="{'long': (totalAccounts % 2) !== 0 && (index + 1) === Math.ceil(totalAccounts / 2)}" :key="account.data?.name">
                 <div class="line-down" />
               </div>
             </div>
@@ -41,7 +41,7 @@ const totalAccounts = computed(() => props.accounts?.length || 0);
         <span class="small">Will be imported onto your Out.so account.</span>
       </div>
     </div>
-    <div class="dot-array bottom-right" />
+    <div class="dot-array bottom-right"></div>
   </div>
 </template>
 

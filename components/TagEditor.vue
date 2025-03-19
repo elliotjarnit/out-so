@@ -73,8 +73,10 @@ function hideTagInput() {
                       (event) => {
                         // @ts-ignore
                         event.target.size =
-                          event.target.value.length > 0
-                            ? event.target.value.length
+                          // @ts-ignore
+                          event.target?.value.length > 0
+                            // @ts-ignore
+                            ? event.target?.value.length
                             : 1;
                       }
                     "
