@@ -9,29 +9,13 @@ import { createClient } from 'redis';
 //import * as geoip from 'geoip-country';
 
 const assets = useStorage('assets:server')
-
-let resend: any = {
-  emails: {
-    send: async () => {},
-  },
-};
-let runtimeConfig: any = {
-  private: {
-    stripeSecret: "",
-    stripeWebhookSecret: "",
-    redisUrl: "",
-  },
-};
-if (import.meta.server) {
-  resend = useResend();
-  runtimeConfig = useRuntimeConfig();
-}
-
-export const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string);
+const resend = useResend();
+const runtimeConfig = useRuntimeConfig();
+const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string);
 const prisma = new PrismaClient();
 const redisClient = await createClient({
   url: runtimeConfig.private.redisUrl,
-})
+});
 
 export const auth = betterAuth({
   appName: "Out.so",

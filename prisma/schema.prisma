@@ -32,6 +32,8 @@ model User {
   setupCompleted  Boolean?
   createdAt       DateTime
   updatedAt       DateTime
+  stripeCustomerId String?
+  settings String?
   sessions        Session[]
   accounts        Account[]
   providers       Provider[]
@@ -41,8 +43,6 @@ model User {
   twoFactorEnabled Boolean?
   twofactors       TwoFactor[]
   Notification     Notification[]
-
-  stripeCustomerId String?
 
   @@unique([email])
   @@unique([username])
