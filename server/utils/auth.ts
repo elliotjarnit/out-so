@@ -50,11 +50,17 @@ export const auth = betterAuth({
           },
         ],
         getCheckoutSessionParams: () => {
+          // Launch discount - 50% off
+          let coupon = 'qY4hSyt2'
+          // Testing discount - 100% off
+          if (runtimeConfig.private.env === 'staging' || runtimeConfig.public.env === 'dev') {
+            coupon = 'qY3g52Hd'
+          }
+
           return {
             params: {
-              // Launch discount - 50% off
               discounts: [{
-                coupon: 'qY4hSyt2',
+                coupon: coupon,
               }],
             }
           };

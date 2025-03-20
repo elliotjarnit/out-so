@@ -150,6 +150,13 @@ async function openBillingPortal() {
     });
   }
 }
+
+const { data: subscriptions } = await auth.subscription.list();
+
+const activeSubscription = computed(() => {
+  if (!subscriptions) return null;
+  return subscriptions.find(sub => sub.status === "active" || sub.status === "trialing");
+});
 </script>
 
 <template>
@@ -415,6 +422,16 @@ async function openBillingPortal() {
             Cancel or manage your subscription
           </span>
         </div>
+        <div class="plans">
+          <div class="plan free">
+            <span class="current" v-if="subscriptions">{{ subscriptions }}</span>
+            <span class="name">Free</span>
+            <span class="price">$0
+              <span class="period">/month</span>
+            </span>
+
+          </div>
+        </div>
       </div>
       <div v-else-if="settingsPage === '2fa-setup'" class="twofa-page">
         <template v-if="!totpUrl">
@@ -450,7 +467,7 @@ async function openBillingPortal() {
           <span class="instructions">
             Then, enter the six-digit code from your authenticator app below.
           </span>
-          <CodeInput style="margin-top: 8px;" v-model="totpCode" :length="6" numbers-only @enter="verifyTotp" />
+          <UICodeInput style="margin-top: 8px;" v-model="totpCode" :length="6" numbers-only @enter="verifyTotp" />
           <UIButton
             :disabled="!totpCode || totpCode.length < 6"
             @click="verifyTotp"

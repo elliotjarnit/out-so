@@ -16,7 +16,7 @@ async function redirectToStripe() {
     plan: "creator",
     successUrl: "/dashboard",
     cancelUrl: "/pricing",
-    annual: true
+    annual: term.value === "yearly",
   });
 }
 </script>
