@@ -423,13 +423,67 @@ const activeSubscription = computed(() => {
           </span>
         </div>
         <div class="plans">
-          <div class="plan free">
-            <span class="current" v-if="subscriptions">{{ subscriptions }}</span>
+          <div class="plan free" :class="{ current: !activeSubscription }">
+            <span class="current" v-if="!activeSubscription">
+              Current Plan
+            </span>
             <span class="name">Free</span>
             <span class="price">$0
               <span class="period">/month</span>
             </span>
-
+            <div class="features">
+              <div class="feature">
+                <IconCheckCircle />
+                5 Connected Accounts 
+              </div>
+              <div class="feature">
+                <IconCheckCircle />
+                50 Stored Videos
+              </div>
+              <div class="feature">
+                <IconCheckCircle />
+                20 Monthly Uploads
+              </div>
+            </div>
+          </div>
+          <div class="plan creator" :class="{ current: activeSubscription }">
+            <span class="current" v-if="activeSubscription">
+              Current Plan
+            </span>
+            <span class="name">Creator</span>
+            <span class="price">$7.99
+              <span class="period">/month</span>
+            </span>
+            <div class="features">
+              <div class="feature">
+                <IconCheckCircle />
+                Unlimited Accounts
+              </div>
+              <div class="feature">
+                <IconCheckCircle />
+                1000 Stored Videos
+              </div>
+              <div class="feature">
+                <IconCheckCircle />
+                Unlimited Monthly Uploads
+              </div>
+              <div class="feature">
+                <IconCheckCircle />
+                Automatic Video Syncing
+              </div>
+              <div class="feature">
+                <IconCheckCircle />
+                Quick Video Scheduling
+              </div>
+              <div class="feature">
+                <IconCheckCircle />
+                Premium Upload Priority
+              </div>
+              <div class="feature">
+                <IconCheckCircle />
+                Early Access to Features
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -513,6 +567,76 @@ const activeSubscription = computed(() => {
   align-items: center;
   gap: 8px;
   width: 400px;
+}
+
+.plans {
+  display: flex;
+  width: 100%;
+  gap: 16px;
+  align-items: flex-start;
+
+  .plan {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 24px;
+    border-radius: 24px;
+    border: 2px solid var(--border);
+    position: relative;
+    gap: 8px;
+    
+    &.current {
+      border: 2px solid var(--opposite);
+    }
+
+    .current {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--opposite);
+      margin-bottom: 8px;
+      position: absolute;
+      right: 24px;
+    }
+
+    .name {
+      font-size: 1rem;
+      color: var(--ltext);
+    }
+
+    .price {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: var(--text);
+
+      .period {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--opposite2);
+        margin-bottom: 8px;
+        margin-left: -6px;
+      }
+    }
+
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+
+      .feature {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        color: var(--opposite2);
+
+        svg {
+          width: 22px;
+          height: 22px;
+        }
+      }
+    }
+  }
 }
 
 .settings-sidebar {
