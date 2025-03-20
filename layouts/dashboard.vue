@@ -175,7 +175,7 @@ const activeSubscription = computed(() => {
     background-color: #F24B41;
     color: white;
     font-weight: 500;
-    font-size: 1rem;
+    font-size: 0.9rem;
     padding: 12px;
     display: flex;
     align-items: center;
