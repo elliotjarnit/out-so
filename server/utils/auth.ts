@@ -42,7 +42,7 @@ export const auth = betterAuth({
           // Launch discount - 50% off
           let coupon = 'qY4hSyt2'
           // Testing discount - 100% off
-          if (runtimeConfig.private.env === 'staging' || runtimeConfig.public.env === 'dev') {
+          if (runtimeConfig.public.env === 'staging' || runtimeConfig.public.env === 'dev') {
             coupon = 'qY3g52Hd'
           }
 
