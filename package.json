@@ -47,6 +47,7 @@
     "nuxt": "^3.15.0",
     "nuxt-link-checker": "4.1.1",
     "qrcode": "1",
+    "redis": "^4.7.0",
     "stripe": "^17.7.0",
     "trigger.dev": "3.3.17",
     "vue": "^3.5.13",

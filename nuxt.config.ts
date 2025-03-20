@@ -131,6 +131,7 @@ export default defineNuxtConfig({
       cfBucket: process.env.CF_BUCKET,
       stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
       stripeSecret: process.env.STRIPE_SECRET_KEY,
+      redisUrl: process.env.REDIS_URL,
     },
   },
 

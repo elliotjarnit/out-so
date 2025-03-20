@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import { username, twoFactor, oneTap } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
+import { createClient } from 'redis';
 //import * as geoip from 'geoip-country';
 
 const assets = useStorage('assets:server')
@@ -18,6 +19,7 @@ let runtimeConfig: any = {
   private: {
     stripeSecret: "",
     stripeWebhookSecret: "",
+    redisUrl: "",
   },
 };
 if (import.meta.server) {
@@ -27,6 +29,9 @@ if (import.meta.server) {
 
 export const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string);
 const prisma = new PrismaClient();
+const redisClient = await createClient({
+  url: runtimeConfig.private.redisUrl,
+})
 
 export const auth = betterAuth({
   appName: "Out.so",
@@ -121,6 +126,19 @@ export const auth = betterAuth({
       },
     },
   },
+  secondaryStorage: {
+		get: async (key) => {
+			const value = await redisClient.get(key);
+			return value ? value : null;
+		},
+		set: async (key, value, ttl) => {
+			if (ttl) await redisClient.set(key, value, { EX: ttl });
+			else await redisClient.set(key, value);
+		},
+		delete: async (key) => {
+			await redisClient.del(key);
+		}
+	},
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
