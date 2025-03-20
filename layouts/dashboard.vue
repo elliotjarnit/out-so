@@ -1,10 +1,18 @@
 <script setup lang="ts">
 const route = useRoute();
 const session = await useUserSession();
+const auth = useAuth();
 
 const settingsPopupOpen = ref(false);
 
 const sidebarExtended = ref(false);
+
+const { data: subscriptions } = await auth.subscription.list();
+
+const activeSubscription = computed(() => {
+  if (!subscriptions) return null;
+  return subscriptions.find(sub => sub.status === "active" || sub.status === "trialing");
+});
 </script>
 
 <template>
@@ -97,6 +105,12 @@ const sidebarExtended = ref(false);
               <Icon name="iconoir:log-out" />
               Log Out
             </a>
+            <div class="upgrade" v-if="!activeSubscription">
+              <UIButton color="dark" @click="navigateTo('/pricing')">
+                <img src="~/assets/landing/stars.png" alt="Stars" />
+                Upgrade
+              </UIButton>
+            </div>
           </div>
         </div>
       </div>

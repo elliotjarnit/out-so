@@ -17,10 +17,7 @@ const prisma = new PrismaClient();
 const redisClient = createClient({
   url: runtimeConfig.private.redisUrl,
 });
-let redisConnected = false;
-redisClient.on('connect', () => {
-  redisConnected = true;
-});
+let redisStatus: 'connected' | 'error' | 'disconnected' = 'disconnected';
 
 export const auth = betterAuth({
   appName: "Out.so",
@@ -117,9 +114,14 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
-      if (!redisConnected) {
-        await redisClient.connect();
-        redisConnected = true;
+      if (redisStatus === 'disconnected') {
+        try {
+          await redisClient.connect();
+          redisStatus = 'connected';
+        } catch (error) {
+          console.error(error);
+          redisStatus = 'error';
+        }
       }
     }),
   },
