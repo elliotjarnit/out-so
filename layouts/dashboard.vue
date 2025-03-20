@@ -33,9 +33,9 @@ const activeSubscription = computed(() => {
           />
           <span class="username">{{ session?.user.username ?? "User" }}</span>
         </div>
-        <NuxtLink id="notification-link" to="/dashboard/notifications">
-          <Icon name="iconoir:bell" />
-        </NuxtLink>
+        <DashboardNotificationsDropdown>
+          <Icon id="notification-link" name="iconoir:bell" />
+        </DashboardNotificationsDropdown>
       </div>
     </div>
     <div @click="sidebarExtended = false" class="container">
@@ -230,15 +230,12 @@ const activeSubscription = computed(() => {
     width: 22px;
     height: 22px;
     color: var(--text);
+    cursor: pointer;
 
     .icon {
       width: 100%;
       height: 100%;
       transition: all 0.3s;
-
-      &:hover {
-        //transform: scale(1.1);
-      }
     }
   }
 }

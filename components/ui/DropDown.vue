@@ -1,4 +1,9 @@
 <script setup lang="ts">
+defineProps<{
+  noCloseOnClick?: boolean;
+  noBorder?: boolean;
+}>();
+
 const open = ref(false);
 </script>
 
@@ -8,7 +13,12 @@ const open = ref(false);
       <slot></slot>
     </div>
     <Transition>
-      <div v-if="open" class="dropdown-content" @click="open = !open">
+      <div 
+        v-if="open" 
+        class="dropdown-content" 
+        :class="{ 'no-border': noBorder }"
+        @click="!noCloseOnClick && (open = false)"
+      >
         <slot name="items"></slot>
       </div>
     </Transition>
@@ -20,7 +30,6 @@ const open = ref(false);
   position: relative;
   position: relative;
   display: inline-block;
-  z-index: 200;
 }
 
 .dropdown-content {
@@ -32,11 +41,15 @@ const open = ref(false);
   border: 2px solid var(--border);
   min-width: 200px;
   box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-  z-index: 1;
+  z-index: 1000;
   overflow: hidden;
 
   display: flex;
   flex-direction: column;
+
+  &.no-border {
+    border: none;
+  }
 }
 
 @media screen and (max-width: 440px) {

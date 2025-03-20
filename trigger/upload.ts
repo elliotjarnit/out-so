@@ -152,8 +152,20 @@ export const uploadTask = task({
           type: "TASK_FAILED",
           data: {
             type: "UPLOAD",
-            from: fromProviders,
-            to: toProviders,
+            from: fromProviders.map((fromProvider: any) => {
+              return {
+                id: fromProvider.id,
+                type: fromProvider.type,
+                data: fromProvider.data,
+              };
+            }),
+            to: toProviders.map((toProvider: any) => {
+              return {
+                id: toProvider.id,
+                type: toProvider.type,
+                data: toProvider.data,
+              };
+            }),
           }
         },
       });
@@ -170,8 +182,20 @@ export const uploadTask = task({
         type: "TASK_COMPLETE",
         data: {
           type: "UPLOAD",
-          from: fromProviders,
-          to: toProviders,
+          from: fromProviders.map((fromProvider: any) => {
+            return {
+              id: fromProvider.id,
+              type: fromProvider.type,
+              data: fromProvider.data,
+            };
+          }),
+          to: toProviders.map((toProvider: any) => {
+            return {
+              id: toProvider.id,
+              type: toProvider.type,
+              data: toProvider.data,
+            };
+          }),
         }
       },
     });

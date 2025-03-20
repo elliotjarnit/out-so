@@ -189,7 +189,11 @@ export const youtubeImportTask = task({
             type: "TASK_FAILED",
             data: {
               type: "IMPORT",
-              provider,
+              provider: {
+                id: provider?.id,
+                data: provider?.data,
+                type: provider?.type
+              }
             },
           },
         });
@@ -207,7 +211,11 @@ export const youtubeImportTask = task({
         type: "TASK_COMPLETE",
         data: {
           type: "IMPORT",
-          provider
+          provider: {
+            id: provider?.id,
+            data: provider?.data,
+            type: provider?.type
+          }
         }
       },
     });
