@@ -20,8 +20,8 @@ const activeSubscription = computed(() => {
     <div class="topbar">
       <div class="left">
         <Icon @click="sidebarExtended = !sidebarExtended" name="iconoir:menu" class="menu-icon" />
-        <img class="light-logo" src="~/assets/logo/full-dark.png" />
-        <img class="dark-logo" src="~/assets/logo/full-light.png" />
+        <img class="light-logo" src="~/assets/logo/full-dark.png" @click="navigateTo('/')" />
+        <img class="dark-logo" src="~/assets/logo/full-light.png" @click="navigateTo('/')" />
       </div>
       <div class="user-container">
         <div class="user-info" @click="navigateTo(`/@${session?.user.username}`)">
