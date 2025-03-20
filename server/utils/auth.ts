@@ -6,6 +6,7 @@ import { username, twoFactor, oneTap } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
 import { createClient } from 'redis';
+import { createAuthMiddleware } from "better-auth/api";
 //import * as geoip from 'geoip-country';
 
 const assets = useStorage('assets:server')
@@ -13,8 +14,12 @@ const resend = useResend();
 const runtimeConfig = useRuntimeConfig();
 const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string);
 const prisma = new PrismaClient();
-const redisClient = await createClient({
+const redisClient = createClient({
   url: runtimeConfig.private.redisUrl,
+});
+let redisConnected = false;
+redisClient.on('connect', () => {
+  redisConnected = true;
 });
 
 export const auth = betterAuth({
@@ -110,6 +115,14 @@ export const auth = betterAuth({
       }
     },
   },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (!redisConnected) {
+        await redisClient.connect();
+        redisConnected = true;
+      }
+    }),
+  },
   session: {
     additionalFields: {
       location: {
@@ -177,10 +190,10 @@ export const auth = betterAuth({
     google: {
       clientId:
         runtimeConfig?.private?.googleClientId ||
-        process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID,
+        process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID || "",
       clientSecret:
         runtimeConfig?.private?.googleClientSecret ||
-        process.env.NUXT_OAUTH_GOOGLE_CLIENT_SECRET,
+        process.env.NUXT_OAUTH_GOOGLE_CLIENT_SECRET || "",
     },
   },
 });
