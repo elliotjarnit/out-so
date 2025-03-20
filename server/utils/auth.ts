@@ -99,6 +99,12 @@ export const auth = betterAuth({
         defaultValue: false,
         input: false,
       },
+      settings: {
+        type: "string",
+        required: false,
+        defaultValue: "{}",
+        input: false,
+      }
     },
   },
   session: {
