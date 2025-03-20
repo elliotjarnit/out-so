@@ -106,10 +106,10 @@ const activeSubscription = computed(() => {
               Log Out
             </a>
             <div class="upgrade" v-if="!activeSubscription">
-              <UIButton color="dark" @click="navigateTo('/pricing')">
+              <button color="dark" @click="navigateTo('/pricing')">
                 <img src="~/assets/landing/stars.png" alt="Stars" />
                 Upgrade
-              </UIButton>
+              </button>
             </div>
           </div>
         </div>
@@ -160,6 +160,34 @@ const activeSubscription = computed(() => {
     height: 36px;
     color: var(--text);
     display: none;
+  }
+}
+
+.upgrade {
+  width: 100%;
+  border-top: 2px solid var(--border);
+  button {
+    width: 100%;
+    background-color: #F24B41;
+    color: white;
+    font-weight: 500;
+    font-size: 1rem;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+
+    img {
+      width: auto;
+      height: 22px;
+    }
+
+    &:hover {
+      background-color: #90110a;
+    }
   }
 }
 

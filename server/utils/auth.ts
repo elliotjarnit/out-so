@@ -139,7 +139,7 @@ export const auth = betterAuth({
       },
     },
   },
-  secondaryStorage: {
+  secondaryStorage: runtimeConfig.private.redisUrl ? {
 		get: async (key) => {
 			const value = await redisClient.get(key);
 			return value ? value : null;
@@ -151,7 +151,7 @@ export const auth = betterAuth({
 		delete: async (key) => {
 			await redisClient.del(key);
 		}
-	},
+	} : undefined,
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
