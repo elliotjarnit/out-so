@@ -263,10 +263,6 @@ function formatDate(date: DateTime) {
       background-color: #ff0000;
       color: var(--background);
     }
-
-    &:hover {
-      transform: scale(1.1);
-    }
   }
 }
 

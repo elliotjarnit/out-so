@@ -134,7 +134,6 @@ const filter = ref<'all' | 'unread'>('all');
 .notification {
     display: flex;
     gap: 16px;
-    padding: 12px;
     border-radius: 12px;
     background-color: var(--background);
     transition: background-color 0.1s;
