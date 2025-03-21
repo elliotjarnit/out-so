@@ -168,7 +168,7 @@ const filter = ref<'all' | 'unread'>('all');
     .notification-date {
         font-size: 0.9rem;
         color: var(--ltext);
-        width: 100%;
+        width: 50%;
         text-align: right;
     }
 
