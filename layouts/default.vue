@@ -2,6 +2,27 @@
 const colorMode = useColorMode()
 
 const session = await useUserSession()
+
+let isCeiling = false;
+function listener(e: WheelEvent) {
+  const delta = e.deltaY;
+
+  if (delta < 0 && !isCeiling) {
+    document.documentElement.style.background = 'var(--background)';
+    isCeiling = true;
+  } else if (delta > 0 && isCeiling) {
+    document.documentElement.style.background = 'var(--opposite)';
+    isCeiling = false;
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('wheel', listener);
+})
+
+onUnmounted(() => {
+  window.removeEventListener('wheel', listener);
+})
 </script>
 
 <template>
