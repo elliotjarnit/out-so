@@ -21,10 +21,14 @@ export default defineNuxtConfig({
   },
 
   schemaOrg: {
-    identity: defineOrganization({
-      name: 'Out LLC',
+    identity: {
+      type: 'Organization',
+      name: 'Out',
       logo: '/logo.png',
-    })
+      sameAs: [
+        'https://github.com/out-so'
+      ]
+    }
   },
 
   imports: {
