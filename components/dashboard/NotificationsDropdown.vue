@@ -177,13 +177,15 @@ watchEffect(() => {
     }
 
     &.unread {
+        background-color: var(--primary);
+
         .notification-name {
-            font-weight: 600;
+            font-weight: 800;
         }
 
         .notification-date {
             color: var(--text);
-            font-weight: 500;
+            font-weight: 800;
         }
     }
 
