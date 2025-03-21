@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
     select: {
       id: true,
       username: true,
-      profilePicture: true,
+      image: true,
       createdAt: true,
     },
   });
