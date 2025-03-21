@@ -3,9 +3,9 @@ useSeoMeta({
   title: "Out: A Content Creator's Best Friend",
   ogTitle: "Out: A Content Creator's Best Friend",
   description:
-    "Out seamlessly unifies your social media presence across platforms. Join the Waitlist now!",
+    "Out seamlessly unifies your social media presence across platforms",
   ogDescription:
-    "Out seamlessly unifies your social media presence across platforms. Join the Waitlist now!",
+    "Out seamlessly unifies your social media presence across platforms",
   ogImage: "https://out.so/out-image.png",
   twitterCard: "summary_large_image",
 });

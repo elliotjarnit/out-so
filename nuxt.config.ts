@@ -12,6 +12,14 @@ export default defineNuxtConfig({
     "nuxt-svgo",
     "nuxt-resend",
   ],
+
+  site: {
+    url: 'https://out.so/',
+    name: 'Out',
+    description: 'Out seamlessly unifies your social media presence across platforms',
+    defaultLocale: 'en',
+  },
+
   imports: {
     dirs: ["types"],
   },
