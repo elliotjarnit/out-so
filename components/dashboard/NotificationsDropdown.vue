@@ -53,6 +53,7 @@ watchEffect(() => {
                 <div class="notifications">
                     <div 
                         v-for="notification in notificationsFiltered" :key="notification.id" class="notification" 
+                        v-if="notificationsFiltered.length > 0"
                         :class="{ 'unread': !notification.read }"
                         @click="navigateTo((notification.data as any)?.navigateTo) && (notification.read = true) && (open = false)"
                     >
@@ -100,6 +101,13 @@ watchEffect(() => {
                         </div>
                         <div class="notification-date">
                             {{ DateTime.fromJSDate(new Date(notification.createdAt)).toFormat('LLL dd') }}
+                        </div>
+                    </div>
+                    <div v-else>
+                        <div class="notification">
+                            <div class="notification-content">
+                                <div class="notification-name">All caught up!</div>
+                            </div>
                         </div>
                     </div>
                 </div>
