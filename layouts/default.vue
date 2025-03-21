@@ -2,10 +2,16 @@
 const colorMode = useColorMode()
 
 const session = await useUserSession()
+const route = useRoute()
 
 let isCeiling = false;
 function listener(e: WheelEvent) {
   const delta = e.deltaY;
+
+  if (route.path === '/features') {
+    document.documentElement.style.background = 'var(--opposite)';
+    return;
+  }
 
   if (delta < 0 && !isCeiling) {
     document.documentElement.style.background = 'var(--background)';
