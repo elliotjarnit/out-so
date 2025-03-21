@@ -51,7 +51,11 @@ watchEffect(() => {
                     </div>
                 </div>
                 <div class="notifications">
-                    <div v-for="notification in notificationsFiltered" :key="notification.id" class="notification" :class="{ 'unread': !notification.read }">
+                    <div 
+                        v-for="notification in notificationsFiltered" :key="notification.id" class="notification" 
+                        :class="{ 'unread': !notification.read }"
+                        @click="navigateTo((notification.data as any)?.navigateTo) && (notification.read = true) && (open = false)"
+                    >
                         <div 
                             v-if="notification.type === 'TASK_COMPLETE' || notification.type === 'TASK_FAILED'"
                             class="notification-content"

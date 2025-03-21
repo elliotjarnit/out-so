@@ -17,7 +17,7 @@ export const youtubeImportTask = task({
     youtubeChannelId: string;
     user: string;
     accessToken: string;
-  }) => {
+  }, { ctx }) => {
     metadata.set("progress", 0);
     const videoPlaylistRes = await fetch(
       `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${payload?.youtubeChannelId}`,
@@ -189,6 +189,7 @@ export const youtubeImportTask = task({
             type: "TASK_FAILED",
             data: {
               type: "IMPORT",
+              navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
               provider: {
                 id: provider?.id,
                 data: provider?.data,
@@ -211,6 +212,7 @@ export const youtubeImportTask = task({
         type: "TASK_COMPLETE",
         data: {
           type: "IMPORT",
+          navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
           provider: {
             id: provider?.id,
             data: provider?.data,

@@ -15,7 +15,7 @@ export const tiktokImportTask = task({
     providerPicture: string;
     user: string;
     accessToken: string;
-  }) => {
+  }, { ctx }) => {
     metadata.set("progress", 0);
     logger.info("Importing TikTok channel");
 
@@ -103,6 +103,7 @@ export const tiktokImportTask = task({
             type: "TASK_FAILED",
             data: {
               type: "IMPORT",
+              navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
               provider: {
                 id: provider?.id,
                 data: provider?.data,
@@ -125,6 +126,7 @@ export const tiktokImportTask = task({
         type: "TASK_COMPLETE",
         data: {
           type: "IMPORT",
+          navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
           provider: {
             id: provider?.id,
             data: provider?.data,

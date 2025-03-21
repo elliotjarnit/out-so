@@ -16,7 +16,7 @@ export const uploadTask = task({
   run: async (payload: {
     user: string;
     schedule: Schedule;
-  }) => {
+  }, { ctx }) => {
     metadata.set("progress", 0);
 
     const tasks = [];
@@ -152,6 +152,7 @@ export const uploadTask = task({
           type: "TASK_FAILED",
           data: {
             type: "UPLOAD",
+            navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
             from: fromProviders.map((fromProvider: any) => {
               return {
                 id: fromProvider.id,
@@ -182,6 +183,7 @@ export const uploadTask = task({
         type: "TASK_COMPLETE",
         data: {
           type: "UPLOAD",
+          navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
           from: fromProviders.map((fromProvider: any) => {
             return {
               id: fromProvider.id,
