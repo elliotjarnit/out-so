@@ -47,7 +47,7 @@ const activeSubscription = computed(() => {
               :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
               to="/dashboard/videos"
             >
-              <div class="icon">
+              <!-- <div class="icon">
                 <img
                   v-if="route.path?.startsWith('/dashboard/videos')"
                   src="~/assets/logo/small-light.png"
@@ -72,7 +72,8 @@ const activeSubscription = computed(() => {
                   class="icon dark-logo"
                   alt="Out Logo"
                 />
-              </div>
+              </div> -->
+              <Icon name="iconoir:view-grid" />
               All Videos
             </NuxtLink>
             <NuxtLink
@@ -88,7 +89,7 @@ const activeSubscription = computed(() => {
               :class="{ selected: route.path?.startsWith('/dashboard/tasks') }"
               to="/dashboard/tasks"
             >
-              <Icon name="iconoir:hourglass" />
+              <Icon name="iconoir:task-list" />
               Your Tasks
             </NuxtLink>
           </div>
