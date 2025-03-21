@@ -20,6 +20,13 @@ export default defineNuxtConfig({
     defaultLocale: 'en',
   },
 
+  schemaOrg: {
+    identity: defineOrganization({
+      name: 'Out LLC',
+      logo: '/logo.png',
+    })
+  },
+
   imports: {
     dirs: ["types"],
   },
