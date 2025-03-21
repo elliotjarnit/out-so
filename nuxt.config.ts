@@ -2,15 +2,15 @@
 
 export default defineNuxtConfig({
   modules: [
-    "nuxt-link-checker",
-    "@nuxtjs/google-fonts",
-    "nuxt-svgo",
     "@nuxt/icon",
-    "@vueuse/motion/nuxt",
     "@nuxt/eslint",
-    "nuxt-resend",
+    "@nuxtjs/seo",
+    "@nuxtjs/google-fonts",
     "@nuxtjs/color-mode",
+    "@vueuse/motion/nuxt",
     "@sentry/nuxt/module",
+    "nuxt-svgo",
+    "nuxt-resend",
   ],
   imports: {
     dirs: ["types"],
