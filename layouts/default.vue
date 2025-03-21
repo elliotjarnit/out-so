@@ -17,6 +17,7 @@ function listener(e: WheelEvent) {
 }
 
 onMounted(() => {
+  listener({ deltaY: document.documentElement.scrollTop } as WheelEvent);
   window.addEventListener('wheel', listener);
 })
 
