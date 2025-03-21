@@ -4,7 +4,7 @@ defineProps<{
   noBorder?: boolean;
 }>();
 
-const open = ref(false);
+const open = defineModel<boolean>({ default: false });
 </script>
 
 <template>

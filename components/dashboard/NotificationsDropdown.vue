@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon';
 
-const { data: notifications } = await useFetch('/api/users/me/notifications');
+const { data: notifications, refresh } = await useFetch('/api/users/me/notifications');
 
 const filter = ref<'all' | 'unread'>('all');
 
@@ -10,10 +10,24 @@ const notificationsFiltered = computed(() => {
     if (filter.value === 'all') return notifications.value;
     return notifications.value.filter((notification: any) => !notification.read);
 });
+
+const open = ref(false);
+
+async function markAllRead() {
+    await $fetch('/api/users/me/notifications/read', { method: 'POST' });
+}
+
+watchEffect(() => {
+    if (open.value) {
+        markAllRead();
+    } else {
+        refresh();
+    }
+});
 </script>
 
 <template>
-    <UIDropDown no-close-on-click no-border>
+    <UIDropDown v-model="open" no-close-on-click no-border>
         <slot />
         <template #items>
             <div class="notification-center">
@@ -37,7 +51,7 @@ const notificationsFiltered = computed(() => {
                     </div>
                 </div>
                 <div class="notifications">
-                    <div v-for="notification in notificationsFiltered" :key="notification.id" class="notification">
+                    <div v-for="notification in notificationsFiltered" :key="notification.id" class="notification" :class="{ 'unread': !notification.read }">
                         <div 
                             v-if="notification.type === 'TASK_COMPLETE' || notification.type === 'TASK_FAILED'"
                             class="notification-content"
@@ -132,24 +146,33 @@ const notificationsFiltered = computed(() => {
     .notifications {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        padding: 18px;
     }
 }
 
 .notification {
     display: flex;
     gap: 16px;
-    border-radius: 12px;
     background-color: var(--background);
     transition: background-color 0.1s;
     cursor: pointer;
     align-items: center;
     justify-content: space-between;
     width: 100%;
+    padding: 18px;
 
     &:hover {
-        background-color: var(--hover);
+        background-color: var(--secondary);
+    }
+
+    &.unread {
+        .notification-name {
+            font-weight: 600;
+        }
+
+        .notification-date {
+            color: var(--text);
+            font-weight: 500;
+        }
     }
 
     .notification-content {
