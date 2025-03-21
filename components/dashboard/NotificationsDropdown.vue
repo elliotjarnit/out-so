@@ -4,6 +4,12 @@ import { DateTime } from 'luxon';
 const { data: notifications } = await useFetch('/api/users/me/notifications');
 
 const filter = ref<'all' | 'unread'>('all');
+
+const notificationsFiltered = computed(() => {
+    if (!notifications.value) return [];
+    if (filter.value === 'all') return notifications.value;
+    return notifications.value.filter((notification: any) => !notification.read);
+});
 </script>
 
 <template>
@@ -31,7 +37,7 @@ const filter = ref<'all' | 'unread'>('all');
                     </div>
                 </div>
                 <div class="notifications">
-                    <div v-for="notification in notifications" :key="notification.id" class="notification">
+                    <div v-for="notification in notificationsFiltered" :key="notification.id" class="notification">
                         <div 
                             v-if="notification.type === 'TASK_COMPLETE' || notification.type === 'TASK_FAILED'"
                             class="notification-content"
