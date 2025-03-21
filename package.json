@@ -38,6 +38,7 @@
     "@trigger.dev/sdk": "3.3.17",
     "@vueuse/motion": "^3.0.3",
     "better-auth": "1.2.4-beta.8",
+    "consola": "^3.4.2",
     "geoip-country": "^5.0.202503072341",
     "googleapis": "^146.0.0",
     "got": "^14.4.6",
