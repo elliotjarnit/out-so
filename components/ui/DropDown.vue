@@ -2,6 +2,7 @@
 defineProps<{
   noCloseOnClick?: boolean;
   noBorder?: boolean;
+  position?: "left" | "right";
 }>();
 
 const open = defineModel<boolean>({ default: false });
@@ -16,7 +17,10 @@ const open = defineModel<boolean>({ default: false });
       <div 
         v-if="open" 
         class="dropdown-content" 
-        :class="{ 'no-border': noBorder }"
+        :class="{ 
+          'no-border': noBorder,
+          'left': position === 'left'
+        }"
         @click="!noCloseOnClick && (open = false)"
       >
         <slot name="items"></slot>
@@ -30,6 +34,10 @@ const open = defineModel<boolean>({ default: false });
   position: relative;
   position: relative;
   display: inline-block;
+}
+
+.dropdown-btn {
+  height: 100%;
 }
 
 .dropdown-content {
@@ -49,6 +57,11 @@ const open = defineModel<boolean>({ default: false });
 
   &.no-border {
     border: none;
+  }
+
+  &.left {
+    right: auto;
+    left: 0;
   }
 }
 

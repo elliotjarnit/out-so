@@ -5,6 +5,7 @@ definePageMeta({
 
 const nuxtApp = useNuxtApp();
 const search = useState("search", () => "");
+const providersFilter = useState("providersFilter", () => []);
 const uploadModal = ref(false);
 const importModal = ref(false);
 const route = useRoute();
@@ -19,22 +20,40 @@ const { data: videosFetch, refresh } = await useLazyFetch<any>(
   },
 );
 
+const { data: providers } = await useLazyFetch<any>(
+  "/api/users/me/linked-accounts",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
+
 const videos = useState("videos", () => []);
 const filteredVideos = useState("filteredVideos", () => []);
 
 watch(
-  [videosFetch, search],
+  [videosFetch, search, providersFilter],
   () => {
     videos.value = videosFetch.value;
-    if (!search.value) {
-      filteredVideos.value = videosFetch.value;
-    } else {
-      filteredVideos.value = videosFetch.value?.filter((video: any) =>
+    filteredVideos.value = videosFetch.value;
+    console.log(videos.value);
+    console.log(providersFilter.value);
+
+    if (providersFilter.value.length && providersFilter.value.length !== providers.value.length) {
+      filteredVideos.value = filteredVideos.value?.filter((video: any) =>
+        providersFilter.value.some((provider: any) => video.uploadedTo.some((uploadedTo: any) => uploadedTo.id === provider.id)
+      ),
+      );
+    }
+
+    if (search.value) {
+      filteredVideos.value = filteredVideos.value?.filter((video: any) =>
         video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()),
       );
     }
   },
-  { immediate: true },
+  { immediate: true, deep: true },
 );
 
 async function save() {
@@ -57,7 +76,14 @@ async function save() {
     <div class="header">
       <div class="section vertical">
         <span>All Videos</span>
-        <UIInput v-model="search" label="Search by title" class="search" />
+        <div class="filters">
+          <DashboardProviderSelector
+            :providers="providers"
+            v-model="providersFilter"
+            style="height: 100%"
+           />
+          <UIInput v-model="search" label="Search by title" class="search" style="height: 100%" />
+        </div>
       </div>
       <div class="section">
         <UIDropDown v-if="route.path.endsWith('/videos')">
@@ -124,6 +150,13 @@ async function save() {
       height: 70%;
     }
   }
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 40px;
 }
 
 .dropdown-item {
