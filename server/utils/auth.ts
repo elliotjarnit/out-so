@@ -66,6 +66,41 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/callback/:id") {
+        const newSession = ctx.context.newSession;
+        console.log(newSession?.user);
+        if (newSession?.user && !newSession.user.username) {
+          let newUsername = newSession.user.name.replace(/\s/g, "").toLowerCase();
+
+          // Check if username is already taken
+          let existingUser = await prisma.user.findFirst({
+            where: {
+              username: newUsername,
+            },
+          });
+          while (existingUser) {
+            newUsername = newSession.user.name.replace(/\s/g, "").toLowerCase() + Math.floor(Math.random() * 1000);
+            existingUser = await prisma.user.findFirst({
+              where: {
+                username: newUsername,
+              },
+            });
+          }
+
+          await prisma.user.update({
+            where: {
+              id: newSession.user.id,
+            },
+            data: {
+              username: newUsername,
+            },
+          });
+        }
+      }
+    }),
+  },
   databaseHooks: {
     session: {
       create: {
