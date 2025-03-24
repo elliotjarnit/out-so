@@ -928,7 +928,7 @@ const videoCount = computed(() => {
 .header {
   font-size: 2rem;
   font-weight: 600;
-  margin-bottom: 1rem;
+  margin-bottom: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -974,7 +974,7 @@ const videoCount = computed(() => {
   overflow: visible;
   position: relative;
   height: fit-content;
-  min-height: calc(100% - 50px) !important;
+  min-height: calc(100% - 85px) !important;
 
   .video-grid {
     height: 50vh;
