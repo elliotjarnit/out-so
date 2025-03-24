@@ -80,7 +80,9 @@ export const auth = betterAuth({
               username: newUsername,
             },
           });
-          while (existingUser) {
+          let attempts = 0;
+          while (existingUser && attempts < 10) {
+            attempts++;
             newUsername = newSession.user.name.replace(/\s/g, "").toLowerCase() + Math.floor(Math.random() * 1000);
             existingUser = await prisma.user.findFirst({
               where: {
