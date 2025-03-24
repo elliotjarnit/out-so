@@ -19,19 +19,21 @@ async function goToVideo() {
 }
 
 const route = useRoute();
+
+const thumbnailUrl = computed(() => {
+  return `url(${props.thumbnail})`;
+});
 </script>
 
 <template>
   <div class="video" :id="'video-' + id" :class="{selected: id == route.params.id, disabled: disabled}" @click="goToVideo()">
-    <img
-      v-if="thumbnail && thumbnail !== 'undefined'"
-      class="thumbnail" :class="{blur: !noBlur}"
-      :src="thumbnail"
-      alt="Video Thumbnail" />
-    <span class="title">{{ title ? title : '' }}</span>
-    <div class="video-info">
-      <div class="platforms">
-        <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="platform.platform as ProviderType" size="30" />
+    <div class="thumbnail">
+      <div class="blur" v-if="!noBlur"></div>
+      <span class="title">{{ title ? title : '' }}</span>
+      <div class="video-info">
+        <div class="platforms">
+          <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="(platform.platform as ProviderType)" size="30" />
+        </div>
       </div>
     </div>
   </div>
@@ -39,18 +41,67 @@ const route = useRoute();
 
 <style scoped lang="scss">
 .video {
-  background-color: var(--background);
-  border-radius: 15px;
+  border-radius: 16px;
   height: 150px;
   width: 100%;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   position: relative;
   overflow: hidden;
   transition: box-shadow 0.2s;
   user-select: none;
+  background-color: var(--background);
+
+  .thumbnail {
+    position:absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    background-image: v-bind(thumbnailUrl);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    .blur {
+      position: absolute;
+      border-radius: 16px;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backdrop-filter: blur(5px);
+      z-index: 1;
+      transition: backdrop-filter 0.2s;
+    }
+
+    .title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 2;
+      margin-right: 1.2rem;
+
+      color: white;
+      mix-blend-mode: exclusion;
+    }
+
+    .video-info {
+      display: flex;
+      justify-content: end;
+      align-items: center;
+      z-index: 2;
+
+      .platforms {
+        display: flex;
+        gap: 0.3rem;
+      }
+    }
+  }
+
 
   &.disabled {
     opacity: 0.5;
@@ -59,11 +110,10 @@ const route = useRoute();
 
   &:hover {
     cursor: pointer;
-    box-shadow: 0 0 10px var(--opposite)1a;
+    box-shadow: 0 0 10px var(--opposite);
 
-    .thumbnail {
-      filter: blur(0) !important;
-      opacity: 1 !important;
+    .blur {
+      backdrop-filter: blur(0) !important;
     }
   }
 
@@ -73,47 +123,6 @@ const route = useRoute();
     .thumbnail {
       filter: blur(1px) !important;
       opacity: 1 !important;
-    }
-  }
-
-  .thumbnail {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-    transition: filter 0.2s, opacity 0.2s;
-
-    object-fit: cover;
-    object-position: center;
-
-    &.blur {
-      filter: blur(5px);
-      opacity: 0.5;
-    }
-  }
-
-  .title {
-    font-size: 0.9rem;
-    font-weight: 500;
-    z-index: 2;
-
-    margin-right: 1.2rem;
-
-    color: white;
-    mix-blend-mode: difference;
-  }
-
-  .video-info {
-    display: flex;
-    justify-content: end;
-    align-items: center;
-    z-index: 2;
-
-    .platforms {
-      display: flex;
-      gap: 0.3rem;
     }
   }
 }
