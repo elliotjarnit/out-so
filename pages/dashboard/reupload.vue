@@ -39,6 +39,7 @@ const { data: accounts } = await useLazyFetch<
 });
 
 const search = ref("");
+const providerFilter = ref<any[]>([]);
 
 const videosToReupload = ref<any[]>([]);
 
@@ -316,10 +317,22 @@ async function createScheduleTask() {
 }
 
 const filteredVideos = computed<any[]>(() => {
-  if (!search.value) return videos.value as any[];
-  return (videos.value?.filter((video: any) =>
-    video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()),
-  ) || []) as any[];
+  let filtered = JSON.parse(JSON.stringify(videos.value));
+  if (search.value) {
+    filtered = (filtered.filter((video: any) =>
+      video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()),
+    ) || []) as any[];
+  }
+
+  if (providerFilter.value.length) {
+    filtered = filtered.filter((video: any) =>
+      video.uploadedTo.some((uploadedTo: any) =>
+        providerFilter.value.some((provider: any) => provider.id === uploadedTo.id),
+      ),
+    );
+  }
+
+  return filtered;
 });
 
 const selectedVideoId = ref<string>("");
@@ -408,7 +421,15 @@ const videoCount = computed(() => {
 <template>
   <div class="container">
     <div class="header">
-      <span v-if="page !== 4">{{ page === 1 ? "Reupload" : "Schedule" }}</span>
+      <div class="title">
+        <span v-if="page !== 4">{{ page === 1 ? "Reupload" : "Schedule" }}</span>
+        <div class="filters" v-if="page === 1">
+          <DashboardProviderSelector
+            :providers="accounts || []"
+            v-model="providerFilter"
+          />
+        </div>
+      </div>
       <UIInput
         v-if="page === 1"
         v-model="search"
@@ -914,6 +935,20 @@ const videoCount = computed(() => {
 
   .search {
     width: 300px;
+  }
+
+  .title {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 6px;
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      height: 40px;
+    }
   }
 }
 

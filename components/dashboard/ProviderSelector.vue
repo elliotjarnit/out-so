@@ -57,6 +57,9 @@ function selectProvider(provider: Provider) {
                         <Icon class="check" name="iconoir:check" :class="{ hidden: !providerSelected(provider.id) }" />
                     </div>
                 </template>
+                <div v-if="!providers || !providers.length" class="provider">
+                    <span>No providers available</span>
+                </div>
             </div>
         </template>
     </UIDropDown>
