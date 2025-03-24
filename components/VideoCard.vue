@@ -29,7 +29,10 @@ const thumbnailUrl = computed(() => {
   <div class="video" :id="'video-' + id" :class="{selected: id == route.params.id, disabled: disabled}" @click="goToVideo()">
     <div class="thumbnail">
       <div class="blur" v-if="!noBlur"></div>
-      <span class="title">{{ title ? title : '' }}</span>
+      <span 
+        class="title"
+        :class="{ 'no-invert': !thumbnail }"
+      >{{ title ? title : '' }}</span>
       <div class="video-info">
         <div class="platforms">
           <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="(platform.platform as ProviderType)" size="30" />
@@ -85,8 +88,13 @@ const thumbnailUrl = computed(() => {
       z-index: 2;
       margin-right: 1.2rem;
 
-      color: white;
+      color: var(--background);
       mix-blend-mode: exclusion;
+
+      &.no-invert {
+        mix-blend-mode: normal;
+        color: var(--text);
+      }
     }
 
     .video-info {
