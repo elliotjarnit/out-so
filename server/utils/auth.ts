@@ -134,21 +134,21 @@ export const auth = betterAuth({
       settings: {
         type: "string",
         required: false,
-        defaultValue: `{
-          "notifications": {
-            "email": {
-              "newsletter": true,
-              "loginAttempts": true,
+        defaultValue: JSON.stringify({
+          notifications: {
+            email: {
+              newsletter: true,
+              loginAttempts: true,
             },
-            "site": {
-              "resyncAccounts": true,
-              "tasks": true,
-              "completedImports": true,
-              "completedUploads": true,
-              "failedTasks": true,
+            site: {
+              resyncAccounts: true,
+              tasks: true,
+              completedImports: true,
+              completedUploads: true,
+              failedTasks: true,
             }
           }
-        }`,
+        }),
         input: false,
       }
     },

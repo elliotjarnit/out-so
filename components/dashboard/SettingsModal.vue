@@ -5,6 +5,14 @@ const user = ref(userData.value?.user);
 const auth = useAuth();
 let { data: session } = await auth.useSession(useFetch);
 
+const settings = ref<any>({});
+
+watch(session, async () => {
+  if (session.value?.user) {
+    settings.value = JSON.parse(session.value?.user.settings || "{}");
+  }
+}, { immediate: true, deep: true });
+
 const model = defineModel<boolean>();
 
 const settingsPage = ref<"account" | "notifications" | "security" | "billing" | "2fa-setup" | "2fa-disable">(
@@ -265,6 +273,7 @@ const activeSubscription = computed(() => {
           </div>
           <UIToggle
             class="setting-toggle"
+            v-model="settings.notifications.email.newsletter"
           />
         </div>
         <div class="setting-item">
