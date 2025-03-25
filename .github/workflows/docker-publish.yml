@@ -8,35 +8,14 @@ jobs:
   run-npm-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - name: git-checkout
+        uses: actions/checkout@v3
+      - name: pnpm-setup
+        uses: pnpm/action-setup@v2
       - name: npm install and build webpack
-        run: |
-          npm install
-          npm run build
-      - uses: actions/upload-artifact@main
-        with:
-          name: webpack artifacts
-          path: public/
-
-  run-npm-test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        node-version: [12.x, 14.x]
-    steps: 
-      - uses: actions/checkout@v2
-      - uses: pnpm/action-setup@v4
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v2
-        with:
-          node-version: ${{ matrix.node-version }}
-      - name: pnpm install and build
         run: |
           pnpm install
           pnpm run build
-        env:
-          CI: true
 
   build-and-push-image:
     runs-on: ubuntu-latest
