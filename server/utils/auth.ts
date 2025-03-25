@@ -70,7 +70,6 @@ export const auth = betterAuth({
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path === "/callback/:id") {
         const newSession = ctx.context.newSession;
-        console.log(newSession?.user);
         if (newSession?.user && !newSession.user.username) {
           let newUsername = newSession.user.name.replace(/\s/g, "").toLowerCase();
 
@@ -89,6 +88,10 @@ export const auth = betterAuth({
                 username: newUsername,
               },
             });
+          }
+
+          if (attempts >= 10) {
+            throw new Error("Failed to generate unique username");
           }
 
           await prisma.user.update({
@@ -149,7 +152,7 @@ export const auth = betterAuth({
             }
           }
         }),
-        input: false,
+        input: true,
       }
     },
   },

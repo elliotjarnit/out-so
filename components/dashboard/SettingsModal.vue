@@ -13,6 +13,12 @@ watch(session, async () => {
   }
 }, { immediate: true, deep: true });
 
+async function settingsChange() {
+  await auth.updateUser({
+    settings: JSON.stringify(settings.value),
+  });
+}
+
 const model = defineModel<boolean>();
 
 const settingsPage = ref<"account" | "notifications" | "security" | "billing" | "2fa-setup" | "2fa-disable">(
@@ -274,6 +280,7 @@ const activeSubscription = computed(() => {
           <UIToggle
             class="setting-toggle"
             v-model="settings.notifications.email.newsletter"
+            @change="settingsChange"
           />
         </div>
         <div class="setting-item">
@@ -283,6 +290,8 @@ const activeSubscription = computed(() => {
           </div>
           <UIToggle
             class="setting-toggle"
+            v-model="settings.notifications.email.loginAttempts"
+            @change="settingsChange"
           />
         </div>
         <div class="setting-item" style="margin-top: 30px;">
@@ -298,6 +307,8 @@ const activeSubscription = computed(() => {
           </div>
           <UIToggle
             class="setting-toggle"
+            v-model="settings.notifications.site.resyncAccounts"
+            @change="settingsChange"
           />
         </div>
         <div class="setting-item">
@@ -307,30 +318,38 @@ const activeSubscription = computed(() => {
           </div>
           <UIToggle
             class="setting-toggle"
+            v-model="settings.notifications.site.tasks"
+            @change="settingsChange"
           />
         </div>
-        <div class="setting-item" style="justify-content: start">
+        <div v-if="settings.notifications.site.tasks" class="setting-item" style="justify-content: start">
           <div class="setting-detail">
             <span class="setting-subtitle">Completed Imports</span>
           </div>
           <UIToggle
             class="setting-toggle"
+            v-model="settings.notifications.site.completedImports"
+            @change="settingsChange"
           />
         </div>
-        <div class="setting-item" style="justify-content: start">
+        <div v-if="settings.notifications.site.tasks" class="setting-item" style="justify-content: start">
           <div class="setting-detail">
             <span class="setting-subtitle">Completed Uploads</span>
           </div>
           <UIToggle
             class="setting-toggle"
+            v-model="settings.notifications.site.completedUploads"
+            @change="settingsChange"
           />
         </div>
-        <div class="setting-item" style="justify-content: start">
+        <div v-if="settings.notifications.site.tasks" class="setting-item" style="justify-content: start">
           <div class="setting-detail">
             <span class="setting-subtitle">Failed Tasks</span>
           </div>
           <UIToggle
             class="setting-toggle"
+            v-model="settings.notifications.site.failedTasks"
+            @change="settingsChange"
           />
         </div>
       </div>
@@ -723,6 +742,7 @@ const activeSubscription = computed(() => {
     align-items: center;
     width: 100%;
     gap: 22px;
+    user-select: none;
 
     .setting-detail {
       display: flex;
