@@ -12,7 +12,7 @@ import { createAuthMiddleware } from "better-auth/api";
 const assets = useStorage('assets:server')
 const resend = useResend();
 const runtimeConfig = useRuntimeConfig();
-const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string);
+export const stripeClient = new Stripe(runtimeConfig.private.stripeSecret as string);
 const prisma = new PrismaClient();
 const redisClient = createClient({
   url: runtimeConfig.private.redisUrl,

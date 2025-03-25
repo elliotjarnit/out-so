@@ -142,6 +142,58 @@ export const uploadTask = task({
     }
 
     if (failed.length > 0) {
+      const user = await prisma.user.findUnique({
+        where: {
+          id: payload.user,
+        },
+        select: {
+          settings: true,
+        },
+      });
+      const settings = JSON.parse(user?.settings || "{}");
+      if (settings.notifications.site.tasks && settings.notifications.site.failedTasks) {
+        await prisma.notification.create({
+          data: {
+            user: {
+              connect: {
+                id: payload.user,
+              },
+            },
+            type: "TASK_FAILED",
+            data: {
+              type: "UPLOAD",
+              navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
+              from: fromProviders.map((fromProvider: any) => {
+                return {
+                  id: fromProvider.id,
+                  type: fromProvider.type,
+                  data: fromProvider.data,
+                };
+              }),
+              to: toProviders.map((toProvider: any) => {
+                return {
+                  id: toProvider.id,
+                  type: toProvider.type,
+                  data: toProvider.data,
+                };
+              }),
+            }
+          },
+        });
+      }
+      throw new Error("Failed to upload videos: " + failed.join(", "));
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: payload.user,
+      },
+      select: {
+        settings: true,
+      },
+    });
+    const settings = JSON.parse(user?.settings || "{}");
+    if (settings.notifications.site.tasks && settings.notifications.site.completedUploads) {
       await prisma.notification.create({
         data: {
           user: {
@@ -149,7 +201,7 @@ export const uploadTask = task({
               id: payload.user,
             },
           },
-          type: "TASK_FAILED",
+          type: "TASK_COMPLETE",
           data: {
             type: "UPLOAD",
             navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
@@ -170,37 +222,7 @@ export const uploadTask = task({
           }
         },
       });
-      throw new Error("Failed to upload videos: " + failed.join(", "));
     }
-
-    await prisma.notification.create({
-      data: {
-        user: {
-          connect: {
-            id: payload.user,
-          },
-        },
-        type: "TASK_COMPLETE",
-        data: {
-          type: "UPLOAD",
-          navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
-          from: fromProviders.map((fromProvider: any) => {
-            return {
-              id: fromProvider.id,
-              type: fromProvider.type,
-              data: fromProvider.data,
-            };
-          }),
-          to: toProviders.map((toProvider: any) => {
-            return {
-              id: toProvider.id,
-              type: toProvider.type,
-              data: toProvider.data,
-            };
-          }),
-        }
-      },
-    });
     metadata.set("progress", 1);
   },
 });

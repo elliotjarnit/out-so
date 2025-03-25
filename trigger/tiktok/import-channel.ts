@@ -93,48 +93,70 @@ export const tiktokImportTask = task({
 
       // Check if all runs failed
       if (failed.length === batchIds.length) {
-        await prisma.notification.create({
-          data: {
-            user: {
-              connect: {
-                id: payload.user,
-              },
-            },
-            type: "TASK_FAILED",
-            data: {
-              type: "IMPORT",
-              navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
-              provider: {
-                id: provider?.id,
-                data: provider?.data,
-                type: provider?.type
-              }
-            }
+        const user = await prisma.user.findUnique({
+          where: {
+            id: payload.user,
+          },
+          select: {
+            settings: true,
           },
         });
+        const settings = JSON.parse(user?.settings || "{}");
+        if (settings.notifications.site.tasks && settings.notifications.site.failedTasks) {
+          await prisma.notification.create({
+            data: {
+              user: {
+                connect: {
+                  id: payload.user,
+                },
+              },
+              type: "TASK_FAILED",
+              data: {
+                type: "IMPORT",
+                navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
+                provider: {
+                  id: provider?.id,
+                  data: provider?.data,
+                  type: provider?.type
+                }
+              }
+            },
+          });
+        }
         throw new Error("Something went very wrong, aborting...");
       }
     }
 
-    await prisma.notification.create({
-      data: {
-        user: {
-          connect: {
-            id: payload.user,
-          },
-        },
-        type: "TASK_COMPLETE",
-        data: {
-          type: "IMPORT",
-          navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
-          provider: {
-            id: provider?.id,
-            data: provider?.data,
-            type: provider?.type
-          }
-        }
+    const user = await prisma.user.findUnique({
+      where: {
+        id: payload.user,
+      },
+      select: {
+        settings: true,
       },
     });
+    const settings = JSON.parse(user?.settings || "{}");
+    if (settings.notifications.site.tasks && settings.notifications.site.completedImports) {
+      await prisma.notification.create({
+        data: {
+          user: {
+            connect: {
+              id: payload.user,
+            },
+          },
+          type: "TASK_COMPLETE",
+          data: {
+            type: "IMPORT",
+            navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
+            provider: {
+              id: provider?.id,
+              data: provider?.data,
+              type: provider?.type
+            }
+          }
+        },
+      });
+    }
     logger.log("Imported all videos");
     metadata.set("progress", 1);
   },
