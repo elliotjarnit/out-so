@@ -4,6 +4,7 @@ import {
   usernameClient,
   twoFactorClient,
   oneTapClient,
+  adminClient
 } from "better-auth/client/plugins";
 import { stripeClient } from "@better-auth/stripe/client";
 import type { auth } from "~/server/utils/auth";
@@ -13,6 +14,7 @@ export default function () {
   return createAuthClient({
     plugins: [
       usernameClient(),
+      adminClient(),
       inferAdditionalFields<typeof auth>(),
       twoFactorClient({
         onTwoFactorRedirect() {

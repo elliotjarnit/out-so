@@ -2,7 +2,7 @@ import type { H3Event } from "h3";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "@prisma/client";
-import { username, twoFactor, oneTap } from "better-auth/plugins";
+import { username, twoFactor, oneTap, admin } from "better-auth/plugins";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
 import { createClient } from 'redis';
@@ -23,11 +23,29 @@ if (!redisConnected && runtimeConfig.private.redisUrl) {
   redisConnected = true;
 }
 
+// Comment out above and Uncomment below to run db:better-auth-generate
+// const stripeClient = null;
+// const prisma = null;
+// const redisClient = null;
+// const assets = null;
+// const resend = null;
+// const runtimeConfig = {
+//   private: {
+//     stripeWebhookSecret: "",
+//     stripeSecret: "",
+//     redisUrl: "",
+//   },
+//   public: {
+//     env: "",
+//   }
+// };
+
 export const auth = betterAuth({
   appName: "Out.so",
   plugins: [
     username(),
     twoFactor(),
+    admin(),
     oneTap({
       disableSignup: true,
     }),
@@ -44,11 +62,12 @@ export const auth = betterAuth({
             annualDiscountPriceId: "price_1QtgaoD3CU8AdNHnPEzNzoB9",
           },
         ],
-        getCheckoutSessionParams: () => {
+        getCheckoutSessionParams: ({ user }) => {
           // Launch discount - 50% off
           let coupon = 'qY4hSyt2'
+          
           // Testing discount - 100% off
-          if (runtimeConfig.public.env === 'staging' || runtimeConfig.public.env === 'dev') {
+          if (runtimeConfig.public.env === 'staging' || runtimeConfig.public.env === 'dev' || user.role === 'admin') {
             coupon = 'qY3g52Hd'
           }
 

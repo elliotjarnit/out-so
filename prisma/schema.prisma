@@ -22,27 +22,32 @@ enum Plan {
 }
 
 model User {
-  id              String     @id
-  name            String
-  username        String?
-  displayUsername String?
-  email           String
-  emailVerified   Boolean
-  image           String?
-  setupCompleted  Boolean?
-  createdAt       DateTime
-  updatedAt       DateTime
+  id               String     @id
+  name             String
+  username         String?
+  displayUsername  String?
+  email            String
+  emailVerified    Boolean
+  image            String?
+  setupCompleted   Boolean?
+  createdAt        DateTime
+  updatedAt        DateTime
   stripeCustomerId String?
-  settings String?
-  sessions        Session[]
-  accounts        Account[]
-  providers       Provider[]
-  videos          Video[]
-  images          Image[]
+  settings         String?
+  sessions         Session[]
+  accounts         Account[]
+  providers        Provider[]
+  videos           Video[]
+  images           Image[]
 
   twoFactorEnabled Boolean?
   twofactors       TwoFactor[]
   Notification     Notification[]
+
+  role       String?
+  banned     Boolean?
+  banReason  String?
+  banExpires DateTime?
 
   @@unique([email])
   @@unique([username])
@@ -62,6 +67,8 @@ model Session {
 
   location  String?
   lastLogin DateTime?
+
+  impersonatedBy String?
 
   @@unique([token])
   @@map("session")
