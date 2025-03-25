@@ -127,6 +127,23 @@ export const auth = betterAuth({
     },
   },
   user: {
+    changeEmail: {
+      enabled: true,
+      sendChangeEmailVerification: async ({ user, newEmail, url, token }, request) => {
+        const verifyEmailHtml = await assets.getItem<string>(`verify-email.html`);
+        let html = verifyEmailHtml || "";
+        html = html.replace(/{{link}}/g, url);
+        html = html.replace(/{{email}}/g, newEmail);
+
+        await resend.emails.send({
+          from: "Out.so <noreply@out.so>",
+          to: [newEmail],
+          subject: "Email change verification",
+          html,
+          text: `Click this link to verify your email: ${url}`,
+        });
+      }
+    },
     additionalFields: {
       setupCompleted: {
         type: "boolean",

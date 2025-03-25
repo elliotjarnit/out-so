@@ -28,17 +28,21 @@ const settingsPage = ref<"account" | "notifications" | "security" | "billing" | 
 const editing = ref(false);
 const editingField = ref<"username" | "email">();
 
+async function saveEmail(email: string) {
+  await auth.changeEmail({
+    newEmail: email,
+    callbackURL: "/dashboard",
+  });
+  showPopup("Check your email for a verification link");
+}
+
 async function saveUsername(username: string) {
-  try {
-    await $fetch("/api/users/me", {
-      method: "PATCH",
-      body: {
-        username,
-      },
-    });
+  const result = await auth.updateUser({
+    username,
+  });
+  if (!result.error) {
     showPopup("Username saved successfully");
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (e) {
+  } else {
     showPopup("Failed to save username");
   }
 }
@@ -48,6 +52,9 @@ function getValueForField(field: "username" | "email" | undefined): string {
   if (field === "username") {
     return session?.value?.user?.username || "";
   }
+  if (field === "email") {
+    return session?.value?.user?.email || "";
+  }
   return "";
 }
 
@@ -55,6 +62,9 @@ function saveForField(field: "username" | "email" | undefined, value: string) {
   if (!field) return;
   if (field === "username") {
     saveUsername(value);
+  }
+  if (field === "email") {
+    saveEmail(value);
   }
 }
 
@@ -243,9 +253,12 @@ const activeSubscription = computed(() => {
           <UIButton
             class="setting-button"
             color="dark"
-            @click=""
+            @click="
+              editing = true;
+              editingField = 'email';
+            "
           >
-            Edit
+            Reset
           </UIButton>
         </div>
         <div class="setting-item">
@@ -584,8 +597,15 @@ const activeSubscription = computed(() => {
     <FieldEditorModal
       v-model="editing"
       :value="getValueForField(editingField)"
+      :field="editingField || ''"
       @save="(value) => saveForField(editingField, value)"
-    />
+    >
+      <template v-if="editingField === 'email'">
+        <div style="display:flex;justify-content: center;align-items: center;color:var(--ltext);font-size:0.9rem;">
+          An email will be sent to your account with a link to reset your email.
+        </div>
+      </template>
+    </FieldEditorModal>
   </div>
 </template>
 

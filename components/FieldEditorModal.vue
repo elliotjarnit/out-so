@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{
   value: string;
+  field: string;
 }>();
 
 const input = ref(props.value);
@@ -22,7 +23,8 @@ const emit = defineEmits(["save"]);
 <template>
   <UIModal v-model="model" min-height no-close>
     <div class="editor">
-      <UIInput v-model="input" label="Field Name" />
+      <UIInput v-model="input" :label="String(field).charAt(0).toUpperCase() + String(field).slice(1)" />
+      <slot />
       <div class="actions">
         <UIButton color="light" @click="model = false">Cancel</UIButton>
         <UIButton
