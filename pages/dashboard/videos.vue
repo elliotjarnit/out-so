@@ -37,8 +37,6 @@ watch(
   () => {
     videos.value = videosFetch.value;
     filteredVideos.value = videosFetch.value;
-    console.log(videos.value);
-    console.log(providersFilter.value);
 
     if (providersFilter.value.length && providersFilter.value.length !== providers.value.length) {
       filteredVideos.value = filteredVideos.value?.filter((video: any) =>
