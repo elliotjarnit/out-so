@@ -386,7 +386,7 @@ const activeSubscription = computed(() => {
             v-for="session in sessions"
             :key="session.id"
           >
-            <DashboardSessionIcon :userAgent="session.userAgent" />
+            <DashboardSessionIcon class="session-icon" :userAgent="session.userAgent" />
             <div class="details">
               <span class="detail">{{ session.location }}</span>
               <span class="detail">
@@ -810,7 +810,7 @@ const activeSubscription = computed(() => {
       font-weight: 500;
     }
 
-    .icon {
+    .session-icon {
       width: 32px;
       height: 32px;
     }
