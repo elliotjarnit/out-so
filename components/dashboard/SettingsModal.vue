@@ -386,7 +386,7 @@ const activeSubscription = computed(() => {
             v-for="session in sessions"
             :key="session.id"
           >
-            <icon name="iconoir:laptop" />
+            <DashboardSessionIcon :userAgent="session.userAgent" />
             <div class="details">
               <span class="detail">{{ session.location }}</span>
               <span class="detail">
