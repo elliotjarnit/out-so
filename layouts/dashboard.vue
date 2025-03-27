@@ -13,6 +13,8 @@ const activeSubscription = computed(() => {
   if (!subscriptions) return null;
   return subscriptions.find(sub => sub.status === "active" || sub.status === "trialing");
 });
+
+const { data: notificationCount, refresh } = await useLazyFetch('/api/users/me/notifications/unreadCount');
 </script>
 
 <template>
@@ -33,8 +35,13 @@ const activeSubscription = computed(() => {
           />
           <span class="username">{{ session?.user.username ?? "User" }}</span>
         </div>
-        <DashboardNotificationsDropdown>
+        <DashboardNotificationsDropdown @open="refresh">
+        <div class="notification-bell">
           <Icon id="notification-link" name="iconoir:bell" />
+          <div class="notification-count" v-if="notificationCount || 0 > 0">
+            {{ notificationCount }}
+          </div>
+        </div>
         </DashboardNotificationsDropdown>
       </div>
     </div>
@@ -132,6 +139,27 @@ const activeSubscription = computed(() => {
   flex-direction: column;
   width: 100vw;
   height: 100vh;
+}
+
+.notification-bell {
+  position: relative;
+
+  .notification-count {
+    position: absolute;
+    top: -4px;
+    right: -2px;
+    background-color: #F24B41;
+    color: white;
+    border-radius: 50%;
+    min-width: 12px;
+    height: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 600;
+    box-shadow: 0 0 0 2px var(--background);
+  }
 }
 
 .topbar {

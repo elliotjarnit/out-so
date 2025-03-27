@@ -317,22 +317,10 @@ async function createScheduleTask() {
 }
 
 const filteredVideos = computed<any[]>(() => {
-  let filtered = JSON.parse(JSON.stringify(videos.value));
-  if (search.value) {
-    filtered = (filtered.filter((video: any) =>
-      video?.title?.toLowerCase()?.includes(search.value?.toLowerCase()),
-    ) || []) as any[];
-  }
-
-  if (providerFilter.value.length) {
-    filtered = filtered.filter((video: any) =>
-      video.uploadedTo.some((uploadedTo: any) =>
-        providerFilter.value.some((provider: any) => provider.id === uploadedTo.id),
-      ),
-    );
-  }
-
-  return filtered;
+  if (!search.value && (!providerFilter.value.length || providerFilter.value.length == accounts.value?.length)) return videos.value || [] as any[];
+  else if (search.value && (!providerFilter.value.length || providerFilter.value.length == accounts.value?.length)) return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase())) || [] as any[];
+  else if (!search.value && providerFilter.value.length) return videos.value?.filter((video: any) => video.uploadedTo.some((uploadedTo: any) => providerFilter.value.some((provider: any) => provider.id === uploadedTo.id))) || [] as any[];
+  return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()) && video.uploadedTo.some((uploadedTo: any) => providerFilter.value.some((provider: any) => provider.id === uploadedTo.id))) || [] as any[];
 });
 
 const selectedVideoId = ref<string>("");

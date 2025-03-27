@@ -52,6 +52,7 @@ const thumbnailUrl = computed(() => {
   transition: box-shadow 0.2s;
   user-select: none;
   background-color: var(--background);
+  z-index: 0;
 
   .thumbnail {
     position:absolute;
@@ -69,6 +70,7 @@ const thumbnailUrl = computed(() => {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    z-index: 0;
 
     .blur {
       position: absolute;
@@ -77,9 +79,10 @@ const thumbnailUrl = computed(() => {
       left: 0;
       width: 100%;
       height: 100%;
-      backdrop-filter: blur(5px);
-      z-index: 1;
+      backdrop-filter: blur(3px);
+      z-index: 0;
       transition: backdrop-filter 0.2s;
+      pointer-events: none;
     }
 
     .title {
@@ -128,9 +131,8 @@ const thumbnailUrl = computed(() => {
   &.selected {
     border: 2px solid var(--opposite);
 
-    .thumbnail {
-      filter: blur(1px) !important;
-      opacity: 1 !important;
+    .blur {
+      backdrop-filter: blur(0) !important;
     }
   }
 }

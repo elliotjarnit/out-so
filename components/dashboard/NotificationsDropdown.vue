@@ -12,6 +12,7 @@ const notificationsFiltered = computed(() => {
 });
 
 const open = ref(false);
+const emit = defineEmits(['open']);
 
 async function markAllRead() {
     await $fetch('/api/users/me/notifications/read', { method: 'POST' });
@@ -20,6 +21,7 @@ async function markAllRead() {
 watchEffect(() => {
     if (open.value) {
         markAllRead();
+        emit('open');
     } else {
         refresh();
     }
