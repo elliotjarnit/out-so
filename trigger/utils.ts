@@ -143,7 +143,8 @@ export async function uploadImage(url: string, userId: string) {
       url,
     }),
     headers: {
-      'Authorization': `Trigger ${process.env.API_SECRET}`
+      'Authorization': `Trigger ${process.env.API_SECRET}`,
+      'Content-Type': 'application/json'
     }
   });
   if (!res.ok) {
