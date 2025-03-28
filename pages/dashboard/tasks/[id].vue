@@ -431,7 +431,7 @@ async function killTask() {
   flex-direction: column;
   gap: 16px;
   width: 70%;
-  max-height: 40rem;
+  max-height: 100%;
   overflow-y: scroll;
 }
 
