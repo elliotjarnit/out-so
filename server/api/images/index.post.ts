@@ -5,7 +5,7 @@ export default eventHandler(async (event) => {
   let body: any;
   const jsonBody = await readBody(event);
   if (jsonBody) {
-    body = jsonBody;
+    body = JSON.parse(jsonBody);
   } else {
     const formBody = await readMultipartFormData(event);
 
