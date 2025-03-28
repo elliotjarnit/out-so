@@ -86,6 +86,7 @@ export default eventHandler(async (event) => {
     !imageExtension ||
     !["thumbnail", "pfp"].includes(type)
   ) {
+    console.log(type, file, blob, imageExtension);
     throw createError({
       statusMessage: "Invalid body",
       statusCode: 400,
