@@ -151,7 +151,8 @@ export async function uploadImage(url: string, userId: string) {
     }
   });
   if (!res.ok) {
-    throw new Error(await res.text());
+    console.error(await res.text());
+    return undefined;
   }
   const json: any = await res.json();
   return json.link as string;

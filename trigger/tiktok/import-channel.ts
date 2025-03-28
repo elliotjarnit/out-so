@@ -40,6 +40,28 @@ export const tiktokImportTask = task({
     const videos = videosData.data.videos;
     logger.info("Fetched " + videos.length + " videos");
 
+    while (videosData.data.has_more) {
+      const nextVideosReq = await fetch(
+        `https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,cover_image_url,share_url`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${payload?.accessToken}`,
+          },
+          body: JSON.stringify({
+            max_count: 20,
+            cursor: videosData.data.cursor,
+          }),
+        },
+      );
+
+      const nextVideosData: any = await nextVideosReq.json();
+      videos.push(...nextVideosData.data.videos);
+      videosData.data = nextVideosData.data;
+      logger.info("Fetched " + videos.length + " videos");
+    }
+
     const ids = videos.map((video: any) => video.id);
 
     const provider = await prisma.provider.findUnique({
