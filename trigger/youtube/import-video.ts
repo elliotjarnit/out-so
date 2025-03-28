@@ -68,6 +68,9 @@ export const youtubeVideoImportTask = task({
 
       logger.info("Downloading video");
       const video = await getVideo(url, tokenData?.access_token || '');
+      if (!video) {
+        throw new Error("Failed to download video");
+      }
       logger.info("Video downloaded successfully");
 
       metadata.set("stage", 2);

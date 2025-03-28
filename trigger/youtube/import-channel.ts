@@ -141,6 +141,14 @@ export const youtubeImportTask = task({
         nextPageToken = videoDetails.nextPageToken;
       }
 
+      const newBatchIds: string[] = [];
+      for (const id of batchIds) {
+        if (videoDetailItems.find((item: any) => item.id === id)) {
+          newBatchIds.push(id);
+        }
+      }
+      batchIds = newBatchIds;
+
       const result = await youtubeVideoImportTask.batchTriggerAndWait([
         ...batchIds.map((id: string) => {
           const video = videoDetailItems.find((item: any) => item.id === id);
