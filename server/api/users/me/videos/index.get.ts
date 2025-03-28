@@ -7,5 +7,8 @@ export default defineEventHandler(async (event) => {
         not: null,
       },
     },
+    orderBy: {
+      createdAt: "desc",
+    }
   });
 });
