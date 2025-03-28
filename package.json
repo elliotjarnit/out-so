@@ -24,7 +24,7 @@
     "@better-auth/stripe": "1.2.5-beta.8",
     "@chenfengyuan/vue-qrcode": "2",
     "@coderosh/image-size": "^2.0.1",
-    "@distube/ytdl-core": "^4.16.4",
+    "@distube/ytdl-core": "^4.16.5",
     "@iconify-json/logos": "^1.2.4",
     "@nuxt/eslint": "^1.2.0",
     "@nuxtjs/color-mode": "3.5.2",
