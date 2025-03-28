@@ -38,7 +38,7 @@ export const tiktokVideoImportTask = task({
         },
         title: payload.videoDetails.title,
         description: payload.videoDetails.description,
-        thumbnail: thumbnail,
+        thumbnail: thumbnail || "",
         tags: ['out.so'],
         form: "SHORT",
         uploadedTo: [
