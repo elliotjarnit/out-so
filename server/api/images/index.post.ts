@@ -3,8 +3,9 @@ import imageSize from '@coderosh/image-size';
 
 export default eventHandler(async (event) => {
   let body: any;
-  if (event.headers.get('Content-Type') === 'application/json') {
-    body = await readBody(event);
+  const jsonBody = await readBody(event);
+  if (jsonBody) {
+    body = jsonBody;
   } else {
     const formBody = await readMultipartFormData(event);
 

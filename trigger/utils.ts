@@ -135,13 +135,17 @@ export async function refreshTokenFromProvider(providerId: number) {
 }
 
 export async function uploadImage(url: string, userId: string) {
+  const body = {
+    userId,
+    type: "thumbnail",
+    url,
+  };
+
+  console.log(body);
+
   const res = await fetch(`${process.env.API_BASE_URL}/images`, {
     method: "POST",
-    body: JSON.stringify({
-      userId,
-      type: "thumbnail",
-      url,
-    }),
+    body: JSON.stringify(body),
     headers: {
       'Authorization': `Trigger ${process.env.API_SECRET}`
     }
