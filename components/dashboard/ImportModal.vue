@@ -21,6 +21,11 @@ onMounted(() => {
     if (data?.type === "account-linked") {
       popup?.close();
 
+      // Check if account already exists
+      if (accounts.value?.some((account: any) => account.id === data.id)) {
+        return;
+      }
+
       accounts.value?.push({
         type: data.provider,
         data: data.data,
