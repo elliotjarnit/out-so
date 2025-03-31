@@ -39,7 +39,7 @@ const { data: accounts } = await useLazyFetch<
 });
 
 const search = ref("");
-const providerFilter = ref<any[]>([]);
+const providersFilter = useState('providersFilter', () => []);
 
 const videosToReupload = ref<any[]>([]);
 
@@ -317,10 +317,10 @@ async function createScheduleTask() {
 }
 
 const filteredVideos = computed<any[]>(() => {
-  if (!search.value && (!providerFilter.value.length || providerFilter.value.length == accounts.value?.length)) return videos.value || [] as any[];
-  else if (search.value && (!providerFilter.value.length || providerFilter.value.length == accounts.value?.length)) return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase())) || [] as any[];
-  else if (!search.value && providerFilter.value.length) return videos.value?.filter((video: any) => video.uploadedTo.some((uploadedTo: any) => providerFilter.value.some((provider: any) => provider.id === uploadedTo.id))) || [] as any[];
-  return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()) && video.uploadedTo.some((uploadedTo: any) => providerFilter.value.some((provider: any) => provider.id === uploadedTo.id))) || [] as any[];
+  if (!search.value && (!providersFilter.value.length || providersFilter.value.length == accounts.value?.length)) return videos.value || [] as any[];
+  else if (search.value && (!providersFilter.value.length || providersFilter.value.length == accounts.value?.length)) return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase())) || [] as any[];
+  else if (!search.value && providersFilter.value.length) return videos.value?.filter((video: any) => video.uploadedTo.some((uploadedTo: any) => providersFilter.value.some((provider: any) => provider.id === uploadedTo.id))) || [] as any[];
+  return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()) && video.uploadedTo.some((uploadedTo: any) => providersFilter.value.some((provider: any) => provider.id === uploadedTo.id))) || [] as any[];
 });
 
 const selectedVideoId = ref<string>("");
@@ -414,7 +414,7 @@ const videoCount = computed(() => {
         <div class="filters" v-if="page === 1">
           <DashboardProviderSelector
             :providers="accounts || []"
-            v-model="providerFilter"
+            v-model="providersFilter"
           />
         </div>
       </div>
