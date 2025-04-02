@@ -64,6 +64,10 @@ export default defineEventHandler(async (event) => {
         ...uniqueProviders.map((provider) => `to-provider:${provider}`),
         `env:${runtimeConfig.public.env}`
       ],
+      queue: {
+        name: "upload-default",
+        concurrencyLimit: 10,
+      },
       concurrencyKey: user?.id.toString(),
     },
   );

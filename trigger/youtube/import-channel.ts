@@ -1,7 +1,7 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { youtubeVideoImportTask } from "~/trigger/youtube/import-video";
 import { removeExistingIds } from "~/trigger/utils";
-import { prisma } from "~/trigger/utils";
+import { prisma, refreshToken } from "~/trigger/utils";
 
 export const youtubeImportTask = task({
   id: "youtube-import-channel",
@@ -11,19 +11,32 @@ export const youtubeImportTask = task({
   retry: {
     maxAttempts: 0,
   },
+  maxDuration: 3600,
   run: async (payload: {
     providerId: number;
     providerPicture: string;
     youtubeChannelId: string;
     user: string;
-    accessToken: string;
   }, { ctx }) => {
     metadata.set("progress", 0);
+
+    const provider = await prisma.provider.findUnique({
+      where: {
+        id: payload.providerId,
+      },
+    });
+
+    if (!provider) {
+      throw new Error("Provider not found");
+    }
+
+    const tokenData = await refreshToken("YOUTUBE", provider.refreshToken);
+
     const videoPlaylistRes = await fetch(
       `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${payload?.youtubeChannelId}`,
       {
         headers: {
-          Authorization: `Bearer ${payload?.accessToken}`,
+          Authorization: `Bearer ${tokenData?.access_token}`,
         },
       },
     );
@@ -36,7 +49,7 @@ export const youtubeImportTask = task({
       `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50`,
       {
         headers: {
-          Authorization: `Bearer ${payload?.accessToken}`,
+          Authorization: `Bearer ${tokenData?.access_token}`,
         },
       },
     );
@@ -49,7 +62,7 @@ export const youtubeImportTask = task({
         `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`,
         {
           headers: {
-            Authorization: `Bearer ${payload?.accessToken}`,
+            Authorization: `Bearer ${tokenData?.access_token}`,
           },
         },
       );
@@ -62,7 +75,7 @@ export const youtubeImportTask = task({
       `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId))),nextPageToken&part=snippet&playlistId=${"UUSH" + playlistId.substring(2)}&maxResults=50`,
       {
         headers: {
-          Authorization: `Bearer ${payload.accessToken}`,
+          Authorization: `Bearer ${tokenData?.access_token}`,
         },
       },
     );
@@ -73,7 +86,7 @@ export const youtubeImportTask = task({
         `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${shortsId}&maxResults=50&pageToken=${shortsData.nextPageToken}`,
         {
           headers: {
-            Authorization: `Bearer ${payload.accessToken}`,
+            Authorization: `Bearer ${tokenData?.access_token}`,
           },
         },
       );
@@ -101,12 +114,6 @@ export const youtubeImportTask = task({
       (item: any) => item.snippet.resourceId.videoId,
     );
 
-    const provider = await prisma.provider.findUnique({
-      where: {
-        id: payload.providerId,
-      },
-    });
-
     const batch = 500;
     for (let i = 0; i < ids.length; i += batch) {
       let batchIds: string[] = ids.slice(i, i + batch);
@@ -132,7 +139,7 @@ export const youtubeImportTask = task({
         }
         const videoDetailQuery = await fetch(url, {
           headers: {
-            Authorization: `Bearer ${payload.accessToken}`,
+            Authorization: `Bearer ${tokenData?.access_token}`,
           },
         });
         const videoDetails = await videoDetailQuery.json();
@@ -172,7 +179,6 @@ export const youtubeImportTask = task({
                 url: `https://www.youtube.com/watch?v=${id}`,
               },
               user: payload.user,
-              accessToken: payload.accessToken,
             },
           };
         }),

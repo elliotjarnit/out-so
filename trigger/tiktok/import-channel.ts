@@ -1,6 +1,6 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { tiktokVideoImportTask } from "./import-video";
-import { prisma, removeExistingIds } from "~/trigger/utils";
+import { prisma, removeExistingIds, refreshToken } from "~/trigger/utils";
 
 export const tiktokImportTask = task({
   id: "tiktok-import-channel",
@@ -10,14 +10,26 @@ export const tiktokImportTask = task({
   retry: {
     maxAttempts: 0,
   },
+  maxDuration: 3600,
   run: async (payload: {
     providerId: number;
     providerPicture: string;
     user: string;
-    accessToken: string;
   }, { ctx }) => {
     metadata.set("progress", 0);
     logger.info("Importing TikTok channel");
+
+    const provider = await prisma.provider.findUnique({
+      where: {
+        id: payload.providerId,
+      },
+    });
+
+    if (!provider) {
+      throw new Error("Provider not found");
+    }
+
+    const tokenData = await refreshToken("TIKTOK", provider.refreshToken);
 
     logger.info("Fetching video details");
     const videosReq = await fetch(
@@ -26,7 +38,7 @@ export const tiktokImportTask = task({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${payload?.accessToken}`,
+          Authorization: `Bearer ${tokenData?.access_token}`,
         },
         body: JSON.stringify({
           max_count: 20,
@@ -47,7 +59,7 @@ export const tiktokImportTask = task({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${payload?.accessToken}`,
+            Authorization: `Bearer ${tokenData?.access_token}`,
           },
           body: JSON.stringify({
             max_count: 20,
@@ -63,12 +75,6 @@ export const tiktokImportTask = task({
     }
 
     const ids = videos.map((video: any) => video.id);
-
-    const provider = await prisma.provider.findUnique({
-      where: {
-        id: payload.providerId,
-      },
-    });
 
     // Batch trigger up to 500 videos at a time
     const batch = 500;
@@ -100,7 +106,6 @@ export const tiktokImportTask = task({
                 url,
               },
               user: payload.user,
-              accessToken: payload.accessToken,
             },
           };
         }),

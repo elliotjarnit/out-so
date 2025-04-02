@@ -10,6 +10,7 @@ export const youtubeVideoImportTask = task({
   retry: {
     maxAttempts: 3,
   },
+  maxDuration: 1200, // 20 minutes
   run: async (payload: {
     providerId: number;
     providerPicture: string;
@@ -23,7 +24,6 @@ export const youtubeVideoImportTask = task({
       url: string;
     };
     user: string;
-    accessToken: string;
   }) => {
     metadata.set("progress", 0);
     logger.info("Importing video " + payload.videoDetails.id);

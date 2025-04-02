@@ -40,8 +40,6 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const token = await getAccessToken(provider.id.toString());
-
   switch (provider.type) {
     case "YOUTUBE":
       return await tasks.trigger(
@@ -51,10 +49,13 @@ export default defineEventHandler(async (event) => {
           user: user?.id,
           providerId: provider.id,
           providerPicture: (provider?.data as PrismaJson)?.picture,
-          accessToken: token,
         },
         {
           tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.public.env}`],
+          queue: {
+            name: "import-tiktok-default",
+            concurrencyLimit: 1,
+          },
           concurrencyKey: user?.id.toString(),
         },
       );
@@ -65,10 +66,13 @@ export default defineEventHandler(async (event) => {
           user: user?.id,
           providerId: provider.id,
           providerPicture: (provider?.data as PrismaJson)?.picture,
-          accessToken: token,
         },
         {
           tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.public.env}`],
+          queue: {
+            name: "import-tiktok-default",
+            concurrencyLimit: 1,
+          },
           concurrencyKey: user?.id.toString(),
         },
       );
