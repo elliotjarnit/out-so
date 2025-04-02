@@ -91,8 +91,12 @@ h2,
 h3,
 h4,
 h5,
-h6 {
+h6,
+ul,
+ol,
+li {
   margin: 0;
+  padding: 0;
   font-family: "Inter", sans-serif;
   color: var(--text);
   box-sizing: border-box;
@@ -100,6 +104,7 @@ h6 {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  list-style-type: none;
 }
 
 :root {

@@ -89,78 +89,131 @@ onMounted(() => {
   </section>
   <section class="creating">
     <div class="container">
-      <div class="quote">
-        <p class="left">It's called,</p>
-        <IconCreating class="quote-text" />
-        <p class="right">leave the rest to us.</p>
-      </div>
-      <div class="buttons">
-        <button
-          :class="{ active: creatingButtons === 'connect' }"
-          @click="creatingButtons = 'connect'"
-        >
-          <IconConnect v-if="creatingButtons === 'connect'" class="icon" />
-          Connect
-        </button>
-        <button
-          :class="{ active: creatingButtons === 'select' }"
-          @click="creatingButtons = 'select'"
-        >
-          <IconSelect v-if="creatingButtons === 'select'" class="icon" />
-          Select
-        </button>
-        <button
-          :class="{ active: creatingButtons === 'upload' }"
-          @click="creatingButtons = 'upload'"
-        >
-          <IconUpload v-if="creatingButtons === 'upload'" class="icon" />
-          Upload
-        </button>
-      </div>
-      <div class="divider"></div>
-      <div class="description">
-        <h1>
-          <IconConnectHeader
-            v-if="creatingButtons === 'connect'"
-            class="icon"
-          />
-          <IconSelectHeader v-if="creatingButtons === 'select'" class="icon" />
-          <IconUploadHeader v-if="creatingButtons === 'upload'" class="icon" />
-          <span v-if="creatingButtons === 'connect'"
-            >Connect multiple channels</span
+      <div class="group">
+        <div class="quote">
+          <p class="left">It's called,</p>
+          <IconCreating class="quote-text" />
+          <p class="right">leave the rest to us.</p>
+        </div>
+        <div class="buttons">
+          <button
+            :class="{ active: creatingButtons === 'connect' }"
+            @click="creatingButtons = 'connect'"
           >
-          <span v-if="creatingButtons === 'select'">Select and schedule</span>
-          <span v-if="creatingButtons === 'upload'">Upload to the world</span>
-        </h1>
-        <p v-if="creatingButtons === 'connect'">
-          Select social media accounts to link with Out, then import videos to
-          reupload on other platforms.
-        </p>
-        <p v-if="creatingButtons === 'select'">
-          Choose videos to schedule and reupload onto your connected
-          social-media accounts.
-        </p>
-        <p v-if="creatingButtons === 'upload'">
-          Finalize and post your scheduled videos. Out will automatically upload
-          them at their specified times.
-        </p>
+            <IconConnect v-if="creatingButtons === 'connect'" class="icon" />
+            Connect
+          </button>
+          <button
+            :class="{ active: creatingButtons === 'select' }"
+            @click="creatingButtons = 'select'"
+          >
+            <IconSelect v-if="creatingButtons === 'select'" class="icon" />
+            Select
+          </button>
+          <button
+            :class="{ active: creatingButtons === 'upload' }"
+            @click="creatingButtons = 'upload'"
+          >
+            <IconUpload v-if="creatingButtons === 'upload'" class="icon" />
+            Upload
+          </button>
+        </div>
+        <div class="divider"></div>
+        <div class="description">
+          <h1>
+            <IconConnectHeader
+              v-if="creatingButtons === 'connect'"
+              class="icon"
+            />
+            <IconSelectHeader
+              v-if="creatingButtons === 'select'"
+              class="icon"
+            />
+            <IconUploadHeader
+              v-if="creatingButtons === 'upload'"
+              class="icon"
+            />
+            <span v-if="creatingButtons === 'connect'"
+              >Connect multiple channels</span
+            >
+            <span v-if="creatingButtons === 'select'">Select and schedule</span>
+            <span v-if="creatingButtons === 'upload'">Upload to the world</span>
+          </h1>
+          <p v-if="creatingButtons === 'connect'">
+            Select social media accounts to link with Out, then import videos to
+            reupload on other platforms.
+          </p>
+          <p v-if="creatingButtons === 'select'">
+            Choose videos to schedule and reupload onto your connected
+            social-media accounts.
+          </p>
+          <p v-if="creatingButtons === 'upload'">
+            Finalize and post your scheduled videos. Out will automatically
+            upload them at their specified times.
+          </p>
+        </div>
+      </div>
+      <img
+        v-if="creatingButtons === 'connect'"
+        class="display-image"
+        src="~/assets/landing/connectimage.png"
+      />
+      <img
+        v-if="creatingButtons === 'select'"
+        class="display-image"
+        src="~/assets/landing/selectimage.png"
+      />
+      <img
+        v-if="creatingButtons === 'upload'"
+        class="display-image"
+        src="~/assets/landing/uploadimage.png"
+      />
+    </div>
+  </section>
+  <section class="videos">
+    <div class="slider">
+      <div class="thumbnails">
+        <img id="vid1" src="~/assets/landing/Vid1.png" alt="" />
+        <img id="vid2" src="~/assets/landing/Vid2.png" alt="" />
+        <img id="vid3" src="~/assets/landing/Vid3.png" alt="" />
+        <img id="vid4" src="~/assets/landing/Vid4.png" alt="" />
+        <img id="vid5" src="~/assets/landing/Vid5.png" alt="" />
+        <img id="vid6" src="~/assets/landing/Vid6.png" alt="" />
+        <img id="vid7" src="~/assets/landing/Vid7.png" alt="" />
+        <img id="vid8" src="~/assets/landing/Vid8.png" alt="" />
+        <img id="vid9" src="~/assets/landing/Vid9.png" alt="" />
+        <img id="vid10" src="~/assets/landing/Vid10.png" alt="" />
+      </div>
+      <div class="title">
+        <span>A place for all creators.</span>
+      </div>
+      <div class="group">
+        <div class="bar"></div>
+        <ul class="list">
+          <li>
+            <span>Integrates with your favorite platforms:</span>
+          </li>
+          <li>
+            <span>YouTube</span>
+          </li>
+          <li>
+            <span>TikTok</span>
+          </li>
+          <li>
+            <span>Instagram (Coming Soon)</span>
+          </li>
+          <li>
+            <span>Twitter (Coming Soon)</span>
+          </li>
+          <li>
+            <span>& more!</span>
+          </li>
+        </ul>
       </div>
     </div>
-    <img
-      v-if="creatingButtons === 'connect'"
-      class="display-image"
-      src="~/assets/landing/connectimage.png"
-    />
-    <img
-      v-if="creatingButtons === 'select'"
-      class="display-image"
-      src="~/assets/landing/selectimage.png"
-    />
-    <img
-      v-if="creatingButtons === 'upload'"
-      class="display-image"
-      src="~/assets/landing/uploadimage.png"
-    />
+  </section>
+  <section class="trusted">
+
   </section>
 </template>
 
@@ -319,7 +372,8 @@ onMounted(() => {
     video {
       border-radius: 1.2rem;
       border: solid 2px var(--secondary);
-      height: 115%;
+      scale: 1.1;
+      transform: translateY(3rem);
     }
   }
 }
@@ -327,16 +381,23 @@ onMounted(() => {
 .creating {
   background-color: #f24b41;
   position: relative;
-  display: flex;
-  flex-direction: row;
   width: 100%;
   z-index: 1;
   padding-top: 10rem;
-  padding-left: 15rem;
-  padding-bottom: 15rem;
+  padding-bottom: 11.6rem;
+  display: flex;
 
   .container {
-    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: fit-content;
+    display: flex;
+    flex-wrap: row;
+
+    .group {
+      padding-right: 50rem;
+      padding-left: 4rem;
+    }
   }
 
   .quote {
@@ -442,9 +503,141 @@ onMounted(() => {
 
   .display-image {
     position: absolute;
-    right: 0;
-    bottom: 0;
-    object-fit: cover;
+    padding-left: 55rem;
+    z-index: -1;
   }
+}
+
+.videos {
+  position: relative;
+  display: flex;
+
+  .slider {
+    display: flex;
+    flex-direction: column;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 16rem;
+    padding-bottom: 22rem;
+
+    .thumbnails {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+
+      img {
+        position: absolute;
+        width: fit-content;
+        filter: blur(1px)
+      }
+
+      #vid1 {
+        transform: translateY(-18rem) translateX(-33rem);
+        z-index: 3;
+      }
+
+      #vid2 {
+        transform: translateY(-20rem) translateX(33rem);
+        z-index: 3;
+      }
+
+      #vid3 {
+        transform: translateY(1rem) translateX(8rem);
+        z-index: 4;
+      }
+
+      #vid4 {
+        transform: translateY(9rem) translateX(-43rem);
+        z-index: 4;
+      }
+
+      #vid5 {
+        transform: translateY(17rem) translateX(39rem);
+        z-index: 3;
+      }
+
+      #vid6 {
+        transform: translateY(20rem) translateX(-35.5rem);
+        z-index: 3;
+      }
+
+      #vid7 {
+        transform: translateY(34rem) translateX(12rem);
+        z-index: 2;
+      }
+
+      #vid8 {
+        transform: translateY(50rem) translateX(49rem);
+        z-index: 3;
+      }
+
+      #vid9 {
+        transform: translateY(59rem) translateX(8rem);
+        z-index: 1;
+      }
+
+      #vid10 {
+        transform: translateY(54rem) translateX(-30rem);
+        z-index: 1;
+      }
+    }
+
+    .title {
+      background-color: var(--opposite);
+      padding: 1.2rem 3rem;
+      border-radius: 0.8rem;
+      width: fit-content;
+      z-index: 5;
+
+      span {
+        color: var(--text2);
+        font-size: 4.5rem;
+        font-weight: 700;
+      }
+    }
+
+    .group {
+      display: flex;
+      flex-direction: row;
+      gap: 1rem;
+      padding-top: 1.5rem;
+      z-index: 5;
+    }
+
+    .bar {
+      height: 100%;
+      width: 1.5rem;
+      background-color: transparent;
+      border: 3px solid var(--opposite);
+      border-radius: 0.6rem;
+      margin-left: 2rem;
+      margin-right: 2rem;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      align-items: start;
+
+      li {
+        background-color: var(--opposite);
+        padding: 1.5rem 2.5rem;
+        border-radius: 0.8rem;
+        width: fit-content;
+
+        span {
+          color: var(--text2);
+          font-size: 2.3rem;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+}
+
+.trusted {
+  position: relative;
+  display: flex;
 }
 </style>
