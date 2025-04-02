@@ -158,6 +158,18 @@ export async function uploadImage(url: string, userId: string) {
   return json.link as string;
 }
 
+export function extractHashtags(description: string): string[] {
+  const hashtagRegex = /#([\w\u00C0-\u017F]+)/g;
+  const matches = description.match(hashtagRegex);
+  if (!matches) return [];
+  return matches.map(tag => tag.substring(1));
+}
+
+export function removeHashtags(description: string): string {
+  const hashtagRegex = /#[\w\u00C0-\u017F]+\s*/g; 
+  return description.replace(hashtagRegex, '').trim();
+}
+
 export async function refreshToken(
   type: "YOUTUBE" | "TIKTOK" | "INSTAGRAM",
   refreshToken: string,
