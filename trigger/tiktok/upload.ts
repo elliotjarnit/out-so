@@ -4,7 +4,7 @@ import { refreshToken, prisma } from "~/trigger/utils";
 export const tiktokUploadTask = task({
   id: "tiktok-upload",
   queue: {
-    concurrencyLimit: 10,
+    concurrencyLimit: 20,
   },
   retry: {
     maxAttempts: 0,

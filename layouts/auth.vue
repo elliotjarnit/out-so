@@ -11,6 +11,7 @@ const route = useRoute();
 const emailError = ref("");
 const passwordError = useState<string>("auth-password-error");
 const authClient = useAuth();
+const loading = ref(false);
 
 const dontRenavigate = ref(false);
 
@@ -36,62 +37,74 @@ async function continueAction() {
   emailError.value = "";
   passwordError.value = "";
   dontRenavigate.value = false;
+  loading.value = true;
 
-  if (route.path === "/get-started") {
-    navigatedTo.value = true;
-    let exists: boolean;
-    if (isEmail(emailState.value as string)) {
-      exists = await checkIfEmailExists(emailState.value as string);
-    } else {
-      exists = await checkIfUsernameExists(emailState.value as string);
-    }
-
-    if (exists) {
-      await router.push({
-        path: "/login",
-        query: {
-          animate: "true",
-        },
-      });
-    } else {
-      if (!isEmail(emailState.value as string)) {
-        usernameState.value = emailState.value as string;
-        emailState.value = "";
-        dontRenavigate.value = true;
+  try {
+    if (route.path === "/get-started") {
+      navigatedTo.value = true;
+      let exists: boolean;
+      if (isEmail(emailState.value as string)) {
+        exists = await checkIfEmailExists(emailState.value as string);
+      } else {
+        exists = await checkIfUsernameExists(emailState.value as string);
       }
 
-      await router.push({
-        path: "/register",
-        query: {
-          animate: "true",
-        },
-      });
-    }
-  } else {
-    let error;
-    if (route.path === "/login") {
-      if (isEmail(emailState.value as string)) {
-        error = await signIn({
-          email: emailState.value as string,
-          password: passwordState.value as string,
+      if (exists) {
+        await router.push({
+          path: "/login",
+          query: {
+            animate: "true",
+          },
         });
       } else {
-        error = await signIn({
-          username: emailState.value as string,
-          password: passwordState.value as string,
+        if (!isEmail(emailState.value as string)) {
+          usernameState.value = emailState.value as string;
+          emailState.value = "";
+          dontRenavigate.value = true;
+        }
+
+        await router.push({
+          path: "/register",
+          query: {
+            animate: "true",
+          },
         });
       }
-    } else if (route.path === "/register") {
-      error = await signUp({
-        email: emailState.value as string,
-        password: passwordState.value as string,
-        username: usernameState.value as string,
-      });
-    }
+    } else {
+      let error;
+      if (route.path === "/login") {
+        if (isEmail(emailState.value as string)) {
+          error = await signIn({
+            email: emailState.value as string,
+            password: passwordState.value as string,
+          });
+        } else {
+          error = await signIn({
+            username: emailState.value as string,
+            password: passwordState.value as string,
+          });
+        }
+      } else if (route.path === "/register") {
+        error = await signUp({
+          email: emailState.value as string,
+          password: passwordState.value as string,
+          username: usernameState.value as string,
+        });
+      }
 
-    if (error) {
-      passwordError.value = error?.error.message || "Error";
+      if (error) {
+        passwordError.value = error?.error?.message || "Error";
+      }
     }
+  } catch (e) {
+    console.error(e);
+    if (e instanceof Error) {
+      emailError.value = e.message;
+    } else {
+      emailError.value = "An error occurred";
+    }
+  } finally {
+    loading.value = false;
   }
 }
 
