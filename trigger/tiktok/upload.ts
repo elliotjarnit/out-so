@@ -15,8 +15,6 @@ export const tiktokUploadTask = task({
     user: string;
     videoInfo: {
       title: string;
-      description: string;
-      thumbnailURL: string;
       tags?: string[];
       privacy: PrivacyStatus;
       branding: Branding;
@@ -46,6 +44,17 @@ export const tiktokUploadTask = task({
     if (ctx.environment.type === "DEVELOPMENT") videoURL = `https://staging.videos.out.so/${payload.user}/${payload.videoId}.mp4`
     logger.info("Video URL is " + videoURL);
 
+    const hashtags: string[] = [];
+    for (const tag of payload.videoInfo.tags || []) {
+      if (tag.startsWith("#")) {
+        hashtags.push(tag);
+      } else {
+        hashtags.push(`#${tag}`);
+      }
+    }
+
+    const videoTitle = `${payload.videoInfo.title}${payload.videoInfo.tags ? ` ${payload.videoInfo.tags.join(" ")}` : ``}`;
+
     logger.info("Uploading video to TikTok");
     const videoInit = await fetch('https://open.tiktokapis.com/v2/post/publish/video/init/', {
       method: 'POST',
@@ -56,7 +65,7 @@ export const tiktokUploadTask = task({
       body: JSON.stringify({
         post_info: {
           privacy_level: payload.videoInfo.privacy === "PRIVATE" ? "SELF_ONLY" : payload.videoInfo.privacy === "PUBLIC" ? "PUBLIC_TO_EVERYONE" : "MUTUAL_FOLLOW_FRIENDS",
-          title: payload.videoInfo.title,
+          title: videoTitle,
           disable_duet: !payload.videoInfo.canDuet,
           disable_stitch: !payload.videoInfo.canStitch,
           disable_comment: !payload.videoInfo.canComment,

@@ -111,9 +111,7 @@ export const uploadTask = task({
                   videoId: videoId,
                   user: payload.user,
                   videoInfo: {
-                    title: video?.title || "New Video",
-                    description: video?.description || "Uploaded with Out",
-                    thumbnailURL: video?.thumbnail || "",
+                    title: video?.title ? video.title : video?.description || "Uploaded with Out",
                     tags: tags,
                     privacy: platformSpecific?.tiktok?.privacy.toUpperCase() || "PUBLIC",
                     branding: platformSpecific?.tiktok?.branding || "NONE",
