@@ -160,7 +160,7 @@ export const uploadTask = task({
             type: "TASK_FAILED",
             data: {
               type: "UPLOAD",
-              navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
+              navigateTo: `dashboard/tasks/${ctx.run.id.replace("run_", "")}`,
               from: fromProviders.map((fromProvider: any) => {
                 return {
                   id: fromProvider.id,
@@ -202,7 +202,7 @@ export const uploadTask = task({
           type: "TASK_COMPLETE",
           data: {
             type: "UPLOAD",
-            navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
+            navigateTo: `dashboard/tasks/${ctx.run.id.replace("run_", "")}`,
             from: fromProviders.map((fromProvider: any) => {
               return {
                 id: fromProvider.id,

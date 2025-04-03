@@ -214,7 +214,7 @@ export const youtubeImportTask = task({
               type: "TASK_FAILED",
               data: {
                 type: "IMPORT",
-                navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
+                navigateTo: `dashboard/tasks/${ctx.run.id.replace("run_", "")}`,
                 provider: {
                   id: provider?.id,
                   data: provider?.data,
@@ -248,7 +248,7 @@ export const youtubeImportTask = task({
           type: "TASK_COMPLETE",
           data: {
             type: "IMPORT",
-            navigateTo: `dashboard/tasks/${ctx.task.id.replace("run_", "")}`,
+            navigateTo: `dashboard/tasks/${ctx.run.id.replace("run_", "")}`,
             provider: {
               id: provider?.id,
               data: provider?.data,

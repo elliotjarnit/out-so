@@ -6,7 +6,7 @@ const props = defineProps<{
 const model = defineModel<Provider[] | null>();
 
 onMounted(() => {
-    if (!model.value) {
+    if (!model.value || model.value.length === 0) {
         model.value = props.providers;
     }
 });
