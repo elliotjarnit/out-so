@@ -111,7 +111,6 @@ async function startImport() {
         method: "POST",
         body: JSON.stringify({
           id: account,
-          videos: videosToImport.value || undefined,
           ids: videosToImport.value || undefined,
         }),
       });
@@ -180,15 +179,6 @@ async function next() {
 
   stage.value++;
 }
-
-const auth = useAuth();
-
-const { data: subscriptions } = await auth.subscription.list();
-
-const activeSubscription = computed(() => {
-  if (!subscriptions) return null;
-  return subscriptions.find(sub => sub.status === "active" || sub.status === "trialing");
-});
 
 const videosToImport = ref<string[]>([]);
 </script>

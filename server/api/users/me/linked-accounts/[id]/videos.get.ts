@@ -58,7 +58,9 @@ export default defineEventHandler(async (event) => {
                 ytVideosData.nextPageToken = nextPageData.nextPageToken;
             }
 
-            return ytVideosData.items.map((video: any) => ({
+            const filteredVideos = ytVideosData.items.filter((video: any) => video.status.privacyStatus === "public");
+
+            return filteredVideos.map((video: any) => ({
                 id: video.snippet.resourceId.videoId,
                 title: video.snippet.title,
                 providerPicture: (provider.data as any)?.picture,

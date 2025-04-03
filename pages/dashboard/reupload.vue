@@ -434,26 +434,24 @@ const videoCount = computed(() => {
       />
       <div class="reupload">
         <Card class="drag-drop">
-          <ClientOnly>
-            <VueDraggable
-              v-model="videosToReupload"
-              group="videos"
-              class="videos-draggable"
-              :sort="false"
-              :animation="150"
-              @end="dragEnd"
-              @add="dragAdd"
-            >
-              <VideoCard
-                v-for="video in videosToReupload"
-                :id="video.id"
-                :key="video.id"
-                :title="video.title"
-                :uploaded-to="video.uploadedTo"
-                dont-navigate
-              />
-            </VueDraggable>
-          </ClientOnly>
+          <VueDraggable
+            v-model="videosToReupload"
+            group="videos"
+            class="videos-draggable"
+            :sort="false"
+            :animation="150"
+            @end="dragEnd"
+            @add="dragAdd"
+          >
+            <VideoCard
+              v-for="video in videosToReupload"
+              :id="video.id"
+              :key="video.id"
+              :title="video.title"
+              :uploaded-to="video.uploadedTo"
+              dont-navigate
+            />
+          </VueDraggable>
           <div v-if="videosToReupload.length < 1" class="dashed">
             <span>Drag and Drop Videos</span>
           </div>

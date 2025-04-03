@@ -12,25 +12,25 @@ export async function getVideoCount(provider: any) {
         const videoPlaylistData: any = await videoPlaylistRes.json()
         const playlistId = videoPlaylistData?.items[0]?.contentDetails?.relatedPlaylists?.uploads
 
-        const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50`, {
+        const videosRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?fields=items(status(privacyStatus))&part=status&playlistId=${playlistId}&maxResults=50`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
         let videosData: any = await videosRes.json()
-        let videoCount = videosData.items.length
 
         while (videosData.nextPageToken) {
-          const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
+          const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?fields=items(status(privacyStatus))&part=status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
             headers: {
               Authorization: `Bearer ${token}`,
             },
           });
           videosData = await nextPageRes.json()
-          videoCount += videosData.items.length
         }
 
-        return videoCount
+        const publicVideos = videosData.items.filter((video: any) => video.status.privacyStatus === "public")
+
+        return publicVideos.length
       }
       case "TIKTOK": {
         const videosRes = await fetch(`https://open.tiktokapis.com/v2/user/info/?fields=video_count`, {

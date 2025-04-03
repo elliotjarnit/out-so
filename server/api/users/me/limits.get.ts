@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
         },
     });
 
-    const maxVideoCount = plan === 'free' ? 50 : 1000;
+    const maxVideoCount = plan === 'free' ? 50 : 20;
     const videosLeft = maxVideoCount - videoCount;
 
     return {

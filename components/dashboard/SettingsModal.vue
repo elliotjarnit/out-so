@@ -557,9 +557,7 @@ const activeSubscription = computed(() => {
             &#8226;Scan the QR code below
           </span>
           <div class="qr-code">
-            <ClientOnly>
-              <vue-qrcode :value="totpUrl" :options="{ width: 270 }" />
-            </ClientOnly>
+            <vue-qrcode :value="totpUrl" :options="{ width: 270 }" />
           </div>
           <span class="instructions">
             Then, enter the six-digit code from your authenticator app below.
@@ -811,8 +809,8 @@ const activeSubscription = computed(() => {
     }
 
     .session-icon {
-      width: 32px;
-      height: 32px;
+      width: 24px;
+      height: 24px;
     }
 
     .delete {

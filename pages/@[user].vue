@@ -6,6 +6,8 @@ definePageMeta({
   colorMode: "light",
 });
 
+await navigateTo("/dashboard");
+
 const target = ref<HTMLElement>();
 const side = ref<"front" | "back">("front");
 

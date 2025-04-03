@@ -14,6 +14,8 @@ const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
   },
 );
 
+const { data: limits } = await useFetch("/api/users/me/limits");
+
 onMounted(() => {
   window.addEventListener("message", (event) => {
     console.log(event);
@@ -78,8 +80,27 @@ function getAccountsForPlatform(platform: string) {
 }
 
 async function next() {
+  if (stage.value === 2) {
+    const totalVideoCount = selectedAccounts.value?.reduce(
+      (acc: number, account: any) => acc + account.data.videoCount,
+      0,
+    ) || 0;
+
+    if (totalVideoCount > (limits.value?.videosLeft || 50)) {
+      stage.value = 4;
+      return;
+    }
+  }
+
+  if (stage.value === 4) {
+    stage.value = 3;
+    return;
+  }
+
   stage.value++;
 }
+
+const videosToImport = ref<string[]>([]);
 
 async function startImport() {
   const imports = selectedAccounts.value?.map(
@@ -96,6 +117,7 @@ async function startImport() {
         method: "POST",
         body: JSON.stringify({
           id: account,
+          ids: videosToImport.value || undefined,
         }),
       });
       tasks.push(importTask);
@@ -114,7 +136,7 @@ async function startImport() {
 </script>
 
 <template>
-  <UIModal v-model="model">
+  <UIModal v-model="model" @close="stage = 1">
     <div class="import-modal">
       <div class="top">
         <div class="left">
@@ -125,7 +147,7 @@ async function startImport() {
           <div class="stage-display">
             <span v-if="stage === 1" class="stage cur">1</span>
             <span v-else class="stage"></span>
-            <span v-if="stage === 2" class="stage cur">2</span>
+            <span v-if="stage === 2 || stage === 4" class="stage cur">2</span>
             <span v-else class="stage"></span>
             <span v-if="stage === 3" class="stage cur">3</span>
             <span v-else class="stage"></span>
@@ -134,6 +156,7 @@ async function startImport() {
         <div class="right">
           <UIButton v-if="stage === 1" pill color="dark" :disabled="!accounts?.length" @click="next">Next</UIButton>
           <UIButton v-if="stage === 2" pill color="dark" :disabled="!selectedAccounts?.length" @click="next">Next</UIButton>
+          <UIButton v-if="stage === 4" pill color="dark" :disabled="!videosToImport?.length" @click="next">Next</UIButton>
         </div>
       </div>
       <div v-if="stage === 1" class="stage-1">
@@ -200,7 +223,18 @@ async function startImport() {
         </template>
       </div>
       <div v-else-if="stage === 3" class="stage-3">
-        <ImportContentVisual :accounts="selectedAccounts" />
+        <ImportContentVisual 
+          :accounts="selectedAccounts"
+          :videoCount="videosToImport.length ? videosToImport.length : undefined"
+         />
+      </div>
+      <div v-else-if="stage === 4" class="stage-4">
+        <VideoImportSelector
+          v-if="selectedAccounts?.length"
+          :accounts="selectedAccounts"
+          :limit="limits?.videosLeft || 50"
+          v-model="videosToImport"
+        />
       </div>
       <div class="bottom">
         <span v-if="stage === 1" class="disclaimer">
@@ -211,6 +245,9 @@ async function startImport() {
         </span>
         <div v-if="stage === 3">
           <UIButton color="dark" @click="startImport">Start Import</UIButton>
+        </div>
+        <div v-if="stage === 4" class="disclaimer">
+          Your selected accounts total to over {{ limits?.maxVideoCount || 50 }} videos. You currently have <strong>{{ (limits?.videosLeft || 50) - videosToImport.length }}</strong> remaining imports.
         </div>
       </div>
     </div>
@@ -331,6 +368,12 @@ async function startImport() {
   .import-visual {
     height: 100%;
   }
+}
+
+.stage-4 {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
 }
 
 .platform-column {

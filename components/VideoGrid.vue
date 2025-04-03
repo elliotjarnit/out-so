@@ -23,33 +23,31 @@ onMounted(() => {
     <p>No videos found :(</p>
   </Card>
   <Card v-else-if="dragDrop && selectable" class="videos-draggable">
-    <ClientOnly>
-      <VueDraggable
-        id="videos-grid"
-        v-model="model"
-        class="draggable"
-        :group="{ name: 'videos', pull: 'clone', put: false }"
-        :sort="false"
-        :animation="150"
+    <VueDraggable
+      id="videos-grid"
+      v-model="model"
+      class="draggable"
+      :group="{ name: 'videos', pull: 'clone', put: false }"
+      :sort="false"
+      :animation="150"
+    >
+      <UISelect
+        v-for="video in model"
+        :key="video.id"
+        v-model="video[selectedProp || 'selected']"
+        blank
+        circle-position="top-right"
+        :disabled="disabled || video.disabled"
       >
-        <UISelect
-          v-for="video in model"
-          :key="video.id"
-          v-model="video[selectedProp || 'selected']"
-          blank
-          circle-position="top-right"
-          :disabled="disabled || video.disabled"
-        >
-          <VideoCard
-            :id="video.id"
-            :title="video.title"
-            :uploaded-to="video.uploadedTo"
-            dont-navigate
-            style="width: 100%"
-          />
-        </UISelect>
-      </VueDraggable>
-    </ClientOnly>
+        <VideoCard
+          :id="video.id"
+          :title="video.title"
+          :uploaded-to="video.uploadedTo"
+          dont-navigate
+          style="width: 100%"
+        />
+      </UISelect>
+    </VueDraggable>
   </Card>
   <Card v-else-if="dragDrop" class="videos-draggable">
     <VueDraggable

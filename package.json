@@ -48,7 +48,7 @@
     "luxon": "^3.5.0",
     "my-ua-parser": "^2.0.4",
     "node-fetch": "^3.3.2",
-    "nuxt": "^3.15.0",
+    "nuxt": "^3.16.2",
     "qrcode": "1",
     "redis": "^4.7.0",
     "stripe": "^17.7.0",

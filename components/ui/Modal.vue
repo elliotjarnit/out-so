@@ -16,6 +16,16 @@ function closeIfBackground(e: MouseEvent) {
     model.value = false;
   }
 }
+
+const emit = defineEmits(['open', 'close']);
+
+watch(model, (newValue) => {
+  if (newValue) {
+    emit('open');
+  } else {
+    emit('close');
+  }
+});
 </script>
 
 <template>

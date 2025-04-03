@@ -95,7 +95,7 @@ export const uploadTask = task({
                     title: video?.title || "New Video",
                     description: video?.description || "Uploaded with Out",
                     thumbnailURL: video?.thumbnail || "",
-                    tags: tags,
+                    tags: tags || [],
                   },
                 },
                 options: {
@@ -112,7 +112,7 @@ export const uploadTask = task({
                   user: payload.user,
                   videoInfo: {
                     title: video?.title ? video.title : video?.description || "Uploaded with Out",
-                    tags: tags,
+                    tags: tags || [],
                     privacy: platformSpecific?.tiktok?.privacy.toUpperCase() || "PUBLIC",
                     branding: platformSpecific?.tiktok?.branding || "NONE",
                     canComment: platformSpecific?.tiktok?.canComment || true,
