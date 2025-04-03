@@ -18,6 +18,18 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  const plan = await getUserPlan(event);
+  const maxVideoCount = plan === "free" ? 50 : 1000;
+  const videoCount = await prisma.video.count({
+    where: {
+      userId: user?.id,
+      blobLocation: {
+        not: null,
+      },
+    },
+  });
+  const videosLeft = maxVideoCount - videoCount;
+
   const providerQuery = await prisma.provider.findMany({
     where: {
       id: body.id,
@@ -49,6 +61,8 @@ export default defineEventHandler(async (event) => {
           user: user?.id,
           providerId: provider.id,
           providerPicture: (provider?.data as PrismaJson)?.picture,
+          videoLimit: videosLeft,
+          ids: body?.ids,
         },
         {
           tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.public.env}`],
@@ -66,6 +80,8 @@ export default defineEventHandler(async (event) => {
           user: user?.id,
           providerId: provider.id,
           providerPicture: (provider?.data as PrismaJson)?.picture,
+          videoLimit: videosLeft,
+          ids: body?.ids,
         },
         {
           tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.public.env}`],

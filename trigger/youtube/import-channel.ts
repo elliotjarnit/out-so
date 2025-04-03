@@ -17,8 +17,18 @@ export const youtubeImportTask = task({
     providerPicture: string;
     youtubeChannelId: string;
     user: string;
+    videoLimit: number;
+    ids?: string[];
   }, { ctx }) => {
     metadata.set("progress", 0);
+
+    if (payload.videoLimit < 1) {
+      throw new Error("Video limit cannot be less than 1");
+    }
+
+    if (payload.videoLimit > 1000) {
+      throw new Error("Video limit cannot be more than 1000");
+    }
 
     const provider = await prisma.provider.findUnique({
       where: {
@@ -108,6 +118,19 @@ export const youtubeImportTask = task({
         videosData.items.splice(i, 1);
         i--;
       }
+    }
+
+    if (payload.ids) {
+      videosData.items = videosData.items.filter((video: any) =>
+        payload.ids?.includes(video.snippet.resourceId.videoId),
+      );
+      shortIds = shortIds.filter((video: any) =>
+        payload.ids?.includes(video),
+      );
+    }
+
+    if (videosData.items.length > payload.videoLimit) {
+      videosData.items = videosData.items.slice(0, payload.videoLimit);
     }
 
     const ids = videosData.items.map(

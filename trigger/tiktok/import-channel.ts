@@ -15,9 +15,19 @@ export const tiktokImportTask = task({
     providerId: number;
     providerPicture: string;
     user: string;
+    videoLimit: number;
+    ids?: string[];
   }, { ctx }) => {
     metadata.set("progress", 0);
     logger.info("Importing TikTok channel");
+
+    if (payload.videoLimit < 1) {
+      throw new Error("Video limit cannot be less than 1");
+    }
+
+    if (payload.videoLimit > 1000) {
+      throw new Error("Video limit cannot be more than 1000");
+    }
 
     const provider = await prisma.provider.findUnique({
       where: {
@@ -49,7 +59,7 @@ export const tiktokImportTask = task({
     const videosData: any = await videosReq.json();
     logger.info("Video details fetched", videosData);
 
-    const videos = videosData.data.videos;
+    let videos = videosData.data.videos;
     logger.info("Fetched " + videos.length + " videos");
 
     while (videosData.data.has_more) {
@@ -72,6 +82,14 @@ export const tiktokImportTask = task({
       videos.push(...nextVideosData.data.videos);
       videosData.data = nextVideosData.data;
       logger.info("Fetched " + videos.length + " videos");
+    }
+
+    if (payload.ids) {
+      videos = videos.filter((video: any) => payload.ids?.includes(video.id));
+    }
+
+    if (videos.length > payload.videoLimit) {
+      videos = videos.slice(0, payload.videoLimit);
     }
 
     const ids = videos.map((video: any) => video.id);

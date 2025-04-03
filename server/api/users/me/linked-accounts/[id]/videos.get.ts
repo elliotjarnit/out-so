@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
             const ytVideosData: any = await videosRes.json();
 
             while (ytVideosData.nextPageToken) {
-                const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`, {
+                const nextPageRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId),title,thumbnails),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${ytVideosData.nextPageToken}`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
