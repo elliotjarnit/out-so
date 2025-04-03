@@ -2,7 +2,7 @@
 const model = defineModel<boolean>();
 const stage = ref(1);
 
-const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
+const { data: accounts } = await useLazyFetch<(Provider & { import?: boolean })[]>(
   "/api/users/me/linked-accounts?videoCount=true",
   {
     transform: (data) => {

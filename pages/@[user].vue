@@ -63,8 +63,8 @@ const router = useRouter();
 
 const user = (route.params.user as string).replace("@", "");
 
-const { data: userData, error } = await useFetch<any>(`/api/users/${user}`);
-const { data: accountsData } = await useFetch<any>(
+const { data: userData, error } = await useLazyFetch<any>(`/api/users/${user}`);
+const { data: accountsData } = await useLazyFetch<any>(
   `/api/users/${user}/linked-accounts`,
 );
 

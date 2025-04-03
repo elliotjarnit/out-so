@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon';
 
-const { data: notifications, refresh } = await useFetch('/api/users/me/notifications');
+const { data: notifications, refresh } = await useLazyFetch('/api/users/me/notifications');
 
 const filter = ref<'all' | 'unread'>('all');
 

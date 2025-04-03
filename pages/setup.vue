@@ -13,7 +13,7 @@ const importLoading = ref(false);
 
 const authClient = useAuth();
 
-const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
+const { data: accounts } = await useLazyFetch<(Provider & { import?: boolean })[]>(
   "/api/users/me/linked-accounts?videoCount=true",
   {
     transform: (data) => {
