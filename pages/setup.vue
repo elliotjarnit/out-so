@@ -26,7 +26,16 @@ const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
 );
 let popup: Window | null = null;
 
-const { data: limits } = await useFetch("/api/users/me/limits");
+const nuxtApp = useNuxtApp();
+
+const { data: limits } = await useLazyFetch<any>(
+  "/api/users/me/limits",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
 
 onMounted(() => {
   window.addEventListener("message", (event) => {
@@ -349,7 +358,7 @@ const videosToImport = ref<string[]>([]);
           </div>
           <div class="instructions">
             <span>
-              We noticed you’re trying to import over {{ limits?.maxVideoCount }} videos from your selected accounts. Go back, or select specific videos to import.   
+              We noticed you’re trying to import over {{ limits?.maxVideoCount }} videos from your selected accounts. Go back, or select specific videos to import.
             </span>
           </div>
         </div>

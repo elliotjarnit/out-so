@@ -6,7 +6,12 @@ const props = defineProps<{
 
 <template>
   <div class="card" :class="{noOverflow: !allowOverflow}">
-    <slot />
+    <div class="card-content">
+      <slot />
+    </div>
+    <div class="overlay">
+      <slot name="overlay" />
+    </div>
   </div>
 </template>
 
@@ -14,14 +19,33 @@ const props = defineProps<{
 .card {
   background-color: var(--primary);
   border: 2px solid var(--border);
-  padding: 1rem;
   border-radius: 15px;
-  position: relative;
   width: 100%;
-  height:fit-content;
+  height: 100%;
+  position: relative;
+  padding: 16px;
 
   &.noOverflow {
     overflow: hidden;
+  }
+
+  .card-content {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
   }
 }
 </style>

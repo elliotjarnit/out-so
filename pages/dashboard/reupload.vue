@@ -351,7 +351,7 @@ function populateSettings() {
         canStitch: false,
         organicBranding: false,
         brandedContent: false,
-        privacy: undefined,
+        privacy: "PUBLIC",
       };
     }
   }
@@ -461,26 +461,28 @@ const videoCount = computed(() => {
           <IconArrowRightDark class="dark-logo" />
         </div>
         <div class="upload-to">
-          <Card class="providers">
-            <UISelect
-              v-for="account in accounts"
-              :key="account.id"
-              v-model="account.selected"
-              class="provider"
-              :blank="true"
-              circle-size="16"
-            >
-              <div class="import-select">
-                <PlatformCircle
-                  :type="account.type"
-                  :picture="account.data?.picture"
-                  size="33"
-                />
-                <div class="connect-info">
-                  <span>{{ account.data?.name }}</span>
+          <Card>
+            <div class="providers">
+              <UISelect
+                v-for="account in accounts"
+                :key="account.id"
+                v-model="account.selected"
+                class="provider"
+                :blank="true"
+                circle-size="16"
+              >
+                <div class="import-select">
+                  <PlatformCircle
+                    :type="account.type"
+                    :picture="account.data?.picture"
+                    size="33"
+                  />
+                  <div class="connect-info">
+                    <span>{{ account.data?.name }}</span>
+                  </div>
                 </div>
-              </div>
-            </UISelect>
+              </UISelect>
+            </div>
           </Card>
           <div class="actions">
             <SelectedAccountsDisplay
@@ -551,56 +553,58 @@ const videoCount = computed(() => {
             >Upload Times for
             {{ dateDetailsPage?.toFormat("LL/dd/yyyy") }}</span
           >
-          <Card class="details">
-            <div class="video-preview">
-              <img
-                :src="
-                  getVideosFromDate(dateDetailsPage).find(
-                    (video) => video.id === selectedVideoId,
-                  )?.thumbnail
-                "
-                alt="Video Thumbnail"
-              />
-            </div>
-            <div class="videos">
-              <div
-                v-for="video in getVideosFromDate(dateDetailsPage)"
-                :key="video.id"
-                class="video"
-                :class="{ selected: selectedVideoId === video.id }"
-                @click="selectedVideoId = video.id"
-              >
-                <div class="video-details">
-                  <span class="video-title">{{ video.title }}</span>
-                  <span class="video-subtitle"
-                    >Scheduled for
-                    {{ dateDetailsPage?.toFormat("LL/dd/yyyy") }}</span
-                  >
-                  <span class="video-subtitle"
-                    >At {{ videoTimes[video.id]?.toFormat("hh:mm a") }}</span
-                  >
-                </div>
-                <div class="time-display">
-                  <TimeDisplayClock
-                    v-model="videoTimes[video.id]"
-                    :size="100"
-                    @click="
-                      () => {
-                        timeSelectionDialogueOpen = true;
-                        timeSelectionDialogueVideoId = video.id;
-                      }
-                    "
-                  />
+          <Card>
+            <div class="details">
+              <div class="video-preview">
+                <img
+                  :src="
+                    getVideosFromDate(dateDetailsPage).find(
+                      (video) => video.id === selectedVideoId,
+                    )?.thumbnail
+                  "
+                  alt="Video Thumbnail"
+                />
+              </div>
+              <div class="videos">
+                <div
+                  v-for="video in getVideosFromDate(dateDetailsPage)"
+                  :key="video.id"
+                  class="video"
+                  :class="{ selected: selectedVideoId === video.id }"
+                  @click="selectedVideoId = video.id"
+                >
+                  <div class="video-details">
+                    <span class="video-title">{{ video.title }}</span>
+                    <span class="video-subtitle"
+                      >Scheduled for
+                      {{ dateDetailsPage?.toFormat("LL/dd/yyyy") }}</span
+                    >
+                    <span class="video-subtitle"
+                      >At {{ videoTimes[video.id]?.toFormat("hh:mm a") }}</span
+                    >
+                  </div>
+                  <div class="time-display">
+                    <TimeDisplayClock
+                      v-model="videoTimes[video.id]"
+                      :size="100"
+                      @click="
+                        () => {
+                          timeSelectionDialogueOpen = true;
+                          timeSelectionDialogueVideoId = video.id;
+                        }
+                      "
+                    />
+                  </div>
                 </div>
               </div>
+              <UIModal v-model="timeSelectionDialogueOpen">
+                <TimePicker
+                  v-model="videoTimes[timeSelectionDialogueVideoId]"
+                  :oldest-date="DateTime.now().plus({ minutes: 15 })"
+                  @close="timeSelectionDialogueOpen = false"
+                />
+              </UIModal>
             </div>
-            <UIModal v-model="timeSelectionDialogueOpen">
-              <TimePicker
-                v-model="videoTimes[timeSelectionDialogueVideoId]"
-                :oldest-date="DateTime.now().plus({ minutes: 15 })"
-                @close="timeSelectionDialogueOpen = false"
-              />
-            </UIModal>
           </Card>
         </div>
         <div class="more-details">
@@ -632,7 +636,7 @@ const videoCount = computed(() => {
             </div>
             <div v-else-if="detailTab === 'tiktok'" class="tiktok-tab">
               <div class="settings">
-                <div class="setting-cont">
+                <!-- <div class="setting-cont">
                   <UISelectDropdown
                     :options="[
                       {
@@ -663,7 +667,7 @@ const videoCount = computed(() => {
                       use this feature.
                     </span>
                   </div>
-                </div>
+                </div> -->
                 <div class="setting-cont">
                   <span class="setting-title">Allow users to</span>
                   <div class="radio-options">
@@ -805,7 +809,7 @@ const videoCount = computed(() => {
               </div>
             </div>
             <div class="actions">
-              <span
+              <!-- <span
                 class="setting-desc"
                 v-if="tiktokSettings[selectedVideoId].brandedContent"
               >
@@ -823,7 +827,7 @@ const videoCount = computed(() => {
                 >
                   Music Usage Confirmation </a
                 >.
-              </span>
+              </span> -->
               <UIButton
                 color="dark"
                 :disabled="
@@ -959,7 +963,6 @@ const videoCount = computed(() => {
   gap: 1rem;
   overflow: visible;
   position: relative;
-  height: fit-content;
   min-height: calc(100% - 85px) !important;
 
   .video-grid {
@@ -969,9 +972,10 @@ const videoCount = computed(() => {
   .reupload {
     display: flex;
     width: 100%;
+    height: 250px;
 
     .drag-drop {
-      height: 15rem;
+      height: 250px;
       flex-basis: 45%;
       position: relative;
       padding: 2rem;
@@ -1042,10 +1046,13 @@ const videoCount = computed(() => {
 
     .upload-to {
       flex-basis: 45%;
-
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 8px;
+
+      .card {
+        height: 100%;
+      }
 
       .providers {
         width: 100%;
@@ -1081,7 +1088,7 @@ const videoCount = computed(() => {
 
     .reupload {
       gap: 1rem;
-      height: 30rem;
+      height: 250px;
 
       .drag-drop {
         flex-basis: 50%;
@@ -1194,7 +1201,6 @@ const videoCount = computed(() => {
         display: grid;
         grid-template-columns: 3fr 4fr;
         gap: 2rem;
-        padding: 1.5rem;
         height: 100%;
 
         .video-preview {

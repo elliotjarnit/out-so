@@ -3,9 +3,5 @@ const filteredVideos = useState("filteredVideos", () => ([]));
 </script>
 
 <template>
-  <VideoGrid v-model="filteredVideos" />
+  <VideoGrid v-model="filteredVideos" video-limit />
 </template>
-
-<style scoped lang="scss">
-
-</style>
