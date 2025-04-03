@@ -71,7 +71,7 @@ watchEffect(() => {
                             />
                             <SelectedAccountsDisplay 
                                 v-else-if="(notification.data as any)?.type === 'UPLOAD'" 
-                                :accounts="(notification.data as any)?.fromProviders"
+                                :accounts="(notification.data as any)?.from"
                                 platform-type
                                 no-label
                                 size="small"
@@ -84,7 +84,7 @@ watchEffect(() => {
                             </template>
                             <SelectedAccountsDisplay 
                                 v-else-if="(notification.data as any)?.type === 'UPLOAD'" 
-                                :accounts="(notification.data as any)?.toProviders"
+                                :accounts="(notification.data as any)?.to"
                                 platform-type
                                 no-label
                                 size="small"
