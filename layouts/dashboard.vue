@@ -35,7 +35,7 @@ const { data: notificationCount, refresh } = await useLazyFetch('/api/users/me/n
           />
           <span class="username">{{ session?.user.username ?? "User" }}</span>
         </div>
-        <DashboardNotificationsDropdown @open="refresh">
+        <DashboardNotificationsDropdown @close="refresh">
         <div class="notification-bell">
           <Icon id="notification-link" name="iconoir:bell" />
           <div class="notification-count" v-if="notificationCount || 0 > 0">
