@@ -14,6 +14,17 @@ const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
   },
 );
 
+const nuxtApp = useNuxtApp();
+
+const { data: limits } = await useLazyFetch<any>(
+  "/api/users/me/limits",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
+
 onMounted(() => {
   window.addEventListener("message", (event) => {
     console.log(event);
@@ -111,6 +122,14 @@ async function startImport() {
     await navigateTo(`/dashboard/tasks/${tasks[0].id.replace('run_', '')}`);
   }
 }
+
+const fillPercentage = computed(() => {
+  if (limits.value?.maxAccountCount) {
+    const percentage = ((accounts.value?.length || 0) / limits.value.maxAccountCount) * 100;
+    return percentage > 0 ? `${percentage}%` : "0%";
+  }
+  return "0%";
+});
 </script>
 
 <template>
@@ -141,7 +160,7 @@ async function startImport() {
           v-for="platform in platforms"
           :key="platform.name"
           class="connect-button"
-          :class="{ disabled: platform.disabled }"
+          :class="{ disabled: platform.disabled || (limits.maxAccountCount && (accounts?.length || 0 >= limits.maxAccountCount)) }"
           @click="connect(platform)"
         >
           <span>Connect {{ platform.name }}</span>
@@ -203,6 +222,16 @@ async function startImport() {
         <ImportContentVisual :accounts="selectedAccounts" />
       </div>
       <div class="bottom">
+        <div v-if="stage === 1 && limits?.maxAccountCount" class="limits">
+          <div class="video-count">
+            <div class="fill" :style="{ width: fillPercentage }"></div>
+            <div class="video-count-content">
+              <span class="video-count-text">
+                {{ accounts?.length || 0 }}/{{ limits?.maxAccountCount }} Accounts
+              </span>
+            </div>
+          </div>
+        </div>
         <span v-if="stage === 1" class="disclaimer">
           Select and connect accounts you want to link to your Out account.
         </span>
@@ -263,11 +292,45 @@ async function startImport() {
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-direction: column;
+    gap: 32px;
 
     .disclaimer {
       font-weight: 300;
       font-size: 0.7rem;
       color: var(--text);
+    }
+
+    .video-count {
+      padding: 4px 8px;
+      border: 2px solid var(--opposite);
+      background-color: var(--opposite2);
+      border-radius: 6px;
+      position: relative;
+
+      .video-count-content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 2;
+        position: relative;
+        .video-count-text {
+          font-size: 0.75rem;
+          font-weight: 500;
+          color: var(--text2);
+        }
+      }
+
+      .fill {
+        height: 100%;
+        background-color: var(--opposite);
+        transition: width 0.3s ease;
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-radius: 6px;
+        z-index: 1;
+      }
     }
   }
 }

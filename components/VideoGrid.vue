@@ -18,7 +18,16 @@ onMounted(() => {
   }
 });
 
-const { data: limits } = useFetch('/api/users/me/limits')
+const nuxtApp = useNuxtApp();
+
+const { data: limits } = await useLazyFetch<any>(
+  "/api/users/me/limits",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
 
 const fillPercentage = computed(() => {
   if (limits.value?.videosLeft) {
@@ -66,9 +75,11 @@ const fillPercentage = computed(() => {
     <template #overlay>
       <div v-if="videoLimit" class="video-count">
         <div class="fill" :style="{ width: fillPercentage }"></div>
-        <span class="video-count-text">
-          {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
-        </span>
+        <div class="video-count-content">
+          <span class="video-count-text">
+            {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+          </span>
+        </div>
       </div>
     </template>
   </Card>
@@ -97,9 +108,11 @@ const fillPercentage = computed(() => {
     <template #overlay>
       <div v-if="videoLimit" class="video-count">
         <div class="fill" :style="{ width: fillPercentage }"></div>
-        <span class="video-count-text">
-          {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
-        </span>
+        <div class="video-count-content">
+          <span class="video-count-text">
+            {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+          </span>
+        </div>
       </div>
     </template>
   </Card>
@@ -126,9 +139,11 @@ const fillPercentage = computed(() => {
     <template #overlay>
       <div v-if="videoLimit" class="video-count">
         <div class="fill" :style="{ width: fillPercentage }"></div>
-        <span class="video-count-text">
-          {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
-        </span>
+        <div class="video-count-content">
+          <span class="video-count-text">
+            {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+          </span>
+        </div>
       </div>
     </template>
   </Card>
@@ -148,9 +163,11 @@ const fillPercentage = computed(() => {
     <template #overlay>
       <div v-if="videoLimit" class="video-count">
         <div class="fill" :style="{ width: fillPercentage }"></div>
-        <span class="video-count-text">
-          {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
-        </span>
+        <div class="video-count-content">
+          <span class="video-count-text">
+            {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+          </span>
+        </div>
       </div>
     </template>
   </Card>
@@ -208,9 +225,17 @@ const fillPercentage = computed(() => {
   background-color: var(--opposite2);
   border-radius: 6px;
 
-  .video-count-text {
-    font-size: 0.8rem;
-    color: var(--text2);
+  .video-count-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+    .video-count-text {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text2);
+    }
   }
 
   .fill {
@@ -221,6 +246,7 @@ const fillPercentage = computed(() => {
     top: 0;
     left: 0;
     border-radius: 6px;
+    z-index: 1;
   }
 }
 </style>
