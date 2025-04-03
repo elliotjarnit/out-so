@@ -3,22 +3,27 @@ const props = defineProps<{
     providers: Provider[];
 }>();
 
-const model = defineModel<Provider[]>({
-    default: [],
-});
+const model = defineModel<Provider[] | null>();
 
 onMounted(() => {
-    model.value = props.providers;
+    if (!model.value) {
+        model.value = props.providers;
+    }
 });
 
 const open = ref(false);
 
 function providerSelected(id: number) {
+    if (!model.value) return false;
     return model.value.some((provider) => provider.id === id);
 }
 
 function selectProvider(provider: Provider) {
+    if (!model.value) model.value = [];
     if (providerSelected(provider.id)) {
+        if (model.value.length === 1) {
+            return;
+        }
         model.value = model.value.filter((p) => p.id !== provider.id);
     } else {
         model.value.push(provider);

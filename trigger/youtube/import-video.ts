@@ -33,6 +33,14 @@ export const youtubeVideoImportTask = task({
 
     try {
       metadata.set("stage", 0);
+      logger.info("Downloading video");
+      const video = await getVideo(url);
+      if (!video) {
+        throw new Error("Failed to download video");
+      }
+      logger.info("Video downloaded successfully");
+
+      metadata.set("stage", 1);
       logger.info("Creating video in database");
       const videoDB = await prisma.video.create({
         data: {
@@ -64,17 +72,8 @@ export const youtubeVideoImportTask = task({
       });
       logger.info("Video created in database", parse(videoDB));
       metadata.set("videoId", videoDB.id);
-      metadata.set("stage", 1);
-
-      logger.info("Downloading video");
-      const video = await getVideo(url, tokenData?.access_token || '');
-      if (!video) {
-        throw new Error("Failed to download video");
-      }
-      logger.info("Video downloaded successfully");
-
       metadata.set("stage", 2);
-
+      
       logger.info("Uploading blob to video storage");
       const blobLocation = `${payload.user}/${videoDB.id}.mp4`;
       try {
@@ -114,7 +113,7 @@ export const youtubeVideoImportTask = task({
       logger.error("Failed to import video. Reverting...");
       const stage = metadata.get("stage") as number;
       const videoId = metadata.get("videoId") as number;
-      if (stage > 0) {
+      if (stage > 1) {
         await prisma.video.delete({
           where: {
             id: videoId,

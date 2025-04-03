@@ -26,9 +26,29 @@ export const tiktokVideoImportTask = task({
     metadata.set("progress", 0);
     logger.info("Importing video " + payload.videoDetails.id);
 
+    logger.info("Downloading video");
+    const video = await getVideo(payload.videoDetails.url);
+    if (!video) {
+      throw new Error("Failed to download video");
+    }
+    logger.info("Video downloaded");
+
+    logger.info("Uploading thumbnail");
     const thumbnail = await uploadImage(payload.videoDetails.thumbnail, payload.user);
+    if (!thumbnail) {
+      logger.error("Failed to upload thumbnail");
+    } else {
+      logger.info("Thumbnail uploaded", {
+        thumbnail,
+      });
+    }
+
+    logger.info("Extracting hashtags");
     const description = removeHashtags(payload.videoDetails.description);
     const tags = extractHashtags(payload.videoDetails.description);
+    logger.info("Extracted hashtags", {
+      tags,
+    });
 
     logger.info("Creating video in database");
     const videoDB = await prisma.video.create({
@@ -60,10 +80,6 @@ export const tiktokVideoImportTask = task({
       }
     });
     logger.info("Video created in database", videoDB);
-
-    logger.info("Downloading video");
-    const video = await getVideo(payload.videoDetails.url, '');
-    logger.info("Video downloaded");
 
     logger.info("Uploading blob to video storage");
     const blobLocation = `${payload.user}/${videoDB.id}.mp4`;

@@ -1,18 +1,17 @@
 import type { Prisma } from "@prisma/client";
 import { PrismaClient } from "@prisma/client";
 import { S3Client } from "@aws-sdk/client-s3";
-import ytdl from '@distube/ytdl-core';
 import { HttpsProxyAgent } from "https-proxy-agent";
 import fetch from "node-fetch";
 import type { Readable } from "node:stream";
-
-let ytdlProxyAgent: ytdl.Agent | undefined;
-if (process.env.PROXY_ENDPOINT) ytdlProxyAgent = ytdl.createProxyAgent({uri: process.env.PROXY_ENDPOINT ?? ""})
+import { JSDOM } from "jsdom";
+import { logger } from "better-auth";
+import * as tiktok from '@tobyg74/tiktok-api-dl';
 
 let proxyAgent: HttpsProxyAgent<any> | undefined;
 if (process.env.PROXY_ENDPOINT) proxyAgent = new HttpsProxyAgent(process.env.PROXY_ENDPOINT ?? "");
 
-const headers = {
+const headersYT = {
   "Accept": "*/*",
   "Content-Type": "application/json",
   "Origin": "https://loader.fo/en/",
@@ -21,13 +20,50 @@ const headers = {
   "Sec-Ch-Ua": "\"Not(A:Brand\";v=\"99\", \"Brave\";v=\"133\", \"Chromium\";v=\"133\""
 }
 
-export async function getVideo(url: string, token: string): Promise<Readable> {
+const headersTT = {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3",
+  "Accept-Language": "en-US,en;q=0.5",
+  "Accept-Encoding": "gzip, deflate, br",
+  "Connection": "keep-alive"
+}
+
+let snapDouyinToken = '';
+
+async function fetchSnapDouyinToken() {
+  logger.info("Fetching SnapDouyin token");
+  const url = "https://snapdouyin.app/";
+
+  const pageFetch = await fetch(url, {
+    method: "GET",
+    headers: headersTT,
+    agent: proxyAgent
+  })
+
+  const page = await pageFetch.text();
+  const dom = new JSDOM(page);
+
+  // Find element with id "token"
+  const token = dom.window.document.querySelector("#token")?.getAttribute("value");
+  if (token) {
+    snapDouyinToken = token[1];
+  } else {
+    throw new Error("Failed to fetch SnapDouyin token");
+  }
+}
+
+function calculateSnapdouyinHash(url: string) {
+  return btoa(url) + (url.length + 1_000) + btoa('aio-dl');
+}
+
+export async function getVideo(url: string, quality: '1080p' | '4k' = "1080p"): Promise<Readable | null> {
   if (url.includes("youtube.com")) {
-    const converterURL = `https://p.oceansaver.in/ajax/download.php?copyright=0&format=1080&url=${url}`;
+    let qualityFetch = '';
+    if (quality === "1080p") qualityFetch = "1080";
+    const converterURL = `https://p.oceansaver.in/ajax/download.php?copyright=0&format=${qualityFetch}&url=${url}`;
 
     const videoConverter = await fetch(converterURL, {
       method: "GET",
-      headers,
+      headers: headersYT,
       agent: proxyAgent
     })
 
@@ -39,14 +75,14 @@ export async function getVideo(url: string, token: string): Promise<Readable> {
             const url = `https://p.oceansaver.in/ajax/progress.php?id=${json.id}`;
             const progress = await fetch(url, {
               method: "GET",
-              headers,
+              headers: headersYT,
               // agent: proxyAgent
             });
             const progressJson: any = await progress.json();
             if (progressJson.text === 'Finished') {
               clearInterval(interval);
               const downloadHeaders: any = {
-                ...headers,
+                ...headersYT,
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
               }
               delete downloadHeaders["Content-Type"];
@@ -68,16 +104,107 @@ export async function getVideo(url: string, token: string): Promise<Readable> {
         }, 2500);
       });
     }
+  } else if (url.includes("tiktok.com")) {
+    const download = await tiktok.Downloader(url, {
+      version: "v3",
+      proxy: process.env.PROXY_ENDPOINT,
+    })
+    
+    if (download.status !== 'success') {
+      throw new Error("Failed to download video");
+    }
+
+    const videoUrl = download.result?.videoHD || (download.result as any)?.videoSD;
+
+    const video = await fetch(videoUrl, {
+      headers: {
+        ...headersTT,
+        "Accept": "*/*"
+      },
+    });
+
+    return video.body as Readable;
+
+    // if (!snapDouyinToken) {
+    //   await fetchSnapDouyinToken();
+    // }
+
+    // let triesLeft = 3;
+    // let ok = false;
+    // let json: any = null;
+    // while (triesLeft > 0 && !ok) {
+    //   triesLeft--;
+    //   const converterURL = 'https://snapdouyin.app/wp-json/mx-downloader/video-data/';
+    //   const hash = calculateSnapdouyinHash(url);
+
+    //   const params = new URLSearchParams();
+    //   params.append("url", url);
+    //   params.append("hash", hash);
+    //   params.append("token", snapDouyinToken);
+
+    //   const videoConverter = await fetch(converterURL, {
+    //     method: "POST",
+    //     headers: {
+    //       ...headersTT,
+    //       "Content-Type": "application/x-www-form-urlencoded"
+    //     },
+    //     body: params,
+    //     // agent: proxyAgent,
+    //     redirect: 'follow'
+    //   });
+
+    //   if (!videoConverter.ok) {
+    //     await fetchSnapDouyinToken();
+    //     continue;
+    //   }
+
+    //   json = await videoConverter.json();
+
+    //   if (!json.medias) {
+    //     await fetchSnapDouyinToken();
+    //     continue;
+    //   }
+
+    //   ok = true;
+    // }
+
+    // if (!ok) {
+    //   throw new Error("Failed to fetch video");
+    // }
+
+    // let medias = json.medias;
+    // // No watermark
+    // medias.filter((media: any) => media.quality !== 'watermark');
+    // // Videos only
+    // medias = medias.filter((media: any) =>  media.videoAvailable && media.audioAvailable);
+
+    // if (quality === "1080p") {
+    //   if (medias.find((media: any) => media.quality === "hd")) {
+    //     medias = medias.filter((media: any) => media.quality === "hd");
+    //   } else {
+    //     medias = medias.filter((media: any) => media.quality === "sd");
+    //   }
+    // }
+
+    // const videoUrl = medias[0].url;
+
+    // const video = await fetch(videoUrl, {
+    //   headers: {
+    //     ...headersTT,
+    //     "Accept": "*/*"
+    //   },
+    // });
+
+    // if (!video.headers.get("content-type")?.includes("video")) {
+    //   console.log(videoUrl);
+    //   console.error(video.headers.get("content-type"));
+    //   console.error(await video.text());
+    //   throw new Error("Failed to download video");
+    // }
+    // return video.body as Readable;
   }
 
-  return ytdl(url, {
-    agent: ytdlProxyAgent,
-    requestOptions: {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    }
-  });
+  return null;
 }
 
 export const prisma = new PrismaClient();

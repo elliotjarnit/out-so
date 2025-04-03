@@ -4,19 +4,20 @@ import { PrismaInstrumentation } from "@prisma/instrumentation";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
 import { UndiciInstrumentation } from "@opentelemetry/instrumentation-undici";
 import type { BuildExtension } from "@trigger.dev/build";
-import { ffmpeg } from "@trigger.dev/build/extensions/core";
 
 export default defineConfig({
   project: "proj_qherffxhnhnwcbonkqgx",
   logLevel: "log",
   maxDuration: 300,
   build: {
+    external: ["jsdom"],
     extensions: [
+      // additionalPackages({
+      //   packages: ["jsdom"]
+      // }),
       prismaExtension({
         schema: "prisma/schema.prisma",
       }),
-      ffmpeg(),
-      ytdlp(),
     ],
   },
   telemetry: {
