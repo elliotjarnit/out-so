@@ -351,7 +351,7 @@ function populateSettings() {
         canStitch: false,
         organicBranding: false,
         brandedContent: false,
-        privacy: undefined,
+        privacy: "PUBLIC",
       };
     }
   }
@@ -634,7 +634,7 @@ const videoCount = computed(() => {
             </div>
             <div v-else-if="detailTab === 'tiktok'" class="tiktok-tab">
               <div class="settings">
-                <div class="setting-cont">
+                <!-- <div class="setting-cont">
                   <UISelectDropdown
                     :options="[
                       {
@@ -665,7 +665,7 @@ const videoCount = computed(() => {
                       use this feature.
                     </span>
                   </div>
-                </div>
+                </div> -->
                 <div class="setting-cont">
                   <span class="setting-title">Allow users to</span>
                   <div class="radio-options">
