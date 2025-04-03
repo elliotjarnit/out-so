@@ -27,7 +27,7 @@ const thumbnailUrl = computed(() => {
 
 <template>
   <div class="video" :id="'video-' + id" :class="{selected: id == route.params.id, disabled: disabled}" @click="goToVideo()">
-    <div class="thumbnail">
+    <div class="thumbnail" :class="{ 'no-thumbnail': !thumbnail || thumbnailUrl === 'url(undefined)' }">
       <div class="blur" v-if="!noBlur"></div>
       <span 
         class="title"
@@ -71,6 +71,11 @@ const thumbnailUrl = computed(() => {
     flex-direction: column;
     justify-content: space-between;
     z-index: 0;
+
+    &.no-thumbnail {
+      background-color: var(--background);
+      background-image: none;
+    }
 
     .blur {
       position: absolute;

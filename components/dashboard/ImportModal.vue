@@ -150,6 +150,13 @@ const fillPercentage = computed(() => {
   }
   return "0%";
 });
+
+const accountLimitReached = computed(() => {
+  if (limits.value?.maxAccountCount) {
+    return accounts.value?.length >= limits.value.maxAccountCount;
+  }
+  return false;
+});
 </script>
 
 <template>
@@ -181,7 +188,7 @@ const fillPercentage = computed(() => {
           v-for="platform in platforms"
           :key="platform.name"
           class="connect-button"
-          :class="{ disabled: platform.disabled || (limits.maxAccountCount && (accounts?.length || 0 >= limits.maxAccountCount)) }"
+          :class="{ disabled: platform.disabled || accountLimitReached }"
           @click="connect(platform)"
         >
           <span>Connect {{ platform.name }}</span>

@@ -88,6 +88,9 @@ async function finish() {
 }
 
 async function handleFile(file: File): Promise<number> {
+  if (overLimit.value) {
+    return 0;
+  }
   if (!file.type.includes("video")) return -1;
   let name = file.name;
   name = name.split(".")[0];
@@ -115,6 +118,9 @@ async function handleFile(file: File): Promise<number> {
 }
 
 async function onDrop(e: DragEvent) {
+  if (overLimit.value) {
+    return;
+  }
   draggingOver.value = false;
   const files = e.dataTransfer?.files;
   if (!files) return;
@@ -129,6 +135,9 @@ async function onDrop(e: DragEvent) {
 }
 
 function promptVideoSelection() {
+  if (overLimit.value) {
+    return;
+  }
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "video/*";
@@ -156,6 +165,44 @@ const notLoadedCount = computed(() => {
 const selectedVideo = computed(() => {
   return videos.value.find((video) => video.id === selectedVideoIndex.value);
 });
+
+const nuxtApp = useNuxtApp();
+
+const { data: limits } = await useLazyFetch<any>(
+  "/api/users/me/limits",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
+
+const maxVideos = computed(() => {
+  if (limits.value?.maxVideoCount) {
+    return limits.value.maxVideoCount;
+  }
+  return 50;
+});
+
+const videoCount = computed(() => {
+  if (maxVideos.value && limits.value?.videosLeft !== undefined) {
+    console.log(limits.value.videosLeft)
+    return maxVideos.value - limits.value.videosLeft;
+  }
+  return 0;
+});
+
+const fillPercentage = computed(() => {
+  if (maxVideos.value && videoCount.value) {
+    return `${(videoCount.value / maxVideos.value) * 100}%`;
+  }
+  return "0%";
+});
+
+const overLimit = computed(() => {
+  if (!maxVideos.value) return false;
+  return videoCount.value >= maxVideos.value;
+});
 </script>
 
 <template>
@@ -173,9 +220,17 @@ const selectedVideo = computed(() => {
             <h1>Drag and Drop Videos</h1>
             <p>Out will automatically import them directly to your panel.</p>
           </div>
-          <button class="pill" @click="promptVideoSelection">
+          <button class="pill" @click="promptVideoSelection" :disabled="overLimit">
             Select Files
           </button>
+          <div class="video-count">
+            <div class="fill" :style="{ width: fillPercentage }"></div>
+            <div class="video-count-content">
+              <span class="video-count-text">
+                {{ videoCount }}/{{ maxVideos }} Videos
+              </span>
+            </div>
+          </div>
         </div>
         <div class="disclaimer">
           By uploading to Out, you agree to the Terms & Conditions and Privacy
@@ -294,6 +349,38 @@ const selectedVideo = computed(() => {
 </template>
 
 <style scoped lang="scss">
+.video-count {
+  padding: 4px 8px;
+  border: 2px solid var(--opposite);
+  background-color: var(--opposite2);
+  border-radius: 6px;
+  position: relative;
+
+  .video-count-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+    .video-count-text {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text2);
+    }
+  }
+
+  .fill {
+    height: 100%;
+    background-color: var(--opposite);
+    transition: width 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 6px;
+    z-index: 1;
+  }
+}
+
 .modal-content {
   padding: 20px;
   width: 100%;
@@ -384,6 +471,11 @@ const selectedVideo = computed(() => {
     color: var(--background);
     cursor: pointer;
     z-index: 1111;
+
+    &:disabled {
+      background-color: var(--secondary);
+      cursor: not-allowed;
+    }
   }
 }
 
@@ -541,6 +633,7 @@ const selectedVideo = computed(() => {
   grid-template-rows: 0.5fr 4fr 4fr 2fr 1fr;
   grid-template-columns: 1fr;
   gap: 12px;
+  padding: 16px;
 
   .video-title {
     user-select: none;

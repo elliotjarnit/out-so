@@ -29,10 +29,24 @@ const { data: limits } = await useLazyFetch<any>(
   },
 );
 
+const maxVideos = computed(() => {
+  if (limits.value?.maxVideoCount) {
+    return limits.value.maxVideoCount;
+  }
+  return 50;
+});
+
+const videoCount = computed(() => {
+  if (maxVideos.value && limits.value?.videosLeft !== undefined) {
+    console.log(limits.value.videosLeft)
+    return maxVideos.value - limits.value.videosLeft;
+  }
+  return 0;
+});
+
 const fillPercentage = computed(() => {
-  if (limits.value?.videosLeft) {
-    const percentage = ((limits.value.maxVideoCount - limits.value.videosLeft) / limits.value.maxVideoCount) * 100;
-    return percentage > 0 ? `${percentage}%` : "0%";
+  if (maxVideos.value && videoCount.value) {
+    return `${(videoCount.value / maxVideos.value) * 100}%`;
   }
   return "0%";
 });
@@ -75,7 +89,7 @@ const fillPercentage = computed(() => {
         <div class="fill" :style="{ width: fillPercentage }"></div>
         <div class="video-count-content">
           <span class="video-count-text">
-            {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+            {{ videoCount }}/{{ maxVideos }} Videos
           </span>
         </div>
       </div>
@@ -108,7 +122,7 @@ const fillPercentage = computed(() => {
         <div class="fill" :style="{ width: fillPercentage }"></div>
         <div class="video-count-content">
           <span class="video-count-text">
-            {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+            {{ videoCount }}/{{ maxVideos }} Videos
           </span>
         </div>
       </div>
@@ -139,7 +153,7 @@ const fillPercentage = computed(() => {
         <div class="fill" :style="{ width: fillPercentage }"></div>
         <div class="video-count-content">
           <span class="video-count-text">
-            {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+            {{ videoCount }}/{{ maxVideos }} Videos
           </span>
         </div>
       </div>
@@ -163,7 +177,7 @@ const fillPercentage = computed(() => {
         <div class="fill" :style="{ width: fillPercentage }"></div>
         <div class="video-count-content">
           <span class="video-count-text">
-            {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+            {{ videoCount }}/{{ maxVideos }} Videos
           </span>
         </div>
       </div>
@@ -181,6 +195,7 @@ const fillPercentage = computed(() => {
   height: 100%;
   user-select: none;
   position: relative;
+  padding: 16px;
 
   .video {
     width: 100%;
@@ -193,6 +208,7 @@ const fillPercentage = computed(() => {
   overflow-y: auto !important;
   width: 100%;
   position: relative;
+  padding: 16px;
   .draggable {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

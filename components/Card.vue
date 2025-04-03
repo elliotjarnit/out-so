@@ -23,7 +23,6 @@ const props = defineProps<{
   width: 100%;
   height: 100%;
   position: relative;
-  padding: 16px;
 
   &.noOverflow {
     overflow: hidden;

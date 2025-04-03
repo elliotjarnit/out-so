@@ -37,6 +37,21 @@ const { data: limits } = await useLazyFetch<any>(
   },
 );
 
+const fillPercentage = computed(() => {
+  if (limits.value?.maxAccountCount) {
+    const percentage = ((accounts.value?.length || 0) / limits.value.maxAccountCount) * 100;
+    return percentage > 0 ? `${percentage}%` : "0%";
+  }
+  return "0%";
+});
+
+const accountLimitReached = computed(() => {
+  if (limits.value?.maxAccountCount && accounts.value) {
+    return accounts.value.length >= limits.value.maxAccountCount;
+  }
+  return false;
+});
+
 onMounted(() => {
   window.addEventListener("message", (event) => {
     console.log(event);
@@ -247,6 +262,7 @@ const videosToImport = ref<string[]>([]);
             v-if="youtubeSelected"
             class="connect-button"
             @click="connect('youtube')"
+            :disabled="accountLimitReached"
           >
             <span v-if="!hasAccountType('youtube')">Connect Youtube</span>
             <span v-else>Connect Another</span>
@@ -256,6 +272,7 @@ const videosToImport = ref<string[]>([]);
             v-if="instagramSelected"
             class="connect-button"
             @click="connect('instagram')"
+            :disabled="accountLimitReached"
           >
             <span v-if="!hasAccountType('instagram')">Connect Instagram</span>
             <span v-else>Connect Another</span>
@@ -265,6 +282,7 @@ const videosToImport = ref<string[]>([]);
             v-if="tiktokSelected"
             class="connect-button"
             @click="connect('tiktok')"
+            :disabled="accountLimitReached"
           >
             <span v-if="!hasAccountType('tiktok')">Connect TikTok</span>
             <span v-else>Connect Another</span>
@@ -373,6 +391,15 @@ const videosToImport = ref<string[]>([]);
     </transition>
 
     <div class="actions">
+      <div class="left">
+        <div class="video-count" v-if="limits?.maxAccountCount && stage < 3">
+          <div class="fill" :style="{ width: fillPercentage }"></div>
+          <div class="video-count-content">
+            <span class="video-count-text">
+              {{ accounts?.length || 0 }}/{{ limits?.maxAccountCount }} Accounts
+            </span>
+          </div>
+        </div>
       <SelectedAccountsDisplay
         v-if="stage < 3"
         :accounts="accounts || []"
@@ -385,6 +412,7 @@ const videosToImport = ref<string[]>([]);
       />
       <div v-if="stage === 5" class="video-count">
         {{ videosToImport.length }}/{{ limits?.videosLeft || 50 }} Videos Left
+      </div>
       </div>
       <div class="continue-actions">
         <UIButton
@@ -403,6 +431,38 @@ const videosToImport = ref<string[]>([]);
 </template>
 
 <style scoped lang="scss">
+.video-count {
+  padding: 4px 8px;
+  border: 2px solid var(--opposite);
+  background-color: var(--opposite2);
+  border-radius: 6px;
+  position: relative;
+
+  .video-count-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+    .video-count-text {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text2);
+    }
+  }
+
+  .fill {
+    height: 100%;
+    background-color: var(--opposite);
+    transition: width 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 6px;
+    z-index: 1;
+  }
+}
+
 .import-selector {
   width: 100%;
   height: 100%;
@@ -508,6 +568,12 @@ const videosToImport = ref<string[]>([]);
     gap: 2rem;
     width: 100%;
     height: 65px;
+
+    .left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
     .continue-actions {
       display: flex;

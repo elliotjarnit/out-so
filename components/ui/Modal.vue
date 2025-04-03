@@ -104,6 +104,7 @@ watch(model, (newValue) => {
     justify-content: center;
     align-items: center;
     position: relative;
+    padding: 16px;
 
     &.smaller {
       width: 35vh;

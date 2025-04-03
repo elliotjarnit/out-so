@@ -1062,6 +1062,7 @@ const videoCount = computed(() => {
         grid-template-rows: repeat(auto-fill, 75px);
         gap: 0.5rem;
         overflow-y: auto;
+        padding: 8px;
 
         .provider {
           height: 75px;
@@ -1202,6 +1203,7 @@ const videoCount = computed(() => {
         grid-template-columns: 3fr 4fr;
         gap: 2rem;
         height: 100%;
+        padding: 8px;
 
         .video-preview {
           img {

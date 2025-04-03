@@ -76,7 +76,7 @@ export async function getVideo(url: string, quality: '1080p' | '4k' = "1080p"): 
             const progress = await fetch(url, {
               method: "GET",
               headers: headersYT,
-              // agent: proxyAgent
+              agent: proxyAgent
             });
             const progressJson: any = await progress.json();
             if (progressJson.text === 'Finished') {

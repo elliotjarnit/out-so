@@ -12,11 +12,13 @@ export default defineEventHandler(async (event) => {
         },
     });
 
-    const maxVideoCount = plan === 'free' ? 50 : 20;
+    const maxVideoCount = plan === 'free' ? 50 : 1000;
     const videosLeft = maxVideoCount - videoCount;
+    const maxAccountCount = plan === 'free' ? 5 : 10;
 
     return {
         maxVideoCount,
         videosLeft,
+        maxAccountCount,
     }
 });
