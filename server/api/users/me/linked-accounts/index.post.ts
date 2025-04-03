@@ -18,6 +18,21 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  const linkedAccountCount = await prisma.provider.count({
+    where: {
+      userId: user.id,
+    },
+  });
+
+  const plan = await getUserPlan(event);
+
+  if (plan === 'free' && linkedAccountCount >= 5) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "You have reached the maximum number of linked accounts",
+    });
+  }
+
   switch (body.provider) {
     case "YOUTUBE": {
       const reqBody = {

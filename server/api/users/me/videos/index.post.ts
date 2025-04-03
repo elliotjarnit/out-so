@@ -6,6 +6,29 @@ export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const form = await readMultipartFormData(event);
 
+  const videoCount = await prisma.video.count({
+    where: {
+      userId: user.id,
+      blobLocation: {
+        not: null,
+      },
+    },
+  });
+
+  const plan = await getUserPlan(event);
+
+  if (plan === 'free' && videoCount >= 50) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "You have reached the maximum number of stored videos",
+    });
+  } else if (plan === 'creator' && videoCount >= 1000) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "You have reached the maximum number of stored videos",
+    });
+  }
+
   const data: any = {};
   let file: any;
 

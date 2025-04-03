@@ -281,3 +281,23 @@ export async function getUser(event: H3Event<Request>) {
 
   return session.user;
 }
+
+export async function getUserPlan(event: H3Event<Request>): Promise<'free' | 'creator'> {
+  const userSubscriptions = await auth.api.listActiveSubscriptions({
+    headers: event.headers,
+  });
+
+  if (!userSubscriptions || userSubscriptions.length === 0) {
+    return 'free';
+  }
+
+  const activeSub = userSubscriptions.find(
+    sub => sub.status === "active" || sub.status === "trialing"
+  );
+
+  if (activeSub?.plan === "creator") {
+    return 'creator';
+  }
+
+  return 'free';
+}
