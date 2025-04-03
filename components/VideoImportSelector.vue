@@ -40,6 +40,9 @@ const overLimit = computed(() => {
 
 <template>
     <div class="videos">
+        <div v-if="!videos.length" class="no-videos">
+            <LoadingSpinner />
+        </div>
         <UISelect
             v-for="video in videos"
             :key="video.id"

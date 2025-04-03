@@ -120,22 +120,21 @@ export const youtubeImportTask = task({
       }
     }
 
-    if (payload.ids) {
-      videosData.items = videosData.items.filter((video: any) =>
-        payload.ids?.includes(video.snippet.resourceId.videoId),
-      );
-      shortIds = shortIds.filter((video: any) =>
-        payload.ids?.includes(video),
-      );
-    }
-
-    if (videosData.items.length > payload.videoLimit) {
-      videosData.items = videosData.items.slice(0, payload.videoLimit);
-    }
-
-    const ids = videosData.items.map(
+    let ids = videosData.items.map(
       (item: any) => item.snippet.resourceId.videoId,
     );
+
+    if (payload.ids) {
+      ids = ids.filter((id: string) => payload.ids?.includes(id));
+    }
+
+    if (ids.length > payload.videoLimit) {
+      ids.splice(payload.videoLimit);
+    }
+
+    if (!ids || ids.length < 1) {
+      throw new Error("No videos found");
+    }
 
     const batch = 500;
     for (let i = 0; i < ids.length; i += batch) {

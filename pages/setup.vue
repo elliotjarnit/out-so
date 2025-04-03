@@ -112,6 +112,7 @@ async function startImport() {
         body: JSON.stringify({
           id: account,
           videos: videosToImport.value || undefined,
+          ids: videosToImport.value || undefined,
         }),
       });
       tasks.push(importTask);
@@ -170,6 +171,11 @@ async function next() {
       stage.value = 5;
       return;
     }
+  }
+
+  if (stage.value === 5) {
+    stage.value = 4;
+    return;
   }
 
   stage.value++;
@@ -341,6 +347,7 @@ const videosToImport = ref<string[]>([]);
         <div class="summary">
           <ImportContentVisual
             :accounts="importAccounts"
+            :videoCount="videosToImport.length ? videosToImport.length : undefined"
             class="import-content-visual"
           />
         </div>

@@ -1,9 +1,13 @@
 <script setup lang="ts">
 const props = defineProps<{
   accounts?: Provider[];
+  videoCount?: number;
 }>();
 
-const totalVideos = computed(() => props.accounts?.reduce((acc, account) => acc + account.data?.videoCount, 0) || 0);
+const totalVideos = computed(() => {
+  if (props.videoCount) return props.videoCount;
+  return props.accounts?.reduce((acc, account) => acc + account.data?.videoCount, 0) || 0
+});
 const totalAccounts = computed(() => props.accounts?.length || 0);
 </script>
 

@@ -8,7 +8,6 @@ const props = defineProps<{
 }>();
 
 const size = ref(props.size || "medium");
-console.log(props.label);
 </script>
 
 <template>
