@@ -5,7 +5,6 @@ definePageMeta({
 });
 
 const stage = ref(1);
-// const stage = ref(4);
 const youtubeSelected = ref(false);
 const instagramSelected = ref(false);
 const tiktokSelected = ref(false);
@@ -26,6 +25,8 @@ const { data: accounts } = await useFetch<(Provider & { import?: boolean })[]>(
   },
 );
 let popup: Window | null = null;
+
+const { data: limits } = await useFetch("/api/users/me/limits");
 
 onMounted(() => {
   window.addEventListener("message", (event) => {
@@ -110,6 +111,7 @@ async function startImport() {
         method: "POST",
         body: JSON.stringify({
           id: account,
+          videos: videosToImport.value || undefined,
         }),
       });
       tasks.push(importTask);
@@ -158,8 +160,31 @@ async function next() {
     return;
   }
 
+  if (stage.value === 3) {
+    const totalVideoCount = importAccounts.value?.reduce(
+      (acc: number, account: any) => acc + account.data.videoCount,
+      0,
+    ) || 0;
+
+    if (totalVideoCount > (limits.value?.videosLeft || 50)) {
+      stage.value = 5;
+      return;
+    }
+  }
+
   stage.value++;
 }
+
+const auth = useAuth();
+
+const { data: subscriptions } = await auth.subscription.list();
+
+const activeSubscription = computed(() => {
+  if (!subscriptions) return null;
+  return subscriptions.find(sub => sub.status === "active" || sub.status === "trialing");
+});
+
+const videosToImport = ref<string[]>([]);
 </script>
 
 <template>
@@ -320,6 +345,25 @@ async function next() {
           />
         </div>
       </div>
+      <div v-else-if="stage === 5" key="5" class="main">
+        <div class="info">
+          <div class="welcome">
+            <span>Modify your selection.</span>
+          </div>
+          <div class="instructions">
+            <span>
+              We noticed you’re trying to import over {{ limits?.maxVideoCount }} videos from your selected accounts. Go back, or select specific videos to import.   
+            </span>
+          </div>
+        </div>
+        <div class="import-selector">
+          <VideoImportSelector
+            :accounts="(importAccounts as any)"
+            v-model="videosToImport"
+            :limit="limits?.videosLeft || 50"
+          />
+        </div>
+      </div>
     </transition>
 
     <div class="actions">
@@ -333,6 +377,9 @@ async function next() {
         :accounts="importAccounts"
         label="Selected Accounts"
       />
+      <div v-if="stage === 5" class="video-count">
+        {{ videosToImport.length }}/{{ limits?.videosLeft || 50 }} Videos Left
+      </div>
       <div class="continue-actions">
         <UIButton
           color="dark"
@@ -350,16 +397,20 @@ async function next() {
 </template>
 
 <style scoped lang="scss">
+.import-selector {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+}
+
 .setup {
-  padding: 0 8rem 3rem 8rem;
+  padding: 70px 8rem 3rem 8rem;
   display: flex;
   justify-content: center;
   align-items: start;
   flex-direction: column;
-  min-height: 100%;
-  height: fit-content;
+  height: calc(100% - 70px);
   gap: 3rem;
-  overflow-y: auto;
 
   @media (max-width: 768px) {
     padding: 32px 0;

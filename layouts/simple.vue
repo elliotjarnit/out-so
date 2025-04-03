@@ -31,10 +31,9 @@ const colorMode = useColorMode()
   flex-direction: column;
   padding: 0 1.5rem;
   width: 100%;
-  min-height: calc(100vh - 70px);
+  height: calc(100% - 70px);
   overflow: hidden;
   position: relative;
-  height: 1px; // Fix
   background-color: var(--background);
 }
 
