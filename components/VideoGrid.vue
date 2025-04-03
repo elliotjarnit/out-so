@@ -6,6 +6,7 @@ defineProps<{
   selectedProp?: string;
   dontNavigate?: boolean;
   disabled?: boolean;
+  videoLimit?: boolean;
 }>();
 const model = defineModel<any[]>();
 
@@ -16,50 +17,123 @@ onMounted(() => {
     video.scrollIntoView({ behavior: "instant", block: "center" })
   }
 });
+
+const { data: limits } = useFetch('/api/users/me/limits')
+
+const fillPercentage = computed(() => {
+  if (limits.value?.videosLeft) {
+    const percentage = ((limits.value.maxVideoCount - limits.value.videosLeft) / limits.value.maxVideoCount) * 100;
+    return percentage > 0 ? `${percentage}%` : "0%";
+  }
+  return "0%";
+});
 </script>
 
 <template>
   <Card v-if="!model || model?.length === 0" class="empty">
     <p>No videos found :(</p>
   </Card>
-  <Card v-else-if="dragDrop && selectable" class="videos-draggable">
-    <ClientOnly>
+  <Card v-else-if="dragDrop && selectable">
+    <div class="videos-draggable">
+      <ClientOnly>
+        <VueDraggable
+          id="videos-grid"
+          v-model="model"
+          class="draggable"
+          :group="{ name: 'videos', pull: 'clone', put: false }"
+          :sort="false"
+          :animation="150"
+        >
+          <UISelect
+            v-for="video in model"
+            :key="video.id"
+            v-model="video[selectedProp || 'selected']"
+            blank
+            circle-position="top-right"
+            :disabled="disabled || video.disabled"
+          >
+            <VideoCard
+              :id="video.id"
+              :title="video.title"
+              :uploaded-to="video.uploadedTo"
+              dont-navigate
+              style="width: 100%"
+            />
+          </UISelect>
+        </VueDraggable>
+      </ClientOnly>
+    </div>
+    <template #overlay>
+      <div v-if="videoLimit" class="video-count">
+        <div class="fill" :style="{ width: fillPercentage }"></div>
+        <span class="video-count-text">
+          {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+        </span>
+      </div>
+    </template>
+  </Card>
+  <Card v-else-if="dragDrop">
+    <div class="videos-draggable">
       <VueDraggable
         id="videos-grid"
         v-model="model"
-        class="draggable"
+        class="videos"
         :group="{ name: 'videos', pull: 'clone', put: false }"
         :sort="false"
         :animation="150"
       >
-        <UISelect
+        <VideoCard
           v-for="video in model"
+          :id="video.id"
           :key="video.id"
-          v-model="video[selectedProp || 'selected']"
-          blank
-          circle-position="top-right"
+          :title="video.title"
+          :uploaded-to="video.uploadedTo"
+          :thumbnail="video.thumbnail"
           :disabled="disabled || video.disabled"
-        >
-          <VideoCard
-            :id="video.id"
-            :title="video.title"
-            :uploaded-to="video.uploadedTo"
-            dont-navigate
-            style="width: 100%"
-          />
-        </UISelect>
+          dont-navigate
+        />
       </VueDraggable>
-    </ClientOnly>
+    </div>
+    <template #overlay>
+      <div v-if="videoLimit" class="video-count">
+        <div class="fill" :style="{ width: fillPercentage }"></div>
+        <span class="video-count-text">
+          {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+        </span>
+      </div>
+    </template>
   </Card>
-  <Card v-else-if="dragDrop" class="videos-draggable">
-    <VueDraggable
-      id="videos-grid"
-      v-model="model"
-      class="videos"
-      :group="{ name: 'videos', pull: 'clone', put: false }"
-      :sort="false"
-      :animation="150"
-    >
+  <Card v-else-if="selectable">
+    <div class="videos selectable">
+      <UISelect
+        v-for="video in model"
+        :key="video.id"
+        v-model="video[selectedProp || 'selected']"
+        blank
+        circle-position="top-right"
+        :disabled="disabled || video.disabled"
+        class="video"
+      >
+        <VideoCard
+          :id="video.id"
+          :title="video.title"
+          :uploaded-to="video.uploadedTo"
+          dont-navigate
+          style="width: 100%"
+        />
+      </UISelect>
+    </div>
+    <template #overlay>
+      <div v-if="videoLimit" class="video-count">
+        <div class="fill" :style="{ width: fillPercentage }"></div>
+        <span class="video-count-text">
+          {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+        </span>
+      </div>
+    </template>
+  </Card>
+  <Card v-else>
+    <div class="videos">
       <VideoCard
         v-for="video in model"
         :id="video.id"
@@ -68,40 +142,17 @@ onMounted(() => {
         :uploaded-to="video.uploadedTo"
         :thumbnail="video.thumbnail"
         :disabled="disabled || video.disabled"
-        dont-navigate
+        :dont-navigate="dontNavigate"
       />
-    </VueDraggable>
-  </Card>
-  <Card v-else-if="selectable" class="videos selectable">
-    <UISelect
-      v-for="video in model"
-      :key="video.id"
-      v-model="video[selectedProp || 'selected']"
-      blank
-      circle-position="top-right"
-      :disabled="disabled || video.disabled"
-      class="video"
-    >
-      <VideoCard
-        :id="video.id"
-        :title="video.title"
-        :uploaded-to="video.uploadedTo"
-        dont-navigate
-        style="width: 100%"
-      />
-    </UISelect>
-  </Card>
-  <Card v-else class="videos">
-    <VideoCard
-      v-for="video in model"
-      :id="video.id"
-      :key="video.id"
-      :title="video.title"
-      :uploaded-to="video.uploadedTo"
-      :thumbnail="video.thumbnail"
-      :disabled="disabled || video.disabled"
-      :dont-navigate="dontNavigate"
-    />
+    </div>
+    <template #overlay>
+      <div v-if="videoLimit" class="video-count">
+        <div class="fill" :style="{ width: fillPercentage }"></div>
+        <span class="video-count-text">
+          {{ (limits?.maxVideoCount || 50) - (limits?.videosLeft || 50) }} / {{ limits?.maxVideoCount }} Videos
+        </span>
+      </div>
+    </template>
   </Card>
 </template>
 
@@ -112,9 +163,9 @@ onMounted(() => {
   grid-template-rows: repeat(auto-fill, 150px);
   gap: 1rem;
   flex: 1 1 auto;
-  overflow-y: auto !important;
   height: 100%;
   user-select: none;
+  position: relative;
 
   .video {
     width: 100%;
@@ -126,6 +177,7 @@ onMounted(() => {
   flex: 1 1 auto;
   overflow-y: auto !important;
   width: 100%;
+  position: relative;
   .draggable {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -144,6 +196,31 @@ onMounted(() => {
   p {
     font-size: 1.5rem;
     color: var(--text);
+  }
+}
+
+.video-count {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border: 2px solid var(--opposite);
+  background-color: var(--opposite2);
+  border-radius: 6px;
+
+  .video-count-text {
+    font-size: 0.8rem;
+    color: var(--text2);
+  }
+
+  .fill {
+    height: 100%;
+    background-color: var(--opposite);
+    transition: width 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 6px;
   }
 }
 </style>
