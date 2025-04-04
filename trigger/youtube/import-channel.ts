@@ -124,17 +124,35 @@ export const youtubeImportTask = task({
       (item: any) => item.snippet.resourceId.videoId,
     );
 
+    logger.info("Fetched videos", {
+      ids: ids,
+      shorts: shortIds,
+    });
+
     if (payload.ids) {
+      logger.info("Filtering videos by ids", {
+        ids: payload.ids,
+      });
       ids = ids.filter((id: string) => payload.ids?.includes(id));
+      logger.info("Filtered videos", {
+        ids: ids,
+      });
     }
 
     if (ids.length > payload.videoLimit) {
+      logger.info("Limiting videos to", {
+        limit: payload.videoLimit,
+        total: ids.length,
+      });
       ids.splice(payload.videoLimit);
+      logger.info("Limited videos", {
+        ids: ids,
+      });
     }
 
-    if (!ids || ids.length < 1) {
-      throw new Error("No videos found");
-    }
+    logger.info("Ids to import", {
+      ids: ids,
+    });
 
     const batch = 500;
     for (let i = 0; i < ids.length; i += batch) {
