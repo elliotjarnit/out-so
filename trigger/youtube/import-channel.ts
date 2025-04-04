@@ -243,7 +243,9 @@ export const youtubeImportTask = task({
               },
               user: payload.user,
             },
-            concurrencyKey: payload.user,
+            options: {
+              concurrencyKey: payload.user,
+            }
           };
         }),
       ]);
