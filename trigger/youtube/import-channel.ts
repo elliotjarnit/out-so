@@ -56,7 +56,7 @@ export const youtubeImportTask = task({
     const shortsId = "UUSH" + videoPlaylistData?.items[0]?.id.substring(2);
 
     const videosRes = await fetch(
-      `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50`,
+      `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(contentDetails,snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status,contentDetails&playlistId=${playlistId}&maxResults=50`,
       {
         headers: {
           Authorization: `Bearer ${tokenData?.access_token}`,
@@ -69,7 +69,7 @@ export const youtubeImportTask = task({
 
     while (videosData.nextPageToken) {
       const nextPageRes = await fetch(
-        `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`,
+        `https://www.googleapis.com/youtube/v3/playlistItems?fields=items(contentDetails,snippet(resourceId(videoId)),status(privacyStatus)),nextPageToken&part=snippet,status,contentDetails&playlistId=${playlistId}&maxResults=50&pageToken=${videosData.nextPageToken}`,
         {
           headers: {
             Authorization: `Bearer ${tokenData?.access_token}`,
