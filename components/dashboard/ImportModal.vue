@@ -152,7 +152,7 @@ const fillPercentage = computed(() => {
 });
 
 const accountLimitReached = computed(() => {
-  if (limits.value?.maxAccountCount) {
+  if (limits.value?.maxAccountCount && accounts.value?.length) {
     return accounts.value?.length >= limits.value.maxAccountCount;
   }
   return false;
