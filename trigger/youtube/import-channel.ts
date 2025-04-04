@@ -129,7 +129,7 @@ export const youtubeImportTask = task({
       shorts: shortIds,
     });
 
-    if (payload.ids) {
+    if (payload.ids && payload.ids.length > 0) {
       logger.info("Filtering videos by ids", {
         ids: payload.ids,
       });
