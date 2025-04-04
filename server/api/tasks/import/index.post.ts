@@ -1,5 +1,5 @@
 // Start importing videos from platform
-import { tasks } from "@trigger.dev/sdk/v3";
+import { tasks, runs } from "@trigger.dev/sdk/v3";
 const runtimeConfig = useRuntimeConfig();
 
 export default defineEventHandler(async (event) => {
@@ -52,8 +52,27 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  let runsData = await runs.list({
+    limit: 100,
+    tag: [`user:${user?.id}`],
+    from: new Date("2025-04-04T00:00:00Z"),
+    status: ["QUEUED", "EXECUTING", "REATTEMPTING", "FROZEN"],
+  });
+
   switch (provider.type) {
     case "YOUTUBE":
+      const youtubeRuns = runsData.data.filter((run) =>
+        run.taskIdentifier.startsWith("youtube-import-channel"),
+      );
+
+      // Dont import if there is already a run for this provider
+      if (youtubeRuns.length > 0) {
+        throw createError({
+          statusCode: 400,
+          statusMessage: "Already importing this provider",
+        });
+      }
+
       return await tasks.trigger(
         "youtube-import-channel",
         {
@@ -74,6 +93,18 @@ export default defineEventHandler(async (event) => {
         },
       );
     case "TIKTOK":
+      const tiktokRuns = runsData.data.filter((run) =>
+        run.taskIdentifier.startsWith("tiktok-import-channel"),
+      );
+
+      // Dont import if there is already a run for this provider
+      if (tiktokRuns.length > 0) {
+        throw createError({
+          statusCode: 400,
+          statusMessage: "Already importing this provider",
+        });
+      }
+
       return await tasks.trigger(
         "tiktok-import-channel",
         {
