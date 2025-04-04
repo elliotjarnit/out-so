@@ -23,6 +23,10 @@ if (!redisConnected && runtimeConfig.private.redisUrl) {
   redisConnected = true;
 }
 
+redisClient.on("error", function(error) {
+   console.error(error);
+});
+
 // Comment out above and Uncomment below to run db:better-auth-generate
 // const stripeClient = null;
 // const prisma = null;
