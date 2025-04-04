@@ -7,6 +7,7 @@ import type { Readable } from "node:stream";
 import { JSDOM } from "jsdom";
 import { logger } from "better-auth";
 import * as tiktok from '@tobyg74/tiktok-api-dl';
+import { wait } from '@trigger.dev/sdk/v3';
 
 let proxyAgent: HttpsProxyAgent<any> | undefined;
 if (process.env.PROXY_ENDPOINT) proxyAgent = new HttpsProxyAgent(process.env.PROXY_ENDPOINT ?? "");
@@ -70,7 +71,11 @@ export async function getVideo(url: string, quality: '1080p' | '4k' = "1080p"): 
     const json: any = await videoConverter.json();
     if (json.success) {
       return new Promise(async (resolve, reject) => {
-        const interval = setInterval(async () => {
+        let running = true;
+        while (running) {
+          wait.for({
+            minutes: 1
+          })
           try {
             const url = `https://p.oceansaver.in/ajax/progress.php?id=${json.id}`;
             const progress = await fetch(url, {
@@ -80,7 +85,7 @@ export async function getVideo(url: string, quality: '1080p' | '4k' = "1080p"): 
             });
             const progressJson: any = await progress.json();
             if (progressJson.text === 'Finished') {
-              clearInterval(interval);
+              running = false;
               const downloadHeaders: any = {
                 ...headersYT,
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
@@ -98,10 +103,10 @@ export async function getVideo(url: string, quality: '1080p' | '4k' = "1080p"): 
               resolve(video.body as Readable);
             }
           } catch (error) {
-            clearInterval(interval);
+            running = false;
             reject(error);
           }
-        }, 2500);
+        }
       });
     }
   } else if (url.includes("tiktok.com")) {
