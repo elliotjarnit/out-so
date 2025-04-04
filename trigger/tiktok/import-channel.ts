@@ -125,6 +125,7 @@ export const tiktokImportTask = task({
               },
               user: payload.user,
             },
+            concurrencyKey: payload.user,
           };
         }),
       ]);
