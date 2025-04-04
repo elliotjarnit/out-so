@@ -158,7 +158,7 @@ export const auth = betterAuth({
           from: "Out.so <noreply@out.so>",
           to: [newEmail],
           subject: "Email change verification",
-          html,
+          // html,
           text: `Click this link to verify your email: ${url}`,
         });
       }
@@ -233,7 +233,7 @@ export const auth = betterAuth({
         from: "Out.so <noreply@out.so>",
         to: [user.email],
         subject: "Reset your password",
-        html,
+        // html,
         text: `Click this link to reset your password: ${url}`,
       });
     },
@@ -250,7 +250,7 @@ export const auth = betterAuth({
         from: "Out.so <noreply@out.so>",
         to: [user.email],
         subject: "Verify your email",
-        html,
+        // html,
         text: `Click this link to verify your email: ${url}`,
       });
     },
