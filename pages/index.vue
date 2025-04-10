@@ -439,12 +439,13 @@ onMounted(() => {
   }
 
   .video {
-    margin-top: 3rem;
+    margin-bottom: -12rem;
+    margin-top: -5rem;
 
     video {
       border-radius: 1.2rem;
       border: solid 2px var(--secondary);
-      scale: 1.1;
+      scale: .75;
       transform: translateY(3rem);
     }
   }
