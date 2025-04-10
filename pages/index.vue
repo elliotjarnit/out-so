@@ -51,11 +51,8 @@ function observeWidthSoText() {
 onMounted(() => {
   observeWidthSloganText();
   observeWidthSoText();
-});
+  gsap.registerPlugin(ScrollTrigger);
 
-gsap.registerPlugin(ScrollTrigger);
-
-onMounted(() => {
   gsap.to(".slider-ball", {
     scrollTrigger: {
       trigger: "div.group:nth-child(3)",
