@@ -118,8 +118,9 @@ privacy@out.so
 
 16. Cookies and Tracking Technologies
 
-At this time, Out.so does not use cookies or similar tracking technologies for analytics, advertising, or behavioral monitoring.
-We may introduce cookies in the future to enhance user experience or support additional features. If we do, this Privacy Policy will be updated to reflect the changes and explain how cookies are used, what data they collect, and how you can manage your cookie preferences.
+Out.so uses cookies for authentication and analytics purposes.
+We do not use cookies for advertising or behavioral monitoring.
+We may introduce additional cookie uses in the future to enhance user experience or support new features. If we do, this Privacy Policy will be updated to reflect the changes and explain how cookies are used, what data they collect, and how you can manage your cookie preferences.
     </pre>
   </div>
 </template>
