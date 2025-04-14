@@ -457,8 +457,7 @@ const videoCount = computed(() => {
           </div>
         </Card>
         <div class="arrow">
-          <IconArrowRight class="light-logo" />
-          <IconArrowRightDark class="dark-logo" />
+          <IconArrowRight />
         </div>
         <div class="upload-to">
           <Card>

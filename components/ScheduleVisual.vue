@@ -117,8 +117,7 @@ const totalDays = computed(() => {
               size="large"
             />
           </div>
-          <IconArrowRight class="arrow light-logo" />
-          <IconArrowRightDark class="dark-logo" />
+          <IconArrowRight class="arrow" />
           <div class="to">
             <SelectedAccountsDisplay
               :accounts="[platform]"

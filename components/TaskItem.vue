@@ -60,8 +60,7 @@ function formatDate(date: DateTime) {
             size="large"
           />
         </div>
-        <IconArrowRight class="right-arrow light-logo" />
-        <IconArrowRightDark class="right-arrow dark-logo" />
+        <IconArrowRight class="right-arrow" />
         <div v-if="!toAccounts || toAccounts.length === 0" class="to-accounts">
           <img
             class="out-logo light-logo"

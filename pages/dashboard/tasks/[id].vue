@@ -134,8 +134,7 @@ async function killTask() {
               platform-type
               size="large"
             />
-            <IconArrowRight class="right-arrow light-logo" />
-            <IconArrowRightDark class="right-arrow dark-logo" />
+            <IconArrowRight class="right-arrow" />
             <div
               v-if="
                 selectedTask?.toAccounts && selectedTask?.toAccounts.length > 0
