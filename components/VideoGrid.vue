@@ -38,7 +38,6 @@ const maxVideos = computed(() => {
 
 const videoCount = computed(() => {
   if (maxVideos.value && limits.value?.videosLeft !== undefined) {
-    console.log(limits.value.videosLeft)
     return maxVideos.value - limits.value.videosLeft;
   }
   return 0;
