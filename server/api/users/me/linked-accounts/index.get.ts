@@ -15,6 +15,10 @@ export default defineEventHandler(async (event) => {
       (provList[i].data as Prisma.JsonObject).videoCount = await getVideoCount(
         provList[i],
       );
+
+      if (!provList[i].data.videoCount) {
+        provList[i].data.videoCount = 0;
+      }
     }
 
     // Tiktok requires fetching creator info on upload
