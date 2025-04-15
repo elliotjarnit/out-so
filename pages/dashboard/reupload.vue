@@ -278,9 +278,20 @@ const finalSchedule = computed(() => {
         tags: videoTags.value[videoId.toString()] || [],
       };
 
+      item.platformSpecific = {};
+
       if (selectedAccounts.value.find((account) => account.type === "TIKTOK")) {
-        item.platformSpecific = {
-          tiktok: {
+        let privacy = "PUBLIC";
+
+        if (tiktokSettings.value[videoId].privacy.toUpperCase() === "MUTUAL FRIENDS") {
+          privacy = "MUTUALS";
+        } else if (tiktokSettings.value[videoId].privacy.toUpperCase() === "FOLLOWERS") {
+          privacy = "FOLLOWERS";
+        } else if (tiktokSettings.value[videoId].privacy.toUpperCase() === "ONLY ME") {
+          privacy = "PRIVATE";
+        }
+
+        item.platformSpecific.tiktok = {
             canComment: tiktokSettings.value[videoId].canComment,
             canDuet: tiktokSettings.value[videoId].canDuet,
             canStitch: tiktokSettings.value[videoId].canStitch,
@@ -289,8 +300,13 @@ const finalSchedule = computed(() => {
               : tiktokSettings.value[videoId].organicBranding
                 ? "ORGANIC"
                 : "NONE",
-            privacy: tiktokSettings.value[videoId].privacy || "PUBLIC",
-          },
+            privacy: privacy
+        };
+      }
+
+      if (selectedAccounts.value.find((account) => account.type === "YOUTUBE")) {
+        item.platformSpecific.youtube = {
+          privacy: (youtubeSettings.value[videoId].privacy || "PUBLIC").toUpperCase(),
         };
       }
 
@@ -334,7 +350,12 @@ const tiktokSettings = ref<{
     canStitch: boolean;
     organicBranding: boolean;
     brandedContent: boolean;
-    privacy: string | undefined;
+    privacy: string;
+  };
+}>({});
+const youtubeSettings = ref<{
+  [key: string]: {
+    privacy: string;
   };
 }>({});
 
@@ -351,7 +372,11 @@ function populateSettings() {
         canStitch: false,
         organicBranding: false,
         brandedContent: false,
-        privacy: "PUBLIC",
+        privacy: "Public",
+      };
+
+      youtubeSettings.value[videoId] = {
+        privacy: "Public",
       };
     }
   }
@@ -628,45 +653,74 @@ const videoCount = computed(() => {
             </button>
           </div>
           <div class="tab-page">
-            <div v-if="detailTab === 'all'" class="video-tags">
-              <Card style="padding: 0.75rem">
+            <div v-if="detailTab === 'all'" class="all-tab">
+              <Card class="visibility">
+                <div class="visibility-content">
+                  <div 
+                    v-if="selectedAccounts.find((account) => account.type === 'YOUTUBE')"
+                    class="visiblity-select"
+                  >
+                    <SelectedAccountsDisplay
+                      :accounts="selectedAccounts.filter((account) => account.type === 'YOUTUBE')"
+                      no-label
+                      platform-type
+                    />
+                    <UISelectDropdown
+                      :options="[
+                        {
+                          text: 'Public',
+                        },
+                        {
+                          text: 'Unlisted',
+                        },
+                        {
+                          text: 'Private',
+                        },
+                      ]"
+                      placeholder="Select Privacy"
+                      v-model="youtubeSettings[selectedVideoId].privacy"
+                    />
+                  </div>
+                  <div 
+                    v-if="selectedAccounts.find((account) => account.type === 'TIKTOK')"
+                    class="visiblity-select"
+                  >
+                    <SelectedAccountsDisplay
+                      :accounts="selectedAccounts.filter((account) => account.type === 'TIKTOK')"
+                      no-label
+                      platform-type
+                    />
+                    <UISelectDropdown
+                      :options="[
+                        {
+                          text: 'Public',
+                        },
+                        {
+                          text: 'Mutual Friends',
+                        },
+                        {
+                          text: 'Followers',
+                        },
+                        {
+                          text: 'Only Me',
+                          disabled:
+                            tiktokSettings[selectedVideoId].brandedContent,
+                          disabledTooltip:
+                            'Branded content visibility cannot be set to private.',
+                        },
+                      ]"
+                      placeholder="Select Privacy"
+                      v-model="tiktokSettings[selectedVideoId].privacy"
+                    />
+                  </div>
+                </div>
+              </Card>
+              <Card style="padding: 0.75rem" class="tag-editor">
                 <TagEditor v-model="videoTags[selectedVideoId]" />
               </Card>
             </div>
             <div v-else-if="detailTab === 'tiktok'" class="tiktok-tab">
               <div class="settings">
-                <!-- <div class="setting-cont">
-                  <UISelectDropdown
-                    :options="[
-                      {
-                        text: 'Public',
-                      },
-                      {
-                        text: 'Mutual Friends',
-                      },
-                      {
-                        text: 'Only Me',
-                        disabled:
-                          tiktokSettings[selectedVideoId].brandedContent,
-                        disabledTooltip:
-                          'Branded content visibility cannot be set to private.',
-                      },
-                    ]"
-                    placeholder="Select Privacy"
-                    v-model="tiktokSettings[selectedVideoId].privacy"
-                  />
-                  <div
-                    v-if="tiktokSettings[selectedVideoId].privacy === 'Only Me'"
-                    class="tiktok-disclaimer"
-                  >
-                    <span class="setting-desc">
-                      Since you have set the visibility of this video to
-                      private, the Branded Content option cannot be used. Switch
-                      your video back to Public or Friends if you would like to
-                      use this feature.
-                    </span>
-                  </div>
-                </div> -->
                 <div class="setting-cont">
                   <span class="setting-title">Allow users to</span>
                   <div class="radio-options">
@@ -1308,15 +1362,42 @@ const videoCount = computed(() => {
       flex-grow: 1;
       overflow: hidden;
 
-      .video-tags {
+      .all-tab {
         display: flex;
         flex-direction: column;
         gap: 1rem;
         width: 100%;
         flex-grow: 1;
 
-        .card {
+        .visibility {
+          .visibility-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 1rem;
+            width: 100%;
+            height: 100%;
+          }
+
+          .visiblity-select {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+
+            .connected-accounts {
+              min-width: 200px;
+              align-items: start;
+            }
+          }
+        }
+
+        .tag-editor {
           height: 100%;
+          flex-grow: 1;
         }
       }
 

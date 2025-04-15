@@ -1,4 +1,11 @@
-declare const enum PrivacyStatus {
+declare const enum PrivacyStatusTikTok {
+  PUBLIC = "PUBLIC",
+  MUTUALS = "MUTUALS",
+  FOLLOWERS = "FOLLOWERS",
+  PRIVATE = "PRIVATE",
+}
+
+declare const enum PrivacyStatusYoutube {
   PUBLIC = "PUBLIC",
   UNLISTED = "UNLISTED",
   PRIVATE = "PRIVATE",
@@ -17,15 +24,17 @@ declare interface Schedule {
       to: number[];
       providerId: number;
       tags?: string[];
-      privacy?: PrivacyStatus;
       platformSpecific?: {
         tiktok?: {
           canComment: boolean;
           canDuet: boolean;
           canStitch: boolean;
           branding: Branding;
-          privacy: PrivacyStatus;
+          privacy: PrivacyStatusTikTok;
         }
+        youtube?: {
+          privacy: PrivacyStatusYoutube;
+        };
       }
     },
   ];

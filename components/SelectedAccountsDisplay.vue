@@ -8,12 +8,24 @@ const props = defineProps<{
 }>();
 
 const size = ref(props.size || "medium");
+
+const getIconForPlatform = (platform: ProviderType) => {
+  switch (platform) {
+    case "YOUTUBE":
+      return "logos:youtube-icon";
+    case "TIKTOK":
+      return "logos:tiktok-icon";
+    case "INSTAGRAM":
+      return "skill-icons:instagram";
+  }
+  return "logos:youtube-icon";
+};
 </script>
 
 <template>
   <div v-if="accounts?.length || 0 > 0" class="connected-accounts" :class="size">
     <span v-if="!noLabel" :class="size">{{ label ? label : "Selected Accounts" }}</span>
-    <div v-if="!platformType" class="connected-accounts-list">
+    <div class="connected-accounts-list">
       <div
         v-for="account in accounts"
         :key="account.type"
@@ -26,20 +38,7 @@ const size = ref(props.size || "medium");
           <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out.so logo" />
         </template>
       </div>
-    </div>
-    <div v-else class="connected-accounts-list">
-      <div
-        v-for="account in accounts"
-        :key="account.type"
-        class="connected-account-platform"
-        :class="size"
-      >
-        <PlatformCircle
-          :type="account.type"
-          :picture="account.data?.picture"
-          :size="size === 'small' ? 35 : size === 'medium' ? 40 : 50"
-        />
-      </div>
+      <Icon :name="getIconForPlatform(accounts[accounts.length - 1].type)" v-if="platformType && accounts" class="platform-icon" />
     </div>
   </div>
 </template>
@@ -48,7 +47,7 @@ const size = ref(props.size || "medium");
 .connected-accounts {
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: start;
   flex-direction: column;
   gap: 8px;
 
@@ -83,14 +82,31 @@ const size = ref(props.size || "medium");
   }
 
   .connected-accounts-list {
-    width: 100%;
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    margin-left: -3px;
+    position: relative;
+
+    .platform-icon {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 15px;
+      height: 15px;
+      display: block;
+
+      &.large {
+        width: 25px;
+        height: 25px;
+      }
+      &.small {
+        width: 15px;
+        height: 15px;
+      }
+    }
 
     .connected-account {
-      width: 40px;
+      width: 40px !important;
       height: 40px;
       border-radius: 50%;
       overflow: hidden;
@@ -114,24 +130,6 @@ const size = ref(props.size || "medium");
         width: 100%;
         height: 100%;
         object-fit: cover;
-      }
-    }
-
-    .connected-account-platform {
-      width: 40px;
-      height: 40px;
-      &:not(:first-child) {
-        margin-left: -1rem;
-      }
-
-      &.large {
-        width: 50px;
-        height: 50px;
-      }
-
-      &.small {
-        width: 30px;
-        height: 30px;
       }
     }
   }

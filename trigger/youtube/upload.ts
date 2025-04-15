@@ -20,6 +20,7 @@ export const youtubeUploadTask = task({
       description: string;
       thumbnailURL: string;
       tags?: string[];
+      privacy: PrivacyStatus;
     };
   }) => {
     metadata.set("progress", 0);
@@ -76,7 +77,7 @@ export const youtubeUploadTask = task({
           },
         },
         status: {
-          privacyStatus: "public",
+          privacyStatus: payload.videoInfo.privacy.toLowerCase(),
           selfDeclaredMadeForKids: false,
         },
       },
