@@ -84,7 +84,7 @@ export const tiktokImportTask = task({
       logger.info("Fetched " + videos.length + " videos");
     }
 
-    if (payload.ids) {
+    if (payload.ids && payload.ids.length > 0) {
       videos = videos.filter((video: any) => payload.ids?.includes(video.id));
     }
 
@@ -125,6 +125,9 @@ export const tiktokImportTask = task({
               },
               user: payload.user,
             },
+            options: {
+              concurrencyKey: payload.user,
+            }
           };
         }),
       ]);

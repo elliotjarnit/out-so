@@ -42,6 +42,7 @@
     "geoip-country": "^5.0.202503072341",
     "googleapis": "^146.0.0",
     "got": "^14.4.6",
+    "gsap": "^3.12.7",
     "https-proxy-agent": "^7.0.6",
     "import-in-the-middle": "^1.13.0",
     "jsdom": "^26.0.0",

@@ -11,6 +11,15 @@ onMounted(() => {
     }
 });
 
+watch(
+    () => props.providers,
+    (newProviders) => {
+        if (!model.value || model.value.length === 0) {
+            model.value = newProviders;
+        }
+    },
+);
+
 const open = ref(false);
 
 function providerSelected(id: number) {

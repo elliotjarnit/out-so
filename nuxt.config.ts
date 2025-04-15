@@ -10,7 +10,7 @@ export default defineNuxtConfig({
     "@vueuse/motion/nuxt",
     "@sentry/nuxt/module",
     "nuxt-svgo",
-    "nuxt-resend",
+    "nuxt-resend"
   ],
 
   site: {

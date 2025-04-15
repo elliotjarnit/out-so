@@ -85,9 +85,10 @@ export default defineEventHandler(async (event) => {
         headers: event.headers,
       });
 
-      const data: any = {
+      const data = {
         name: ytInfoData.items[0].snippet.title,
         picture: res.link,
+        videoCount: 0,
       };
 
       // Link account to user
@@ -182,6 +183,7 @@ export default defineEventHandler(async (event) => {
       const data = {
         name: ttInfoData.data.user.display_name,
         picture: res.link,
+        videoCount: 0,
       };
 
       const provider = await prisma.provider.upsert({
@@ -215,6 +217,7 @@ export default defineEventHandler(async (event) => {
         tokenData.access_token,
         tokenData.expires_in,
       );
+      data.videoCount = await getVideoCount(provider);
 
       provider.data = data;
       return provider;

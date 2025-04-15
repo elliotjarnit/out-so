@@ -85,7 +85,7 @@ onUnmounted(() => {
           <span>Unify your content, without the struggle.</span>
           <div class="social-media">
             <NuxtLink to="/youtube" target="_blank" external>
-              <icon name="iconoir:youtube" />
+              <img class="icon" src="~/assets/brands/youtube-dark.png" alt="YouTube" />
             </NuxtLink>
             <NuxtLink to="/discord" target="_blank" external>
               <icon name="iconoir:discord" />
@@ -271,6 +271,12 @@ onUnmounted(() => {
           color: var(--background);
           width: 28px;
           height: 24px;
+        }
+
+        img {
+          height: 24px !important;
+          width: auto !important;
+          padding: 4px;
         }
 
         a {

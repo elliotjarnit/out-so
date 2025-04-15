@@ -1,6 +1,8 @@
 import { Upload } from "@aws-sdk/lib-storage";
 import imageSize from '@coderosh/image-size';
 
+const validImageExtensions = ["jpg", "jpeg", "png", "webp"];
+
 export default eventHandler(async (event) => {
   let body: any;
   const jsonBody = await readBody(event);
@@ -82,6 +84,10 @@ export default eventHandler(async (event) => {
     blob = new Blob([file], { type: response.headers.get("content-type") || "" });
     const fileParts = body.url.split(".")
     imageExtension = fileParts[fileParts.length - 1].split("?")[0];
+  }
+
+  if (!validImageExtensions.includes(imageExtension.toLowerCase())) {
+    imageExtension = "jpg";
   }
 
   if (

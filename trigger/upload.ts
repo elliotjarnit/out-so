@@ -96,6 +96,7 @@ export const uploadTask = task({
                     description: video?.description || "Uploaded with Out",
                     thumbnailURL: video?.thumbnail || "",
                     tags: tags || [],
+                    privacy: platformSpecific?.youtube?.privacy.toUpperCase() || "PUBLIC",
                   },
                 },
                 options: {

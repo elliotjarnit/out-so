@@ -54,6 +54,17 @@ export const tiktokUploadTask = task({
     }
 
     const videoTitle = `${payload.videoInfo.title}${payload.videoInfo.tags ? ` ${payload.videoInfo.tags.join(" ")}` : ``}`;
+    let privacy = "PUBLIC_TO_EVERYONE";
+    if (payload.videoInfo.privacy === "PRIVATE") {
+      privacy = "SELF_ONLY";
+    }
+    if (payload.videoInfo.privacy === "MUTUALS") {
+      privacy = "MUTUAL_FOLLOW_FRIENDS";
+    }
+    if (payload.videoInfo.privacy === "FOLLOWERS") {
+      privacy = "FOLLOWER_OF_CREATOR";
+    }
+    
 
     logger.info("Uploading video to TikTok");
     const videoInit = await fetch('https://open.tiktokapis.com/v2/post/publish/video/init/', {
@@ -64,7 +75,7 @@ export const tiktokUploadTask = task({
       },
       body: JSON.stringify({
         post_info: {
-          privacy_level: payload.videoInfo.privacy === "PRIVATE" ? "SELF_ONLY" : payload.videoInfo.privacy === "PUBLIC" ? "PUBLIC_TO_EVERYONE" : "MUTUAL_FOLLOW_FRIENDS",
+          privacy_level: privacy,
           title: videoTitle,
           disable_duet: !payload.videoInfo.canDuet,
           disable_stitch: !payload.videoInfo.canStitch,

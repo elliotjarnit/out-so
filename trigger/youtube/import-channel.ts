@@ -124,17 +124,35 @@ export const youtubeImportTask = task({
       (item: any) => item.snippet.resourceId.videoId,
     );
 
-    if (payload.ids) {
+    logger.info("Fetched videos", {
+      ids: ids,
+      shorts: shortIds,
+    });
+
+    if (payload.ids && payload.ids.length > 0) {
+      logger.info("Filtering videos by ids", {
+        ids: payload.ids,
+      });
       ids = ids.filter((id: string) => payload.ids?.includes(id));
+      logger.info("Filtered videos", {
+        ids: ids,
+      });
     }
 
     if (ids.length > payload.videoLimit) {
+      logger.info("Limiting videos to", {
+        limit: payload.videoLimit,
+        total: ids.length,
+      });
       ids.splice(payload.videoLimit);
+      logger.info("Limited videos", {
+        ids: ids,
+      });
     }
 
-    if (!ids || ids.length < 1) {
-      throw new Error("No videos found");
-    }
+    logger.info("Ids to import", {
+      ids: ids,
+    });
 
     const batch = 500;
     for (let i = 0; i < ids.length; i += batch) {
@@ -155,10 +173,11 @@ export const youtubeImportTask = task({
       let nextPageToken = "";
       for (let j = 0; j < batchIds.length; j += 50) {
         const ids = batchIds.slice(j, j + 50);
-        let url = `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${ids.join(",")}&fields=items(id,snippet(title,description,tags,thumbnails)),nextPageToken&maxResults=50`;
+        let url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${ids.join(",")}&fields=items(id,contentDetails(duration),snippet(title,description,tags,thumbnails)),nextPageToken&maxResults=50`;
         if (nextPageToken) {
           url += `&pageToken=${nextPageToken}`;
         }
+
         const videoDetailQuery = await fetch(url, {
           headers: {
             Authorization: `Bearer ${tokenData?.access_token}`,
@@ -178,6 +197,27 @@ export const youtubeImportTask = task({
       }
       batchIds = newBatchIds;
 
+      // Duration is in ISO 8601 format
+      // If over 60 minutes, skip
+      for (let j = 0; j < videoDetailItems.length; j++) {
+        const video = videoDetailItems[j];
+        if (video?.contentDetails?.duration) {
+          const duration = video.contentDetails.duration;
+          if (duration.includes("H")) {
+            const hours = parseInt(duration.split("H")[0].replace("PT", ""));
+            if (hours > 1) {
+              batchIds.splice(batchIds.indexOf(video.id), 1);
+              videoDetailItems.splice(j, 1);
+              j--;
+            }
+          }
+        }
+      }
+
+      if (batchIds.length === 0) {
+        continue;
+      }
+
       const result = await youtubeVideoImportTask.batchTriggerAndWait([
         ...batchIds.map((id: string) => {
           const video = videoDetailItems.find((item: any) => item.id === id);
@@ -187,6 +227,7 @@ export const youtubeImportTask = task({
                 Object.keys(video?.snippet?.thumbnails)?.length - 1
               ]
             ];
+        
           return {
             payload: {
               providerId: payload.providerId,
@@ -202,6 +243,9 @@ export const youtubeImportTask = task({
               },
               user: payload.user,
             },
+            options: {
+              concurrencyKey: payload.user,
+            }
           };
         }),
       ]);

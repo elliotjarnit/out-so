@@ -5,7 +5,7 @@ import { extractHashtags, getVideo, prisma, removeHashtags, S3, uploadImage } fr
 export const tiktokVideoImportTask = task({
   id: "tiktok-import-video",
   queue: {
-    concurrencyLimit: 10,
+    concurrencyLimit: 5,
   },
   retry: {
     maxAttempts: 0,

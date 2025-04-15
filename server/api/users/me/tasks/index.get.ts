@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   let runsData = await runs.list({
     limit: 100,
     tag: [`user:${user?.id}`],
-    from: new Date("2025-01-01T00:00:00Z"),
+    from: new Date("2025-04-04T00:00:00Z"),
   });
 
   runsData.data = runsData.data.filter((run) =>

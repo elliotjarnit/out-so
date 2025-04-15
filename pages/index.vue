@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { transform } from "typescript";
+
 definePageMeta({
   colorMode: "light",
 });
@@ -6,7 +10,10 @@ definePageMeta({
 const slogan = ref();
 const soText = ref();
 
-const creatingButtons = ref<"connect" | "select" | "upload">("upload");
+const creatingButtons = ref<"connect" | "select" | "upload">("connect");
+const ballicon = ref<"youtube" | "tiktok" | "instagram" | "twitter" | "normal">(
+  "normal",
+);
 
 const arrowWidth = ref("0px");
 const underlineWidth = ref("0px");
@@ -44,6 +51,32 @@ function observeWidthSoText() {
 onMounted(() => {
   observeWidthSloganText();
   observeWidthSoText();
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.to(".slider-ball", {
+    scrollTrigger: {
+      trigger: "div.group:nth-child(3)",
+      start: "top 70%",
+      end: "bottom top",
+      scrub: 1,
+      onUpdate: (self) => {
+        if (self.progress > 0.85) {
+          ballicon.value = "normal";
+        } else if (self.progress > 0.54) {
+          ballicon.value = "twitter";
+        } else if (self.progress > 0.36) {
+          ballicon.value = "instagram";
+        } else if (self.progress > 0.23) {
+          ballicon.value = "tiktok";
+        } else if (self.progress > 0.11) {
+          ballicon.value = "youtube";
+        } else {
+          ballicon.value = "normal";
+        }
+      },
+    },
+    y: 600,
+  });
 });
 </script>
 
@@ -173,22 +206,30 @@ onMounted(() => {
   <section class="videos">
     <div class="slider">
       <div class="thumbnails">
-        <img id="vid1" src="~/assets/landing/Vid1.png" alt="" />
-        <img id="vid2" src="~/assets/landing/Vid2.png" alt="" />
-        <img id="vid3" src="~/assets/landing/Vid3.png" alt="" />
-        <img id="vid4" src="~/assets/landing/Vid4.png" alt="" />
-        <img id="vid5" src="~/assets/landing/Vid5.png" alt="" />
-        <img id="vid6" src="~/assets/landing/Vid6.png" alt="" />
-        <img id="vid7" src="~/assets/landing/Vid7.png" alt="" />
-        <img id="vid8" src="~/assets/landing/Vid8.png" alt="" />
-        <img id="vid9" src="~/assets/landing/Vid9.png" alt="" />
-        <img id="vid10" src="~/assets/landing/Vid10.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid1" src="~/assets/landing/Vid1.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid2" src="~/assets/landing/Vid2.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid3" src="~/assets/landing/Vid3.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid4" src="~/assets/landing/Vid4.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid5" src="~/assets/landing/Vid5.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid6" src="~/assets/landing/Vid6.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid7" src="~/assets/landing/Vid7.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid8" src="~/assets/landing/Vid8.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid9" src="~/assets/landing/Vid9.png" alt="" />
+        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid10" src="~/assets/landing/Vid10.png" alt="" />
       </div>
       <div class="title">
         <span>A place for all creators.</span>
       </div>
       <div class="group">
-        <div class="bar"></div>
+        <div class="bar">
+          <div class="slider-ball">
+            <IconYoutubeBall v-if="ballicon === 'youtube'" class="icon" />
+            <IconTiktokBall v-if="ballicon === 'tiktok'" class="icon" />
+            <IconInstagramBall v-if="ballicon === 'instagram'" class="icon" />
+            <IconTwitterBall v-if="ballicon === 'twitter'" class="icon" />
+            <IconOutBall v-if="ballicon === 'normal'" class="icon" />
+          </div>
+        </div>
         <ul class="list">
           <li>
             <span>Integrates with your favorite platforms:</span>
@@ -213,7 +254,34 @@ onMounted(() => {
     </div>
   </section>
   <section class="trusted">
-
+    <img class="logo" src="~/assets/logo/small-dark.png" />
+    <div class="hook">
+      <h1 class="text">Trusted by <IconYou />.</h1>
+      <img class="creators" src="~/assets/landing/creators.png" alt="" />
+      <h1 class="text">Built for <IconYou />.</h1>
+      <div class="action">
+        <button @click="$router.push('/get-started')">
+          Get Started <span>- for free!</span>
+        </button>
+      </div>
+      <div class="select">
+        <img
+          src="~/assets/landing/footer-leftselectimage.png"
+          alt=""
+          class="left"
+        />
+        <img
+          src="~/assets/landing/footer-rightselectimage.png"
+          alt=""
+          class="right"
+        />
+        <img
+          src="~/assets/landing/footer-selectimage.png"
+          alt=""
+          class="middle"
+        />
+      </div>
+    </div>
   </section>
 </template>
 
@@ -349,6 +417,7 @@ onMounted(() => {
     margin-top: 4.5rem;
 
     button {
+      cursor: pointer;
       align-items: center;
       background: var(--opposite);
       color: var(--text2);
@@ -367,12 +436,13 @@ onMounted(() => {
   }
 
   .video {
-    margin-top: 3rem;
+    margin-bottom: -12rem;
+    margin-top: -5rem;
 
     video {
       border-radius: 1.2rem;
       border: solid 2px var(--secondary);
-      scale: 1.1;
+      scale: .75;
       transform: translateY(3rem);
     }
   }
@@ -528,56 +598,56 @@ onMounted(() => {
       img {
         position: absolute;
         width: fit-content;
-        filter: blur(1px)
+        filter: blur(1px);
       }
 
       #vid1 {
-        transform: translateY(-18rem) translateX(-33rem);
+        translate: -33rem -18rem;
         z-index: 3;
       }
 
       #vid2 {
-        transform: translateY(-20rem) translateX(33rem);
+        translate: 33rem -20rem;
         z-index: 3;
       }
 
       #vid3 {
-        transform: translateY(1rem) translateX(8rem);
+        translate: 8rem 1rem;
         z-index: 4;
       }
 
       #vid4 {
-        transform: translateY(9rem) translateX(-43rem);
+        translate: -43rem 9rem;
         z-index: 4;
       }
 
       #vid5 {
-        transform: translateY(17rem) translateX(39rem);
+        translate: 39rem 17rem;
         z-index: 3;
       }
 
       #vid6 {
-        transform: translateY(20rem) translateX(-35.5rem);
+        translate: -35.5rem 20rem;
         z-index: 3;
       }
 
       #vid7 {
-        transform: translateY(34rem) translateX(12rem);
+        translate: 12rem 34rem;
         z-index: 2;
       }
 
       #vid8 {
-        transform: translateY(50rem) translateX(49rem);
+        translate: 49rem 50rem;
         z-index: 3;
       }
 
       #vid9 {
-        transform: translateY(59rem) translateX(8rem);
+        translate: 8rem 59rem;
         z-index: 1;
       }
 
       #vid10 {
-        transform: translateY(54rem) translateX(-30rem);
+        translate: -30rem 54rem;
         z-index: 1;
       }
     }
@@ -612,6 +682,21 @@ onMounted(() => {
       border-radius: 0.6rem;
       margin-left: 2rem;
       margin-right: 2rem;
+
+      .slider-ball {
+        width: 5rem;
+        height: 5rem;
+        transform: translateX(-1.95rem) translateY(-0.5rem);
+        background-color: var(--opposite);
+        border-radius: 50%;
+        z-index: 5;
+
+        .icon {
+          width: 2.5rem;
+          height: 2.5rem;
+          transform: translateX(1.25rem) translateY(1.25rem);
+        }
+      }
     }
 
     .list {
@@ -639,5 +724,95 @@ onMounted(() => {
 .trusted {
   position: relative;
   display: flex;
+  flex-direction: column;
+  padding-top: 10rem;
+
+  .logo {
+    height: 2rem;
+    width: 2rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hook {
+    display: flex;
+    flex-direction: column;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 2rem;
+
+    .text {
+      display: flex;
+      flex-direction: row;
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+      align-items: end;
+      font-size: 6rem;
+      font-weight: 900;
+
+      svg {
+        width: 11.5rem;
+        padding-bottom: 3px;
+        padding-left: 12px;
+      }
+    }
+
+    .creators {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+      width: 50%;
+      height: auto;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .select {
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+
+      .left {
+        width: fit-content;
+        position: absolute;
+        transform: translateY(-22rem) translateX(-34rem);
+      }
+
+      .right {
+        width: fit-content;
+        position: absolute;
+        transform: translateY(-22rem) translateX(23rem);
+      }
+
+      .middle {
+        width: fit-content;
+        transform: translateY(5rem);
+      }
+    }
+
+    .action {
+      margin-left: auto;
+      margin-right: auto;
+      margin-top: 2rem;
+
+      button {
+        cursor: pointer;
+        align-items: center;
+        background: var(--opposite);
+        color: var(--text2);
+        border: none;
+        padding: 0.9rem 1.2rem;
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: 10px;
+
+        span {
+          color: var(--text2);
+          font-size: 1rem;
+          font-weight: 400;
+        }
+      }
+    }
+  }
 }
 </style>

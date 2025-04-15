@@ -5,7 +5,7 @@ import { parse, refreshTokenFromProvider, prisma, S3, getVideo } from "../utils"
 export const youtubeVideoImportTask = task({
   id: "youtube-import-video",
   queue: {
-    concurrencyLimit: 10,
+    concurrencyLimit: 5,
   },
   retry: {
     maxAttempts: 3,
