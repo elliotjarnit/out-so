@@ -24,7 +24,7 @@ async function refreshToken(id: string) {
           body: new URLSearchParams({
             client_id: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
             client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
-            refresh_token: provider.refreshToken,
+            refresh_token: await decryptToken(provider.refreshToken),
             grant_type: "refresh_token",
           }),
         },
@@ -48,7 +48,7 @@ async function refreshToken(id: string) {
           body: new URLSearchParams({
             client_key: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
             client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
-            refresh_token: provider.refreshToken,
+            refresh_token: await decryptToken(provider.refreshToken),
             grant_type: "refresh_token",
           }),
         },
@@ -68,7 +68,7 @@ async function refreshToken(id: string) {
   await addAccessToken(id, token, expiresIn);
   return {
     access_token: token,
-    refresh_token: provider.refreshToken,
+    refresh_token: await decryptToken(provider.refreshToken),
     expires_in: expiresIn,
   };
 }
@@ -122,7 +122,7 @@ export async function getAccessAndRefreshToken(id: string) {
   const token = await getAccessToken(id);
   return {
     access_token: token,
-    refresh_token: provider.refreshToken,
+    refresh_token: await decryptToken(provider.refreshToken),
   };
 }
 
@@ -134,7 +134,7 @@ export async function removeAccessToken(id: string) {
 
 const key = runtimeConfig.private.oauthEncryptionKey;
 
-async function encryptToken(token: string) {
+export async function encryptToken(token: string) {
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
     Buffer.from(key, "base64"),
@@ -160,7 +160,7 @@ async function encryptToken(token: string) {
   return btoa(String.fromCharCode(...combined));
 }
 
-async function decryptToken(encryptedToken: string) {
+export async function decryptToken(encryptedToken: string) {
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
     Buffer.from(key, "base64"),

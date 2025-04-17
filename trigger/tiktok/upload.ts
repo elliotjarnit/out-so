@@ -1,5 +1,5 @@
 import { task, metadata, logger } from "@trigger.dev/sdk/v3";
-import { refreshToken, prisma } from "~/trigger/utils";
+import { refreshToken, prisma, decryptToken } from "~/trigger/utils";
 
 export const tiktokUploadTask = task({
   id: "tiktok-upload",
@@ -34,7 +34,7 @@ export const tiktokUploadTask = task({
       throw new Error("Provider not found");
     }
 
-    const tokenData = await refreshToken("TIKTOK", provider.refreshToken);
+    const tokenData = await refreshToken("TIKTOK", await decryptToken(provider.refreshToken));
 
     if (!tokenData) {
       throw new Error("Failed to refresh token");

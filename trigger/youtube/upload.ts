@@ -1,7 +1,7 @@
 import { task, metadata } from "@trigger.dev/sdk/v3";
 import { google } from "googleapis";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
-import { refreshToken, prisma, S3 } from "~/trigger/utils";
+import { refreshToken, prisma, S3, decryptToken } from "~/trigger/utils";
 
 export const youtubeUploadTask = task({
   id: "youtube-upload",
@@ -34,7 +34,7 @@ export const youtubeUploadTask = task({
       throw new Error("Provider not found");
     }
 
-    const tokenData = await refreshToken("YOUTUBE", provider.refreshToken);
+    const tokenData = await refreshToken("YOUTUBE", await decryptToken(provider.refreshToken));
 
     if (!tokenData) {
       throw new Error("Failed to refresh token");

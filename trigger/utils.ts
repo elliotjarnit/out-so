@@ -263,7 +263,7 @@ export async function refreshTokenFromProvider(providerId: string) {
     throw new Error("Provider not found");
   }
 
-  return refreshToken(provider.type, provider.refreshToken);
+  return refreshToken(provider.type, await decryptToken(provider.refreshToken));
 }
 
 export async function uploadImage(url: string, userId: string) {
@@ -388,4 +388,59 @@ export function ip6eui(prefix: string, mac: string) {
     mac.split(":")[4],
     mac.split(":")[5],
   );
+}
+
+const key = process.env.OAUTH_ENCRYPTION_KEY || "default";
+
+export async function encryptToken(token: string) {
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    Buffer.from(key, "base64"),
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"],
+  );
+  const iv = crypto.getRandomValues(new Uint8Array(12)); // Generate a random initialization vector
+  const encrypted = await crypto.subtle.encrypt(
+    {
+      name: "AES-GCM",
+      iv: iv,
+    },
+    cryptoKey,
+    new TextEncoder().encode(token), // Encode the token string to Uint8Array
+  );
+
+  // Combine IV and encrypted data into one buffer
+  const combined = new Uint8Array(iv.length + encrypted.byteLength);
+  combined.set(iv);
+  combined.set(new Uint8Array(encrypted), iv.length);
+
+  return btoa(String.fromCharCode(...combined));
+}
+
+export async function decryptToken(encryptedToken: string) {
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    Buffer.from(key, "base64"),
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"],
+  );
+  const combinedBuffer = Uint8Array.from(atob(encryptedToken), (c) =>
+    c.charCodeAt(0),
+  );
+
+  const iv = combinedBuffer.slice(0, 12);
+  const encryptedData = combinedBuffer.slice(12);
+
+  const decrypted = await crypto.subtle.decrypt(
+    {
+      name: "AES-GCM",
+      iv: iv,
+    },
+    cryptoKey,
+    encryptedData,
+  );
+
+  return new TextDecoder().decode(decrypted);
 }

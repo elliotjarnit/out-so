@@ -1,6 +1,6 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { tiktokVideoImportTask } from "./import-video";
-import { prisma, removeExistingIds, refreshToken } from "~/trigger/utils";
+import { prisma, removeExistingIds, refreshToken, decryptToken } from "~/trigger/utils";
 
 export const tiktokImportTask = task({
   id: "tiktok-import-channel",
@@ -39,7 +39,7 @@ export const tiktokImportTask = task({
       throw new Error("Provider not found");
     }
 
-    const tokenData = await refreshToken("TIKTOK", provider.refreshToken);
+    const tokenData = await refreshToken("TIKTOK", await decryptToken(provider.refreshToken));
 
     logger.info("Fetching video details");
     const videosReq = await fetch(

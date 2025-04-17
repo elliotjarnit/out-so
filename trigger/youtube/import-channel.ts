@@ -1,7 +1,7 @@
 import { task, logger, metadata } from "@trigger.dev/sdk/v3";
 import { youtubeVideoImportTask } from "~/trigger/youtube/import-video";
 import { removeExistingIds } from "~/trigger/utils";
-import { prisma, refreshToken } from "~/trigger/utils";
+import { prisma, refreshToken, decryptToken } from "~/trigger/utils";
 
 export const youtubeImportTask = task({
   id: "youtube-import-channel",
@@ -40,7 +40,7 @@ export const youtubeImportTask = task({
       throw new Error("Provider not found");
     }
 
-    const tokenData = await refreshToken("YOUTUBE", provider.refreshToken);
+    const tokenData = await refreshToken("YOUTUBE", await decryptToken(provider.refreshToken));
 
     const videoPlaylistRes = await fetch(
       `https://www.googleapis.com/youtube/v3/channels?part=contentDetails&id=${payload?.youtubeChannelId}`,
