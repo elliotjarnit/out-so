@@ -19,121 +19,180 @@ const { data: notificationCount, refresh } = await useLazyFetch('/api/users/me/n
 
 <template>
   <div class="dashboard">
-    <div class="topbar">
-      <div class="left">
-        <Icon @click="sidebarExtended = !sidebarExtended" name="iconoir:menu" class="menu-icon" />
-        <img class="light-logo" src="~/assets/logo/full-dark.png" @click="navigateTo('/')" />
-        <img class="dark-logo" src="~/assets/logo/full-light.png" @click="navigateTo('/')" />
+    <div v-if="$device.isMobile" class="mobile">
+      <div class="icons">
+        <img class="light-logo" src="~/assets/logo/small-dark.png" alt="Out.so logo" />
+        <img class="dark-logo" src="~/assets/logo/small-light.png" alt="Out.so logo" />
+        <Icon name="iconoir:smartphone-device" />
       </div>
-      <div class="user-container">
-        <div class="user-info" @click="navigateTo(`/@${session?.user.username}`)">
-          <!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
-          <img
-            class="pfp"
-            :src="session?.user.image || '/defaultpfp.png'"
-            alt="Profile Picture"
-          />
-          <span class="username">{{ session?.user.username ?? "User" }}</span>
-        </div>
-        <DashboardNotificationsDropdown @close="refresh">
-        <div class="notification-bell">
-          <Icon id="notification-link" name="iconoir:bell" />
-          <div class="notification-count" v-if="notificationCount || 0 > 0">
-            {{ notificationCount }}
-          </div>
-        </div>
-        </DashboardNotificationsDropdown>
+      <div class="text">
+        <span>Out is not yet supported on mobile ):</span>
+        <span class="small">Use a desktop browser for the best experience.</span>
       </div>
     </div>
-    <div @click="sidebarExtended = false" class="container">
-      <div class="sidebar" :class="{ open: sidebarExtended }">
-        <div class="sidebar-links">
-          <div class="sidebar-links-top">
-            <NuxtLink
-              class="link"
-              :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
-              to="/dashboard/videos"
-            >
-              <!-- <div class="icon">
-                <img
-                  v-if="route.path?.startsWith('/dashboard/videos')"
-                  src="~/assets/logo/small-light.png"
-                  class="icon light-logo"
-                  alt="Out Logo"
-                />
-                <img
-                  v-else
-                  src="~/assets/logo/small-dark.png"
-                  class="icon light-logo"
-                  alt="Out Logo"
-                />
-                <img
-                  v-if="route.path?.startsWith('/dashboard/videos')"
-                  src="~/assets/logo/small-dark.png"
-                  class="icon dark-logo"
-                  alt="Out Logo"
-                />
-                <img
-                  v-else
-                  src="~/assets/logo/small-light.png"
-                  class="icon dark-logo"
-                  alt="Out Logo"
-                />
-              </div> -->
-              <Icon name="iconoir:view-grid" />
-              All Videos
-            </NuxtLink>
-            <NuxtLink
-              class="link"
-              :class="{ selected: route.path == '/dashboard/reupload' }"
-              to="/dashboard/reupload"
-            >
-              <Icon name="iconoir:upload" />
-              Reupload
-            </NuxtLink>
-            <NuxtLink
-              class="link"
-              :class="{ selected: route.path?.startsWith('/dashboard/tasks') }"
-              to="/dashboard/tasks"
-            >
-              <Icon name="iconoir:task-list" />
-              Your Tasks
-            </NuxtLink>
+    <template v-else>
+      <div class="topbar">
+        <div class="left">
+          <Icon @click="sidebarExtended = !sidebarExtended" name="iconoir:menu" class="menu-icon" />
+          <img class="light-logo" src="~/assets/logo/full-dark.png" @click="navigateTo('/')" />
+          <img class="dark-logo" src="~/assets/logo/full-light.png" @click="navigateTo('/')" />
+        </div>
+        <div class="user-container">
+          <div class="user-info" @click="navigateTo(`/@${session?.user.username}`)">
+            <!--        <img class="pfp" v-if="user?.picture" :src="user?.user_metadata?.avatar_url" alt="Profile Picture" />-->
+            <img
+              class="pfp"
+              :src="session?.user.image || '/defaultpfp.png'"
+              alt="Profile Picture"
+            />
+            <span class="username">{{ session?.user.username ?? "User" }}</span>
           </div>
-          <div class="sidebar-links-bottom">
-            <a
-              class="link"
-              :class="{ selected: settingsPopupOpen }"
-              @click="settingsPopupOpen = true"
-            >
-              <Icon name="iconoir:settings" />
-              Settings
-            </a>
-            <a class="link" @click="signOut()">
-              <Icon name="iconoir:log-out" />
-              Log Out
-            </a>
-            <div class="upgrade" v-if="!activeSubscription">
-              <button color="dark" @click="navigateTo('/pricing')">
-                <img src="~/assets/landing/stars.png" alt="Stars" />
-                Upgrade
-              </button>
+          <DashboardNotificationsDropdown @close="refresh">
+          <div class="notification-bell">
+            <Icon id="notification-link" name="iconoir:bell" />
+            <div class="notification-count" v-if="notificationCount || 0 > 0">
+              {{ notificationCount }}
+            </div>
+          </div>
+          </DashboardNotificationsDropdown>
+        </div>
+      </div>
+      <div @click="sidebarExtended = false" class="container">
+        <div class="sidebar" :class="{ open: sidebarExtended }">
+          <div class="sidebar-links">
+            <div class="sidebar-links-top">
+              <NuxtLink
+                class="link"
+                :class="{ selected: route.path?.startsWith('/dashboard/videos') }"
+                to="/dashboard/videos"
+              >
+                <!-- <div class="icon">
+                  <img
+                    v-if="route.path?.startsWith('/dashboard/videos')"
+                    src="~/assets/logo/small-light.png"
+                    class="icon light-logo"
+                    alt="Out Logo"
+                  />
+                  <img
+                    v-else
+                    src="~/assets/logo/small-dark.png"
+                    class="icon light-logo"
+                    alt="Out Logo"
+                  />
+                  <img
+                    v-if="route.path?.startsWith('/dashboard/videos')"
+                    src="~/assets/logo/small-dark.png"
+                    class="icon dark-logo"
+                    alt="Out Logo"
+                  />
+                  <img
+                    v-else
+                    src="~/assets/logo/small-light.png"
+                    class="icon dark-logo"
+                    alt="Out Logo"
+                  />
+                </div> -->
+                <Icon name="iconoir:view-grid" />
+                All Videos
+              </NuxtLink>
+              <NuxtLink
+                class="link"
+                :class="{ selected: route.path == '/dashboard/reupload' }"
+                to="/dashboard/reupload"
+              >
+                <Icon name="iconoir:upload" />
+                Reupload
+              </NuxtLink>
+              <NuxtLink
+                class="link"
+                :class="{ selected: route.path?.startsWith('/dashboard/tasks') }"
+                to="/dashboard/tasks"
+              >
+                <Icon name="iconoir:task-list" />
+                Your Tasks
+              </NuxtLink>
+            </div>
+            <div class="sidebar-links-bottom">
+              <a
+                class="link"
+                :class="{ selected: settingsPopupOpen }"
+                @click="settingsPopupOpen = true"
+              >
+                <Icon name="iconoir:settings" />
+                Settings
+              </a>
+              <a class="link" @click="signOut()">
+                <Icon name="iconoir:log-out" />
+                Log Out
+              </a>
+              <div class="upgrade" v-if="!activeSubscription">
+                <button color="dark" @click="navigateTo('/pricing')">
+                  <img src="~/assets/landing/stars.png" alt="Stars" />
+                  Upgrade
+                </button>
+              </div>
             </div>
           </div>
         </div>
+        <div class="content">
+          <slot />
+        </div>
+        <DashboardSettingsModal
+          v-model="settingsPopupOpen"
+          @close="settingsPopupOpen = false"
+        />
       </div>
-      <div class="content">
-        <slot />
-      </div>
-      <DashboardSettingsModal
-        v-model="settingsPopupOpen"
-        @close="settingsPopupOpen = false"
-      />
-    </div>
+    </template>
   </div>
 </template>
 
 <style scoped lang="scss">
+.mobile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  background-color: var(--background);
+  padding: 160px 32px;
+  text-align: center;
+
+  .icons {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+
+    img {
+      width: auto;
+      height: 50px;
+    }
+
+    .icon {
+      width: 60px;
+      height: 60px;
+      color: var(--text);
+    }
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    span {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+
+      &.small {
+        font-size: 0.9rem;
+        font-weight: 300;
+      }
+    }
+  }
+}
+
 .dashboard {
   display: flex;
   flex-direction: column;
