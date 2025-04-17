@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     const provider = await prisma.provider.findFirst({
         where: {
             userId: user.id,
-            id: parseInt(providerId),
+            id: providerId,
         },
     });
 

@@ -12,7 +12,7 @@ export const tiktokVideoImportTask = task({
   },
   maxDuration: 1200, // 20 minutes
   run: async (payload: {
-    providerId: number;
+    providerId: string;
     providerPicture: string;
     videoDetails: {
       id: string;

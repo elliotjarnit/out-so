@@ -3,7 +3,7 @@ const runtimeConfig = useRuntimeConfig();
 async function refreshToken(id: string) {
   const provider = await prisma.provider.findFirst({
     where: {
-      id: Number(id),
+      id: id,
     },
   });
   if (!provider) {
@@ -112,7 +112,7 @@ export async function getAccessToken(id: string) {
 export async function getAccessAndRefreshToken(id: string) {
   const provider = await prisma.provider.findFirst({
     where: {
-      id: Number(id),
+      id: id,
     },
   });
   if (!provider) {

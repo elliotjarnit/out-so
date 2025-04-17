@@ -12,7 +12,7 @@ export const tiktokImportTask = task({
   },
   maxDuration: 3600,
   run: async (payload: {
-    providerId: number;
+    providerId: string;
     providerPicture: string;
     user: string;
     videoLimit: number;

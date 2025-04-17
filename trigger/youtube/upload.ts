@@ -20,13 +20,13 @@ export const youtubeUploadTask = task({
       description: string;
       thumbnailURL: string;
       tags?: string[];
-      privacy: PrivacyStatus;
+      privacy: PrivacyStatusYoutube;
     };
   }) => {
     metadata.set("progress", 0);
     const provider = await prisma.provider.findUnique({
       where: {
-        id: parseInt(payload.providerId),
+        id: payload.providerId,
       },
     });
 
@@ -88,7 +88,7 @@ export const youtubeUploadTask = task({
 
     return await prisma.video.update({
       where: {
-        id: parseInt(payload.videoId),
+        id: payload.videoId,
       },
       data: {
         uploadedTo: {

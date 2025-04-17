@@ -252,7 +252,7 @@ export function parse(object: any) {
   return JSON.parse(JSON.stringify(object));
 }
 
-export async function refreshTokenFromProvider(providerId: number) {
+export async function refreshTokenFromProvider(providerId: string) {
   const provider = await prisma.provider.findUnique({
     where: {
       id: providerId,

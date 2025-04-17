@@ -21,8 +21,8 @@ declare interface Schedule {
   [date: string]: [
     {
       videoId: string;
-      to: number[];
-      providerId: number;
+      to: string[];
+      providerId: string;
       tags?: string[];
       platformSpecific?: {
         tiktok?: {

@@ -56,7 +56,7 @@ export const uploadTask = task({
 
           const video = await prisma.video.findUnique({
             where: {
-              id: parseInt(videoId),
+              id: videoId,
             },
             include: {
               originalProvider: true,

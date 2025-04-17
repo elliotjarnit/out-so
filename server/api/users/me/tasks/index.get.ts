@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
     const providerTags = run.tags.filter((tag) =>
       tag.startsWith(type === "IMPORT" ? "provider:" : "from-provider:"),
     );
-    const providerIds = providerTags.map((tag) => parseInt(tag.split(":")[1]));
+    const providerIds = providerTags.map((tag) => tag.split(":")[1]);
 
     const fromProviders: Provider[] = [];
 
@@ -58,7 +58,7 @@ export default defineEventHandler(async (event) => {
         tag.startsWith("to-provider:"),
       );
       const toProviderIds = toProviderTags.map((tag) =>
-        parseInt(tag.split(":")[1]),
+        tag.split(":")[1],
       );
 
       for (const id of toProviderIds) {

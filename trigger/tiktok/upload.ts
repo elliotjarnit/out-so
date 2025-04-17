@@ -16,7 +16,7 @@ export const tiktokUploadTask = task({
     videoInfo: {
       title: string;
       tags?: string[];
-      privacy: PrivacyStatus;
+      privacy: PrivacyStatusTikTok;
       branding: Branding;
       canComment: boolean;
       canDuet: boolean;
@@ -26,7 +26,7 @@ export const tiktokUploadTask = task({
     metadata.set("progress", 0);
     const provider = await prisma.provider.findUnique({
       where: {
-        id: parseInt(payload.providerId),
+        id: payload.providerId,
       },
     });
 
@@ -140,7 +140,7 @@ export const tiktokUploadTask = task({
           metadata.set("progress", 1);
           const video = await prisma.video.update({
             where: {
-              id: parseInt(payload.videoId),
+              id: payload.videoId,
             },
             data: {
               uploadedTo: {
