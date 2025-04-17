@@ -254,7 +254,11 @@ const videosToImport = ref<string[]>([]);
           </div>
           <div class="instructions">
             <span> Is this safe? </span>
-            <Icon name="material-symbols:info" style="color: #e4e4e4" />
+            <UITooltip
+              text="Connecting your social-media account to Out gives us permission to both download and upload content to your account. Out will never upload content without authorization from you. If you would like to unlink your account, you can do so on your dashboard."
+            >
+              <Icon name="material-symbols:info" style="color: #e4e4e4" />
+            </UITooltip>
           </div>
         </div>
         <div class="platforms">
