@@ -13,6 +13,7 @@
     "db:generate": "prisma generate",
     "db:better-auth-generate": "npx @better-auth/cli@latest generate --config server/utils/auth.ts",
     "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
     "trigger:dev": "pnpm dlx trigger.dev@3.3.17 dev",
     "trigger:deploy": "pnpm dlx trigger.dev@3.3.17 deploy",
     "lint": "eslint .",

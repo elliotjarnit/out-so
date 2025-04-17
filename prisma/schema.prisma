@@ -21,6 +21,84 @@ enum Plan {
   ENTERPRISE
 }
 
+model Provider {
+  id           String          @id @default(nanoid(32))
+  userId       String
+  user         User         @relation(fields: [userId], references: [id])
+  type         ProviderType
+  platformId   String       @unique
+  refreshToken String
+  data         Json
+  videos       Video[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now()) @updatedAt
+}
+
+model Video {
+  id                 String       @id @default(nanoid(32))
+  userId             String
+  user               User      @relation(fields: [userId], references: [id])
+  title              String
+  description        String
+  thumbnail          String
+  tags               String[]
+  form               VideoForm @default(LONG)
+  originalProviderId String?
+  originalProvider   Provider? @relation(fields: [originalProviderId], references: [id])
+  uploadedTo         Json[]
+  platformIds        String[]
+  blobLocation       String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
+}
+
+enum VideoForm {
+  SHORT
+  LONG
+}
+
+model Image {
+  id        String    @id @default(nanoid(32))
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  type      ImageType
+  size      Float
+  width     Int
+  height    Int
+  link      String?   @unique
+  uploaded  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+}
+
+model Notification {
+  id        String           @id @default(nanoid(64))
+  userId    String
+  user      User             @relation(fields: [userId], references: [id])
+  type      NotificationType
+  read      Boolean          @default(false)
+  data      Json
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @default(now()) @updatedAt
+}
+
+enum NotificationType {
+  RESYNC_ACCOUNT
+  TASK_COMPLETE
+  TASK_FAILED
+}
+
+enum ImageType {
+  THUMBNAIL
+  PFP
+}
+
+enum ProviderType {
+  YOUTUBE
+  TIKTOK
+  INSTAGRAM
+}
+
 model User {
   id               String     @id
   name             String
@@ -102,88 +180,6 @@ model Verification {
   updatedAt  DateTime?
 
   @@map("verification")
-}
-
-model Provider {
-  id           Int          @id @default(autoincrement())
-  userId       String
-  user         User         @relation(fields: [userId], references: [id])
-  type         ProviderType
-  platformId   String       @unique
-  refreshToken String
-  data         Json
-  videos       Video[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @default(now()) @updatedAt
-}
-
-model Video {
-  id                 Int       @id @default(autoincrement())
-  userId             String
-  user               User      @relation(fields: [userId], references: [id])
-  title              String
-  description        String
-  thumbnail          String
-  tags               String[]
-  form               VideoForm @default(LONG)
-  originalProviderId Int?
-  originalProvider   Provider? @relation(fields: [originalProviderId], references: [id])
-  uploadedTo         Json[]
-  platformIds        String[]
-  blobLocation       String?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @default(now()) @updatedAt
-}
-
-enum VideoForm {
-  SHORT
-  LONG
-}
-
-model Image {
-  id        String    @id @default(nanoid(32))
-  userId    String
-  user      User      @relation(fields: [userId], references: [id])
-  type      ImageType
-  size      Float
-  width     Int
-  height    Int
-  link      String?   @unique
-  uploaded  Boolean   @default(false)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now()) @updatedAt
-}
-
-model Notification {
-  id        String           @id @default(nanoid(64))
-  userId    String
-  user      User             @relation(fields: [userId], references: [id])
-  type      NotificationType
-  read      Boolean          @default(false)
-  data      Json
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @default(now()) @updatedAt
-}
-
-enum NotificationType {
-  RESYNC_ACCOUNT
-  TASK_COMPLETE
-  TASK_FAILED
-}
-
-enum ImageType {
-  THUMBNAIL
-  PFP
-}
-
-enum ProviderType {
-  YOUTUBE
-  TIKTOK
-  INSTAGRAM
-}
-
-enum VerificationRequestType {
-  EMAIL
 }
 
 model TwoFactor {
