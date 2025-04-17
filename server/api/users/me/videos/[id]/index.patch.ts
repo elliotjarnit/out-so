@@ -1,7 +1,7 @@
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
-  const id = parseInt(getRouterParam(event, "id") || "");
+  const id = getRouterParam(event, "id") || "";
 
   const changes: any = {};
 

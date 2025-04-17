@@ -112,7 +112,7 @@ export const youtubeVideoImportTask = task({
     } catch (e) {
       logger.error("Failed to import video. Reverting...");
       const stage = metadata.get("stage") as number;
-      const videoId = metadata.get("videoId") as number;
+      const videoId = metadata.get("videoId") as string;
       if (stage > 1) {
         await prisma.video.delete({
           where: {
