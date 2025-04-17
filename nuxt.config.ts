@@ -81,7 +81,7 @@ export default defineNuxtConfig({
     },
     "/discord": {
       redirect: {
-        to: "https://discord.gg/dTda5ETZQ9",
+        to: "https://discord.gg/usD8aZFMF2",
       },
     },
     "/tiktok": {
