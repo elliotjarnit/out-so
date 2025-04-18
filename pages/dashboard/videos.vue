@@ -38,9 +38,9 @@ watch(
     videos.value = videosFetch.value;
     filteredVideos.value = videosFetch.value;
 
-    if (providersFilter.value.length && providersFilter.value.length !== providers.value.length) {
+    if (providersFilter.value?.length && providersFilter.value?.length !== providers.value.length) {
       filteredVideos.value = filteredVideos.value?.filter((video: any) =>
-        providersFilter.value.some((provider: any) => video.uploadedTo.some((uploadedTo: any) => uploadedTo.id === provider.id)
+        providersFilter.value?.some((provider: any) => video.uploadedTo.some((uploadedTo: any) => uploadedTo.id === provider.id)
       ),
       );
     }
