@@ -105,19 +105,19 @@ const { data: notificationCount, refresh } = await useLazyFetch('/api/users/me/n
               </NuxtLink>
               <NuxtLink
                 class="link"
-                :class="{ selected: route.path?.startsWith('/dashboard/tasks') }"
-                to="/dashboard/tasks"
-              >
-                <Icon name="iconoir:task-list" />
-                Your Tasks
-              </NuxtLink>
-              <NuxtLink
-                class="link"
                 :class="{ selected: route.path?.startsWith('/dashboard/accounts') }"
                 to="/dashboard/accounts"
               >
                 <Icon name="iconoir:profile-circle" />
                 Accounts
+              </NuxtLink>
+              <NuxtLink
+                class="link"
+                :class="{ selected: route.path?.startsWith('/dashboard/tasks') }"
+                to="/dashboard/tasks"
+              >
+                <Icon name="iconoir:task-list" />
+                Your Tasks
               </NuxtLink>
             </div>
             <div class="sidebar-links-bottom">
