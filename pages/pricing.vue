@@ -73,7 +73,7 @@ async function redirectToStripe() {
                 </div>
                 <div class="feature">
                   <IconCheckCircle />
-                  20 Monthly Uploads
+                  25 Monthly Uploads
                 </div>
                 <div class="feature">
                   <IconXCircle />
@@ -123,7 +123,7 @@ async function redirectToStripe() {
                 </div>
                 <div class="feature">
                   <IconCheckCircle />
-                  Unlimited Monthly Uploads
+                  250 Monthly Uploads
                 </div>
                 <div class="feature">
                   <IconCheckCircle />

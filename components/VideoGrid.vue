@@ -76,7 +76,7 @@ const fillPercentage = computed(() => {
           <VideoCard
             :id="video.id"
             :title="video.title"
-            :uploaded-to="video.uploadedTo"
+            :remote-locations="video.remoteLocations"
             dont-navigate
             style="width: 100%"
           />
@@ -109,7 +109,7 @@ const fillPercentage = computed(() => {
           :id="video.id"
           :key="video.id"
           :title="video.title"
-          :uploaded-to="video.uploadedTo"
+          :remote-locations="video.remoteLocations"
           :thumbnail="video.thumbnail"
           :disabled="disabled || video.disabled"
           dont-navigate
@@ -141,7 +141,7 @@ const fillPercentage = computed(() => {
         <VideoCard
           :id="video.id"
           :title="video.title"
-          :uploaded-to="video.uploadedTo"
+          :remote-locations="video.remoteLocations"
           dont-navigate
           style="width: 100%"
         />
@@ -165,7 +165,7 @@ const fillPercentage = computed(() => {
         :id="video.id"
         :key="video.id"
         :title="video.title"
-        :uploaded-to="video.uploadedTo"
+        :remote-locations="video.remoteLocations"
         :thumbnail="video.thumbnail"
         :disabled="disabled || video.disabled"
         :dont-navigate="dontNavigate"

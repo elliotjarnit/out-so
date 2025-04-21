@@ -15,19 +15,6 @@ onMounted(() => {
   videoToEdit.value = { ...video.value };
 });
 
-function getLink(platform: string, id: string) {
-  switch (platform) {
-    case "TIKTOK":
-      return `https://tiktok.com/${id}`;
-    case "INSTAGRAM":
-      return `https://instagram.com/p/${id}`;
-    case "YOUTUBE":
-      return `https://youtube.com/watch?v=${id}`;
-    default:
-      return "Unknown platform";
-  }
-}
-
 const videoUrl = computed(() => {
   if (runtimeConfig.public.env === "staging" || runtimeConfig.public.env === "dev") {
     return `https://staging.videos.out.so/${video.value.blobLocation}`;
@@ -60,20 +47,20 @@ const previewTab = ref<"thumbnail" | "preview">("preview");
         <span class="section-title">Accounts Already Uploaded On</span>
         <div class="accounts-list">
           <div
-            v-for="account in video?.uploadedTo"
+            v-for="account in video?.remoteLocations"
             :key="account.id"
             class="account"
           >
             <PlatformCircle
-              :picture="account.picture"
-              :type="account.platform"
+              :picture="account.provider?.data?.picture"
+              :type="account.provider?.type"
               size="40"
             />
             <a
-              :href="getLink(account.platform, account.platformId)"
+              :href="account.link"
               target="_blank"
             >
-              {{ getLink(account.platform, account.platformId) }}
+              {{ account.link }}
             </a>
           </div>
         </div>

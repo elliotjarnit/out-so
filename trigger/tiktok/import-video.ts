@@ -20,6 +20,8 @@ export const tiktokVideoImportTask = task({
       description: string;
       thumbnail: string;
       url: string;
+      privacyStatus: PrivacyStatusTikTok;
+      uploadTime: Date;
     };
     user: string;
   }) => {
@@ -63,20 +65,29 @@ export const tiktokVideoImportTask = task({
         thumbnail: thumbnail || "",
         tags: tags.length > 0 ? tags : ['out.so'],
         form: "SHORT",
-        uploadedTo: [
-          {
-            id: payload.providerId,
-            platform: "TIKTOK",
+        remoteLocations: {
+          create: {
             platformId: payload.videoDetails.id,
-            picture: payload.providerPicture,
-          },
-        ],
-        platformIds: [payload.videoDetails.id],
-        originalProvider: {
-          connect: {
-            id: payload.providerId,
-          },
-        },
+            provider: {
+              connect: {
+                id: payload.providerId
+              }
+            },
+            link: payload.videoDetails.url,
+            title: payload.videoDetails.title,
+            description: description,
+            thumbnail: thumbnail || "",
+            privacyStatus: payload.videoDetails.privacyStatus,
+            tags: tags,
+            form: "SHORT",
+            extraData: {},
+            isOriginalLocation: true,
+            wasImported: true,
+            originallyUploadedAt: payload.videoDetails.uploadTime,
+            lastSynced: new Date(),
+            lastPushedToRemote: null
+          }
+        }
       }
     });
     logger.info("Video created in database", videoDB);

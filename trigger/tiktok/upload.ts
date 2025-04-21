@@ -143,17 +143,25 @@ export const tiktokUploadTask = task({
               id: payload.videoId,
             },
             data: {
-              uploadedTo: {
-                push: {
-                  id: parseInt(payload.providerId),
-                  platform: "TIKTOK",
+              remoteLocations: {
+                update: {
                   platformId: videoStatusData.data.publicaly_available_post_id[0],
-                  // @ts-expect-error Prisma doesn't know the Json structure
-                  picture: provider.data.picture,
+                  provider: {
+                    connect: {
+                      id: payload.providerId,
+                    },
+                  },
+                  link: `https://www.tiktok.com/@${videoStatusData.data.author_username}/video/${videoStatusData.data.publicaly_available_post_id[0]}`,
+                  title: payload.videoInfo.title,
+                  description: payload.videoInfo.title,
+                  thumbnail: "",
+                  privacyStatus: payload.videoInfo.privacy,
+                  tags: payload.videoInfo.tags || [],
+                  form: "SHORT",
+                  extraData: {},
+                  isOriginalLocation: false,
+                  wasImported: false,
                 },
-              },
-              platformIds: {
-                push: videoStatusData.data.publicaly_available_post_id[0].toString(),
               },
             },
           });

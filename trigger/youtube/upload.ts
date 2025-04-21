@@ -91,17 +91,25 @@ export const youtubeUploadTask = task({
         id: payload.videoId,
       },
       data: {
-        uploadedTo: {
-          push: {
-            id: parseInt(payload.providerId),
-            platform: "YOUTUBE",
+        remoteLocations: {
+          update: {
             platformId: ytVid.data.id as string,
-            // @ts-expect-error Prisma doesn't know the Json structure
-            picture: provider.data.picture,
+            provider: {
+              connect: {
+                id: payload.providerId,
+              },
+            },
+            link: `https://www.youtube.com/watch?v=${ytVid.data.id}`,
+            title: payload.videoInfo.title,
+            description: payload.videoInfo.description,
+            thumbnail: payload.videoInfo.thumbnailURL,
+            privacyStatus: payload.videoInfo.privacy,
+            tags: payload.videoInfo.tags || [],
+            form: "LONG",
+            extraData: {},
+            isOriginalLocation: false,
+            wasImported: false,
           },
-        },
-        platformIds: {
-          push: ytVid.data.id as string,
         },
       },
     });

@@ -22,6 +22,8 @@ export const youtubeVideoImportTask = task({
       tags: string[];
       shortForm: boolean;
       url: string;
+      privacyStatus: PrivacyStatusYoutube;
+      uploadTime: Date;
     };
     user: string;
   }) => {
@@ -54,20 +56,29 @@ export const youtubeVideoImportTask = task({
           thumbnail: payload.videoDetails.thumbnail,
           tags: payload.videoDetails.tags,
           form: payload.videoDetails.shortForm ? "SHORT" : "LONG",
-          uploadedTo: [
-            {
-              id: payload.providerId,
-              platform: "YOUTUBE",
+          remoteLocations: {
+            create: {
               platformId: payload.videoDetails.id,
-              picture: payload.providerPicture,
-            },
-          ],
-          platformIds: [payload.videoDetails.id],
-          originalProvider: {
-            connect: {
-              id: payload.providerId,
-            },
-          },
+              provider: {
+                connect: {
+                  id: payload.providerId
+                }
+              },
+              link: url,
+              title: payload.videoDetails.title,
+              description: payload.videoDetails.description,
+              thumbnail: payload.videoDetails.thumbnail,
+              privacyStatus: payload.videoDetails.privacyStatus,
+              tags: payload.videoDetails.tags,
+              form: payload.videoDetails.shortForm ? "SHORT" : "LONG",
+              extraData: {},
+              isOriginalLocation: true,
+              wasImported: true,
+              originallyUploadedAt: payload.videoDetails.uploadTime,
+              lastSynced: new Date(),
+              lastPushedToRemote: null
+            }
+          }
         },
       });
       logger.info("Video created in database", parse(videoDB));

@@ -224,25 +224,22 @@ export const S3 = new S3Client({
 });
 
 export async function removeExistingIds(ids: string[], userId: string) {
-  const videoExistsQuery = await prisma.video.findMany({
+  const remoteVideos = await prisma.videoRemoteLocation.findMany({
     where: {
-      userId,
-      platformIds: {
-        hasSome: ids,
+      platformId: {
+        in: ids,
       },
-    },
+    }
   });
 
   const existingIds: string[] = [];
 
   // If there are any existing videos, add their platformIds to the 'existingIds' array
-  videoExistsQuery.forEach((video) => {
-    ((video?.uploadedTo ?? []) as Prisma.JsonArray).forEach((platform) => {
-      const platformId = (platform as any)?.platformId;
-      if (ids.includes(platformId) && !existingIds.includes(platformId)) {
-        existingIds.push(platformId);
-      }
-    });
+  remoteVideos.forEach((video) => {
+    const platformId = video.platformId;
+    if (ids.includes(platformId) && !existingIds.includes(platformId)) {
+      existingIds.push(platformId);
+    }
   });
 
   return ids.filter((id) => !existingIds.includes(id));

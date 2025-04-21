@@ -9,6 +9,13 @@ export default defineEventHandler(async (event) => {
     },
     orderBy: {
       createdAt: "desc",
+    },
+    include: {
+      remoteLocations: {
+        include: {
+          provider: true
+        }
+      }
     }
   });
 });

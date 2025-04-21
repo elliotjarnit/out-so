@@ -59,7 +59,11 @@ export const uploadTask = task({
               id: videoId,
             },
             include: {
-              originalProvider: true,
+              remoteLocations: {
+                include: {
+                  provider: true
+                }
+              }
             }
           });
 
@@ -70,16 +74,15 @@ export const uploadTask = task({
             });
           }
 
-          if (video.originalProvider && !fromProviders.some((fromProvider: any) => fromProvider.id === video?.originalProvider?.id)) {
-            fromProviders.push(video.originalProvider);
+          const originalLocation = video.remoteLocations.find((r) => r.isOriginalLocation);
+          const originalProvider = originalLocation.provider;
+
+          if (originalProvider && !fromProviders.some((fromProvider: any) => fromProvider.id === originalProvider.id)) {
+            fromProviders.push(originalProvider);
           }
 
-          // Check if video.uploadedTo already contains the provider.id
-          if (
-            (video?.uploadedTo as Prisma.JsonArray).some(
-              (uploadedTo: any) => uploadedTo?.id === provider.id,
-            )
-          ) {
+          // Check if video.remoteLocations already contains the provider.id
+          if (video?.remoteLocations.some((remoteLocation) => remoteLocation.providerId === provider.id)) {
             continue;
           }
 

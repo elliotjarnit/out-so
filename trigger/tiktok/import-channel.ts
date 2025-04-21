@@ -43,7 +43,7 @@ export const tiktokImportTask = task({
 
     logger.info("Fetching video details");
     const videosReq = await fetch(
-      `https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,cover_image_url,share_url`,
+      `https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,cover_image_url,share_url,create_time`,
       {
         method: "POST",
         headers: {
@@ -64,7 +64,7 @@ export const tiktokImportTask = task({
 
     while (videosData.data.has_more) {
       const nextVideosReq = await fetch(
-        `https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,cover_image_url,share_url`,
+        `https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description,cover_image_url,share_url,create_time`,
         {
           method: "POST",
           headers: {
@@ -122,6 +122,8 @@ export const tiktokImportTask = task({
                 description: video.video_description as string,
                 thumbnail: video.cover_image_url,
                 url,
+                privacyStatus: "PUBLIC",
+                uploadTime: new Date(video.create_time)
               },
               user: payload.user,
             },

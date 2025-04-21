@@ -173,7 +173,7 @@ export const youtubeImportTask = task({
       let nextPageToken = "";
       for (let j = 0; j < batchIds.length; j += 50) {
         const ids = batchIds.slice(j, j + 50);
-        let url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${ids.join(",")}&fields=items(id,contentDetails(duration),snippet(title,description,tags,thumbnails)),nextPageToken&maxResults=50`;
+        let url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${ids.join(",")}&fields=items(id,contentDetails(duration),snippet(title,description,tags,thumbnails,publishedAt)),nextPageToken&maxResults=50`;
         if (nextPageToken) {
           url += `&pageToken=${nextPageToken}`;
         }
@@ -240,6 +240,8 @@ export const youtubeImportTask = task({
                 tags: video?.snippet?.tags || ["out.so"],
                 shortForm: shortIds.includes(id),
                 url: `https://www.youtube.com/watch?v=${id}`,
+                privacyStatus: "PUBLIC",
+                uploadTime: new Date(video?.snippet?.publishedAt)
               },
               user: payload.user,
             },

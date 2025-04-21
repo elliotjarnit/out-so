@@ -1,3 +1,18 @@
+<script setup lang="ts">
+const nuxtApp = useNuxtApp();
+
+const { data: limits } = await useLazyFetch(
+  "/api/users/me/limits",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
+
+const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
+</script>
+
 <template>
     <div class="accounts-page">
         <div class="header">
@@ -10,17 +25,20 @@
             <div class="stat">
                 <div class="stat-title">
                     <Icon name="mage:link" />
-                    <span class="stat-title-text">
-                        <strong>0/10</strong> Linked Accounts
+                    <span v-if="limits?.maxAccountCount" class="stat-title-text">
+                        <strong>{{ limits.accountCount }}/{{ limits.maxAccountCount }}</strong> Linked Accounts
+                    </span>
+                    <span v-else class="stat-title-text">
+                        <strong>{{ limits.accountCount }}</strong> Linked Accounts
                     </span>
                 </div>
                 <div class="stat-progress">
                     <div class="stat-progress-bar">
-                        <div class="stat-progress-fill" style="width: 0%"></div>
+                        <div class="stat-progress-fill" :style="{width: `${(limits.accountCount / limits.maxAccountCount * 100)}%`}"></div>
                     </div>
                 </div>
-                <div class="stat-description">
-                    10 Accounts Remaining
+                <div class="stat-description" v-if="limits?.maxAccountCount">
+                    {{ limits.accountsLeft }} Accounts Remaining
                 </div>
             </div>
             <div class="stat">
@@ -28,32 +46,32 @@
                     <img class="light-logo icon" src="~/assets/logo/small-dark.png" alt="Out.so logo" />
                     <img class="dark-logo icon" src="~/assets/logo/small-light.png" alt="Out.so logo" />
                     <span class="stat-title-text">
-                        <strong>0/100</strong> Videos Imported
+                        <strong>{{ limits?.videoCount }}/{{ limits?.maxVideoCount }}</strong> Videos Imported
                     </span>
                 </div>
                 <div class="stat-progress">
                     <div class="stat-progress-bar">
-                        <div class="stat-progress-fill" style="width: 10%"></div>
+                        <div class="stat-progress-fill" :style="{width: `${(limits.videoCount / limits.maxVideoCount * 100)}%`}"></div>
                     </div>
                 </div>
                 <div class="stat-description">
-                    100 Imports Remaining
+                    {{ limits?.videosLeft }} Imports Remaining
                 </div>
             </div>
             <div class="stat">
                 <div class="stat-title">
                     <Icon name="iconoir:globe" />
                     <span class="stat-title-text">
-                        <strong>0/20</strong> Monthly Uploads
+                        <strong>{{ limits?.monthlyUploadCount }}/{{ limits?.maxMonthlyUploadCount }}</strong> Monthly Uploads
                     </span>
                 </div>
                 <div class="stat-progress">
                     <div class="stat-progress-bar">
-                        <div class="stat-progress-fill" style="width: 0%"></div>
+                        <div class="stat-progress-fill" :style="{width: `${(limits.monthlyUploadCount / limits.maxMonthlyUploadCount * 100)}%`}"></div>
                     </div>
                 </div>
                 <div class="stat-description">
-                    20 Monthly Uploads Remaining
+                    {{ limits?.monthlyUploadsLeft }} Monthly Uploads Remaining
                 </div>
             </div>
         </div>
@@ -75,19 +93,19 @@
                     <span></span>
                 </div>
             </div>
-            <div class="account" v-for="i in 2">
+            <div class="account" v-for="account in accounts">
                 <div class="account-name">
-                    <img class="pfp" src="https://lh3.googleusercontent.com/a/ACg8ocJSO0KkaG9fsOGpxikuQfFuYdRh9uK4X3J2jla0fNR7UOH8izQ=s96-c" />
-                    <span>Account Name</span>
+                    <img class="pfp" :src="account?.data?.picture" />
+                    <span>{{ account.name }}</span>
                 </div>
                 <div class="imported-videos">
-                    <span>10</span>
+                    <span>0</span>
                 </div>
                 <div class="uploaded-videos">
-                    <span>5</span>
+                    <span>0</span>
                 </div>
                 <div class="followers">
-                    <span>100</span>
+                    <span>0</span>
                 </div>
                 <div class="actions">
                     <div class="unlink">

@@ -2,11 +2,7 @@
 const props = defineProps<{
   id: string | number;
   title?: string;
-  uploadedTo: {
-    id: string | number;
-    platform: string;
-    picture: string;
-  }[];
+  remoteLocations: any[];
   thumbnail?: string;
   noBlur?: boolean;
   dontNavigate?: boolean;
@@ -35,7 +31,7 @@ const thumbnailUrl = computed(() => {
       >{{ title ? title : '' }}</span>
       <div class="video-info">
         <div class="platforms">
-          <PlatformCircle v-for="platform in uploadedTo" :key="platform.id" :picture="platform.picture" :type="(platform.platform as ProviderType)" size="30" />
+          <PlatformCircle v-for="platform in remoteLocations" :key="platform.id" :picture="platform.provider.data?.picture" :type="(platform.provider?.type as ProviderType)" size="30" />
         </div>
       </div>
     </div>

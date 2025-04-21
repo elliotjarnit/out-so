@@ -268,8 +268,8 @@ const finalSchedule = computed(() => {
       });
 
       const video = videosToReupload.value.find((v) => v.id === videoId);
-
-      const providerId = video.originalProviderId;
+      const originalProvider = video.remoteLocations.find((r) => r.isOriginalLocation);
+      const providerId = originalProvider.providerId;
 
       const item: any = {
         videoId,
@@ -335,8 +335,8 @@ async function createScheduleTask() {
 const filteredVideos = computed<any[]>(() => {
   if (!search.value && (!providersFilter.value?.length || providersFilter.value?.length == accounts.value?.length)) return videos.value || [] as any[];
   else if (search.value && (!providersFilter.value?.length || providersFilter.value?.length == accounts.value?.length)) return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase())) || [] as any[];
-  else if (!search.value && providersFilter.value?.length) return videos.value?.filter((video: any) => video.uploadedTo.some((uploadedTo: any) => providersFilter.value?.some((provider: any) => provider.id === uploadedTo.id))) || [] as any[];
-  return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()) && video.uploadedTo.some((uploadedTo: any) => providersFilter.value?.some((provider: any) => provider.id === uploadedTo.id))) || [] as any[];
+  else if (!search.value && providersFilter.value?.length) return videos.value?.filter((video: any) => video.remoteLocations.some((remoteLocation: any) => providersFilter.value?.some((provider: any) => provider.id === remoteLocation.providerId))) || [] as any[];
+  return videos.value?.filter((video: any) => video.title.toLowerCase().includes(search.value.toLowerCase()) && video.remoteLocations.some((remoteLocation: any) => providersFilter.value?.some((provider: any) => provider.id === remoteLocation.providerId))) || [] as any[];
 });
 
 const selectedVideoId = ref<string>("");
@@ -473,7 +473,7 @@ const videoCount = computed(() => {
               :id="video.id"
               :key="video.id"
               :title="video.title"
-              :uploaded-to="video.uploadedTo"
+              :remote-locations="video.remoteLocations"
               dont-navigate
             />
           </VueDraggable>

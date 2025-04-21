@@ -64,7 +64,6 @@ export default defineEventHandler(async (event) => {
       description: data.description || "",
       thumbnail: data.thumbnail || "",
       tags: data.tags,
-      // uploadedTo: {},
     },
   });
 
