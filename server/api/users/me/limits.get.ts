@@ -30,9 +30,6 @@ export default defineEventHandler(async (event) => {
             originallyUploadedAt: {
                 gte: monthLimit,
             },
-            blobLocation: {
-                not: null,
-            },
         },
     });
 
