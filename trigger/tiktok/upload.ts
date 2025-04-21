@@ -146,6 +146,11 @@ export const tiktokUploadTask = task({
               remoteLocations: {
                 update: {
                   platformId: videoStatusData.data.publicaly_available_post_id[0],
+                  user: {
+                    connect: {
+                      id: payload.user,
+                    },
+                  },
                   provider: {
                     connect: {
                       id: payload.providerId,

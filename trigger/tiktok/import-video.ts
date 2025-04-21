@@ -68,6 +68,11 @@ export const tiktokVideoImportTask = task({
         remoteLocations: {
           create: {
             platformId: payload.videoDetails.id,
+            user: {
+              connect: {
+                id: payload.user,
+              },
+            },
             provider: {
               connect: {
                 id: payload.providerId

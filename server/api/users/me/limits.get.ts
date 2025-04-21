@@ -18,7 +18,23 @@ export default defineEventHandler(async (event) => {
         },
     });
 
-    const monthlyUploadCount = 0;
+    const monthLimit = new Date();
+    monthLimit.setDate(1);
+    monthLimit.setHours(0, 0, 0, 0);
+
+    const monthlyUploadCount = await prisma.videoRemoteLocation.count({
+        where: {
+            userId: user.id,
+            wasImported: false,
+            isOriginalLocation: false,
+            originallyUploadedAt: {
+                gte: monthLimit,
+            },
+            blobLocation: {
+                not: null,
+            },
+        },
+    });
 
     const maxVideoCount = plan === 'free' ? 50 : 1000;
     const videosLeft = maxVideoCount - videoCount;

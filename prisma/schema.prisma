@@ -57,6 +57,8 @@ enum VideoForm {
 model VideoRemoteLocation {
   id String @id @default(nanoid(32))
   platformId String @unique
+  userId             String
+  user               User      @relation(fields: [userId], references: [id])
   providerId String
   provider Provider @relation(fields: [providerId], references: [id])
   videoId String
@@ -136,6 +138,7 @@ model User {
   accounts         Account[]
   providers        Provider[]
   videos           Video[]
+  videoRemotes     VideoRemoteLocation[]
   images           Image[]
 
   twoFactorEnabled Boolean?

@@ -94,6 +94,11 @@ export const youtubeUploadTask = task({
         remoteLocations: {
           update: {
             platformId: ytVid.data.id as string,
+            user: {
+              connect: {
+                id: payload.user,
+              },
+            },
             provider: {
               connect: {
                 id: payload.providerId,
