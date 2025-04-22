@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const route = useRoute();
-const videoId = parseInt(route.params.id as string);
+const videoId = route.params.id as string;
 const videos = useState<any>("videos", () => []);
 const filteredVideos = useState<any>("filteredVideos", () => []);
 const runtimeConfig = useRuntimeConfig();
@@ -17,9 +17,9 @@ onMounted(() => {
 
 const videoUrl = computed(() => {
   if (runtimeConfig.public.env === "staging" || runtimeConfig.public.env === "dev") {
-    return `https://staging.videos.out.so/${video.value.blobLocation}`;
+    return `https://staging.videos.out.so/${video.value?.blobLocation}`;
   }
-  return `https://videos.out.so/${video.value.blobLocation}`;
+  return `https://videos.out.so/${video.value?.blobLocation}`;
 });
 
 const previewTab = ref<"thumbnail" | "preview">("preview");
