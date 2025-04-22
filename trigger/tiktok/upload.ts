@@ -145,7 +145,7 @@ export const tiktokUploadTask = task({
             },
             data: {
               remoteLocations: {
-                update: {
+                create: {
                   platformId: videoStatusData.data.publicaly_available_post_id[0],
                   user: {
                     connect: {
@@ -167,6 +167,7 @@ export const tiktokUploadTask = task({
                   extraData: {},
                   isOriginalLocation: false,
                   wasImported: false,
+                  originallyUploadedAt: new Date(),
                 },
               },
             },

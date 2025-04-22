@@ -92,7 +92,7 @@ export const youtubeUploadTask = task({
       },
       data: {
         remoteLocations: {
-          update: {
+          create: {
             platformId: ytVid.data.id as string,
             user: {
               connect: {
@@ -114,6 +114,7 @@ export const youtubeUploadTask = task({
             extraData: {},
             isOriginalLocation: false,
             wasImported: false,
+            originallyUploadedAt: new Date(),
           },
         },
       },
