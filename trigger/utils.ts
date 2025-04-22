@@ -57,6 +57,9 @@ function calculateSnapdouyinHash(url: string) {
 }
 
 export async function getVideo(url: string, quality: '1080p' | '4k' = "1080p"): Promise<Readable | null> {
+  if (proxyAgent) {
+    console.log("Using proxy agent");
+  }
   if (url.includes("youtube.com")) {
     let qualityFetch = '';
     if (quality === "1080p") qualityFetch = "1080";
@@ -423,9 +426,15 @@ export async function decryptToken(encryptedToken: string) {
     false,
     ["encrypt", "decrypt"],
   );
-  const combinedBuffer = Uint8Array.from(atob(encryptedToken), (c) =>
-    c.charCodeAt(0),
-  );
+  let combinedBuffer: Uint8Array;
+  try {
+    combinedBuffer = Uint8Array.from(atob(encryptedToken), (c) =>
+      c.charCodeAt(0),
+    );
+  } catch (e) {
+    console.error("Failed to decode base64 string, returning original token");
+    return encryptedToken;
+  }
 
   const iv = combinedBuffer.slice(0, 12);
   const encryptedData = combinedBuffer.slice(12);

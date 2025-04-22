@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const nuxtApp = useNuxtApp();
 
-const { data: limits } = await useLazyFetch(
+const { data: limits, status } = await useLazyFetch(
   "/api/users/me/limits",
   {
     getCachedData(key) {
@@ -21,7 +21,7 @@ const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
                 <Icon name="iconoir:plus" size="45px" style="color: var(--mid)" />
             </UIButton>
         </div>
-        <div class="stats">
+        <div v-if="limits && status != 'pending'" class="stats">
             <div class="stat">
                 <div class="stat-title">
                     <Icon name="mage:link" />
@@ -34,7 +34,7 @@ const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
                 </div>
                 <div class="stat-progress">
                     <div class="stat-progress-bar">
-                        <div class="stat-progress-fill" :style="{width: `${(limits.accountCount / limits.maxAccountCount * 100)}%`}"></div>
+                        <div class="stat-progress-fill" :style="{width: `${limits.maxAccountCount ? (limits.accountCount / (limits.maxAccountCount) * 100) : 100}%`}"></div>
                     </div>
                 </div>
                 <div class="stat-description" v-if="limits?.maxAccountCount">
@@ -93,10 +93,10 @@ const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
                     <span></span>
                 </div>
             </div>
-            <div class="account" v-for="account in accounts">
+            <div class="account-row" v-for="account in accounts">
                 <div class="account-name">
-                    <img class="pfp" :src="account?.data?.picture" />
-                    <span>{{ account.name }}</span>
+                    <PlatformCircle :picture="account?.data?.picture" :type="account.type" :size="50" />
+                    <span>{{ account.data?.name }}</span>
                 </div>
                 <div class="imported-videos">
                     <span>0</span>
@@ -214,7 +214,7 @@ const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
         }
     }
 
-    .account {
+    .account-row {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 20px;
@@ -230,20 +230,6 @@ const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
             display: flex;
             align-items: center;
             gap: 10px;
-
-            .pfp {
-                width: 50px;
-                height: 50px;
-                border-radius: 50%;
-                object-fit: cover;
-            }
-        }
-
-        .pfp {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
         }
 
         .unlink {

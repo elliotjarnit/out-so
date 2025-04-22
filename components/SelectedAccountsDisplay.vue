@@ -107,19 +107,19 @@ const getIconForPlatform = (platform: ProviderType) => {
 
     .connected-account {
       width: 40px !important;
-      height: 40px;
+      height: 40px !important;
       border-radius: 50%;
       overflow: hidden;
       border: 3px solid var(--background);
 
       &.large {
-        width: 50px;
-        height: 50px;
+        width: 50px !important;
+        height: 50px !important;
       }
 
       &.small {
-        width: 35px;
-        height: 35px;
+        width: 35px !important;
+        height: 35px !important;
       }
 
       &:not(:first-child) {

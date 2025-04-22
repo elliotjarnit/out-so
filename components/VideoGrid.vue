@@ -226,6 +226,13 @@ const fillPercentage = computed(() => {
   p {
     font-size: 1.5rem;
     color: var(--text);
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 500;
+    text-align: center;
+    width: 100%;
   }
 }
 

@@ -168,9 +168,15 @@ export async function decryptToken(encryptedToken: string) {
     false,
     ["encrypt", "decrypt"],
   );
-  const combinedBuffer = Uint8Array.from(atob(encryptedToken), (c) =>
-    c.charCodeAt(0),
-  );
+  let combinedBuffer: Uint8Array;
+  try {
+    combinedBuffer = Uint8Array.from(atob(encryptedToken), (c) =>
+      c.charCodeAt(0),
+    );
+  } catch (e) {
+    console.error("Failed to decode base64 string, returning original token");
+    return encryptedToken;
+  }
 
   const iv = combinedBuffer.slice(0, 12);
   const encryptedData = combinedBuffer.slice(12);
