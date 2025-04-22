@@ -46,10 +46,11 @@ export const tiktokUploadTask = task({
 
     const hashtags: string[] = [];
     for (const tag of payload.videoInfo.tags || []) {
+      const tagFormatted = tag.replace(/[^a-zA-Z0-9]/g, "").trim();
       if (tag.startsWith("#")) {
-        hashtags.push(tag);
+        hashtags.push(tagFormatted);
       } else {
-        hashtags.push(`#${tag}`);
+        hashtags.push(`#${tagFormatted}`);
       }
     }
 
