@@ -53,7 +53,7 @@ export const tiktokUploadTask = task({
       }
     }
 
-    const videoTitle = `${payload.videoInfo.title}${payload.videoInfo.tags ? ` ${payload.videoInfo.tags.join(" ")}` : ``}`;
+    const videoTitle = `${payload.videoInfo.title}${hashtags.length > 0 ? ` ${hashtags.join(" ")}` : ``}`;
     let privacy = "PUBLIC_TO_EVERYONE";
     if (payload.videoInfo.privacy === "PRIVATE") {
       privacy = "SELF_ONLY";
