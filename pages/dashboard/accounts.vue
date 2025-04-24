@@ -113,13 +113,13 @@ async function unlinkAccount(id: string) {
                     <span>{{ account.data?.name }}</span>
                 </div>
                 <div class="imported-videos">
-                    <span>0</span>
+                    <span>{{ account?.imported_videos || 0 }}</span>
                 </div>
                 <div class="uploaded-videos">
-                    <span>0</span>
+                    <span>{{ account?.uploaded_videos || 0 }}</span>
                 </div>
                 <div class="followers">
-                    <span>0</span>
+                    <span>{{ account?.follow_count || 0 }}</span>
                 </div>
                 <div class="actions">
                     <div class="unlink" @click="unlinkAccount(account.id)">
