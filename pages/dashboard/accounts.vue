@@ -10,7 +10,7 @@ const { data: limits, status } = await useLazyFetch(
   },
 );
 
-const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
+const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts?include=imported_videos,uploaded_videos,follow_count");
 
 async function unlinkAccount(id: string) {
     try {
