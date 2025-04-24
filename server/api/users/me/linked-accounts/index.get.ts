@@ -11,6 +11,33 @@ export default defineEventHandler(async (event) => {
   });
 
   for (let i = 0; i < provList.length; i++) {
+    if (query.include) {
+      const include = (query.include as string).split(",");
+      for (const inc of include) {
+        if (inc === 'imported_videos') {
+          provList[i].imported_videos = await prisma.videoRemoteLocation.count({
+            where: {
+              wasImported: true,
+              providerId: provList[i].id,
+              userId: user.id,
+            }
+          })
+        }
+
+        if (inc == 'uploaded_videos') {
+          provList[i].uploaded_videos = await prisma.videoRemoteLocation.count({
+            where: {
+              wasImported: false,
+              isOriginalLocation: false,
+              providerId: provList[i].id,
+              userId: user.id,
+            }
+          })
+        }
+      }
+      
+    }
+
     if (query.videoCount === "true") {
       (provList[i].data as Prisma.JsonObject).videoCount = await getVideoCount(
         provList[i],
