@@ -11,6 +11,20 @@ const { data: limits, status } = await useLazyFetch(
 );
 
 const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
+
+async function unlinkAccount(id: string) {
+    try {
+        await $fetch(`/api/users/me/linked-accounts/${id}`, {
+            method: "DELETE"
+        });
+    } catch (error) {
+        console.error("Error unlinking account:", error);
+        showPopup('Error unlinking account');
+        return;
+    }
+    
+    accounts.value = accounts.value.filter((account: any) => account.id !== id);
+}
 </script>
 
 <template>
@@ -108,7 +122,7 @@ const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts");
                     <span>0</span>
                 </div>
                 <div class="actions">
-                    <div class="unlink">
+                    <div class="unlink" @click="unlinkAccount(account.id)">
                         <span>Unlink</span>
                         <Icon name="iconoir:xmark" />
                     </div>
