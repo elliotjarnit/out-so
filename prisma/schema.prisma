@@ -30,6 +30,10 @@ model Provider {
   refreshToken String
   data         Json
   videos       VideoRemoteLocation[]
+  videoCount  Int @default(0)
+  videoCountUpdatedAt DateTime?
+  followerCount Int @default(0)
+  followerCountUpdatedAt DateTime?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @default(now()) @updatedAt
 }

@@ -34,6 +34,16 @@ export default defineEventHandler(async (event) => {
             }
           })
         }
+
+        if (inc == 'follow_count') {
+          provList[i].follow_count = await getFollowCount(
+            provList[i],
+          );
+
+          if (!provList[i].follow_count) {
+            provList[i].follow_count = 0;
+          }
+        }
       }
       
     }
