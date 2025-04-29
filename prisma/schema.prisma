@@ -36,7 +36,6 @@ model Provider {
   followerCountUpdatedAt DateTime?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @default(now()) @updatedAt
-  Video Video[]
 }
 
 model Video {
@@ -49,10 +48,6 @@ model Video {
   tags               String[]
   form               VideoForm @default(LONG)
   remoteLocations    VideoRemoteLocation[]
-  originalProviderId String?
-  originalProvider   Provider? @relation(fields: [originalProviderId], references: [id])
-  uploadedTo         Json[]
-  platformIds        String[]
   blobLocation       String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @default(now()) @updatedAt
