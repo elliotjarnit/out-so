@@ -28,36 +28,49 @@ async function main() {
     for (const upload of uploadedTo) {
       if (!upload) continue;
       const entry: any = upload;
-      const providerId = entry.id as string;
-      const platformId = entry.platformId as string;
+      let providerId = entry.id;
+      if (typeof providerId !== "string") {
+        providerId = entry.id.toString();
+      }
+      let platformId = entry.platformId;
+      if (typeof platformId !== "string") {
+        platformId = entry.platformId.toString();
+      }
 
-      await prisma.videoRemoteLocation.create({
-        data: {
-          userId: video.userId,
-          platformId,
-          providerId,
-          videoId,
+      try {
+        await prisma.videoRemoteLocation.create({
+            data: {
+            userId: video.userId,
+            platformId,
+            providerId,
+            videoId,
 
-          // per your mapping
-          link: "",
-          title: video.title,
-          description: video.description,
-          thumbnail: video.thumbnail,
-          privacyStatus: null,
-          tags: video.tags,
-          form: video.form,
+            // per your mapping
+            link: "",
+            title: video.title,
+            description: video.description,
+            thumbnail: video.thumbnail,
+            privacyStatus: null,
+            tags: video.tags,
+            form: video.form,
 
-          // no extra JSON
-          extraData: {},
+            // no extra JSON
+            extraData: {},
 
-          // determine original vs imported
-          isOriginalLocation: providerId === originalProviderId,
-          wasImported: providerId !== originalProviderId,
+            // determine original vs imported
+            isOriginalLocation: providerId === originalProviderId,
+            wasImported: providerId !== originalProviderId,
 
-          // timestamp from the Video row
-          originallyUploadedAt: video.createdAt,
-        },
-      });
+            // timestamp from the Video row
+            originallyUploadedAt: video.createdAt,
+            },
+        });
+      } catch (error) {
+        console.error(
+          `Failed to create videoRemoteLocation for videoId ${videoId} and providerId ${providerId}:`,
+          error,
+        );
+      }
     }
   }
 
