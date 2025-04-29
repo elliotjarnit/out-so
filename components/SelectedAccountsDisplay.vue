@@ -91,8 +91,8 @@ const getIconForPlatform = (platform: ProviderType) => {
       position: absolute;
       bottom: 0;
       right: 0;
-      width: 15px;
-      height: 15px;
+      width: 22px;
+      height: 22px;
       display: block;
 
       &.large {
@@ -100,8 +100,8 @@ const getIconForPlatform = (platform: ProviderType) => {
         height: 25px;
       }
       &.small {
-        width: 15px;
-        height: 15px;
+        width: 20px;
+        height: 20px;
       }
     }
 

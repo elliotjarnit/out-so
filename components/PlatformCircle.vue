@@ -60,8 +60,8 @@ const getIconForPlatform = (platform: ProviderType) => {
     position: absolute;
     bottom: 0;
     right: 0;
-    width: calc(v-bind(sizeCss) / 2.5);
-    height: calc(v-bind(sizeCss) / 2.5);
+    width: max(calc(v-bind(sizeCss) / 2.5), 20px);
+    height: max(calc(v-bind(sizeCss) / 2.5), 20px);
     display: block;
   }
 }

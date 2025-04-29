@@ -411,8 +411,8 @@ main {
                   padding: 1.2rem;
 
                   .social-icon {
-                    width: 1.5rem;
-                    height: 1.5rem;
+                    width: 20px;
+                    height: 20px;
                   }
                 }
               }
