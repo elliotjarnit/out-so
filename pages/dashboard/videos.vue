@@ -10,6 +10,7 @@ const uploadModal = ref(false);
 const importModal = ref(false);
 const route = useRoute();
 const videoToEdit = useState<any>("videoToEdit", () => ({}));
+const showDeleteModal = ref(false);
 
 const { data: videosFetch, refresh } = await useLazyFetch<any>(
   "/api/users/me/videos",
@@ -100,14 +101,23 @@ async function save() {
             </div>
           </template>
         </UIDropDown>
-        <UIButton v-else style="padding: 20px 40px" color="dark" @click="save">
-          Save
-        </UIButton>
+        <template v-if="!route.path.endsWith('/videos') && videoToEdit?.id">
+          <UIButton style="padding: 20px 40px; margin-right: 12px; background: #d32f2f; color: #fff; border: none;" @click="showDeleteModal = true">
+            Delete
+          </UIButton>
+          <UIButton style="padding: 20px 40px" color="dark" @click="save">
+            Save
+          </UIButton>
+        </template>
       </div>
     </div>
     <NuxtPage />
     <DashboardUploadModal v-model="uploadModal" />
     <DashboardImportModal v-model="importModal" />
+    <DashboardDeleteConfirmationModal
+      v-model="showDeleteModal"
+      :videos="videoToEdit?.id ? [{ id: videoToEdit.id, thumbnail: videoToEdit.thumbnail }] : []"
+    />
   </div>
 </template>
 

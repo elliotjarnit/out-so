@@ -86,7 +86,7 @@ watch(model, (newValue) => {
   width: 100vw;
   height: 100vh;
   background-color: var(--opposite)4d;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px) brightness(0.6);
   position: fixed;
   top: 0;
   left: 0;
