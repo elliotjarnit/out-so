@@ -268,7 +268,7 @@ const finalSchedule = computed(() => {
       });
 
       const video = videosToReupload.value.find((v) => v.id === videoId);
-      const originalProvider = video.remoteLocations.find((r) => r.isOriginalLocation);
+      const originalProvider = video.remoteLocations.find((r: any) => r.isOriginalLocation);
       const providerId = originalProvider.providerId;
 
       const item: any = {
@@ -429,6 +429,15 @@ const tiktokAgree = ref(false);
 const videoCount = computed(() => {
   return videosToReupload.value.length;
 });
+
+const { data: limits } = await useLazyFetch<any>(
+  "/api/users/me/limits",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
 </script>
 
 <template>
@@ -479,6 +488,20 @@ const videoCount = computed(() => {
           </VueDraggable>
           <div v-if="videosToReupload.length < 1" class="dashed">
             <span>Drag and Drop Videos</span>
+            <div v-if="limits && limits.maxMonthlyUploadCount" class="video-count">
+              <div class="fill" :style="{ width: ((limits.monthlyUploadCount / limits.maxMonthlyUploadCount) * 100) + '%' }"></div>
+              <div class="video-count-content">
+                <span class="video-count-text">
+                  {{ limits.monthlyUploadCount }}/{{ limits.maxMonthlyUploadCount }} Monthly Uploads
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="video-count">
+            <div class="video-count-content">
+              <span class="video-count-text">{{ videosToReupload.length }} / {{ maxMonthlyUploadCount }}</span>
+            </div>
+            <div class="fill" :style="{ width: `${(videosToReupload.length / maxMonthlyUploadCount) * 100}%` }"></div>
           </div>
         </Card>
         <div class="arrow">
@@ -1053,11 +1076,13 @@ const videoCount = computed(() => {
       .dashed {
         width: 100%;
         height: 100%;
+        gap: 24px;
 
         position: relative;
         display: flex;
         justify-content: center;
         align-items: center;
+        flex-direction: column;
 
         --b: 2px;
         --s: 17px;
@@ -1081,8 +1106,8 @@ const videoCount = computed(() => {
         }
 
         span {
-          font-size: 1.2rem;
-          font-weight: 400;
+          font-size: 1.6rem;
+          font-weight: 500;
           color: var(--mid);
         }
       }
@@ -1631,4 +1656,36 @@ const videoCount = computed(() => {
     margin: 0 !important;
   }
 }
+
+.video-count {
+  padding: 4px 8px;
+  border: 2px solid var(--opposite);
+  background-color: var(--opposite2);
+  border-radius: 6px;
+  position: relative;
+  .video-count-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+    padding: 2px 4px;
+    .video-count-text {
+      font-size: 0.7rem !important;
+      font-weight: 500;
+      color: var(--text2);
+    }
+  }
+  .fill {
+    height: 100%;
+    background-color: var(--opposite);
+    transition: width 0.3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 6px;
+    z-index: 1;
+  }
+}
+
 </style>
