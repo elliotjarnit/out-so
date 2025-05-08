@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const defaultDescription = `This is your Out video description. Currently it’s empty. Edit it so the world can hear your thoughts!`;
+const defaultDescription = `This is your Out video description. Currently it's empty. Edit it so the world can hear your thoughts!`;
 const defaultTags = ["out.so"];
 
 const model = defineModel<boolean>();
@@ -26,10 +26,11 @@ const stage = computed(() => {
 });
 const draggingOver = ref(false);
 
-async function uploadImage(blob: Blob) {
+async function uploadImage(blob: Blob, videoId: string) {
   const formData = new FormData();
   formData.append("type", "thumbnail");
   formData.append("file", blob, "image.png");
+  formData.append("connectedResourceId", videoId);
 
   const res = await $fetch<any>("/api/images", {
     method: "POST",
@@ -99,7 +100,18 @@ async function handleFile(file: File): Promise<number> {
   let thumbnail;
   try {
     const blob = await getVideoThumbnail(file, 1);
-    thumbnail = await uploadImage(blob);
+    const formData = new FormData();
+    formData.append("title", name);
+    formData.append("description", defaultDescription);
+    formData.append("tags", JSON.stringify(defaultTags));
+    formData.append("file", file);
+
+    const videoDb = await $fetch<any>("/api/users/me/videos", {
+      method: "POST",
+      body: formData,
+    });
+
+    thumbnail = await uploadImage(blob, videoDb.id);
   } catch (e) {
     console.error(e);
   }
