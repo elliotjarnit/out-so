@@ -16,10 +16,7 @@ onMounted(() => {
 });
 
 const videoUrl = computed(() => {
-  if (runtimeConfig.public.env === "staging" || runtimeConfig.public.env === "dev") {
-    return `https://staging.videos.out.so/${video.value?.blobLocation}`;
-  }
-  return `https://videos.out.so/${video.value?.blobLocation}`;
+  return runtimeConfig.public.baseURL + "/api/videos/" + video.value?.id + ".mp4";
 });
 
 const previewTab = ref<"thumbnail" | "preview">("preview");

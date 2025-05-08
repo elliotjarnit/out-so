@@ -40,8 +40,7 @@ export const tiktokUploadTask = task({
       throw new Error("Failed to refresh token");
     }
 
-    let videoURL = `https://videos.out.so/${payload.user}/${payload.videoId}.mp4`;
-    if (ctx.environment.type === "DEVELOPMENT") videoURL = `https://staging.videos.out.so/${payload.user}/${payload.videoId}.mp4`
+    let videoURL = `${process.env.BASE_URL}/api/videos/${payload.videoId}` + ".mp4";
     logger.info("Video URL is " + videoURL);
 
     const hashtags: string[] = [];
@@ -68,48 +67,75 @@ export const tiktokUploadTask = task({
     
 
     logger.info("Uploading video to TikTok");
-    const videoInit = await fetch('https://open.tiktokapis.com/v2/post/publish/video/init/', {
+    
+    // Get the video file
+    const videoResponse = await fetch(`${process.env.BASE_URL}/api/videos/${payload.videoId}`, {
+      headers: {
+        'Authorization': `Trigger ${process.env.TRIGGER_SECRET}`
+      }
+    });
+
+    if (!videoResponse.ok) {
+      throw new Error("Failed to fetch video file");
+    }
+
+    const videoBlob = await videoResponse.blob();
+    const videoSize = videoBlob.size;
+    const chunkSize = 10000000; // 10MB chunks
+    const totalChunkCount = Math.ceil(videoSize / chunkSize);
+
+    // Initialize the upload
+    const initResponse = await fetch('https://open.tiktokapis.com/v2/post/publish/video/init/', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${tokenData.access_token}`
+        'Authorization': `Bearer ${tokenData.access_token}`,
+        'Content-Type': 'application/json; charset=UTF-8'
       },
       body: JSON.stringify({
         post_info: {
-          privacy_level: privacy,
           title: videoTitle,
+          privacy_level: privacy,
           disable_duet: !payload.videoInfo.canDuet,
-          disable_stitch: !payload.videoInfo.canStitch,
           disable_comment: !payload.videoInfo.canComment,
+          disable_stitch: !payload.videoInfo.canStitch,
           video_cover_timestamp_ms: 1,
           brand_content_toggle: payload.videoInfo.branding === "BRANDED",
           brand_organic_toggle: payload.videoInfo.branding === "ORGANIC",
           is_aigc: false
         },
         source_info: {
-          source: "PULL_FROM_URL",
-          video_url: videoURL
+          source: "FILE_UPLOAD",
+          video_size: videoSize,
+          chunk_size: chunkSize,
+          total_chunk_count: totalChunkCount
         }
       })
-    })
+    });
 
-    if (!videoInit.ok) {
-      console.error(await videoInit.json());
-      throw new Error("Failed to init video upload");
+    if (!initResponse.ok) {
+      const errorData = await initResponse.json();
+      throw new Error(errorData.error?.message || "Failed to initialize video upload");
     }
 
-    const videoInitData = await videoInit.json();
+    const initData = await initResponse.json();
+    const { upload_url, publish_id } = initData.data;
 
-    if (videoInitData.error.code && videoInitData.error.code !== 'ok') {
-      throw new Error(videoInitData.error.message);
+    // Upload the video file
+    const uploadResponse = await fetch(upload_url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'video/mp4',
+        'Content-Length': videoSize.toString(),
+        'Content-Range': `bytes 0-${videoSize - 1}/${videoSize}`
+      },
+      body: videoBlob
+    });
+
+    if (!uploadResponse.ok) {
+      throw new Error("Failed to upload video file");
     }
 
-    if (payload.videoInfo.privacy !== "PUBLIC") {
-      logger.info("Skipping video status check as video is not public")
-      metadata.set("progress", 1);
-      return;
-    }
-
+    // Wait for the video to be ready
     let uploaded = false;
     let uploadId;
     return new Promise((resolve, reject) => {
@@ -122,7 +148,7 @@ export const tiktokUploadTask = task({
             'Content-Type': 'application/json; charset=UTF-8',
           },
           body: JSON.stringify({
-            publish_id: videoInitData.data.publish_id
+            publish_id: publish_id
           })
         });
 
