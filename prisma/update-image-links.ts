@@ -16,7 +16,7 @@ async function main() {
   for (const image of images) {
     try {
       // Check if the link starts with the old domain
-      if (image.link?.startsWith('https://images.out.so')) {
+      if (image.link?.startsWith('https://images.out.so') || image.link?.startsWith('https://staging.out.so')) {
         const fileExtension = image.link.split('.').pop();
         const newLink = process.env.BASE_URL + "/api/images/" + image.id + "." + fileExtension;
 
