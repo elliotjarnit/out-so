@@ -151,13 +151,16 @@ export default eventHandler(async (event) => {
   });
   await upload.done();
 
+  const runtimeConfig = useRuntimeConfig();
+  const link = runtimeConfig.public.baseURL + "/api/images/" + image.id;
+
   return await prisma.image.update({
     where: {
       id: image.id,
     },
     data: {
       uploaded: true,
-      link: "https://images.out.so/" + fileName,
+      link
     },
   });
 });
