@@ -1,4 +1,5 @@
 import { Upload } from "@aws-sdk/lib-storage";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import imageSize from '@coderosh/image-size';
 
 const validImageExtensions = ["jpg", "jpeg", "png", "webp"];
@@ -24,7 +25,7 @@ export default eventHandler(async (event) => {
 
     body = {};
     for (const item of formBody || []) {
-      if (['type', 'userId', 'url'].includes(item.name || '')) {
+      if (['type', 'userId', 'url', 'connectedResourceId'].includes(item.name || '')) {
         body[item.name || ''] = item.data.toString();
       } else {
         body[item.name || ''] = item;
@@ -95,9 +96,9 @@ export default eventHandler(async (event) => {
     !file ||
     !blob ||
     !imageExtension ||
-    !["thumbnail", "pfp"].includes(type)
+    !["thumbnail", "pfp"].includes(type) ||
+    (type === "thumbnail" && !body.connectedResourceId)
   ) {
-    console.log(type, file, blob, imageExtension);
     throw createError({
       statusMessage: "Invalid body",
       statusCode: 400,
@@ -125,6 +126,82 @@ export default eventHandler(async (event) => {
     });
   }
 
+  if (type === "pfp") {
+    // Find existing PFP image for this user
+    const existingPfp = await prisma.image.findFirst({
+      where: {
+        type: "PFP",
+        connectedResourceId: userId,
+      },
+    });
+
+    if (existingPfp) {
+      // Delete from S3 if it exists
+      if (existingPfp.uploaded && existingPfp.link) {
+        try {
+          const deleteCommand = new DeleteObjectCommand({
+            Bucket: "out-images",
+            Key: `${existingPfp.id}.${existingPfp.link.split('.').pop()}`,
+          });
+          await S3.send(deleteCommand);
+        } catch (error) {
+          console.error('Error deleting old PFP from S3:', error);
+        }
+      }
+
+      // Delete from database
+      await prisma.image.delete({
+        where: {
+          id: existingPfp.id,
+        },
+      });
+    }
+  } else if (type === "thumbnail") {
+    // Verify video exists
+    const video = await prisma.video.findUnique({
+      where: {
+        id: body.connectedResourceId,
+      },
+    });
+
+    if (!video) {
+      throw createError({
+        statusMessage: "Video not found",
+        statusCode: 404,
+      });
+    }
+
+    // Find existing thumbnail for this video
+    const existingThumbnail = await prisma.image.findFirst({
+      where: {
+        type: "THUMBNAIL",
+        connectedResourceId: body.connectedResourceId,
+      },
+    });
+
+    if (existingThumbnail) {
+      // Delete from S3 if it exists
+      if (existingThumbnail.uploaded && existingThumbnail.link) {
+        try {
+          const deleteCommand = new DeleteObjectCommand({
+            Bucket: "out-images",
+            Key: `${existingThumbnail.id}.${existingThumbnail.link.split('.').pop()}`,
+          });
+          await S3.send(deleteCommand);
+        } catch (error) {
+          console.error('Error deleting old thumbnail from S3:', error);
+        }
+      }
+
+      // Delete from database
+      await prisma.image.delete({
+        where: {
+          id: existingThumbnail.id,
+        },
+      });
+    }
+  }
+
   const image = await prisma.image.create({
     data: {
       user: {
@@ -136,6 +213,7 @@ export default eventHandler(async (event) => {
       width,
       height,
       size,
+      connectedResourceId: type === "thumbnail" ? body.connectedResourceId : userId,
     },
   });
 
@@ -152,7 +230,7 @@ export default eventHandler(async (event) => {
   await upload.done();
 
   const runtimeConfig = useRuntimeConfig();
-  const link = runtimeConfig.public.baseURL + "/api/images/" + image.id;
+  const link = runtimeConfig.public.baseURL + "/api/images/" + fileName;
 
   return await prisma.image.update({
     where: {

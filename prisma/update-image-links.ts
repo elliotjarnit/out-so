@@ -17,7 +17,8 @@ async function main() {
     try {
       // Check if the link starts with the old domain
       if (image.link?.startsWith('https://images.out.so')) {
-        const newLink = process.env.BASE_URL + "/api/images/" + image.id;
+        const fileExtension = image.link.split('.').pop();
+        const newLink = process.env.BASE_URL + "/api/images/" + image.id + "." + fileExtension;
 
         // Update the image with the new link
         await prisma.image.update({

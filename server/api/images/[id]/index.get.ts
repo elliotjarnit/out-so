@@ -1,12 +1,20 @@
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 
 export default eventHandler(async (event) => {
-  const id = getRouterParam(event, "id");
+  let id = getRouterParam(event, "id");
+
   if (!id) {
     throw createError({
       statusMessage: "Invalid image ID",
       statusCode: 400,
     });
+  }
+
+  if (id.includes(".")) {
+    const parts = id.split(".");
+    if (parts.length > 1) {
+      id = parts[0];
+    }
   }
 
   const image = await prisma.image.findUnique({

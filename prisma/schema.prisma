@@ -93,6 +93,7 @@ model Image {
   height    Int
   link      String?   @unique
   uploaded  Boolean   @default(false)
+  connectedResourceId String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @default(now()) @updatedAt
 }
