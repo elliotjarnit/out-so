@@ -1,4 +1,4 @@
-export default function(content: string) {
+export default function(title: string, message?: string, type?: "error" | "success") {
   const popupCont = document.getElementById("popup-container");
   if (!popupCont) {
     return;
@@ -6,7 +6,10 @@ export default function(content: string) {
 
   const popup = document.createElement("div");
   popup.classList.add("popup");
-  popup.innerHTML = content;
+  if (type) {
+    popup.classList.add(type);
+  }
+  popup.innerHTML = `<h3>${title}</h3><p>${message}</p>`;
   popup.style.opacity = "0";
   popupCont.appendChild(popup);
 

@@ -39,6 +39,11 @@ useSeoMeta({
   pointer-events: none;
 
   .popup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
     background-color: var(--background);
     padding: 20px;
     border-radius: 8px;
@@ -50,6 +55,24 @@ useSeoMeta({
     opacity: 0;
     transition: opacity 0.5s ease;
     animation: shakeOnAppear 0.5s ease;
+
+    h3 {
+      font-weight: bold;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    &.error {
+      background-color: #ffcccc;
+      color: #cc0000;
+    }
+
+    &.success {
+      background-color: #ccffcc;
+      color: #006600;
+    }
   }
 }
 

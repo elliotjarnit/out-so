@@ -16,6 +16,7 @@ export const uploadTask = task({
   run: async (payload: {
     user: string;
     schedule: Schedule;
+    monthlyUploadsLeft: number;
   }, { ctx }) => {
     metadata.set("progress", 0);
 
@@ -48,11 +49,9 @@ export const uploadTask = task({
             });
           }
 
-
           if (!toProviders.some((toProvider: any) => toProvider.id === provider.id)) {
             toProviders.push(provider);
           }
-
 
           const video = await prisma.video.findUnique({
             where: {
@@ -132,6 +131,10 @@ export const uploadTask = task({
           }
         }
       }
+    }
+
+    if (tasks.length > payload.monthlyUploadsLeft) {
+      throw new Error("Number of uploads exceeds monthly upload limit.");
     }
 
     const { runs } = await batch.triggerByTaskAndWait(tasks);

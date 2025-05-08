@@ -1,6 +1,8 @@
 import { getUser } from "~/server/utils/auth";
 import { DateTime } from "luxon";
 import { uploadTask } from "~/trigger/upload";
+import { getUserPlan } from "~/server/utils/auth";
+import { prisma } from "~/server/utils/prisma";
 
 const runtimeConfig = useRuntimeConfig();
 
@@ -52,10 +54,37 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  const plan = await getUserPlan(event);
+  const monthLimit = new Date();
+  monthLimit.setDate(1);
+  monthLimit.setHours(0, 0, 0, 0);
+
+  const monthlyUploadCount = await prisma.videoRemoteLocation.count({
+    where: {
+      userId: user.id,
+      wasImported: false,
+      isOriginalLocation: false,
+      originallyUploadedAt: {
+        gte: monthLimit,
+      },
+    },
+  });
+
+  const maxMonthlyUploadCount = plan === "free" ? 25 : 250;
+  const monthlyUploadsLeft = maxMonthlyUploadCount - monthlyUploadCount;
+
+  if (monthlyUploadsLeft <= 0) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: "Monthly upload limit reached. Upgrade your plan or wait until next month.",
+    });
+  }
+
   const run = await uploadTask.trigger(
     {
       user: user?.id,
       schedule: body.schedule,
+      monthlyUploadsLeft: monthlyUploadsLeft,
     },
     {
       tags: [

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const model = defineModel<boolean>();
 const stage = ref(1);
+const isSubmitting = ref(false);
 
 const { data: accounts } = await useLazyFetch<(Provider & { import?: boolean })[]>(
   "/api/users/me/linked-accounts?videoCount=true",
@@ -112,34 +113,42 @@ async function next() {
 const videosToImport = ref<string[]>([]);
 
 async function startImport() {
+  if (isSubmitting.value) return;
+  isSubmitting.value = true;
+
   const imports = selectedAccounts.value?.map(
     (account: any) => account.id,
   );
   if (!imports) {
+    isSubmitting.value = false;
     return;
   }
   const tasks = [];
 
-  for (const account of imports) {
-    try {
-      const importTask: any = await fetchWithAuth("/api/tasks/import", {
-        method: "POST",
-        body: JSON.stringify({
-          id: account,
-          ids: videosToImport.value || undefined,
-        }),
-      });
-      tasks.push(importTask);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (e) {
-      console.error("Failed to start import task");
-      throw new Error("Failed to start import task");
+  try {
+    for (const account of imports) {
+      try {
+        const importTask: any = await fetchWithAuth("/api/tasks/import", {
+          method: "POST",
+          body: JSON.stringify({
+            id: account,
+            ids: videosToImport.value || undefined,
+          }),
+        });
+        tasks.push(importTask);
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      } catch (e) {
+        console.error("Failed to start import task");
+        throw new Error("Failed to start import task");
+      }
     }
-  }
 
-  if (tasks.length > 0) {
-    model.value = false;
-    await navigateTo(`/dashboard/tasks/${tasks[0].id.replace('run_', '')}`);
+    if (tasks.length > 0) {
+      model.value = false;
+      await navigateTo(`/dashboard/tasks/${tasks[0].id.replace('run_', '')}`);
+    }
+  } catch (error) {
+    isSubmitting.value = false;
   }
 }
 
@@ -278,7 +287,7 @@ const accountLimitReached = computed(() => {
           Select and import videos from your connected accounts.
         </span>
         <div v-if="stage === 3">
-          <UIButton color="dark" @click="startImport">Start Import</UIButton>
+          <UIButton color="dark" :loading="isSubmitting" :disabled="isSubmitting" @click="startImport">Start Import</UIButton>
         </div>
         <div v-if="stage === 4" class="disclaimer">
           Your selected accounts total to over {{ limits?.maxVideoCount || 50 }} videos. You currently have <strong>{{ (limits?.videosLeft || 50) - videosToImport.length }}</strong> remaining imports.

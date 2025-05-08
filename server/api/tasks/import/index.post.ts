@@ -30,6 +30,13 @@ export default defineEventHandler(async (event) => {
   });
   const videosLeft = maxVideoCount - videoCount;
 
+  if (videosLeft <= 0) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: "Video import limit reached. Upgrade your plan or delete some videos.",
+    });
+  }
+
   const providerQuery = await prisma.provider.findMany({
     where: {
       id: body.id,

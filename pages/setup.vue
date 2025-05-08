@@ -157,7 +157,11 @@ async function next() {
   if (stage.value === 4) {
     importLoading.value = true;
     try {
-      await startImport();
+      const tasks = await startImport();
+      if (!tasks || tasks.length === 0) {
+        importLoading.value = false;
+        return;
+      }
     } catch (e) {
       console.error(e);
       importLoading.value = false;
@@ -214,7 +218,7 @@ const videosToImport = ref<string[]>([]);
         <div class="info">
           <div class="welcome">
             <span>Welcome to Out.</span>
-            <span>Since this is your first time, let’s get you setup.</span>
+            <span>Since this is your first time, let's get you setup.</span>
           </div>
           <div class="instructions">
             <span>Which platforms do you create content on?</span>
@@ -248,7 +252,7 @@ const videosToImport = ref<string[]>([]);
           <div class="welcome">
             <span>Great!</span>
             <span
-              >In order for Out to work, you’ll need to connect your
+              >In order for Out to work, you'll need to connect your
               accounts.</span
             >
           </div>
@@ -298,7 +302,7 @@ const videosToImport = ref<string[]>([]);
       <div v-else-if="stage === 3" key="3" class="main">
         <div class="info">
           <div class="welcome">
-            <span>Since it’s your first time!</span>
+            <span>Since it's your first time!</span>
           </div>
           <div class="instructions">
             <span>
@@ -380,7 +384,7 @@ const videosToImport = ref<string[]>([]);
           </div>
           <div class="instructions">
             <span>
-              We noticed you’re trying to import over {{ limits?.maxVideoCount }} videos from your selected accounts. Go back, or select specific videos to import.
+              We noticed you're trying to import over {{ limits?.maxVideoCount }} videos from your selected accounts. Go back, or select specific videos to import.
             </span>
           </div>
         </div>
@@ -422,7 +426,7 @@ const videosToImport = ref<string[]>([]);
         <UIButton
           color="dark"
           class="next-button"
-          :disabled="nextDisabled"
+          :disabled="nextDisabled || importLoading"
           :loading="importLoading"
           @click="next"
         >

@@ -167,9 +167,12 @@ const dateDetailsPage = ref<DateTime | null>(null);
 const dateDetailsMonth = ref(0);
 
 function page2() {
+  if (videosToReupload.value.length > limits.value.monthlyUploadsLeft) {
+    showPopup("Upload Limit Exceeded", `You are trying to upload ${videosToReupload.value.length} videos, but you only have ${limits.value.monthlyUploadsLeft} uploads left this month.`, "error");
+    return;
+  }
   page.value = 2;
   const element = document.getElementsByClassName("content")[0];
-
   element.scrollTop = 0;
 }
 
@@ -321,15 +324,46 @@ const finalSchedule = computed(() => {
   return scheduleToUpload;
 });
 
-async function createScheduleTask() {
-  const run: any = await fetchWithAuth("/api/tasks/upload", {
-    method: "POST",
-    body: {
-      schedule: finalSchedule.value,
-    },
-  });
+const tiktokAgree = ref(false);
+const isSubmitting = ref(false);
 
-  await navigateTo("/dashboard/tasks/" + run.id);
+const videoCount = computed(() => {
+  return videosToReupload.value.length;
+});
+
+const { data: limits } = await useLazyFetch<any>(
+  "/api/users/me/limits",
+  {
+    getCachedData(key) {
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+    },
+  },
+);
+
+// Block video selection if the user has already selected more videos than they can upload
+watch(videosToReupload, (newVideos) => {
+  if (newVideos.length > limits.value.monthlyUploadsLeft) {
+    showPopup("Upload Limit Exceeded", `You have selected more videos than you can upload this month.`, "error");
+    videosToReupload.value = newVideos.slice(0, limits.value.monthlyUploadsLeft);
+  }
+}, { deep: true });
+
+async function createScheduleTask() {
+  if (isSubmitting.value) return;
+  isSubmitting.value = true;
+  
+  try {
+    const run: any = await fetchWithAuth("/api/tasks/upload", {
+      method: "POST",
+      body: {
+        schedule: finalSchedule.value,
+      },
+    });
+
+    await navigateTo("/dashboard/tasks/" + run.id);
+  } catch (error) {
+    isSubmitting.value = false;
+  }
 }
 
 const filteredVideos = computed<any[]>(() => {
@@ -424,20 +458,6 @@ const permissionsCombined = computed(() => {
 });
 
 const discloseTiktok = ref(false);
-const tiktokAgree = ref(false);
-
-const videoCount = computed(() => {
-  return videosToReupload.value.length;
-});
-
-const { data: limits } = await useLazyFetch<any>(
-  "/api/users/me/limits",
-  {
-    getCachedData(key) {
-      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
-    },
-  },
-);
 </script>
 
 <template>
@@ -499,9 +519,9 @@ const { data: limits } = await useLazyFetch<any>(
           </div>
           <div class="video-count">
             <div class="video-count-content">
-              <span class="video-count-text">{{ videosToReupload.length }} / {{ maxMonthlyUploadCount }}</span>
+              <span class="video-count-text">{{ videosToReupload.length }} / {{ limits.maxMonthlyUploadCount }}</span>
             </div>
-            <div class="fill" :style="{ width: `${(videosToReupload.length / maxMonthlyUploadCount) * 100}%` }"></div>
+            <div class="fill" :style="{ width: `${(videosToReupload.length / limits.maxMonthlyUploadCount) * 100}%` }"></div>
           </div>
         </Card>
         <div class="arrow">
@@ -969,12 +989,12 @@ const { data: limits } = await useLazyFetch<any>(
             color="dark"
             :disabled="
               selectedAccounts.find((account) => account.type === 'TIKTOK')
-                ? !tiktokAgree
-                : false
+                ? !tiktokAgree || isSubmitting
+                : isSubmitting
             "
             @click="createScheduleTask"
           >
-            Finish
+            {{ isSubmitting ? 'Creating...' : 'Finish' }}
           </UIButton>
         </div>
       </div>
