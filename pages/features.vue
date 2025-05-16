@@ -1,6 +1,32 @@
 <script setup lang="ts">
+const slideRightPaths: string[] = ['/about'];
+const slideLeftPaths: string[] = ['/', '/pricing'];
+
 definePageMeta({
   colorMode: "light",
+  pageTransition: {
+    name: 'slide-right',
+    mode: 'out-in'
+  },
+  middleware (to, from) {
+    if (to.meta.pageTransition && typeof to.meta.pageTransition !== 'boolean') {
+      if (slideLeftPaths.includes(from.path)) {
+        to.meta.pageTransition.name = 'slide-left'
+        from.meta.pageTransition = {
+          name: 'slide-left',
+          mode: 'out-in'
+        }
+      } else if (slideRightPaths.includes(from.path)) {
+        to.meta.pageTransition.name = 'slide-right'
+        from.meta.pageTransition = {
+          name: 'slide-right',
+          mode: 'out-in'
+        }
+      } else {
+        to.meta.pageTransition = false;
+      }
+    }
+  }
 });
 
 function getStarted() {

@@ -1,10 +1,35 @@
 <script setup lang="ts">
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { transform } from "typescript";
+
+const slideRightPaths: string[] = ['/pricing', '/features', '/about'];
+const slideLeftPaths: string[] = [];
 
 definePageMeta({
   colorMode: "light",
+  pageTransition: {
+    name: 'slide-right',
+    mode: 'out-in'
+  },
+  middleware (to, from) {
+    if (to.meta.pageTransition && typeof to.meta.pageTransition !== 'boolean') {
+      if (slideLeftPaths.includes(from.path)) {
+        to.meta.pageTransition.name = 'slide-left'
+        from.meta.pageTransition = {
+          name: 'slide-left',
+          mode: 'out-in'
+        }
+      } else if (slideRightPaths.includes(from.path)) {
+        to.meta.pageTransition.name = 'slide-right'
+        from.meta.pageTransition = {
+          name: 'slide-right',
+          mode: 'out-in'
+        }
+      } else {
+        to.meta.pageTransition = false;
+      }
+    }
+  }
 });
 
 const slogan = ref();
@@ -81,208 +106,210 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="landing">
-    <div class="slogan">
-      <span class="slogan-text">
-        Get content&nbsp;<span class="gradient-text">out</span>.
-      </span>
-      <IconLandingPageArrow class="arrow" />
-      <span ref="slogan" class="slogan-text">
-        <span ref="soText" class="underlined-text">
-          s<IconLogoSmallColor class="out-logo-small-color" :filled="false" />
-          <IconLandingSquiggleUnderline class="underline-squiggle" />
+  <div>
+    <section class="landing">
+      <div class="slogan">
+        <span class="slogan-text">
+          Get content&nbsp;<span class="gradient-text">out</span>.
         </span>
-        you don't have to
-        <span class="triple-overlap-text">
-          <span>worry</span>
-          <span>worry</span>
-          <span>worry</span>
+        <IconLandingPageArrow class="arrow" />
+        <span ref="slogan" class="slogan-text">
+          <span ref="soText" class="underlined-text">
+            s<IconLogoSmallColor class="out-logo-small-color" :filled="false" />
+            <IconLandingSquiggleUnderline class="underline-squiggle" />
+          </span>
+          you don't have to
+          <span class="triple-overlap-text">
+            <span>worry</span>
+            <span>worry</span>
+            <span>worry</span>
+          </span>
         </span>
-      </span>
-    </div>
-    <div class="sub-slogan">
-      <span class="text-small">
-        Out seamlessly unifies your social media presence across platforms.
-      </span>
-    </div>
-    <div class="action">
-      <button @click="$router.push('/get-started')">
-        Get Started <span>- for free!</span>
-      </button>
-    </div>
-    <div class="video">
-      <video
-        src="~/assets/landing/video.mp4"
-        autoplay
-        loop
-        muted
-        playsinline
-      ></video>
-    </div>
-  </section>
-  <section class="creating">
-    <div class="container">
-      <div class="group">
-        <div class="quote">
-          <p class="left">It's called,</p>
-          <IconCreating class="quote-text" />
-          <p class="right">leave the rest to us.</p>
-        </div>
-        <div class="buttons">
-          <button
-            :class="{ active: creatingButtons === 'connect' }"
-            @click="creatingButtons = 'connect'"
-          >
-            <IconConnect v-if="creatingButtons === 'connect'" class="icon" />
-            Connect
-          </button>
-          <button
-            :class="{ active: creatingButtons === 'select' }"
-            @click="creatingButtons = 'select'"
-          >
-            <IconSelect v-if="creatingButtons === 'select'" class="icon" />
-            Select
-          </button>
-          <button
-            :class="{ active: creatingButtons === 'upload' }"
-            @click="creatingButtons = 'upload'"
-          >
-            <IconUpload v-if="creatingButtons === 'upload'" class="icon" />
-            Upload
-          </button>
-        </div>
-        <div class="divider"></div>
-        <div class="description">
-          <h1>
-            <IconConnectHeader
-              v-if="creatingButtons === 'connect'"
-              class="icon"
-            />
-            <IconSelectHeader
-              v-if="creatingButtons === 'select'"
-              class="icon"
-            />
-            <IconUploadHeader
-              v-if="creatingButtons === 'upload'"
-              class="icon"
-            />
-            <span v-if="creatingButtons === 'connect'"
-              >Connect multiple channels</span
-            >
-            <span v-if="creatingButtons === 'select'">Select and schedule</span>
-            <span v-if="creatingButtons === 'upload'">Upload to the world</span>
-          </h1>
-          <p v-if="creatingButtons === 'connect'">
-            Select social media accounts to link with Out, then import videos to
-            reupload on other platforms.
-          </p>
-          <p v-if="creatingButtons === 'select'">
-            Choose videos to schedule and reupload onto your connected
-            social-media accounts.
-          </p>
-          <p v-if="creatingButtons === 'upload'">
-            Finalize and post your scheduled videos. Out will automatically
-            upload them at their specified times.
-          </p>
-        </div>
       </div>
-      <img
-        v-if="creatingButtons === 'connect'"
-        class="display-image"
-        src="~/assets/landing/connectimage.png"
-      />
-      <img
-        v-if="creatingButtons === 'select'"
-        class="display-image"
-        src="~/assets/landing/selectimage.png"
-      />
-      <img
-        v-if="creatingButtons === 'upload'"
-        class="display-image"
-        src="~/assets/landing/uploadimage.png"
-      />
-    </div>
-  </section>
-  <section class="videos">
-    <div class="slider">
-      <div class="thumbnails">
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid1" src="~/assets/landing/Vid1.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid2" src="~/assets/landing/Vid2.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid3" src="~/assets/landing/Vid3.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid4" src="~/assets/landing/Vid4.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid5" src="~/assets/landing/Vid5.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid6" src="~/assets/landing/Vid6.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid7" src="~/assets/landing/Vid7.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid8" src="~/assets/landing/Vid8.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid9" src="~/assets/landing/Vid9.png" alt="" />
-        <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid10" src="~/assets/landing/Vid10.png" alt="" />
+      <div class="sub-slogan">
+        <span class="text-small">
+          Out seamlessly unifies your social media presence across platforms.
+        </span>
       </div>
-      <div class="title">
-        <span>A place for all creators.</span>
-      </div>
-      <div class="group">
-        <div class="bar">
-          <div class="slider-ball">
-            <IconYoutubeBall v-if="ballicon === 'youtube'" class="icon" />
-            <IconTiktokBall v-if="ballicon === 'tiktok'" class="icon" />
-            <IconInstagramBall v-if="ballicon === 'instagram'" class="icon" />
-            <IconTwitterBall v-if="ballicon === 'twitter'" class="icon" />
-            <IconOutBall v-if="ballicon === 'normal'" class="icon" />
-          </div>
-        </div>
-        <ul class="list">
-          <li>
-            <span>Integrates with your favorite platforms:</span>
-          </li>
-          <li>
-            <span>YouTube</span>
-          </li>
-          <li>
-            <span>TikTok</span>
-          </li>
-          <li>
-            <span>Instagram (Coming Soon)</span>
-          </li>
-          <li>
-            <span>Twitter (Coming Soon)</span>
-          </li>
-          <li>
-            <span>& more!</span>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-  <section class="trusted">
-    <img class="logo" src="~/assets/logo/small-dark.png" />
-    <div class="hook">
-      <h1 class="text">Trusted by <IconYou />.</h1>
-      <img class="creators" src="~/assets/landing/creators.png" alt="" />
-      <h1 class="text">Built for <IconYou />.</h1>
       <div class="action">
         <button @click="$router.push('/get-started')">
           Get Started <span>- for free!</span>
         </button>
       </div>
-      <div class="select">
+      <div class="video">
+        <video
+          src="~/assets/landing/video.mp4"
+          autoplay
+          loop
+          muted
+          playsinline
+        ></video>
+      </div>
+    </section>
+    <section class="creating">
+      <div class="container">
+        <div class="group">
+          <div class="quote">
+            <p class="left">It's called,</p>
+            <IconCreating class="quote-text" />
+            <p class="right">leave the rest to us.</p>
+          </div>
+          <div class="buttons">
+            <button
+              :class="{ active: creatingButtons === 'connect' }"
+              @click="creatingButtons = 'connect'"
+            >
+              <IconConnect v-if="creatingButtons === 'connect'" class="icon" />
+              Connect
+            </button>
+            <button
+              :class="{ active: creatingButtons === 'select' }"
+              @click="creatingButtons = 'select'"
+            >
+              <IconSelect v-if="creatingButtons === 'select'" class="icon" />
+              Select
+            </button>
+            <button
+              :class="{ active: creatingButtons === 'upload' }"
+              @click="creatingButtons = 'upload'"
+            >
+              <IconUpload v-if="creatingButtons === 'upload'" class="icon" />
+              Upload
+            </button>
+          </div>
+          <div class="divider"></div>
+          <div class="description">
+            <h1>
+              <IconConnectHeader
+                v-if="creatingButtons === 'connect'"
+                class="icon"
+              />
+              <IconSelectHeader
+                v-if="creatingButtons === 'select'"
+                class="icon"
+              />
+              <IconUploadHeader
+                v-if="creatingButtons === 'upload'"
+                class="icon"
+              />
+              <span v-if="creatingButtons === 'connect'"
+                >Connect multiple channels</span
+              >
+              <span v-if="creatingButtons === 'select'">Select and schedule</span>
+              <span v-if="creatingButtons === 'upload'">Upload to the world</span>
+            </h1>
+            <p v-if="creatingButtons === 'connect'">
+              Select social media accounts to link with Out, then import videos to
+              reupload on other platforms.
+            </p>
+            <p v-if="creatingButtons === 'select'">
+              Choose videos to schedule and reupload onto your connected
+              social-media accounts.
+            </p>
+            <p v-if="creatingButtons === 'upload'">
+              Finalize and post your scheduled videos. Out will automatically
+              upload them at their specified times.
+            </p>
+          </div>
+        </div>
         <img
-          src="~/assets/landing/footer-leftselectimage.png"
-          alt=""
-          class="left"
+          v-if="creatingButtons === 'connect'"
+          class="display-image"
+          src="~/assets/landing/connectimage.png"
         />
         <img
-          src="~/assets/landing/footer-rightselectimage.png"
-          alt=""
-          class="right"
+          v-if="creatingButtons === 'select'"
+          class="display-image"
+          src="~/assets/landing/selectimage.png"
         />
         <img
-          src="~/assets/landing/footer-selectimage.png"
-          alt=""
-          class="middle"
+          v-if="creatingButtons === 'upload'"
+          class="display-image"
+          src="~/assets/landing/uploadimage.png"
         />
       </div>
-    </div>
-  </section>
+    </section>
+    <section class="videos">
+      <div class="slider">
+        <div class="thumbnails">
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid1" src="~/assets/landing/Vid1.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid2" src="~/assets/landing/Vid2.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid3" src="~/assets/landing/Vid3.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid4" src="~/assets/landing/Vid4.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid5" src="~/assets/landing/Vid5.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid6" src="~/assets/landing/Vid6.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid7" src="~/assets/landing/Vid7.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid8" src="~/assets/landing/Vid8.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid9" src="~/assets/landing/Vid9.png" alt="" />
+          <img v-motion :initial="{ y: -50, opacity: 0 }" :visible-once="{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: '100' } }" :delay="250" :duration="500" id="vid10" src="~/assets/landing/Vid10.png" alt="" />
+        </div>
+        <div class="title">
+          <span>A place for all creators.</span>
+        </div>
+        <div class="group">
+          <div class="bar">
+            <div class="slider-ball">
+              <IconYoutubeBall v-if="ballicon === 'youtube'" class="icon" />
+              <IconTiktokBall v-if="ballicon === 'tiktok'" class="icon" />
+              <IconInstagramBall v-if="ballicon === 'instagram'" class="icon" />
+              <IconTwitterBall v-if="ballicon === 'twitter'" class="icon" />
+              <IconOutBall v-if="ballicon === 'normal'" class="icon" />
+            </div>
+          </div>
+          <ul class="list">
+            <li>
+              <span>Integrates with your favorite platforms:</span>
+            </li>
+            <li>
+              <span>YouTube</span>
+            </li>
+            <li>
+              <span>TikTok</span>
+            </li>
+            <li>
+              <span>Instagram (Coming Soon)</span>
+            </li>
+            <li>
+              <span>Twitter (Coming Soon)</span>
+            </li>
+            <li>
+              <span>& more!</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section class="trusted">
+      <img class="logo" src="~/assets/logo/small-dark.png" />
+      <div class="hook">
+        <h1 class="text">Trusted by <IconYou />.</h1>
+        <img class="creators" src="~/assets/landing/creators.png" alt="" />
+        <h1 class="text">Built for <IconYou />.</h1>
+        <div class="action">
+          <button @click="$router.push('/get-started')">
+            Get Started <span>- for free!</span>
+          </button>
+        </div>
+        <div class="select">
+          <img
+            src="~/assets/landing/footer-leftselectimage.png"
+            alt=""
+            class="left"
+          />
+          <img
+            src="~/assets/landing/footer-rightselectimage.png"
+            alt=""
+            class="right"
+          />
+          <img
+            src="~/assets/landing/footer-selectimage.png"
+            alt=""
+            class="middle"
+          />
+        </div>
+      </div>
+    </section>
+  </div>
 </template>
 
 <style scoped lang="scss">
