@@ -3,6 +3,7 @@ const props = defineProps<{
   noBackgroundClose?: boolean;
   noCloseOnSides?: boolean;
   noClose?: boolean;
+  noPadding?: boolean;
   minWidth?: boolean;
   minHeight?: boolean;
 }>();
@@ -53,6 +54,7 @@ watch(model, (newValue) => {
         :class="{
           'min-width': minWidth,
           'min-height': minHeight,
+          'no-padding': noPadding
         }"
       >
         <button v-if="!noClose" class="close-button" @click="model = false">
@@ -66,6 +68,7 @@ watch(model, (newValue) => {
         :class="{
           'min-width': minWidth,
           'min-height': minHeight,
+          'no-padding': noPadding
         }"
       >
         <button
@@ -105,6 +108,10 @@ watch(model, (newValue) => {
     align-items: center;
     position: relative;
     padding: 16px;
+
+    &.no-padding {
+      padding: 0 !important;
+    }
 
     &.smaller {
       width: 35vh;

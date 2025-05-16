@@ -134,7 +134,7 @@ const { data: notificationCount, refresh } = await useLazyFetch('/api/users/me/n
                 Log Out
               </a>
               <div class="upgrade" v-if="!activeSubscription">
-                <button color="dark" @click="navigateTo('/pricing')">
+                <button color="dark" @click="openUpgradeModal">
                   <img src="~/assets/landing/stars.png" alt="Stars" />
                   Upgrade
                 </button>

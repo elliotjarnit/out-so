@@ -9,6 +9,8 @@ useSeoMeta({
   ogImage: "https://out.so/out-image.png",
   twitterCard: "summary_large_image",
 });
+
+const upgradeModalState = useState<boolean>('upgrade-modal-state', () => false);
 </script>
 
 <template>
@@ -21,6 +23,7 @@ useSeoMeta({
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <UpgradeModal v-model="upgradeModalState" />
   </div>
 </template>
 
