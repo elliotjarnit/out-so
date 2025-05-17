@@ -34,6 +34,12 @@ onUnmounted(() => {
 
 <template>
   <div class="page">
+    <div class="banner">
+      <img src="~/assets/landing/stars.png" alt="Stars" />
+      <span>
+        Out v1.0 has launched! Keep in mind there may still be bugs, if you encounter any please report them in our <a href="/discord" target="_blank">Discord</a>.
+      </span>
+    </div>
     <div class="header">
       <div class="nav">
         <NuxtLink class="home-link" to="/">
@@ -148,6 +154,36 @@ onUnmounted(() => {
   }
 }
 
+.banner {
+  height: 50px;
+  position: fixed;
+  width: 100%;
+  top: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--opposite);
+  
+  span {
+    font-weight: 400;
+    color: var(--background);
+    font-size: 0.8rem;
+  }
+
+  img {
+    width: auto;
+    height: 20px;
+  }
+
+  a {
+    text-decoration: none;
+    color: var(--background);
+    font-weight: 700;
+  }
+}
+
 .header {
   position: fixed;
   display: flex;
@@ -159,6 +195,7 @@ onUnmounted(() => {
   box-shadow: 0 2px 2px -2px var(--opposite) 40;
   background-color: var(--background);
   z-index: 1000;
+  top: 50px;
 
   .nav {
     display: flex;
