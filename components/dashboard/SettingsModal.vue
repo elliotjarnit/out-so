@@ -748,7 +748,7 @@ const activeSubscription = computed(() => {
   overflow-y: auto;
 
   .setting-pfp {
-    width: 100px;
+    width: auto;
     height: 100px;
     border-radius: 50%;
     overflow: hidden;
