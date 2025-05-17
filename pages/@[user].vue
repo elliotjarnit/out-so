@@ -209,7 +209,7 @@ useSeoMeta({
               <div class="main-social">
                 <div class="img-container">
                   <div class="gradient" />
-                  <img src="~/assets/defaultpfp.png" alt="" />
+                  <img src="https://images.out.so/674ea3c6d2e9b11546d7151d86512d4b.webp" alt="" />
                 </div>
               </div>
               <div class="user-container">
