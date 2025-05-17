@@ -48,7 +48,7 @@ export const auth = betterAuth({
   appName: "Out.so",
   plugins: [
     username({
-      minUsernameLength: 1,
+      minUsernameLength: 2,
       maxUsernameLength: 40
     }),
     twoFactor(),
