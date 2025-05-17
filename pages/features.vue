@@ -177,6 +177,7 @@ function getStarted() {
   font-weight: 700;
   border-radius: 10px;
   margin-top: 16px;
+  cursor: pointer;
 
   span {
     color: var(--text2);
