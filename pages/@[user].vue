@@ -93,7 +93,7 @@ function openSocialLink(account: any) {
   if (account.type === "YOUTUBE") {
     window.open(`https://youtube.com/channel/${account.platformId}`, "_blank");
   } else if (account.type === "TIKTOK") {
-    window.open(`https://tiktok.com/@${account.platformId}`, "_blank");
+    window.open(`https://tiktok.com/@plane`, "_blank");
   } else if (account.type === "INSTAGRAM") {
     window.open(`https://instagram.com/${account.platformId}`, "_blank");
   }
@@ -164,9 +164,10 @@ useSeoMeta({
                     @click="openSocialLink(account)"
                   >
                     <div class="social-bg">
-                      <Icon
-                        :name="getIconName(account.type)"
-                        class="social-icon"
+                      <PlatformCircle
+                        :picture="account.data?.picture"
+                        :type="account.type"
+                        size="70px"
                       />
                     </div>
                   </div>
@@ -179,9 +180,10 @@ useSeoMeta({
                     @click="openSocialLink(account)"
                   >
                     <div class="social-bg">
-                      <Icon
-                        :name="getIconName(account.type)"
-                        class="social-icon"
+                      <PlatformCircle
+                        :picture="account.data?.picture"
+                        :type="account.type"
+                        size="70px"
                       />
                     </div>
                   </div>
@@ -408,6 +410,12 @@ main {
                   background-color: lightgray;
                   border-radius: 100%;
                   padding: 1.2rem;
+                  width: 100%;
+                  height: 100%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  
 
                   .social-icon {
                     width: 20px;
