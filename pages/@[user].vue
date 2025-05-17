@@ -404,18 +404,18 @@ main {
                 border: 2px dotted var(--opposite);
                 border-radius: 100%;
                 cursor: pointer;
+                padding: 6px;
 
                 .social-bg {
                   margin: auto;
                   background-color: lightgray;
                   border-radius: 100%;
-                  padding: 1.2rem;
                   width: 100%;
                   height: 100%;
                   display: flex;
                   align-items: center;
                   justify-content: center;
-                  
+
 
                   .social-icon {
                     width: 20px;
