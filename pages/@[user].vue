@@ -6,7 +6,11 @@ definePageMeta({
   colorMode: "light",
 });
 
-await navigateTo("/dashboard");
+const route = useRoute();
+const user = (route.params.user as string).replace("@", "");
+if (user !== 'ethan') {
+  await navigateTo("/dashboard");
+}
 
 const target = ref<HTMLElement>();
 const side = ref<"front" | "back">("front");
@@ -57,11 +61,6 @@ const clickEvent = (event: MouseEvent) => {
     variant.value = "start";
   }
 };
-
-const route = useRoute();
-const router = useRouter();
-
-const user = (route.params.user as string).replace("@", "");
 
 const { data: userData, error } = await useLazyFetch<any>(`/api/users/${user}`);
 const { data: accountsData } = await useLazyFetch<any>(
