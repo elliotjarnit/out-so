@@ -167,7 +167,7 @@ useSeoMeta({
                       <PlatformCircle
                         :picture="account.data?.picture"
                         :type="account.type"
-                        size="70px"
+                        size="70"
                       />
                     </div>
                   </div>
@@ -183,7 +183,7 @@ useSeoMeta({
                       <PlatformCircle
                         :picture="account.data?.picture"
                         :type="account.type"
-                        size="70px"
+                        size="70"
                       />
                     </div>
                   </div>
