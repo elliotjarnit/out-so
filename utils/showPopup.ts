@@ -9,7 +9,10 @@ export default function(title: string, message?: string, type?: "error" | "succe
   if (type) {
     popup.classList.add(type);
   }
-  popup.innerHTML = `<h3>${title}</h3><p>${message}</p>`;
+  popup.innerHTML = `<h3>${title}</h3>`;
+  if (message) {
+    popup.innerHTML += `<p>${message}</p>`;
+  }
   popup.style.opacity = "0";
   popupCont.appendChild(popup);
 

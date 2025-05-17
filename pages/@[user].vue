@@ -150,7 +150,7 @@ useSeoMeta({
                 <div class="img-container">
                   <div class="gradient" />
                   <img
-                    :src="userData?.profilePicture || '/defaultpfp.png'"
+                    src="https://images.out.so/674ea3c6d2e9b11546d7151d86512d4b.webp"
                     alt="Profile Picture"
                   />
                 </div>
@@ -222,7 +222,7 @@ useSeoMeta({
               <div class="uid-container">
                 <h4>Out <span>User ID:</span></h4>
                 <div class="uid-box">
-                  <p>{{ userData?.id }}</p>
+                  <p>1</p>
                 </div>
               </div>
               <p class="barcode">@{{ user.toLowerCase() }}</p>
