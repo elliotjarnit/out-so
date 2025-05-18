@@ -5,6 +5,12 @@ const session = await useUserSession()
 const route = useRoute()
 
 let isCeiling = false;
+const isMobileMenuOpen = ref(false);
+
+function toggleMobileMenu() {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value;
+}
+
 function listener(e: WheelEvent) {
   const delta = e.deltaY;
 
@@ -34,13 +40,13 @@ onUnmounted(() => {
 
 <template>
   <div class="page">
-    <div class="banner">
-      <img src="~/assets/landing/stars.png" alt="Stars" />
-      <span>
-        Out v1.0 has launched! Keep in mind there may still be bugs, if you encounter any please report them in our <a href="/discord" target="_blank">Discord</a>.
-      </span>
-    </div>
     <div class="header">
+      <div class="banner">
+        <img src="~/assets/landing/stars.png" alt="Stars" />
+        <span>
+          Out v1.0 has launched! Keep in mind there may still be bugs, if you encounter any please report them in our <a href="/discord" target="_blank">Discord</a>.
+        </span>
+      </div>
       <div class="nav">
         <NuxtLink class="home-link" to="/">
           <img
@@ -54,11 +60,31 @@ onUnmounted(() => {
             alt="Logo"
           />
         </NuxtLink>
-        <div class="links">
+        <div class="links" :class="{ 'mobile-open': isMobileMenuOpen }">
           <NuxtLink to="/pricing" class="nav-link">Pricing</NuxtLink>
           <NuxtLink to="/features" class="nav-link">Features</NuxtLink>
           <NuxtLink to="/about" class="nav-link">About</NuxtLink>
+          <div class="mobile-auth">
+            <div v-if="!session" class="unauthed">
+              <UIButton color="light" @click="$router.push('/login')">
+                Log In
+              </UIButton>
+              <UIButton color="dark" @click="$router.push('/get-started')">
+                Get Started
+              </UIButton>
+            </div>
+            <div v-else class="authed">
+              <UIButton color="dark" @click="$router.push('/dashboard')">
+                Dashboard
+              </UIButton>
+            </div>
+          </div>
         </div>
+        <button class="mobile-menu-button" @click="toggleMobileMenu" :class="{ 'open': isMobileMenuOpen }">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
       </div>
       <div class="auth">
         <div v-if="!session" class="unauthed">
@@ -155,26 +181,30 @@ onUnmounted(() => {
 }
 
 .banner {
-  height: 50px;
-  position: fixed;
-  width: 100%;
-  top: 0;
+  min-height: 50px;
+  width: 100vw;
   z-index: 1001;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   background-color: var(--opposite);
+  padding: 12px 4px;
   
   span {
     font-weight: 400;
     color: var(--background);
     font-size: 0.8rem;
+    text-align: center;
   }
 
   img {
     width: auto;
     height: 20px;
+
+    @media (max-width: 768px) {
+      display: none;
+    }
   }
 
   a {
@@ -189,17 +219,25 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  padding: 12px 36px;
-  width: 100%;
+  flex-direction: column;
+  width: 100vw;
   box-shadow: 0 2px 2px -2px var(--opposite) 40;
   background-color: var(--background);
   z-index: 1000;
-  top: 50px;
+  top: 0;
+  box-sizing: border-box;
 
   .nav {
     display: flex;
     gap: 48px;
+    align-items: center;
+    width: 100%;
+    padding: 12px 36px;
+
+    @media (max-width: 768px) {
+      justify-content: space-between;
+      padding: 12px 20px;
+    }
 
     .links {
       display: flex;
@@ -210,6 +248,56 @@ onUnmounted(() => {
       border-radius: 12px;
       filter: brightness(1.02);
       gap: 4px;
+
+      @media (max-width: 768px) {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        height: auto;
+        flex-direction: column;
+        background-color: var(--background);
+        padding: 1rem;
+        border-radius: 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+        &.mobile-open {
+          display: flex;
+        }
+
+        .nav-link {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .mobile-auth {
+          display: flex;
+          width: 100%;
+          margin-top: 1rem;
+          padding-top: 1rem;
+          border-top: 1px solid var(--opposite2);
+
+          .unauthed {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 12px;
+
+            button {
+              width: 100%;
+            }
+          }
+
+          .authed {
+            width: 100%;
+
+            button {
+              width: 100%;
+            }
+          }
+        }
+      }
 
       .nav-link {
         display: flex;
@@ -237,6 +325,45 @@ onUnmounted(() => {
     }
   }
 
+  .mobile-menu-button {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 30px;
+    height: 21px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 10;
+
+    @media (max-width: 768px) {
+      display: flex;
+    }
+
+    span {
+      width: 100%;
+      height: 3px;
+      background-color: var(--opposite);
+      border-radius: 3px;
+      transition: all 0.3s ease-in-out;
+    }
+
+    &.open {
+      span:first-child {
+        transform: translateY(9px) rotate(45deg);
+      }
+
+      span:nth-child(2) {
+        opacity: 0;
+      }
+
+      span:last-child {
+        transform: translateY(-9px) rotate(-45deg);
+      }
+    }
+  }
+
   .home-link {
     display: flex;
     align-items: center;
@@ -250,11 +377,21 @@ onUnmounted(() => {
       justify-content: center;
       align-items: center;
 
+      @media (max-width: 768px) {
+        display: none;
+      }
+
       button {
         font-weight: 600 !important;
         padding: 10px 20px !important;
         border-radius: 12px !important;
         border: none !important;
+      }
+    }
+
+    .authed {
+      @media (max-width: 768px) {
+        display: none;
       }
     }
   }
