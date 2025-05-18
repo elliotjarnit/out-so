@@ -19,6 +19,16 @@ async function confirmDelete() {
       headers: { 'Content-Type': 'application/json' },
     });
     model.value = false;
+    
+    // Refresh the videos list
+    const videos = useState<any>("videos", () => []);
+    const filteredVideos = useState<any>("filteredVideos", () => []);
+    
+    // Fetch fresh data
+    const videosFetch = await $fetch<any>("/api/users/me/videos");
+    videos.value = videosFetch;
+    filteredVideos.value = videosFetch;
+    
     // After closing modal, navigate if not already on /dashboard/videos
     const route = useRoute();
     if (route.path !== '/dashboard/videos') {
