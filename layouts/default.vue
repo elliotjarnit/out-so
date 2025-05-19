@@ -68,7 +68,7 @@ onUnmounted(() => {
           <NuxtLink to="/pricing" class="nav-link" @click="closeMobileMenu">Pricing</NuxtLink>
           <NuxtLink to="/features" class="nav-link" @click="closeMobileMenu">Features</NuxtLink>
           <NuxtLink to="/about" class="nav-link" @click="closeMobileMenu">About</NuxtLink>
-          <div class="mobile-auth">
+          <div class="mobile-auth" v-if="isMobileMenuOpen">
             <div v-if="!session" class="unauthed">
               <UIButton color="light" @click="() => { $router.push('/login'); closeMobileMenu(); }">
                 Log In
@@ -84,26 +84,26 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
+        <div class="auth">
+          <div v-if="!session" class="unauthed">
+            <UIButton color="light" @click="$router.push('/login')">
+              Log In
+            </UIButton>
+            <UIButton color="dark" @click="$router.push('/get-started')">
+              Get Started
+            </UIButton>
+          </div>
+          <div v-else class="authed">
+            <UIButton color="dark" @click="$router.push('/dashboard')">
+              Dashboard
+            </UIButton>
+          </div>
+        </div>
         <button class="mobile-menu-button" @click="toggleMobileMenu" :class="{ 'open': isMobileMenuOpen }">
           <span></span>
           <span></span>
           <span></span>
         </button>
-      </div>
-      <div class="auth">
-        <div v-if="!session" class="unauthed">
-          <UIButton color="light" @click="$router.push('/login')">
-            Log In
-          </UIButton>
-          <UIButton color="dark" @click="$router.push('/get-started')">
-            Get Started
-          </UIButton>
-        </div>
-        <div v-else class="authed">
-          <UIButton color="dark" @click="$router.push('/dashboard')">
-            Dashboard
-          </UIButton>
-        </div>
       </div>
     </div>
     <div class="content">
@@ -235,7 +235,7 @@ onUnmounted(() => {
     display: flex;
     gap: 48px;
     align-items: center;
-    width: 100%;
+    width: 100vw;
     padding: 12px 36px;
 
     @media (max-width: 768px) {
@@ -375,6 +375,8 @@ onUnmounted(() => {
   }
 
   .auth {
+    margin-left: auto;
+
     .unauthed {
       display: flex;
       gap: 12px;
