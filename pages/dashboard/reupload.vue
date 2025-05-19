@@ -517,7 +517,7 @@ const discloseTiktok = ref(false);
               </div>
             </div>
           </div>
-          <div class="video-count">
+          <div v-if="videosToReupload.length < 1" class="video-count">
             <div class="video-count-content">
               <span class="video-count-text">{{ videosToReupload.length }} / {{ limits.maxMonthlyUploadCount }}</span>
             </div>
