@@ -11,10 +11,6 @@ function toggleMobileMenu() {
   isMobileMenuOpen.value = !isMobileMenuOpen.value;
 }
 
-function closeMobileMenu() {
-  isMobileMenuOpen.value = false;
-}
-
 function listener(e: WheelEvent) {
   const delta = e.deltaY;
 
@@ -65,20 +61,20 @@ onUnmounted(() => {
           />
         </NuxtLink>
         <div class="links" :class="{ 'mobile-open': isMobileMenuOpen }">
-          <NuxtLink to="/pricing" class="nav-link" @click="closeMobileMenu">Pricing</NuxtLink>
-          <NuxtLink to="/features" class="nav-link" @click="closeMobileMenu">Features</NuxtLink>
-          <NuxtLink to="/about" class="nav-link" @click="closeMobileMenu">About</NuxtLink>
+          <NuxtLink to="/pricing" class="nav-link">Pricing</NuxtLink>
+          <NuxtLink to="/features" class="nav-link">Features</NuxtLink>
+          <NuxtLink to="/about" class="nav-link">About</NuxtLink>
           <div class="mobile-auth">
             <div v-if="!session" class="unauthed">
-              <UIButton color="light" @click="() => { $router.push('/login'); closeMobileMenu(); }">
+              <UIButton color="light" @click="$router.push('/login')">
                 Log In
               </UIButton>
-              <UIButton color="dark" @click="() => { $router.push('/get-started'); closeMobileMenu(); }">
+              <UIButton color="dark" @click="$router.push('/get-started')">
                 Get Started
               </UIButton>
             </div>
             <div v-else class="authed">
-              <UIButton color="dark" @click="() => { $router.push('/dashboard'); closeMobileMenu(); }">
+              <UIButton color="dark" @click="$router.push('/dashboard')">
                 Dashboard
               </UIButton>
             </div>
