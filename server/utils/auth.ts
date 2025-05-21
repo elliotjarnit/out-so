@@ -47,7 +47,10 @@ redisClient.on("error", function(error) {
 export const auth = betterAuth({
   appName: "Out.so",
   plugins: [
-    username(),
+    username({
+      minUsernameLength: 2,
+      maxUsernameLength: 40
+    }),
     twoFactor(),
     admin(),
     oneTap({

@@ -79,7 +79,7 @@ function getStarted() {
           <div class="text">
             <span class="text-medium">All in one.</span>
             <span class="text-medium"
-              >Unite all of your accounts in one place..</span
+              >Unite all of your accounts in one place.</span
             >
             <div class="try">
               <div @click="getStarted">

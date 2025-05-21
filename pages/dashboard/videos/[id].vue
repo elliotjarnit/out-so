@@ -6,7 +6,12 @@ const filteredVideos = useState<any>("filteredVideos", () => []);
 const runtimeConfig = useRuntimeConfig();
 
 const video = computed(() => {
-  return videos.value?.find((video: any) => video.id === videoId);
+  const curVid = videos.value?.find((video: any) => video.id === videoId);
+  if (!curVid) {
+    navigateTo("/dashboard/videos");
+    return;
+  }
+  return curVid;
 });
 
 const videoToEdit = useState<any>("videoToEdit", () => ({}));
@@ -16,10 +21,64 @@ onMounted(() => {
 });
 
 const videoUrl = computed(() => {
-  return runtimeConfig.public.baseURL + "/api/videos/" + video.value?.id + ".mp4";
+  return "/api/videos/" + video.value?.id + ".mp4";
 });
 
 const previewTab = ref<"thumbnail" | "preview">("preview");
+
+const fileInput = ref<HTMLInputElement | null>(null);
+
+const handleThumbnailClick = () => {
+  fileInput.value?.click();
+};
+
+const handleFileSelect = async (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append('file', new Blob([await file.arrayBuffer()], { type: file.type }), file.name);
+  formData.append('type', 'thumbnail');
+  formData.append('connectedResourceId', videoId);
+
+  try {
+    const response = await fetch('/api/images', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Failed to upload image: ${error}`);
+    }
+
+    const imageData = await response.json();
+
+    // Update the video with the new thumbnail URL
+    await fetch(`/api/users/me/videos/${videoId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        thumbnail: imageData.link
+      })
+    });
+
+    // Update local state
+    videoToEdit.value.thumbnail = imageData.link;
+    if (video.value) {
+      video.value.thumbnail = imageData.link;
+    }
+  } catch (error) {
+    console.error('Error uploading thumbnail:', error);
+  }
+};
 </script>
 
 <template>
@@ -77,7 +136,23 @@ const previewTab = ref<"thumbnail" | "preview">("preview");
         </button>
       </div>
       <div class="thumbnail section" v-if="previewTab === 'thumbnail'">
-        <img :src="video?.thumbnail" alt="Thumbnail" />
+        <div class="thumbnail-container">
+          <img 
+            :src="video?.thumbnail" 
+            alt="Thumbnail" 
+            @click="handleThumbnailClick"
+          />
+          <div class="thumbnail-overlay">
+            <Icon name="iconoir:media-image-folder" />
+          </div>
+        </div>
+        <input
+          ref="fileInput"
+          type="file"
+          accept="image/*"
+          style="display: none"
+          @change="handleFileSelect"
+        />
       </div>
       <div class="thumbnail section" v-else>
         <video
@@ -207,10 +282,53 @@ const previewTab = ref<"thumbnail" | "preview">("preview");
   border: none !important;
   background: none !important;
 
-  img {
+  .thumbnail-container {
+    position: relative;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    cursor: pointer;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: filter 0.2s ease;
+    }
+
+    .thumbnail-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(0, 0, 0, 0);
+      transition: background-color 0.2s ease;
+      pointer-events: none;
+
+      .icon {
+        font-size: 80px;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+    }
+
+    &:hover {
+      img {
+        filter: brightness(0.7);
+      }
+
+      .thumbnail-overlay {
+        background-color: rgba(0, 0, 0, 0.3);
+
+        .icon {
+          opacity: 1;
+        }
+      }
+    }
   }
 }
 

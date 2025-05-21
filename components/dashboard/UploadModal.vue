@@ -49,7 +49,6 @@ async function uploadVideo(id: number) {
   const formData = new FormData();
   formData.append("title", video.name);
   formData.append("description", video.description);
-  formData.append("thumbnail", video.thumbnail);
   formData.append("tags", JSON.stringify(video.tags));
   formData.append("file", video.file);
 
@@ -59,6 +58,21 @@ async function uploadVideo(id: number) {
       body: formData,
     });
     videos.value[videoIndex].dbId = videoDb.id;
+    
+    // Now upload the thumbnail
+    if (video.thumbnailBlob) {
+      const thumbnail = await uploadImage(video.thumbnailBlob, videoDb.id);
+      videos.value[videoIndex].thumbnail = thumbnail;
+      
+      // Update the video with the thumbnail URL
+      await $fetch("/api/users/me/videos/" + videoDb.id, {
+        method: "PATCH",
+        body: {
+          thumbnail
+        },
+      });
+    }
+    
     videos.value[videoIndex].loaded = true;
   } catch (e) {
     showPopup("Failed to upload video");
@@ -86,6 +100,20 @@ async function finish() {
   for (const video of videos.value) {
     await updateVideo(video.id);
   }
+
+  // Refresh the videos list
+  const videosState = useState<any>("videos", () => []);
+  const filteredVideos = useState<any>("filteredVideos", () => []);
+  
+  // Fetch fresh data
+  const videosFetch = await $fetch<any>("/api/users/me/videos");
+  videosState.value = videosFetch;
+  filteredVideos.value = videosFetch;
+
+  // Close the modal after a short delay
+  setTimeout(() => {
+    model.value = false;
+  }, 1000);
 }
 
 async function handleFile(file: File): Promise<number> {
@@ -97,21 +125,18 @@ async function handleFile(file: File): Promise<number> {
   name = name.split(".")[0];
   name = name.replace("_", " ").replace("-", " ");
   name = name.charAt(0).toUpperCase() + name.slice(1);
+  
+  // Generate thumbnail but don't upload it yet
   let thumbnail;
+  let thumbnailBlob: Blob | undefined;
   try {
-    const blob = await getVideoThumbnail(file, 1);
-    const formData = new FormData();
-    formData.append("title", name);
-    formData.append("description", defaultDescription);
-    formData.append("tags", JSON.stringify(defaultTags));
-    formData.append("file", file);
-
-    const videoDb = await $fetch<any>("/api/users/me/videos", {
-      method: "POST",
-      body: formData,
+    thumbnailBlob = await getVideoThumbnail(file, 1);
+    // Convert blob to base64 for preview
+    const reader = new FileReader();
+    thumbnail = await new Promise((resolve) => {
+      reader.onloadend = () => resolve(reader.result);
+      reader.readAsDataURL(thumbnailBlob!);
     });
-
-    thumbnail = await uploadImage(blob, videoDb.id);
   } catch (e) {
     console.error(e);
   }
@@ -125,6 +150,7 @@ async function handleFile(file: File): Promise<number> {
     thumbnail: thumbnail,
     loaded: false,
     file: file,
+    thumbnailBlob, // Store the blob for later upload
   });
   return id || 0;
 }

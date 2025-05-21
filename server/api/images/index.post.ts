@@ -6,14 +6,9 @@ const validImageExtensions = ["jpg", "jpeg", "png", "webp"];
 
 export default eventHandler(async (event) => {
   let body: any;
-  const jsonBody = await readBody(event);
-  if (jsonBody) {
-    try {
-      body = JSON.parse(jsonBody);
-    } catch (e) {
-      body = jsonBody;
-    }
-  } else {
+  const contentType = event.headers.get('content-type') || '';
+
+  if (contentType.includes('multipart/form-data')) {
     const formBody = await readMultipartFormData(event);
 
     if (!formBody) {
@@ -31,7 +26,16 @@ export default eventHandler(async (event) => {
         body[item.name || ''] = item;
       }
     }
+  } else if (contentType.includes('application/json')) {
+    body = await readBody(event);
+  } else {
+    throw createError({
+      statusMessage: "Unsupported content type",
+      statusCode: 400,
+    });
   }
+
+  console.log(body)
 
   let userId: string;
   const authHeader = event.headers.get('Authorization')
@@ -87,7 +91,7 @@ export default eventHandler(async (event) => {
     imageExtension = fileParts[fileParts.length - 1].split("?")[0];
   }
 
-  if (!validImageExtensions.includes(imageExtension.toLowerCase())) {
+  if (!validImageExtensions.includes(imageExtension?.toLowerCase())) {
     imageExtension = "jpg";
   }
 
@@ -99,6 +103,11 @@ export default eventHandler(async (event) => {
     !["thumbnail", "pfp"].includes(type) ||
     (type === "thumbnail" && !body.connectedResourceId)
   ) {
+    console.log(type)
+    console.log(file)
+    console.log(blob)
+    console.log(imageExtension)
+    console.log(body.connectedResourceId)
     throw createError({
       statusMessage: "Invalid body",
       statusCode: 400,

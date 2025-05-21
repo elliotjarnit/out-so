@@ -37,6 +37,14 @@ async function saveEmail(email: string) {
 }
 
 async function saveUsername(username: string) {
+  if (username.length < 2) {
+    showPopup("Minimum username length is 2");
+    return;
+  }
+  if (username.length > 40) {
+    showPopup("Maximum username length is 40");
+    return;
+  }
   const result = await auth.updateUser({
     username,
   });
@@ -742,7 +750,7 @@ const activeSubscription = computed(() => {
   overflow-y: auto;
 
   .setting-pfp {
-    width: 100px;
+    width: auto;
     height: 100px;
     border-radius: 50%;
     overflow: hidden;
