@@ -1,30 +1,31 @@
 <script setup lang="ts">
 const route = useRoute();
-const router = useRouter();
-
-const code = route.query.code as string;
-const state = route.query.state as string;
-const error = route.query.error as string;
-
-if (error) {
-  showPopup("Error linking account", "Please try again", "error");
-  router.push("/dashboard");
-}
-
-if (!code) {
-  showPopup("Error linking account", "No code provided", "error");
-  router.push("/dashboard");
-}
-
-const provider = route.query.provider as string;
-if (!provider) {
-  showPopup("Error linking account", "No provider specified", "error");
-  router.push("/dashboard");
-}
 
 onMounted(async () => {
-  const body: any = {}
+  const code = route.query.code as string;
   let state = route.query.state as string;
+  const error = route.query.error as string;
+
+  if (error) {
+    showPopup("Error linking account", "Please try again", "error");
+    navigateTo("/dashboard");
+    return;
+  }
+
+  if (!code) {
+    showPopup("Error linking account", "No code provided", "error");
+    navigateTo("/dashboard");
+    return;
+  }
+
+  const provider = route.query.provider as string;
+  if (!provider) {
+    showPopup("Error linking account", "No provider specified", "error");
+    navigateTo("/dashboard");
+    return;
+  }
+  
+  const body: any = {}
 
   if (state?.startsWith('dev')) {
     state = state.replace('dev', '');
@@ -66,7 +67,6 @@ onMounted(async () => {
       }, '*');
     }
     showPopup("Account linked successfully", "You can now close this page", "success");
-    router.push("/dashboard");
   }
 });
 </script>

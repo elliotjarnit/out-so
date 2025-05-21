@@ -139,6 +139,7 @@ export default defineNuxtConfig({
       oauthGoogleClientId: process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID || "",
       oauthYoutubeClientId: process.env.OAUTH_YOUTUBE_CLIENT_ID || "",
       oauthTiktokClientId: process.env.OAUTH_TIKTOK_CLIENT_ID || "",
+      oauthInstagramClientId: process.env.OAUTH_INSTAGRAM_CLIENT_ID || "",
       env: process.env.COOLIFY_BRANCH || "dev",
     },
     private: {

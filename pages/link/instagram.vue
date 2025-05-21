@@ -16,8 +16,9 @@ if (import.meta.dev) state = `dev${state}`;
 
 const url = "https://api.instagram.com/oauth/authorize" +
   "?client_id=" + runtimeConfig.public.oauthInstagramClientId +
+  "&enable_fb_login=0" +
   "&redirect_uri=" + redirectURI +
-  "&scope=" + encodeURIComponent("user_profile,user_media") +
+  "&scope=" + encodeURIComponent("instagram_business_basic,instagram_business_content_publish") +
   "&state=" + state +
   "&response_type=code";
 
