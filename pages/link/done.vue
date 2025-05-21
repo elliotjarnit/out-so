@@ -1,5 +1,26 @@
 <script setup lang="ts">
 const route = useRoute();
+const router = useRouter();
+
+const code = route.query.code as string;
+const state = route.query.state as string;
+const error = route.query.error as string;
+
+if (error) {
+  showPopup("Error linking account", "Please try again", "error");
+  router.push("/dashboard");
+}
+
+if (!code) {
+  showPopup("Error linking account", "No code provided", "error");
+  router.push("/dashboard");
+}
+
+const provider = route.query.provider as string;
+if (!provider) {
+  showPopup("Error linking account", "No provider specified", "error");
+  router.push("/dashboard");
+}
 
 onMounted(async () => {
   const body: any = {}
@@ -14,6 +35,7 @@ onMounted(async () => {
     await navigateTo('http://localhost:3000' + path, {
       external: true
     });
+    return;
   }
 
   if (state?.startsWith('youtube')) {
@@ -21,6 +43,7 @@ onMounted(async () => {
     body.token = route.query.code;
   } else if (state?.startsWith('instagram')) {
     body.provider = 'INSTAGRAM';
+    body.token = route.query.code;
   } else if (state?.startsWith('tiktok')) {
     body.provider = 'TIKTOK';
     body.token = route.query.code;
@@ -42,6 +65,8 @@ onMounted(async () => {
         id: response.id
       }, '*');
     }
+    showPopup("Account linked successfully", "You can now close this page", "success");
+    router.push("/dashboard");
   }
 });
 </script>

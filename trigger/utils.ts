@@ -132,84 +132,19 @@ export async function getVideo(url: string, quality: '1080p' | '4k' = "1080p"): 
     });
 
     return video.body as Readable;
+  } else if (url.includes("instagram.com") || url.includes("cdninstagram.com")) {
+    const video = await fetch(url, {
+      headers: {
+        ...headersTT,
+        "Accept": "*/*"
+      },
+    });
 
-    // if (!snapDouyinToken) {
-    //   await fetchSnapDouyinToken();
-    // }
+    if (!video.headers.get("content-type")?.includes("video")) {
+      throw new Error("Failed to download video");
+    }
 
-    // let triesLeft = 3;
-    // let ok = false;
-    // let json: any = null;
-    // while (triesLeft > 0 && !ok) {
-    //   triesLeft--;
-    //   const converterURL = 'https://snapdouyin.app/wp-json/mx-downloader/video-data/';
-    //   const hash = calculateSnapdouyinHash(url);
-
-    //   const params = new URLSearchParams();
-    //   params.append("url", url);
-    //   params.append("hash", hash);
-    //   params.append("token", snapDouyinToken);
-
-    //   const videoConverter = await fetch(converterURL, {
-    //     method: "POST",
-    //     headers: {
-    //       ...headersTT,
-    //       "Content-Type": "application/x-www-form-urlencoded"
-    //     },
-    //     body: params,
-    //     // agent: proxyAgent,
-    //     redirect: 'follow'
-    //   });
-
-    //   if (!videoConverter.ok) {
-    //     await fetchSnapDouyinToken();
-    //     continue;
-    //   }
-
-    //   json = await videoConverter.json();
-
-    //   if (!json.medias) {
-    //     await fetchSnapDouyinToken();
-    //     continue;
-    //   }
-
-    //   ok = true;
-    // }
-
-    // if (!ok) {
-    //   throw new Error("Failed to fetch video");
-    // }
-
-    // let medias = json.medias;
-    // // No watermark
-    // medias.filter((media: any) => media.quality !== 'watermark');
-    // // Videos only
-    // medias = medias.filter((media: any) =>  media.videoAvailable && media.audioAvailable);
-
-    // if (quality === "1080p") {
-    //   if (medias.find((media: any) => media.quality === "hd")) {
-    //     medias = medias.filter((media: any) => media.quality === "hd");
-    //   } else {
-    //     medias = medias.filter((media: any) => media.quality === "sd");
-    //   }
-    // }
-
-    // const videoUrl = medias[0].url;
-
-    // const video = await fetch(videoUrl, {
-    //   headers: {
-    //     ...headersTT,
-    //     "Accept": "*/*"
-    //   },
-    // });
-
-    // if (!video.headers.get("content-type")?.includes("video")) {
-    //   console.log(videoUrl);
-    //   console.error(video.headers.get("content-type"));
-    //   console.error(await video.text());
-    //   throw new Error("Failed to download video");
-    // }
-    // return video.body as Readable;
+    return video.body as Readable;
   }
 
   return null;

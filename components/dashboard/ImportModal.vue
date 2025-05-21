@@ -59,7 +59,7 @@ const platforms = [
   {
     name: 'Instagram',
     icon: 'skill-icons:instagram',
-    disabled: true
+    disabled: false
   },
   {
     name: 'TikTok',

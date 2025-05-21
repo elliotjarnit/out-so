@@ -222,6 +222,106 @@ export default defineEventHandler(async (event) => {
       provider.data = data;
       return provider;
     }
+    case "INSTAGRAM": {
+      const reqBody = {
+        client_id: process.env.OAUTH_INSTAGRAM_CLIENT_ID || "",
+        client_secret: process.env.OAUTH_INSTAGRAM_CLIENT_SECRET || "",
+        code: body.token,
+        grant_type: "authorization_code",
+        redirect_uri: `https://${host}/link/done`,
+      };
+
+      const response = await fetch(
+        "https://api.instagram.com/oauth/access_token",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams(reqBody),
+        },
+      );
+      const tokenData: any = await response.json();
+
+      if (!tokenData.access_token) {
+        console.error(tokenData);
+        throw createError({
+          statusCode: 400,
+          statusMessage: "Invalid token",
+        });
+      }
+
+      // Get Instagram user info
+      const igInfo = await fetch(
+        `https://graph.instagram.com/me?fields=id,username,profile_picture`,
+        {
+          headers: {
+            Authorization: `Bearer ${tokenData.access_token}`,
+          },
+        },
+      );
+
+      if (!igInfo.ok) {
+        console.error(await igInfo.json());
+        throw createError({
+          statusCode: 400,
+          statusMessage: "Invalid token",
+        });
+      }
+
+      const igInfoData: any = await igInfo.json();
+
+      const res = await $fetch<any>("/api/images", {
+        method: "POST",
+        body: {
+          type: "pfp",
+          url: igInfoData.profile_picture,
+        },
+        headers: event.headers,
+      });
+
+      const data = {
+        name: igInfoData.username,
+        picture: res.link,
+        videoCount: 0,
+      };
+
+      const provider = await prisma.provider.upsert({
+        where: {
+          platformId: igInfoData.id,
+        },
+        create: {
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
+          type: "INSTAGRAM",
+          refreshToken: await encryptToken(tokenData.access_token), // Instagram uses long-lived tokens
+          platformId: igInfoData.id,
+          data: data,
+        },
+        update: {
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
+          refreshToken: await encryptToken(tokenData.access_token),
+          data: data,
+        },
+      });
+
+      await addAccessToken(
+        provider.id.toString(),
+        tokenData.access_token,
+        5184000, // Instagram long-lived tokens last 60 days
+      );
+      data.videoCount = await getVideoCount(provider);
+
+      provider.data = data;
+      return provider;
+    }
     default: {
       throw createError({
         statusCode: 400,

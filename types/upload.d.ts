@@ -11,6 +11,11 @@ declare const enum PrivacyStatusYoutube {
   PRIVATE = "PRIVATE",
 }
 
+declare const enum PrivacyStatusInstagram {
+  PUBLIC = "PUBLIC",
+  PRIVATE = "PRIVATE",
+}
+
 declare const enum Branding {
   NONE = "NONE",
   ORGANIC = "ORGANIC",
