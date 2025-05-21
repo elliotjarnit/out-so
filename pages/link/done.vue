@@ -3,7 +3,6 @@ const route = useRoute();
 
 onMounted(async () => {
   const code = route.query.code as string;
-  let state = route.query.state as string;
   const error = route.query.error as string;
 
   if (error) {
@@ -18,12 +17,7 @@ onMounted(async () => {
     return;
   }
 
-  const provider = route.query.provider as string;
-  if (!provider) {
-    showPopup("Error linking account", "No provider specified", "error");
-    navigateTo("/dashboard");
-    return;
-  }
+  let state = route.query.state as string;
   
   const body: any = {}
 
