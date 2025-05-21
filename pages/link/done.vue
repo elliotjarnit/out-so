@@ -1,19 +1,19 @@
 <script setup lang="ts">
 const route = useRoute();
 
+const status = ref("Processing...");
+
 onMounted(async () => {
   const code = route.query.code as string;
   const error = route.query.error as string;
 
   if (error) {
-    showPopup("Error linking account", "Please try again", "error");
-    navigateTo("/dashboard");
+    status.value = "Error linking account";
     return;
   }
 
   if (!code) {
-    showPopup("Error linking account", "No code provided", "error");
-    navigateTo("/dashboard");
+    status.value = "Error linking account";
     return;
   }
 
@@ -60,14 +60,14 @@ onMounted(async () => {
         id: response.id
       }, '*');
     }
-    showPopup("Account linked successfully", "You can now close this page", "success");
+    status.value = "Account linked successfully!";
   }
 });
 </script>
 
 <template>
   <div class="main">
-    Account linked!
+    {{ status }}
   </div>
 </template>
 
