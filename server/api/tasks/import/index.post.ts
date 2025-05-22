@@ -130,5 +130,36 @@ export default defineEventHandler(async (event) => {
           concurrencyKey: user?.id.toString(),
         },
       );
+    case "INSTAGRAM":
+      const instagramRuns = runsData.data.filter((run) =>
+        run.taskIdentifier.startsWith("instagram-import-channel"),
+      );
+
+      // Dont import if there is already a run for this provider
+      if (instagramRuns.length > 0) {
+        throw createError({
+          statusCode: 400,
+          statusMessage: "Already importing this provider",
+        });
+      }
+
+      return await tasks.trigger(
+        "instagram-import-channel",
+        {
+          user: user?.id,
+          providerId: provider.id,
+          providerPicture: (provider?.data as PrismaJson)?.picture,
+          videoLimit: videosLeft,
+          ids: body?.ids,
+        },
+        {
+          tags: [`user:${user?.id}`, `provider:${provider.id}`, `env:${runtimeConfig.public.env}`],
+          queue: {
+            name: "import-instagram-default",
+            concurrencyLimit: 1,
+          },
+          concurrencyKey: user?.id.toString(),
+        },
+      );
   }
 });

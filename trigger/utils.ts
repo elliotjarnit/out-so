@@ -201,20 +201,20 @@ export async function refreshTokenFromProvider(providerId: string) {
   return refreshToken(provider.type, await decryptToken(provider.refreshToken));
 }
 
-export async function uploadImage(url: string, userId: string) {
+export async function uploadImage(url: string, userId: string, videoId?: string) {
   const body = {
     userId,
     type: "thumbnail",
     url,
+    connectedResourceId: videoId,
   };
-
-  console.log(body);
-
+  
   const res = await fetch(`${process.env.API_BASE_URL}/images`, {
     method: "POST",
     body: JSON.stringify(body),
     headers: {
-      'Authorization': `Trigger ${process.env.API_SECRET}`
+      'Authorization': `Trigger ${process.env.API_SECRET}`,
+      'Content-Type': 'application/json'
     }
   });
   if (!res.ok) {
@@ -287,6 +287,30 @@ export async function refreshToken(
       token = tokenData.data.access_token;
       expiresIn = tokenData.data.expires_in;
       tokenType = tokenData.data.token_type;
+      break;
+    }
+    case "INSTAGRAM": {
+      // Instagram uses long-lived access tokens that don't need regular refresh
+      // However, we'll implement the token exchange to get a long-lived token
+      const params = new URLSearchParams({
+        grant_type: "ig_exchange_token",
+        client_secret: process.env.OAUTH_INSTAGRAM_CLIENT_SECRET || "",
+        access_token: refreshToken,
+      });
+      const response = await fetch(
+        `https://graph.instagram.com/access_token?${params.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+      const tokenData: any = await response.json();
+      token = tokenData.access_token;
+      // Instagram long-lived tokens expire in 60 days
+      expiresIn = 5184000; // 60 days in seconds
+      tokenType = "Bearer";
       break;
     }
     default:

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 const nuxtApp = useNuxtApp();
+const showImportModal = ref(false);
 
 const { data: limits, status } = await useLazyFetch(
   "/api/users/me/limits",
   {
     getCachedData(key) {
-      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];r
     },
   },
 );
@@ -31,7 +32,7 @@ async function unlinkAccount(id: string) {
     <div class="accounts-page">
         <div class="header">
             <span>Accounts</span>
-            <UIButton style="padding: 5px">
+            <UIButton style="padding: 5px" @click="showImportModal = true">
                 <Icon name="iconoir:plus" size="45px" style="color: var(--mid)" />
             </UIButton>
         </div>
@@ -132,6 +133,7 @@ async function unlinkAccount(id: string) {
                 </div>
             </div>
         </div>
+        <DashboardImportModal v-model="showImportModal" />
     </div>
 </template>
 

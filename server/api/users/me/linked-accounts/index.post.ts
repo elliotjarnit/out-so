@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
-  const host = event.headers.get("host");
+  const host = process.env.BASE_URL || "https://out.so";
 
   if (!body?.token) {
     throw createError({
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
         client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
         code: body.token,
         grant_type: "authorization_code",
-        redirect_uri: `https://${host}/link/done`,
+        redirect_uri: `${host}/link/done`,
       };
 
       const response = await fetch(
@@ -135,7 +135,7 @@ export default defineEventHandler(async (event) => {
         client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
         code: decodeURI(body.token),
         grant_type: "authorization_code",
-        redirect_uri: `https://${host}/link/done`,
+        redirect_uri: `${host}/link/done`,
       };
 
       const response = await fetch(
@@ -228,7 +228,7 @@ export default defineEventHandler(async (event) => {
         client_secret: process.env.OAUTH_INSTAGRAM_CLIENT_SECRET || "",
         code: body.token,
         grant_type: "authorization_code",
-        redirect_uri: `https://${host}/link/done`,
+        redirect_uri: `${host}/link/done`,
       };
 
       const response = await fetch(
@@ -253,7 +253,7 @@ export default defineEventHandler(async (event) => {
 
       // Get Instagram user info
       const igInfo = await fetch(
-        `https://graph.instagram.com/me?fields=id,username,profile_picture`,
+        `https://graph.instagram.com/me?fields=id,username,profile_picture_url`,
         {
           headers: {
             Authorization: `Bearer ${tokenData.access_token}`,
@@ -271,20 +271,24 @@ export default defineEventHandler(async (event) => {
 
       const igInfoData: any = await igInfo.json();
 
-      const res = await $fetch<any>("/api/images", {
-        method: "POST",
-        body: {
-          type: "pfp",
-          url: igInfoData.profile_picture,
-        },
-        headers: event.headers,
-      });
-
-      const data = {
+      let data = {
         name: igInfoData.username,
-        picture: res.link,
+        picture: "",
         videoCount: 0,
       };
+
+      if (igInfoData.profile_picture_url) {
+        const res = await $fetch<any>("/api/images", {
+          method: "POST",
+          body: {
+            type: "pfp",
+            url: igInfoData.profile_picture_url,
+          },
+          headers: event.headers,
+        });
+
+        data.picture = res.link;
+      }
 
       const provider = await prisma.provider.upsert({
         where: {

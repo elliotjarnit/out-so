@@ -61,6 +61,8 @@ onMounted(async () => {
       }, '*');
     }
     status.value = "Account linked successfully!";
+  } else {
+    status.value = "Error linking account";
   }
 });
 </script>

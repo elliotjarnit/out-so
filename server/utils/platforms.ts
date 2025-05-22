@@ -1,4 +1,3 @@
-
 export async function getVideoCount(provider: any) {
   if (provider.videoCountUpdatedAt && new Date(provider.videoCountUpdatedAt).getTime() <= Date.now() - 86400000) {
     return provider.videoCount;
@@ -48,6 +47,26 @@ export async function getVideoCount(provider: any) {
         })
 
         return videosData?.data?.user?.video_count || 0
+      }
+      case "INSTAGRAM": {
+        const mediaRes = await fetch(`https://graph.instagram.com/me?fields=media_count`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+        const mediaData: any = await mediaRes.json()
+
+        await prisma.provider.update({
+          where: {
+            id: provider.id
+          },
+          data: {
+            videoCountUpdatedAt: new Date(),
+            videoCount: mediaData?.media_count || 0
+          }
+        })
+
+        return mediaData?.media_count || 0
       }
     }
   } catch (e) {
@@ -106,6 +125,26 @@ export async function getFollowCount(provider: any) {
         })
 
         return userData?.data?.user?.follower_count || 0
+      }
+      case "INSTAGRAM": {
+        const userRes = await fetch(`https://graph.instagram.com/me?fields=followers_count`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+        const userData: any = await userRes.json()
+
+        await prisma.provider.update({
+          where: {
+            id: provider.id
+          },
+          data: {
+            followerCountUpdatedAt: new Date(),
+            followerCount: userData?.followers_count || 0
+          }
+        })
+
+        return userData?.followers_count || 0
       }
     }
   } catch (e) {

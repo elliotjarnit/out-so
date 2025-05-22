@@ -313,6 +313,12 @@ const finalSchedule = computed(() => {
         };
       }
 
+      if (selectedAccounts.value.find((account) => account.type === "INSTAGRAM")) {
+        item.platformSpecific.instagram = {
+          privacy: (instagramSettings.value[videoId].privacy || "PUBLIC").toUpperCase(),
+        };
+      }
+
       if (!scheduleToUpload[dateObj.toISO() || ""]) {
         scheduleToUpload[dateObj.toISO() || ""] = [item];
       } else {
@@ -392,6 +398,11 @@ const youtubeSettings = ref<{
     privacy: string;
   };
 }>({});
+const instagramSettings = ref<{
+  [key: string]: {
+    privacy: string;
+  };
+}>({});
 
 function populateSettings() {
   for (const date in schedule.value) {
@@ -410,6 +421,10 @@ function populateSettings() {
       };
 
       youtubeSettings.value[videoId] = {
+        privacy: "Public",
+      };
+
+      instagramSettings.value[videoId] = {
         privacy: "Public",
       };
     }
@@ -754,6 +769,28 @@ const discloseTiktok = ref(false);
                       ]"
                       placeholder="Select Privacy"
                       v-model="tiktokSettings[selectedVideoId].privacy"
+                    />
+                  </div>
+                  <div 
+                    v-if="selectedAccounts.find((account) => account.type === 'INSTAGRAM')"
+                    class="visiblity-select"
+                  >
+                    <SelectedAccountsDisplay
+                      :accounts="selectedAccounts.filter((account) => account.type === 'INSTAGRAM')"
+                      no-label
+                      platform-type
+                    />
+                    <UISelectDropdown
+                      :options="[
+                        {
+                          text: 'Public',
+                        },
+                        {
+                          text: 'Private',
+                        },
+                      ]"
+                      placeholder="Select Privacy"
+                      v-model="instagramSettings[selectedVideoId].privacy"
                     />
                   </div>
                 </div>

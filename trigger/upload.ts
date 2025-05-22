@@ -4,6 +4,7 @@ import { DateTime } from "luxon";
 import { prisma } from "~/trigger/utils";
 import type { Prisma } from "@prisma/client";
 import { tiktokUploadTask } from "~/trigger/tiktok/upload";
+import { instagramUploadTask } from "~/trigger/instagram/upload";
 
 export const uploadTask = task({
   id: "upload",
@@ -74,7 +75,7 @@ export const uploadTask = task({
           }
 
           const originalLocation = video.remoteLocations.find((r) => r.isOriginalLocation);
-          const originalProvider = originalLocation.provider;
+          const originalProvider = originalLocation?.provider;
 
           if (originalProvider && !fromProviders.some((fromProvider: any) => fromProvider.id === originalProvider.id)) {
             fromProviders.push(originalProvider);
@@ -121,6 +122,25 @@ export const uploadTask = task({
                     canComment: platformSpecific?.tiktok?.canComment || true,
                     canDuet: platformSpecific?.tiktok?.canDuet || true,
                     canStitch: platformSpecific?.tiktok?.canStitch || true,
+                  },
+                },
+                options: {
+                  delay: DateTime.fromISO(date).toJSDate(),
+                },
+              });
+              break;
+            case "INSTAGRAM":
+              tasks.push({
+                task: instagramUploadTask,
+                payload: {
+                  providerId: provider.id.toString(),
+                  videoId: videoId,
+                  user: payload.user,
+                  videoInfo: {
+                    title: video?.title || "New Video",
+                    description: video?.description || "",
+                    tags: tags || [],
+                    privacy: platformSpecific?.instagram?.privacy.toUpperCase() || "PUBLIC",
                   },
                 },
                 options: {

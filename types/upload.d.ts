@@ -40,6 +40,9 @@ declare interface Schedule {
         youtube?: {
           privacy: PrivacyStatusYoutube;
         };
+        instagram?: {
+          privacy: PrivacyStatusInstagram;
+        };
       }
     },
   ];
