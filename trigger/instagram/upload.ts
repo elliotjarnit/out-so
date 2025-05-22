@@ -21,6 +21,8 @@ export const instagramUploadTask = task({
     };
   }, { ctx }) => {
     metadata.set("progress", 0);
+    logger.info("Starting Instagram upload task", { videoId: payload.videoId });
+
     const provider = await prisma.provider.findUnique({
       where: {
         id: payload.providerId,
@@ -31,7 +33,10 @@ export const instagramUploadTask = task({
       throw new Error("Provider not found");
     }
 
+    logger.info("Found provider", { providerId: provider.id });
+
     // Make video public for upload
+    logger.info("Making video public for upload");
     const makePublicResponse = await fetch(`${process.env.API_BASE_URL}/users/me/videos/${payload.videoId}/makePublic`, {
       method: 'POST',
       headers: {
@@ -42,12 +47,15 @@ export const instagramUploadTask = task({
     if (!makePublicResponse.ok) {
       throw new Error("Failed to make video public");
     }
+    logger.info("Video is now public");
 
+    logger.info("Refreshing Instagram token");
     const tokenData = await refreshToken("INSTAGRAM", await decryptToken(provider.refreshToken));
 
     if (!tokenData) {
       throw new Error("Failed to refresh token");
     }
+    logger.info("Token refreshed successfully");
 
     // Format hashtags
     const hashtags: string[] = [];
@@ -59,11 +67,14 @@ export const instagramUploadTask = task({
         hashtags.push(`#${tagFormatted}`);
       }
     }
+    logger.info("Formatted hashtags", { hashtags });
 
     // Create caption with title and hashtags
     const caption = `${payload.videoInfo.title}${payload.videoInfo.description ? `\n\n${payload.videoInfo.description}` : ""}${hashtags.length > 0 ? `\n\n${hashtags.join(" ")}` : ""}`;
+    logger.info("Created caption", { captionLength: caption.length });
 
     // Step 1: Create a container
+    logger.info("Creating media container");
     const createContainerResponse = await fetch(`https://graph.instagram.com/v18.0/${provider.platformId}/media`, {
       method: 'POST',
       headers: {
@@ -86,13 +97,14 @@ export const instagramUploadTask = task({
 
     const containerData = await createContainerResponse.json();
     const creationId = containerData.id;
-    console.log(creationId)
+    logger.info("Media container created", { creationId });
 
     // Step 2: Poll for container status
     let isReady = false;
     let attempts = 0;
     const maxAttempts = 30; // 5 minutes maximum (10 seconds * 30 attempts)
 
+    logger.info("Starting to poll for container status");
     while (!isReady && attempts < maxAttempts) {
       const statusRes = await fetch(`https://graph.instagram.com/${containerData.id}?fields=status_code`, {
         headers: {
@@ -100,7 +112,7 @@ export const instagramUploadTask = task({
         }
       });
       const statusData = await statusRes.json();
-      console.log(statusData)
+      logger.info("Container status", { status: statusData.status_code, attempt: attempts + 1 });
 
       if (statusData.status_code === "FINISHED") {
         isReady = true;
@@ -116,8 +128,10 @@ export const instagramUploadTask = task({
     if (!isReady) {
       throw new Error("Media container processing timed out");
     }
+    logger.info("Container processing completed");
 
     // Step 3: Publish the media
+    logger.info("Publishing media");
     const publishRes = await fetch(`https://graph.instagram.com/me/media_publish?creation_id=${containerData.id}&access_token=${tokenData.access_token}`, {
       method: "POST"
     });
@@ -129,8 +143,10 @@ export const instagramUploadTask = task({
 
     const publishData = await publishRes.json();
     const mediaId = publishData.id;
+    logger.info("Media published", { mediaId });
 
     // Get the media details to construct the permalink
+    logger.info("Fetching media details");
     const mediaDetailsResponse = await fetch(`https://graph.instagram.com/v18.0/${mediaId}?fields=permalink`, {
       headers: {
         'Authorization': `Bearer ${tokenData.access_token}`,
@@ -142,8 +158,10 @@ export const instagramUploadTask = task({
     }
 
     const mediaDetails = await mediaDetailsResponse.json();
+    logger.info("Got media details", { permalink: mediaDetails.permalink });
 
     metadata.set("progress", 1);
+    logger.info("Creating remote location record");
     return await prisma.video.update({
       where: {
         id: payload.videoId,
