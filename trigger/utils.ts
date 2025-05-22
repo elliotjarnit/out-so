@@ -208,7 +208,7 @@ export async function uploadImage(url: string, userId: string, videoId?: string)
     url,
     connectedResourceId: videoId,
   };
-  
+
   const res = await fetch(`${process.env.API_BASE_URL}/images`, {
     method: "POST",
     body: JSON.stringify(body),
@@ -309,7 +309,7 @@ export async function refreshToken(
       const tokenData: any = await response.json();
       token = tokenData.access_token;
       // Instagram long-lived tokens expire in 60 days
-      expiresIn = 5184000; // 60 days in seconds
+      expiresIn = tokenData.expires_in; // 60 days in seconds
       tokenType = "Bearer";
       break;
     }

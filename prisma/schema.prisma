@@ -22,35 +22,37 @@ enum Plan {
 }
 
 model Provider {
-  id           String          @id @default(nanoid(32))
-  userId       String
-  user         User         @relation(fields: [userId], references: [id])
-  type         ProviderType
-  platformId   String       @unique
-  refreshToken String
-  data         Json
-  videos       VideoRemoteLocation[]
-  videoCount  Int @default(0)
-  videoCountUpdatedAt DateTime?
-  followerCount Int @default(0)
+  id                     String                @id @default(nanoid(32))
+  userId                 String
+  user                   User                  @relation(fields: [userId], references: [id])
+  type                   ProviderType
+  platformId             String                @unique
+  refreshToken           String
+  data                   Json
+  videos                 VideoRemoteLocation[]
+  videoCount             Int                   @default(0)
+  videoCountUpdatedAt    DateTime?
+  followerCount          Int                   @default(0)
   followerCountUpdatedAt DateTime?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @default(now()) @updatedAt
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @default(now()) @updatedAt
 }
 
 model Video {
-  id                 String       @id @default(nanoid(32))
-  userId             String
-  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title              String
-  description        String
-  thumbnail          String
-  tags               String[]
-  form               VideoForm @default(LONG)
-  remoteLocations    VideoRemoteLocation[]
-  blobLocation       String?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @default(now()) @updatedAt
+  id                       String                @id @default(nanoid(32))
+  userId                   String
+  user                     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                    String
+  description              String
+  thumbnail                String
+  tags                     String[]
+  form                     VideoForm             @default(LONG)
+  remoteLocations          VideoRemoteLocation[]
+  blobLocation             String?
+  publicallyAvailable      Boolean               @default(false)
+  publicallyAvailableUntil DateTime?
+  createdAt                DateTime              @default(now())
+  updatedAt                DateTime              @default(now()) @updatedAt
 }
 
 enum VideoForm {
@@ -59,43 +61,43 @@ enum VideoForm {
 }
 
 model VideoRemoteLocation {
-  id String @id @default(nanoid(32))
-  platformId String @unique
-  userId             String
-  user               User      @relation(fields: [userId], references: [id])
-  providerId String
-  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
-  videoId String
-  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
-  link String
-  title String 
-  description String?
-  thumbnail          String?
-  privacyStatus String?
-  tags String[] @default([])
-  form VideoForm
-  extraData Json
-  isOriginalLocation Boolean
-  wasImported Boolean
+  id                   String    @id @default(nanoid(32))
+  platformId           String    @unique
+  userId               String
+  user                 User      @relation(fields: [userId], references: [id])
+  providerId           String
+  provider             Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  videoId              String
+  video                Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  link                 String
+  title                String
+  description          String?
+  thumbnail            String?
+  privacyStatus        String?
+  tags                 String[]  @default([])
+  form                 VideoForm
+  extraData            Json
+  isOriginalLocation   Boolean
+  wasImported          Boolean
   originallyUploadedAt DateTime
-  lastSynced DateTime @default(now())
-  lastPushedToRemote DateTime?
-  createdAt          DateTime  @default(now())
+  lastSynced           DateTime  @default(now())
+  lastPushedToRemote   DateTime?
+  createdAt            DateTime  @default(now())
 }
 
 model Image {
-  id        String    @id @default(nanoid(32))
-  userId    String
-  user      User      @relation(fields: [userId], references: [id])
-  type      ImageType
-  size      Float
-  width     Int
-  height    Int
-  link      String?   @unique
-  uploaded  Boolean   @default(false)
+  id                  String    @id @default(nanoid(32))
+  userId              String
+  user                User      @relation(fields: [userId], references: [id])
+  type                ImageType
+  size                Float
+  width               Int
+  height              Int
+  link                String?   @unique
+  uploaded            Boolean   @default(false)
   connectedResourceId String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now()) @updatedAt
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now()) @updatedAt
 }
 
 model Notification {
@@ -127,7 +129,7 @@ enum ProviderType {
 }
 
 model User {
-  id               String     @id
+  id               String                @id
   name             String
   username         String?
   displayUsername  String?

@@ -31,25 +31,23 @@ export const instagramUploadTask = task({
       throw new Error("Provider not found");
     }
 
-    const tokenData = await refreshToken("INSTAGRAM", await decryptToken(provider.refreshToken));
-
-    if (!tokenData) {
-      throw new Error("Failed to refresh token");
-    }
-
-    // Get the video file
-    const videoResponse = await fetch(`${process.env.BASE_URL}/api/videos/${payload.videoId}`, {
+    // Make video public for upload
+    const makePublicResponse = await fetch(`${process.env.API_BASE_URL}/users/me/videos/${payload.videoId}/makePublic`, {
+      method: 'POST',
       headers: {
         'Authorization': `Trigger ${process.env.TRIGGER_SECRET}`
       }
     });
 
-    if (!videoResponse.ok) {
-      throw new Error("Failed to fetch video file");
+    if (!makePublicResponse.ok) {
+      throw new Error("Failed to make video public");
     }
 
-    const videoBlob = await videoResponse.blob();
-    const videoSize = videoBlob.size;
+    const tokenData = await refreshToken("INSTAGRAM", await decryptToken(provider.refreshToken));
+
+    if (!tokenData) {
+      throw new Error("Failed to refresh token");
+    }
 
     // Format hashtags
     const hashtags: string[] = [];
@@ -66,15 +64,16 @@ export const instagramUploadTask = task({
     const caption = `${payload.videoInfo.title}${payload.videoInfo.description ? `\n\n${payload.videoInfo.description}` : ""}${hashtags.length > 0 ? `\n\n${hashtags.join(" ")}` : ""}`;
 
     // Step 1: Create a container
-    const createContainerResponse = await fetch(`https://graph.facebook.com/v18.0/${provider.platformId}/media`, {
+    const createContainerResponse = await fetch(`https://graph.instagram.com/v18.0/${provider.platformId}/media`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${tokenData.access_token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
+        access_token: tokenData.access_token,
         media_type: 'REELS',
-        video_url: `${process.env.BASE_URL}/api/videos/${payload.videoId}`,
+        video_url: `${process.env.API_BASE_URL}/videos/${payload.videoId}`,
         caption: caption,
         share_to_feed: payload.videoInfo.privacy === "PUBLIC",
       }),
@@ -87,29 +86,52 @@ export const instagramUploadTask = task({
 
     const containerData = await createContainerResponse.json();
     const creationId = containerData.id;
+    console.log(creationId)
 
-    // Step 2: Publish the container
-    const publishResponse = await fetch(`https://graph.facebook.com/v18.0/${provider.platformId}/media_publish`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${tokenData.access_token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        creation_id: creationId,
-      }),
+    // Step 2: Poll for container status
+    let isReady = false;
+    let attempts = 0;
+    const maxAttempts = 30; // 5 minutes maximum (10 seconds * 30 attempts)
+
+    while (!isReady && attempts < maxAttempts) {
+      const statusRes = await fetch(`https://graph.instagram.com/${containerData.id}?fields=status_code`, {
+        headers: {
+            'Authorization': `Bearer ${tokenData.access_token}`
+        }
+      });
+      const statusData = await statusRes.json();
+      console.log(statusData)
+
+      if (statusData.status_code === "FINISHED") {
+        isReady = true;
+      } else if (statusData.status_code === "ERROR") {
+        throw new Error("Media container processing failed: " + JSON.stringify(statusData));
+      } else {
+        // Wait 1 minute before next attempt
+        await new Promise(resolve => setTimeout(resolve, 60000));
+        attempts++;
+      }
+    }
+
+    if (!isReady) {
+      throw new Error("Media container processing timed out");
+    }
+
+    // Step 3: Publish the media
+    const publishRes = await fetch(`https://graph.instagram.com/me/media_publish?creation_id=${containerData.id}&access_token=${tokenData.access_token}`, {
+      method: "POST"
     });
 
-    if (!publishResponse.ok) {
-      const errorData = await publishResponse.json();
+    if (!publishRes.ok) {
+      const errorData = await publishRes.json();
       throw new Error(errorData.error?.message || "Failed to publish media");
     }
 
-    const publishData = await publishResponse.json();
+    const publishData = await publishRes.json();
     const mediaId = publishData.id;
 
     // Get the media details to construct the permalink
-    const mediaDetailsResponse = await fetch(`https://graph.facebook.com/v18.0/${mediaId}?fields=permalink`, {
+    const mediaDetailsResponse = await fetch(`https://graph.instagram.com/v18.0/${mediaId}?fields=permalink`, {
       headers: {
         'Authorization': `Bearer ${tokenData.access_token}`,
       },

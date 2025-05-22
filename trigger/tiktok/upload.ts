@@ -69,7 +69,7 @@ export const tiktokUploadTask = task({
     logger.info("Uploading video to TikTok");
     
     // Get the video file
-    const videoResponse = await fetch(`${process.env.BASE_URL}/api/videos/${payload.videoId}`, {
+    const videoResponse = await fetch(`${process.env.API_BASE_URL}/videos/${payload.videoId}`, {
       headers: {
         'Authorization': `Trigger ${process.env.TRIGGER_SECRET}`
       }
