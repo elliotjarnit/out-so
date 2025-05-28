@@ -2,7 +2,7 @@
 export default defineEventHandler(async (event) => {
   const user = await getUser(event);
   const body = await readBody(event);
-  const host = event.headers.get("host");
+  const host = process.env.BASE_URL || "https://out.so";
 
   if (!body?.token) {
     throw createError({
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
         client_secret: process.env.OAUTH_YOUTUBE_CLIENT_SECRET || "",
         code: body.token,
         grant_type: "authorization_code",
-        redirect_uri: `https://${host}/link/done`,
+        redirect_uri: `${host}/link/done`,
       };
 
       const response = await fetch(
@@ -135,7 +135,7 @@ export default defineEventHandler(async (event) => {
         client_secret: process.env.OAUTH_TIKTOK_CLIENT_SECRET || "",
         code: decodeURI(body.token),
         grant_type: "authorization_code",
-        redirect_uri: `https://${host}/link/done`,
+        redirect_uri: `${host}/link/done`,
       };
 
       const response = await fetch(
@@ -216,6 +216,110 @@ export default defineEventHandler(async (event) => {
         provider.id.toString(),
         tokenData.access_token,
         tokenData.expires_in,
+      );
+      data.videoCount = await getVideoCount(provider);
+
+      provider.data = data;
+      return provider;
+    }
+    case "INSTAGRAM": {
+      const reqBody = {
+        client_id: process.env.OAUTH_INSTAGRAM_CLIENT_ID || "",
+        client_secret: process.env.OAUTH_INSTAGRAM_CLIENT_SECRET || "",
+        code: body.token,
+        grant_type: "authorization_code",
+        redirect_uri: `${host}/link/done`,
+      };
+
+      const response = await fetch(
+        "https://api.instagram.com/oauth/access_token",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams(reqBody),
+        },
+      );
+      const tokenData: any = await response.json();
+
+      if (!tokenData.access_token) {
+        console.error(tokenData);
+        throw createError({
+          statusCode: 400,
+          statusMessage: "Invalid token",
+        });
+      }
+
+      // Get Instagram user info
+      const igInfo = await fetch(
+        `https://graph.instagram.com/me?fields=id,username,profile_picture_url`,
+        {
+          headers: {
+            Authorization: `Bearer ${tokenData.access_token}`,
+          },
+        },
+      );
+
+      if (!igInfo.ok) {
+        console.error(await igInfo.json());
+        throw createError({
+          statusCode: 400,
+          statusMessage: "Invalid token",
+        });
+      }
+
+      const igInfoData: any = await igInfo.json();
+
+      let data = {
+        name: igInfoData.username,
+        picture: "",
+        videoCount: 0,
+      };
+
+      if (igInfoData.profile_picture_url) {
+        const res = await $fetch<any>("/api/images", {
+          method: "POST",
+          body: {
+            type: "pfp",
+            url: igInfoData.profile_picture_url,
+          },
+          headers: event.headers,
+        });
+
+        data.picture = res.link;
+      }
+
+      const provider = await prisma.provider.upsert({
+        where: {
+          platformId: igInfoData.id,
+        },
+        create: {
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
+          type: "INSTAGRAM",
+          refreshToken: await encryptToken(tokenData.access_token), // Instagram uses long-lived tokens
+          platformId: igInfoData.id,
+          data: data,
+        },
+        update: {
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
+          refreshToken: await encryptToken(tokenData.access_token),
+          data: data,
+        },
+      });
+
+      await addAccessToken(
+        provider.id.toString(),
+        tokenData.access_token,
+        5184000, // Instagram long-lived tokens last 60 days
       );
       data.videoCount = await getVideoCount(provider);
 

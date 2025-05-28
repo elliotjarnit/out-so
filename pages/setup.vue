@@ -236,7 +236,6 @@ const videosToImport = ref<string[]>([]);
             label="Instagram"
             icon="skill-icons:instagram"
             class="platform"
-            disabled
           />
           <UISelect
             v-model="tiktokSelected"

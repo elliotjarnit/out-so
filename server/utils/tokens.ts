@@ -61,6 +61,32 @@ async function refreshToken(id: string) {
       expiresIn = tokenData.data.expires_in;
       break;
     }
+    case "INSTAGRAM": {
+      // Instagram uses long-lived access tokens that don't need regular refresh
+      // However, we'll implement the token exchange to get a long-lived token
+      const params = new URLSearchParams({
+        grant_type: "ig_exchange_token",
+        client_secret: process.env.OAUTH_INSTAGRAM_CLIENT_SECRET || "",
+        access_token: await decryptToken(provider.refreshToken),
+      });
+      const response = await fetch(
+        `https://graph.instagram.com/access_token?${params.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+      if (!response.ok) {
+        console.log(await response.json());
+      }
+      const tokenData: any = await response.json();
+      token = tokenData.access_token;
+      // Instagram long-lived tokens expire in 60 days
+      expiresIn = 5184000; // 60 days in seconds
+      break;
+    }
     default:
       return undefined;
   }

@@ -35,16 +35,6 @@ export const tiktokVideoImportTask = task({
     }
     logger.info("Video downloaded");
 
-    logger.info("Uploading thumbnail");
-    const thumbnail = await uploadImage(payload.videoDetails.thumbnail, payload.user);
-    if (!thumbnail) {
-      logger.error("Failed to upload thumbnail");
-    } else {
-      logger.info("Thumbnail uploaded", {
-        thumbnail,
-      });
-    }
-
     logger.info("Extracting hashtags");
     const description = removeHashtags(payload.videoDetails.description);
     const tags = extractHashtags(payload.videoDetails.description);
@@ -62,7 +52,7 @@ export const tiktokVideoImportTask = task({
         },
         title: payload.videoDetails.title,
         description: description,
-        thumbnail: thumbnail || "",
+        thumbnail: "",
         tags: tags.length > 0 ? tags : ['out.so'],
         form: "SHORT",
         remoteLocations: {
@@ -81,7 +71,7 @@ export const tiktokVideoImportTask = task({
             link: payload.videoDetails.url,
             title: payload.videoDetails.title,
             description: description,
-            thumbnail: thumbnail || "",
+            thumbnail: "",
             privacyStatus: payload.videoDetails.privacyStatus,
             tags: tags,
             form: "SHORT",
@@ -97,6 +87,27 @@ export const tiktokVideoImportTask = task({
     });
     logger.info("Video created in database", videoDB);
 
+    logger.info("Uploading thumbnail");
+    const thumbnail = await uploadImage(payload.videoDetails.thumbnail, payload.user, payload.videoDetails.id);
+    if (!thumbnail) {
+      logger.error("Failed to upload thumbnail");
+    } else {
+      logger.info("Thumbnail uploaded", {
+        thumbnail,
+      });
+    }
+
+    logger.info("Updating thumbnail in database");
+    await prisma.video.update({
+      where: {
+        id: videoDB.id,
+      },
+      data: {
+        thumbnail,
+      },
+    });
+    logger.info("Thumbnail updated in database");
+    
     logger.info("Uploading blob to video storage");
     const blobLocation = `${payload.user}/${videoDB.id}.mp4`;
     const upload = new Upload({

@@ -29,40 +29,54 @@ export default eventHandler(async (event) => {
     });
   }
 
-  // Check authentication
-  try {
-    const authHeader = event.headers.get('Authorization');
-    if (authHeader?.startsWith('Trigger ')) {
-      const secret = authHeader.split('Trigger ')[1];
-      if (secret !== process.env.TRIGGER_SECRET) {
-        throw createError({
-          statusMessage: "Invalid secret",
-          statusCode: 401,
-        });
-      }
-      // Skip user authorization for trigger secret
-    } else {
-      const user = await getUser(event);
-      if (!user) {
-        throw createError({
-          statusMessage: "Unauthorized",
-          statusCode: 401,
-        });
-      }
-
-      // Check if the video belongs to the authenticated user
-      if (video.userId !== user.id) {
-        throw createError({
-          statusMessage: "Unauthorized",
-          statusCode: 401,
-        });
-      }
+  // Check if video is public and not expired
+  if (video.publicallyAvailable && video.publicallyAvailableUntil) {
+    if (new Date() > video.publicallyAvailableUntil) {
+      // Video has expired, update its status
+      await prisma.video.update({
+        where: { id },
+        data: {
+          publicallyAvailable: false,
+          publicallyAvailableUntil: null,
+        },
+      });
     }
-  } catch (error) {
-    throw createError({
-      statusMessage: "Unauthorized",
-      statusCode: 401,
-    });
+  } else {
+    // Check authentication for private videos
+    try {
+      const authHeader = event.headers.get('Authorization');
+      if (authHeader?.startsWith('Trigger ')) {
+        const secret = authHeader.split('Trigger ')[1];
+        if (secret !== process.env.TRIGGER_SECRET) {
+          throw createError({
+            statusMessage: "Invalid secret",
+            statusCode: 401,
+          });
+        }
+        // Skip user authorization for trigger secret
+      } else {
+        const user = await getUser(event);
+        if (!user) {
+          throw createError({
+            statusMessage: "Unauthorized",
+            statusCode: 401,
+          });
+        }
+
+        // Check if the video belongs to the authenticated user
+        if (video.userId !== user.id) {
+          throw createError({
+            statusMessage: "Unauthorized",
+            statusCode: 401,
+          });
+        }
+      }
+    } catch (error) {
+      throw createError({
+        statusMessage: "Unauthorized",
+        statusCode: 401,
+      });
+    }
   }
 
   // If the video is not uploaded yet, return a 404

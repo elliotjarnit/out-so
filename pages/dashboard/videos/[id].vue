@@ -6,7 +6,12 @@ const filteredVideos = useState<any>("filteredVideos", () => []);
 const runtimeConfig = useRuntimeConfig();
 
 const video = computed(() => {
-  return videos.value?.find((video: any) => video.id === videoId);
+  const curVid = videos.value?.find((video: any) => video.id === videoId);
+  if (!curVid) {
+    navigateTo("/dashboard/videos");
+    return;
+  }
+  return curVid;
 });
 
 const videoToEdit = useState<any>("videoToEdit", () => ({}));
@@ -16,7 +21,7 @@ onMounted(() => {
 });
 
 const videoUrl = computed(() => {
-  return runtimeConfig.public.baseURL + "/api/videos/" + video.value?.id + ".mp4";
+  return "/api/videos/" + video.value?.id + ".mp4";
 });
 
 const previewTab = ref<"thumbnail" | "preview">("preview");

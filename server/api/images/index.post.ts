@@ -35,8 +35,6 @@ export default eventHandler(async (event) => {
     });
   }
 
-  console.log(body)
-
   let userId: string;
   const authHeader = event.headers.get('Authorization')
   if (authHeader?.startsWith('Trigger ')) {
@@ -128,7 +126,7 @@ export default eventHandler(async (event) => {
     });
   }
 
-  if (width > 2000 || height > 2000 || size > 30) {
+  if (width > 5000 || height > 5000 || size > 30) {
     throw createError({
       statusMessage: "Image too large",
       statusCode: 400,

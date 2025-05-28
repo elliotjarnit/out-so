@@ -1,16 +1,17 @@
 <script setup lang="ts">
 const nuxtApp = useNuxtApp();
+const showImportModal = ref(false);
 
 const { data: limits, status } = await useLazyFetch(
   "/api/users/me/limits",
   {
     getCachedData(key) {
-      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];
+      return nuxtApp.payload.data[key] || nuxtApp.static.data[key];r
     },
   },
 );
 
-const { data: accounts } = await useLazyFetch("/api/users/me/linked-accounts?include=imported_videos,uploaded_videos,follow_count");
+const { data: accounts, status: accountsStatus } = await useLazyFetch("/api/users/me/linked-accounts?include=imported_videos,uploaded_videos,follow_count");
 
 async function unlinkAccount(id: string) {
     try {
@@ -31,7 +32,7 @@ async function unlinkAccount(id: string) {
     <div class="accounts-page">
         <div class="header">
             <span>Accounts</span>
-            <UIButton style="padding: 5px">
+            <UIButton style="padding: 5px" @click="showImportModal = true">
                 <Icon name="iconoir:plus" size="45px" style="color: var(--mid)" />
             </UIButton>
         </div>
@@ -89,7 +90,10 @@ async function unlinkAccount(id: string) {
                 </div>
             </div>
         </div>
-        <div class="accounts-table">
+        <div class="loading" v-if="accountsStatus === 'pending'">
+            <UILoading />
+        </div>
+        <div v-else class="accounts-table">
             <div class="header">
                 <div class="account-name">
                     <span>Account Name</span>
@@ -129,6 +133,7 @@ async function unlinkAccount(id: string) {
                 </div>
             </div>
         </div>
+        <DashboardImportModal v-model="showImportModal" />
     </div>
 </template>
 
@@ -203,6 +208,15 @@ async function unlinkAccount(id: string) {
             color: var(--ltext);
         }
     }
+}
+
+.loading {
+    width: 100%;
+    height: 100%;
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .accounts-table {

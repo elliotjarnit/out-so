@@ -122,7 +122,7 @@ export const tiktokImportTask = task({
                 description: video.video_description as string,
                 thumbnail: video.cover_image_url,
                 url,
-                privacyStatus: "PUBLIC",
+                privacyStatus: "PUBLIC" as PrivacyStatusTikTok,
                 uploadTime: new Date(video.create_time)
               },
               user: payload.user,

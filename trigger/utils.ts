@@ -132,84 +132,19 @@ export async function getVideo(url: string, quality: '1080p' | '4k' = "1080p"): 
     });
 
     return video.body as Readable;
+  } else if (url.includes("instagram.com") || url.includes("cdninstagram.com")) {
+    const video = await fetch(url, {
+      headers: {
+        ...headersTT,
+        "Accept": "*/*"
+      },
+    });
 
-    // if (!snapDouyinToken) {
-    //   await fetchSnapDouyinToken();
-    // }
+    if (!video.headers.get("content-type")?.includes("video")) {
+      throw new Error("Failed to download video");
+    }
 
-    // let triesLeft = 3;
-    // let ok = false;
-    // let json: any = null;
-    // while (triesLeft > 0 && !ok) {
-    //   triesLeft--;
-    //   const converterURL = 'https://snapdouyin.app/wp-json/mx-downloader/video-data/';
-    //   const hash = calculateSnapdouyinHash(url);
-
-    //   const params = new URLSearchParams();
-    //   params.append("url", url);
-    //   params.append("hash", hash);
-    //   params.append("token", snapDouyinToken);
-
-    //   const videoConverter = await fetch(converterURL, {
-    //     method: "POST",
-    //     headers: {
-    //       ...headersTT,
-    //       "Content-Type": "application/x-www-form-urlencoded"
-    //     },
-    //     body: params,
-    //     // agent: proxyAgent,
-    //     redirect: 'follow'
-    //   });
-
-    //   if (!videoConverter.ok) {
-    //     await fetchSnapDouyinToken();
-    //     continue;
-    //   }
-
-    //   json = await videoConverter.json();
-
-    //   if (!json.medias) {
-    //     await fetchSnapDouyinToken();
-    //     continue;
-    //   }
-
-    //   ok = true;
-    // }
-
-    // if (!ok) {
-    //   throw new Error("Failed to fetch video");
-    // }
-
-    // let medias = json.medias;
-    // // No watermark
-    // medias.filter((media: any) => media.quality !== 'watermark');
-    // // Videos only
-    // medias = medias.filter((media: any) =>  media.videoAvailable && media.audioAvailable);
-
-    // if (quality === "1080p") {
-    //   if (medias.find((media: any) => media.quality === "hd")) {
-    //     medias = medias.filter((media: any) => media.quality === "hd");
-    //   } else {
-    //     medias = medias.filter((media: any) => media.quality === "sd");
-    //   }
-    // }
-
-    // const videoUrl = medias[0].url;
-
-    // const video = await fetch(videoUrl, {
-    //   headers: {
-    //     ...headersTT,
-    //     "Accept": "*/*"
-    //   },
-    // });
-
-    // if (!video.headers.get("content-type")?.includes("video")) {
-    //   console.log(videoUrl);
-    //   console.error(video.headers.get("content-type"));
-    //   console.error(await video.text());
-    //   throw new Error("Failed to download video");
-    // }
-    // return video.body as Readable;
+    return video.body as Readable;
   }
 
   return null;
@@ -266,20 +201,20 @@ export async function refreshTokenFromProvider(providerId: string) {
   return refreshToken(provider.type, await decryptToken(provider.refreshToken));
 }
 
-export async function uploadImage(url: string, userId: string) {
+export async function uploadImage(url: string, userId: string, videoId?: string) {
   const body = {
     userId,
     type: "thumbnail",
     url,
+    connectedResourceId: videoId,
   };
-
-  console.log(body);
 
   const res = await fetch(`${process.env.API_BASE_URL}/images`, {
     method: "POST",
     body: JSON.stringify(body),
     headers: {
-      'Authorization': `Trigger ${process.env.API_SECRET}`
+      'Authorization': `Trigger ${process.env.API_SECRET}`,
+      'Content-Type': 'application/json'
     }
   });
   if (!res.ok) {
@@ -352,6 +287,30 @@ export async function refreshToken(
       token = tokenData.data.access_token;
       expiresIn = tokenData.data.expires_in;
       tokenType = tokenData.data.token_type;
+      break;
+    }
+    case "INSTAGRAM": {
+      // Instagram uses long-lived access tokens that don't need regular refresh
+      // However, we'll implement the token exchange to get a long-lived token
+      const params = new URLSearchParams({
+        grant_type: "ig_exchange_token",
+        client_secret: process.env.OAUTH_INSTAGRAM_CLIENT_SECRET || "",
+        access_token: refreshToken,
+      });
+      const response = await fetch(
+        `https://graph.instagram.com/access_token?${params.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+      const tokenData: any = await response.json();
+      token = tokenData.access_token;
+      // Instagram long-lived tokens expire in 60 days
+      expiresIn = tokenData.expires_in; // 60 days in seconds
+      tokenType = "Bearer";
       break;
     }
     default:

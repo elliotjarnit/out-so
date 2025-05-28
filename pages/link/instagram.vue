@@ -1,35 +1,32 @@
-<script setup lang="ts">
-const runtimeConfig = useRuntimeConfig();
-
-let state = "";
-const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-
-for (let i = 0; i < 40; i++)
-  state += possible.charAt(Math.floor(Math.random() * possible.length));
-
-const redirectURI = runtimeConfig.public.baseURL + "/link/done";
-
-state = `instagram-${state}`;
-if (import.meta.dev) state = `dev${state}`;
-
-const url= "https://www.facebook.com/v19.0/dialog/oauth" +
-  "?client_id=816658637000449" +
-  "&redirect_uri=" + redirectURI +
-  "&scope=" + encodeURIComponent("instagram_content_publish instagram_basic instagram_manage_comments instagram_manage_insights") +
-  "&state=" + state;
-
-// Redirect to Instagram
-await navigateTo(url, {
-  external: true
-});
-
-</script>
-
 <template>
   <div class="main">
     Redirecting...
   </div>
 </template>
+
+<script setup lang="ts">
+const runtimeConfig = useRuntimeConfig();
+
+const csrfState = Math.random().toString(36).substring(2);
+
+const redirectURI = runtimeConfig.public.baseURL + "/link/done";
+
+let state = `instagram-${csrfState}`
+if (import.meta.dev) state = `dev${state}`;
+
+const url = "https://api.instagram.com/oauth/authorize" +
+  "?client_id=" + runtimeConfig.public.oauthInstagramClientId +
+  "&enable_fb_login=0" +
+  "&redirect_uri=" + redirectURI +
+  "&scope=" + encodeURIComponent("instagram_business_basic,instagram_business_content_publish") +
+  "&state=" + state +
+  "&response_type=code";
+
+// Redirect to Instagram OAuth page
+await navigateTo(url, {
+  external: true
+});
+</script>
 
 <style scoped lang="scss">
 .main {

@@ -240,7 +240,7 @@ export const youtubeImportTask = task({
                 tags: video?.snippet?.tags || ["out.so"],
                 shortForm: shortIds.includes(id),
                 url: `https://www.youtube.com/watch?v=${id}`,
-                privacyStatus: "PUBLIC",
+                privacyStatus: "PUBLIC" as PrivacyStatusYoutube,
                 uploadTime: new Date(video?.snippet?.publishedAt)
               },
               user: payload.user,
