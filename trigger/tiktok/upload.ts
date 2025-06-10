@@ -34,6 +34,7 @@ export const tiktokUploadTask = task({
       throw new Error("Provider not found");
     }
 
+    logger.info("Making video public for upload", { videoId: payload.videoId });
     // Make video public for upload
     const makePublicResponse = await fetch(`${process.env.API_BASE_URL}/users/me/videos/${payload.videoId}/makePublic`, {
       method: 'POST',
@@ -45,12 +46,15 @@ export const tiktokUploadTask = task({
     if (!makePublicResponse.ok) {
       throw new Error("Failed to make video public");
     }
+    logger.info("Video is now public", { videoId: payload.videoId });
 
+    logger.info("Getting TikTok token for upload", { providerId: payload.providerId });
     const tokenData = await refreshToken("TIKTOK", await decryptToken(provider.refreshToken));
 
     if (!tokenData) {
       throw new Error("Failed to refresh token");
     }
+    logger.info("Token refreshed successfully", { providerId: payload.providerId });
 
     let videoURL = `${process.env.API_BASE_URL}/videos/${payload.videoId}`
     logger.info("Video URL is " + videoURL);
@@ -78,7 +82,7 @@ export const tiktokUploadTask = task({
     }
     
 
-    logger.info("Uploading video to TikTok");
+    logger.info("Uploading video to TikTok", { videoId: payload.videoId });
     const videoInit = await fetch('https://open.tiktokapis.com/v2/post/publish/video/init/', {
       method: 'POST',
       headers: {
