@@ -40,7 +40,7 @@ export const instagramUploadTask = task({
     const makePublicResponse = await fetch(`${process.env.API_BASE_URL}/users/me/videos/${payload.videoId}/makePublic`, {
       method: 'POST',
       headers: {
-        'Authorization': `Trigger ${process.env.TRIGGER_SECRET}`
+        'Authorization': `Trigger ${process.env.API_SECRET}`
       }
     });
 
