@@ -418,8 +418,8 @@ main {
 
 
                   .social-icon {
-                    width: 20px;
-                    height: 20px;
+                    width: 1.5rem;
+                    height: 1.5rem;
                   }
                 }
               }
