@@ -1,3 +1,3 @@
 # Out.so
 
-Main development site. Aiming for Q1 2025 release.
+Out.so legacy/retired site. For reference purposes.
